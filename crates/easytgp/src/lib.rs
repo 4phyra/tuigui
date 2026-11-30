@@ -267,6 +267,14 @@ fn log_reply_error(message: &str) {
     tracing::warn!("easytgp: {message}");
 }
 
+/// How long a drop waits for a transmit's answer before leaving the picture where it is.
+///
+/// Short on purpose: the wait is in the way of the next frame, and an answer that has not
+/// arrived by now belongs to a terminal that will not be heard from in time either. The
+/// price of giving up is a stale picture on the screen; the price of waiting is every frame
+/// behind this one.
+const DROP_WAIT: Duration = Duration::from_millis(100);
+
 /// A future that resolves after `delay`.
 ///
 /// The crate has no runtime and does not take one: a thread sleeping once is the clock for
@@ -355,8 +363,10 @@ impl<F: Format> Drop for PendingTransfer<F> {
     /// A transfer that resolved handed its image to its waiter and took `returns`, so there
     /// is nothing left here; one dropped before its answer has left a transmit on the
     /// terminal that no caller can name any more. The transfer is what names it, so the wait
-    /// happens here — bounded, and past the bound the terminal is not answering at all, which
-    /// is loud rather than a picture left on the screen for nobody.
+    /// for the answer happens here — and only briefly: a terminal that has not answered
+    /// within [`DROP_WAIT`] is one whose answer is not on its way to this drop, and the
+    /// frame behind it is more valuable than the cleanup. Past the wait the picture is left
+    /// where it is and the session carries on.
     #[cfg_attr(feature = "tracy", tracing::instrument(skip_all))]
     fn drop(&mut self) {
         let Some(returns) = self.returns.take() else {
@@ -365,7 +375,7 @@ impl<F: Format> Drop for PendingTransfer<F> {
         // The reply router is a thread of its own, so blocking here still gets the answer:
         // the executor wakes this thread and the router delivers.
         let reply = std::pin::pin!(poll_fn(|cx| Pin::new(&mut self.reply).poll(cx)));
-        let deadline = std::pin::pin!(after(Duration::from_secs(3)));
+        let deadline = std::pin::pin!(after(DROP_WAIT));
         match futures::executor::block_on(futures::future::select(reply, deadline)) {
             // The image's `delete` is what takes the picture down.
             futures::future::Either::Left((reply, _)) => match Res::<Reply>::from(reply) {
@@ -376,7 +386,7 @@ impl<F: Format> Drop for PendingTransfer<F> {
                 Err(e) => tracing::warn!("easytgp: a dropped transmit failed: {e}"),
             },
             futures::future::Either::Right(_) => {
-                panic!("easytgp: a dropped transmit was not acknowledged within 3 s")
+                tracing::debug!("easytgp: a dropped transmit was not answered in time; left as is")
             }
         }
     }
@@ -1528,16 +1538,23 @@ impl<F: Format> DynImage<F> {
             .transplace(id, placement))
     }
 
-    /// [`ImageRequest::transplace`]'s exact command, sent from an image that already exists.
+    /// Send the next frame's pixels from an image that already exists, under `id` and in
+    /// `placement`, in one `a=T`.
     ///
-    /// Same keys, same answer: the image's own pixels, the id given here, and the placement
-    /// named in `placement`, in one `a=T`. The difference from [`DynImage::retransplace`] is
-    /// on the way out — this one takes the request and sends it as-is, without recreating the
-    /// medium, and consumes the image without running its `Drop`. That is the point: the
-    /// picture is being re-sent, not taken off the screen, and the delete a dropped image
-    /// sends would be one command per frame.
+    /// The difference from [`ImageRequest::transplace`] is on the way out: the image keeps
+    /// its place on the terminal and is consumed without running its `Drop`, so no delete is
+    /// sent between one frame and the next. That delete is the whole reason this exists —
+    /// deleting and re-making the picture under the same id is a frame with nothing on
+    /// screen, a flicker at whatever rate the stream runs.
     #[cfg_attr(feature = "tracy", tracing::instrument(skip_all))]
-    pub fn retransplace2(self, id: Id, placement: PlacementRequest) -> PendingTransfer<F> {
+    pub fn retransplace2(
+        mut self,
+        id: Id,
+        placement: PlacementRequest,
+        request: ImageRequest<F>,
+    ) -> PendingTransfer<F> {
+        // The new frame takes the old one's place; the picture itself stays up.
+        self.request = request;
         // The picture is handed on: no delete, so the drop is the one thing that must not run.
         self.dispose().transplace(id, placement)
     }
@@ -1547,7 +1564,7 @@ impl<F: Format> DynImage<F> {
     /// The `Drop` that would send the delete is the one thing a plain `drop` cannot avoid,
     /// so the image is taken apart field by field — each moved into a value that drops here —
     /// and the empty shell is forgotten. Nothing is leaked and no delete is sent, which is
-    /// what a picture that is being re-sent needs.
+    /// what a picture that is being re-sent, or replaced by the next one, needs.
     fn dispose(mut self) -> ImageRequest<F> {
         let request = std::mem::take(&mut self.request);
         let placements = std::mem::take(&mut self.placements);

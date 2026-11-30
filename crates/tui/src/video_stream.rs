@@ -21,13 +21,13 @@ use crate::proxy::Position;
 
 /// How long to wait for a terminal to acknowledge an image transmit.
 ///
-/// A terminal that never answers is a terminal that will never draw the frame, so
-/// waiting is pointless past the point where a working one would have replied.
-/// Generous rather than tight: an acknowledgement is one short escape, and the cost
-/// of being wrong is failing a session on a terminal that was merely slow.
+/// Short on purpose: this wait is what stands between two frames, and an acknowledgement
+/// that has not arrived by the time the next frame is ready belongs to a terminal that is
+/// already behind. Past it the frame goes out anyway — a picture one frame late beats a
+/// pane that stops moving to wait for one.
 ///
 /// `pub(crate)` because the error's `From<Elapsed>` turns a timeout into this duration's variant.
-pub(crate) const TRANSMIT_TIMEOUT: std::time::Duration = std::time::Duration::from_secs(3);
+pub(crate) const TRANSMIT_TIMEOUT: std::time::Duration = std::time::Duration::from_millis(100);
 
 /// The z index a window's picture is drawn at.
 ///
@@ -138,8 +138,9 @@ impl<F: Format> VideoStream<F> {
     /// The whole of the move is here because only the enum can do it: `delete` consumes the
     /// image, and the image lives inside the variant, so it has to be taken out before it can
     /// be given away. Obtaining it means waiting for the frame's acknowledgement, if it has
-    /// not arrived yet. Nothing to do for the other two — a hidden picture is already off the
-    /// screen and one that never drew has nothing to take off.
+    /// not arrived yet; one that does not arrive in time leaves the picture where it is and
+    /// the session carrying on. Nothing to do for the other two — a hidden picture is already
+    /// off the screen and one that never drew has nothing to take off.
     #[cfg_attr(feature = "tracy", tracing::instrument(skip_all))]
     pub async fn hide(&mut self) -> Result<()> {
         let taken = std::mem::replace(self, VideoStream::Nothing);
@@ -175,13 +176,23 @@ impl<F: Format> VideoStream<F> {
     ///
     /// The one safe way to consume the future a frame left behind: awaiting it is what makes
     /// the image obtainable, and the image is what `delete` and `retransplace` need. The wait
-    /// itself is bounded by [`TRANSMIT_TIMEOUT`], the same bound the frame path always had.
+    /// itself is bounded by [`TRANSMIT_TIMEOUT`]; when it passes, the frame is already lost
+    /// and the next one matters more, so there is no image and the caller carries on.
     #[cfg_attr(feature = "tracy", tracing::instrument(skip_all))]
     async fn take_shown(&mut self) -> Result<Option<(DynImage<F>, FramePosition)>> {
         match std::mem::replace(self, VideoStream::Nothing) {
             VideoStream::Shown(pending, frame) => {
-                let image = pending.timeout(TRANSMIT_TIMEOUT).await??;
-                Ok(Some((image, frame)))
+                match pending.timeout(TRANSMIT_TIMEOUT).await {
+                    Ok(Ok(image)) => Ok(Some((image, frame))),
+                    Ok(Err(e)) => Err(e.into()),
+                    Err(_) => {
+                        tracing::debug!(
+                            "a picture's transmit was not acknowledged in {TRANSMIT_TIMEOUT:?}; \
+                             carrying on without it"
+                        );
+                        Ok(None)
+                    }
+                }
             }
             other => {
                 *self = other;
@@ -212,8 +223,17 @@ impl<F: Format> VideoStream<F> {
         let placed = match std::mem::replace(self, VideoStream::Nothing) {
             VideoStream::Nothing => None,
             VideoStream::Shown(pending, frame) => {
-                let image = pending.timeout(TRANSMIT_TIMEOUT).await??;
-                Some((image.retransplace(placement_request(at, frame))?, frame))
+                match pending.timeout(TRANSMIT_TIMEOUT).await {
+                    Ok(Ok(image)) => Some((image.retransplace(placement_request(at, frame))?, frame)),
+                    Ok(Err(e)) => return Err(e.into()),
+                    Err(_) => {
+                        tracing::debug!(
+                            "a picture's transmit was not acknowledged in {TRANSMIT_TIMEOUT:?}; \
+                             not put back"
+                        );
+                        None
+                    }
+                }
             }
             VideoStream::Hidden(request, frame) => Some((
                 request
@@ -238,10 +258,9 @@ impl<F: Format> VideoStream<F> {
     ///
     /// The previous frame's acknowledgement is waited on here, not this frame's own: the
     /// command goes out and the wait for the answer is left for the next operation, which
-    /// had a frame interval in which it could arrive. A terminal that never answers still
-    /// stalls the next frame, bounded by the timeout — that is the backpressure, one frame
-    /// late instead of in line. That error is this call's to report, so it is returned here,
-    /// one frame after the frame that earned it.
+    /// had a frame interval in which it could arrive. One that still has not arrived after
+    /// [`TRANSMIT_TIMEOUT`] is given up on: the picture it belongs to is already behind, and
+    /// this frame going out matters more.
     #[cfg_attr(feature = "tracy", tracing::instrument(skip_all))]
     pub async fn update(
         &mut self,
@@ -250,11 +269,15 @@ impl<F: Format> VideoStream<F> {
         frame: FramePosition,
         request: ImageRequest<F>,
     ) -> Result<()> {
-        self.take_shown().await?;
-        *self = VideoStream::Shown(
-            request.transplace(image_id, placement_request(at, frame)),
-            frame,
-        );
+        // The new frame replaces the picture under the same id: a delete and a fresh transmit
+        // is a frame with nothing on the screen, so the image that is already up is the one
+        // that carries the new pixels.
+        let placement = placement_request(at, frame);
+        let pending = match self.take_shown().await? {
+            Some((image, _)) => image.retransplace2(image_id, placement, request),
+            None => request.transplace(image_id, placement),
+        };
+        *self = VideoStream::Shown(pending, frame);
         Ok(())
     }
 }
