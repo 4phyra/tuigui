@@ -315,13 +315,14 @@ fn admit_into_root_client(state: &mut State, surface: ToplevelSurface)
 
 /// Apply a commit held for a window that has just been admitted.
 #[cfg_attr(feature = "tracy", tracing::instrument(skip_all))]
-fn apply_pending(held: Option<(Vec<u8>, (u32, u32))>, tree: &Arc<Window>) {
-    let Some((pixels, size)) = held else {
+fn apply_pending(held: Option<crate::window::Committed>, tree: &Arc<Window>) {
+    let Some(committed) = held else {
         return;
     };
-    // Offered as a frame like any other, so the window's bookkeeping stays in one place. The
-    // buffer is already released: this picture was read before there was anywhere to keep it.
-    tree.adopt(pixels, size);
+    // Offered as a frame like any other, so the window's bookkeeping stays in one place. An
+    // shm picture's buffer was already released: it was read before there was anywhere to
+    // keep it. A dmabuf is still held, and the window releases it when the frame is taken.
+    tree.adopt(committed);
     log::info!("applied a held commit to the window it belongs to");
 }
 

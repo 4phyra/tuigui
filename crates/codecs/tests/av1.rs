@@ -9,7 +9,7 @@
 //! path — CI, for one — skips every test with the reason on stderr instead of
 //! silently exercising a fallback that the shipped binary does not carry.
 
-use codecs::{CodecId, Decoder, Encoder};
+use codecs::{CodecExt as _, CodecId, Decoder, Encoder};
 
 /// Whether this machine has a hardware AV1 pair, printing why not when it
 /// has none. The smallest frame the hardware accepts is chosen so a backend
@@ -31,7 +31,8 @@ fn hw_backend() -> bool {
 fn encoded(width: u32, height: u32, (b, g, r): (u8, u8, u8)) -> Vec<u8> {
     let mut encoder = codecs::av1::Encoder::new(width, height).expect("an encoder");
     let bgra = vec![b, g, r, 255].repeat((width * height) as usize);
-    let stream = encoder.encode(&bgra, width, height, false).expect("encode");
+    let frame = wire::Frame::Pixels { pixels: bgra, width, height };
+    let stream = encoder.encode(&frame, false).expect("encode");
     assert!(!stream.is_empty(), "the first frame carries its picture");
     stream
 }

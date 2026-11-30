@@ -46,3 +46,12 @@ memmap2 = "0.9"
 # Nothing of its own: the switch exists so `#[cfg_attr(feature = "tracy", ..)]` on this
 # crate's instrumentation has something to test, and the profiled build turns it on.
 tracy = []
+
+# The GPU acceptance test encodes what the session captures, so it needs the
+# codec the client actually streams with. Tests only: the session itself never
+# depends on a codec.
+[dev-dependencies]
+codecs = { workspace = true }
+# The acceptance test turns FFmpeg's own logging on, so a driver refusing a
+# surface says so in the failure instead of one bare errno.
+ffmpeg-next = { version = "9", default-features = false, features = ["codec", "format", "filter", "static"] }

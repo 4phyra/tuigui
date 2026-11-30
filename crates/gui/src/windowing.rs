@@ -91,13 +91,12 @@ pub trait Compositable: Send + Sync {
     /// Queue one pointer event for delivery to this window.
     fn pointer_input(&self, event: termina::event::MouseEvent) -> std::io::Result<()>;
 
-    /// Take the window's next picture, encoded and ready for the link.
+    /// Take the window's next picture, ready to be encoded.
     ///
     /// Async, and it answers when there is something to send: with nothing drawn it waits for
     /// the client's next commit instead of answering "nothing yet", which is what makes the
-    /// caller's frame clock the client's own. `None` is a picture the codec held back — not a
-    /// failure, and not pixels either.
-    async fn capture(&self) -> std::io::Result<Option<Vec<u8>>>;
+    /// caller's frame clock the client's own. `None` is a window the session has let go.
+    async fn capture(&self) -> std::io::Result<Option<wire::Frame>>;
 
     /// How big this window is, in pixels: what its program last committed.
     fn size_px(&self) -> std::io::Result<(u32, u32)>;

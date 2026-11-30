@@ -23,6 +23,7 @@ use std::sync::atomic::{AtomicU32, Ordering};
 use std::sync::{Arc, Mutex};
 
 use compositor::CompositableWindow;
+use codecs::CodecExt as _;
 use wire::message::Message;
 use wire::transport::{Connection, Transport};
 
@@ -340,8 +341,8 @@ async fn serve_window(
                     window.capture().await
                 } => {
                     let started = tokio::time::Instant::now();
-                    let Some(pixels) = captured? else { continue };
-                    let bytes = encode(&*window, codec, &mut encoder, &pixels)?;
+                    let Some(frame) = captured? else { continue };
+                    let bytes = encode(codec, &mut encoder, &frame)?;
                     let picture = bytes.is_some();
                     send_frame(
                         &connection,
@@ -376,19 +377,18 @@ async fn serve_window(
 /// `None` is a codec holding the frame back: not a failure, and not pixels either — the picture
 /// the pane already holds stays in the box. The codec is the session's, passed in: every window of
 /// one session streams with the same one.
-#[cfg_attr(feature = "tracy", tracing::instrument(skip(window, encoder, pixels)))]
+#[cfg_attr(feature = "tracy", tracing::instrument(skip(codec, encoder, frame)))]
 fn encode(
-    window: &dyn Compositable,
     codec: codecs::CodecId,
     encoder: &mut Option<Box<dyn codecs::Encoder>>,
-    pixels: &[u8],
+    frame: &wire::Frame,
 ) -> Result<Option<Vec<u8>>, Error> {
-    let size = window.size_px()?;
+    let size = frame.size();
     let encoder = match encoder {
         Some(encoder) => encoder,
         None => encoder.insert(codec.to_encoder(size)?),
     };
-    let encoded = encoder.encode(pixels, size.0, size.1, false)?;
+    let encoded = encoder.encode(frame, false)?;
     Ok((!encoded.is_empty()).then_some(encoded))
 }
 

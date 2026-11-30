@@ -56,6 +56,10 @@ pkgs:
       "--disable-everything"
       "--enable-decoder=av1"
       "--enable-parser=av1"
+      # The GPU colour conversion: a client's BGRA dmabuf becomes an NV12
+      # VAAPI surface through `scale_vaapi`, so no CPU readback is needed.
+      # `buffer`/`buffersink` are lavfi core and survive --disable-everything.
+      "--enable-filter=scale_vaapi"
     ]
     ++ pkgs.lib.optionals pkgs.stdenv.hostPlatform.isLinux [
       "--enable-decoder=av1_cuvid"

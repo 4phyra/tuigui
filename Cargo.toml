@@ -97,7 +97,7 @@ async-trait = "0.1"
 # A window opens windows, so the function that wires one calls itself. The macro boxes the future
 # that call returns, which is what gives a recursive `async fn` a size.
 async-recursion = "1"
-smithay = { version = "0.7.0", default-features = false, features = ["wayland_frontend", "renderer_pixman", "desktop", "xwayland"] }
+smithay = { version = "0.7.0", default-features = false, features = ["wayland_frontend", "renderer_pixman", "desktop", "xwayland", "backend_drm"] }
 wayland-protocols = { version = "0.32", features = ["client"] }
 # `log` so a `tracing` event also reaches a `log` capturer. Every binary here
 # installs the `log` facade, so without this an `info!` written through `tracing`

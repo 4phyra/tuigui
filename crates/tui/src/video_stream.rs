@@ -12,7 +12,7 @@
 //! frame arrives from outside, travels straight to the terminal, and what
 //! survives is the acknowledgement, not the picture.
 
-use easytgp::{DynImage, Format, ImageRequest, PlacementRequest};
+use easytgp::{DynImage, Format, ImageRequest, PendingTransfer, PlacementRequest};
 use tokio_util::time::FutureExt;
 use wire::message::FramePosition;
 
@@ -116,11 +116,13 @@ fn placement_request(at: Position, frame: FramePosition) -> PlacementRequest {
 pub enum VideoStream<F: Format> {
     /// Nothing drawn yet, so there is nothing to place: every window starts here.
     Nothing,
-    /// On the terminal, under the window's own id, under the frame it was placed with.
+    /// The frame's transmit is on the wire; this is the wait for the terminal's acknowledgement.
     ///
-    /// Kept across frames rather than rebuilt, because it owns the unacknowledged transmits
-    /// and placements: a frame adds to it and `sync` is what waits for those to land.
-    Shown(DynImage<F>, FramePosition),
+    /// The future is kept rather than awaited where it is made, so one slow acknowledgement
+    /// does not stall every frame behind it. It is waited on by whichever operation needs the
+    /// image next — the following frame, `hide`, `show`, or the window's drop — which also
+    /// means the acknowledgement wait moves there rather than into the frame path.
+    Shown(PendingTransfer<F>, FramePosition),
     /// Taken off the terminal, with the request that can put it back and the frame it was
     /// placed under.
     ///
@@ -135,15 +137,20 @@ impl<F: Format> VideoStream<F> {
     ///
     /// The whole of the move is here because only the enum can do it: `delete` consumes the
     /// image, and the image lives inside the variant, so it has to be taken out before it can
-    /// be given away. Nothing to do for the other two — a hidden picture is already off the
+    /// be given away. Obtaining it means waiting for the frame's acknowledgement, if it has
+    /// not arrived yet. Nothing to do for the other two — a hidden picture is already off the
     /// screen and one that never drew has nothing to take off.
     #[cfg_attr(feature = "tracy", tracing::instrument(skip_all))]
-    pub fn hide(&mut self) {
+    pub async fn hide(&mut self) -> Result<()> {
         let taken = std::mem::replace(self, VideoStream::Nothing);
         *self = match taken {
-            VideoStream::Shown(image, placed) => VideoStream::Hidden(image.delete(), placed),
+            VideoStream::Shown(pending, placed) => {
+                let image = pending.timeout(TRANSMIT_TIMEOUT).await??;
+                VideoStream::Hidden(image.delete(), placed)
+            }
             other => other,
         };
+        Ok(())
     }
 
     /// Whether the picture is off the terminal right now.
@@ -164,7 +171,26 @@ impl<F: Format> VideoStream<F> {
         }
     }
 
-    /// Put the picture up again at `at`, and wait for the terminal to take it.
+    /// Wait for the stored transmit's acknowledgement and take its image out.
+    ///
+    /// The one safe way to consume the future a frame left behind: awaiting it is what makes
+    /// the image obtainable, and the image is what `delete` and `retransplace` need. The wait
+    /// itself is bounded by [`TRANSMIT_TIMEOUT`], the same bound the frame path always had.
+    #[cfg_attr(feature = "tracy", tracing::instrument(skip_all))]
+    async fn take_shown(&mut self) -> Result<Option<(DynImage<F>, FramePosition)>> {
+        match std::mem::replace(self, VideoStream::Nothing) {
+            VideoStream::Shown(pending, frame) => {
+                let image = pending.timeout(TRANSMIT_TIMEOUT).await??;
+                Ok(Some((image, frame)))
+            }
+            other => {
+                *self = other;
+                Ok(None)
+            }
+        }
+    }
+
+    /// Put the picture up again at `at`.
     ///
     /// Where it goes is the frame it was last placed under — this does not ask the program for
     /// a new one — rebased onto `at`, so a pane whose cells came back anywhere shows its picture
@@ -178,38 +204,28 @@ impl<F: Format> VideoStream<F> {
     /// A transmit, never a placement. A placement names an image the terminal may have
     /// dropped, and it answers `ENOENT` when it has — a failure with no recovery in it,
     /// since a placement carries no pixels.
+    ///
+    /// The new transmit is not waited on here either: it is stored, and the next operation
+    /// waits on it.
     #[cfg_attr(feature = "tracy", tracing::instrument(skip_all))]
     pub async fn show(&mut self, image_id: u32, at: Position) -> Result<()> {
         let placed = match std::mem::replace(self, VideoStream::Nothing) {
             VideoStream::Nothing => None,
-            VideoStream::Shown(image, frame) => {
-                Some((image.retransplace(placement_request(at, frame))?.await?, frame))
+            VideoStream::Shown(pending, frame) => {
+                let image = pending.timeout(TRANSMIT_TIMEOUT).await??;
+                Some((image.retransplace(placement_request(at, frame))?, frame))
             }
             VideoStream::Hidden(request, frame) => Some((
                 request
                     .temp_remove_this_api_maybe_resend_shm()?
-                    .transplace(image_id, placement_request(at, frame))
-                    .await?,
+                    .transplace(image_id, placement_request(at, frame)),
                 frame,
             )),
         };
-        let Some((image, frame)) = placed else {
+        let Some((pending, frame)) = placed else {
             return Ok(());
         };
-        self.settle(image, frame).await
-    }
-
-    /// Wait for the placement to land, then keep the image under the frame it went up with.
-    ///
-    /// The placement only counts once the terminal has it: until then nothing is on
-    /// screen, and a frame that was not placed is a frame the user never sees. Timed: a
-    /// terminal that never acknowledges never draws, and waiting past the point a working
-    /// one would have replied is waiting for nothing.
-    #[cfg_attr(feature = "tracy", tracing::instrument(skip_all))]
-    async fn settle(&mut self, mut image: DynImage<F>, frame: FramePosition) -> Result<()> {
-        // `sync` returns nothing; the image is what is stored, and it is still held here.
-        image.sync().timeout(TRANSMIT_TIMEOUT).await??;
-        *self = VideoStream::Shown(image, frame);
+        *self = VideoStream::Shown(pending, frame);
         Ok(())
     }
 
@@ -220,9 +236,12 @@ impl<F: Format> VideoStream<F> {
     /// in between — the terminal frees an image's placements when its data is replaced — and
     /// that gap is a round trip wide, which is a visible flicker on every frame.
     ///
-    /// Timed, because this is the one await in the program that a terminal can leave
-    /// hanging: the acknowledgement is a reply a terminal may not send, and a session that
-    /// stalls here shows an empty pane forever with no clue why.
+    /// The previous frame's acknowledgement is waited on here, not this frame's own: the
+    /// command goes out and the wait for the answer is left for the next operation, which
+    /// had a frame interval in which it could arrive. A terminal that never answers still
+    /// stalls the next frame, bounded by the timeout — that is the backpressure, one frame
+    /// late instead of in line. That error is this call's to report, so it is returned here,
+    /// one frame after the frame that earned it.
     #[cfg_attr(feature = "tracy", tracing::instrument(skip_all))]
     pub async fn update(
         &mut self,
@@ -231,10 +250,9 @@ impl<F: Format> VideoStream<F> {
         frame: FramePosition,
         request: ImageRequest<F>,
     ) -> Result<()> {
-        let image = request
-            .transplace(image_id, placement_request(at, frame))
-            .timeout(TRANSMIT_TIMEOUT)
-            .await??;
-        self.settle(image, frame).await
+        self.take_shown().await?;
+        let pending = request.transplace(image_id, placement_request(at, frame));
+        *self = VideoStream::Shown(pending, frame);
+        Ok(())
     }
 }

@@ -22,39 +22,24 @@ pub mod av1;
 pub mod jpeg;
 mod hw;
 
-/// The codec a session streams with, named so both halves can agree.
-///
-/// Carried by [`wire::message::Message::InitStreaming`], which is the client
-/// telling the server which decoder to build: the server has every codec
-/// compiled in, and this is the fact that picks one. A third-party client that
-/// speaks a codec of its own is one new variant away from being understood.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, rkyv::Archive, rkyv::Serialize, rkyv::Deserialize)]
-pub enum CodecId {
-    /// AV1, as an OBU stream.
-    Av1,
-    /// JPEG, one still frame per message.
-    Jpeg,
-}
+/// The codec a session streams with, and the frame a capture hands it: both live in
+/// `wire`, because the two halves of a session share them.
+pub use wire::{CodecId, Dmabuf, DmabufPlane};
 
-/// Encode capture pixels into a stream the wire can carry, one frame at a time.
+/// Encode one captured picture into a stream the wire can carry.
 ///
 /// `Send` because an encoder outlives the thread that built it: it is made where
 /// the session is and then lives beside the window whose frames it encodes.
 pub trait Encoder: Send {
-    /// Encode one frame of B,G,R,A pixels at `width` x `height`, and return the
-    /// bytes to send: headers before the first picture, pictures after that.
+    /// Encode one frame — pixels this side copied, or the client's own GPU buffer — and
+    /// return the bytes to send: headers before the first picture, pictures after that.
     ///
-    /// Empty output is not an error and not a frame: a codec may hold a frame
-    /// back while it looks ahead, and a caller that got nothing has nothing to
-    /// send. `force_keyframe` asks the next frame to be one the decoder can
-    /// start from, which is the only answer to a decoder that lost its state.
-    fn encode(
-        &mut self,
-        bgra: &[u8],
-        width: u32,
-        height: u32,
-        force_keyframe: bool,
-    ) -> Result<Vec<u8>, Error>;
+    /// One entry point because a caller should not have to know which form a capture
+    /// arrived in. Empty output is not an error and not a frame: a codec may hold a frame
+    /// back while it looks ahead, and a caller that got nothing has nothing to send.
+    /// `force_keyframe` asks the next frame to be one the decoder can start from, which is
+    /// the only answer to a decoder that lost its state.
+    fn encode(&mut self, frame: &wire::Frame, force_keyframe: bool) -> Result<Vec<u8>, Error>;
 }
 
 /// Decode what an [`Encoder`] produced, back into pixels, one frame at a time.
@@ -72,7 +57,30 @@ pub trait Decoder: Send {
     fn decode(&mut self, stream: &[u8]) -> Result<Option<Frame>, Error>;
 }
 
-impl CodecId {
+/// Building the halves for the codec a session announced.
+///
+/// A trait rather than an inherent method because the id lives in `wire`: this crate is
+/// the one that knows which implementations exist, and a third-party codec reaches it the
+/// same way.
+pub trait CodecExt: Sized {
+    /// Build the decoder for this codec, which the server keeps for the session.
+    ///
+    /// # Errors
+    ///
+    /// Fails for a codec this build does not carry, which the server's to report.
+    fn to_decoder(self) -> Result<Box<dyn Decoder>, Error>;
+
+    /// Build the encoder for this codec, which the client keeps for the session.
+    ///
+    /// `size` is what the session draws at, which AV1 needs up front.
+    ///
+    /// # Errors
+    ///
+    /// Fails for a codec this build does not carry, or one that refuses the size.
+    fn to_encoder(self, size: (u32, u32)) -> Result<Box<dyn Encoder>, Error>;
+}
+
+impl CodecExt for CodecId {
     /// Build the decoder for the codec the client announced, which the server
     /// keeps for the session.
     ///
@@ -88,7 +96,7 @@ impl CodecId {
     /// Fails for a codec this build does not carry, which is the server's to
     /// report back as an [`wire::message::Message::Error`] rather than a guess.
     #[cfg_attr(feature = "tracy", tracing::instrument(skip_all))]
-    pub fn to_decoder(self) -> Result<Box<dyn Decoder>, Error> {
+    fn to_decoder(self) -> Result<Box<dyn Decoder>, Error> {
         match self {
             Self::Av1 => Ok(Box::new(av1::Decoder::new()?)),
             Self::Jpeg => Ok(Box::new(jpeg::Decoder::new()?)),
@@ -105,7 +113,7 @@ impl CodecId {
     ///
     /// Fails for a codec this build does not carry, or one that refuses the size.
     #[cfg_attr(feature = "tracy", tracing::instrument(skip_all))]
-    pub fn to_encoder(self, size: (u32, u32)) -> Result<Box<dyn Encoder>, Error> {
+    fn to_encoder(self, size: (u32, u32)) -> Result<Box<dyn Encoder>, Error> {
         match self {
             Self::Av1 => Ok(Box::new(av1::Encoder::new(size.0, size.1)?)),
             Self::Jpeg => Ok(Box::new(jpeg::Encoder::new()?)),
@@ -190,6 +198,13 @@ pub enum Error {
     /// A codec this build does not carry was asked for.
     #[error("the {0:?} codec is not implemented")]
     Unsupported(CodecId),
+
+    /// A dmabuf this encoder cannot take, described exactly as it arrived.
+    ///
+    /// This is not a codec failure: it is a layout the encoder has no import for,
+    /// and the description is what makes that legible instead of a black frame.
+    #[error("this encoder cannot take the dmabuf: {0}")]
+    UnsupportedDmabuf(String),
 
     /// No hardware AV1 path for one half of the pair.
     ///

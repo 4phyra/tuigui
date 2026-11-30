@@ -241,7 +241,10 @@ impl MainWidget {
                     },
                 );
             })?;
-        log::info!("render: the frame is drawn");
+        // Trace, not info: this is one line per draw, and a pane that is animating draws
+        // hundreds of times a second — at info it filled a 4 GB log file in minutes, on the
+        // thread that also has to feed the pane.
+        log::trace!("render: the frame is drawn");
         // A draw that failed inside the widget could not say so: `render` returns nothing, so the
         // stage keeps the failure and this is where it becomes the caller's. Without this the
         // frame would report success for a pane that was half drawn, and the loop would keep

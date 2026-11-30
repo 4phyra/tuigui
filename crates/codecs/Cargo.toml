@@ -12,9 +12,11 @@ description = "The codec pair a session streams with, behind traits a codec can 
 # software fallback anywhere, tests included. `static` links FFmpeg's archives
 # into our binary, so libav* is not a run-time dependency; `format` is enabled
 # because ffmpeg-next's codec half does not build without it (its packet type
-# names the avformat contexts); nothing here opens a container. No swscale, no
-# resampler.
-ffmpeg-next = { version = "9", default-features = false, features = ["codec", "format", "static"] }
+# names the avformat contexts); nothing here opens a container. `filter` carries
+# `scale_vaapi`, which is the GPU's own colour conversion from a client's
+# dmabuf to the encoder's NV12 — the one filter this tree compiles in. No
+# swscale, no resampler.
+ffmpeg-next = { version = "9", default-features = false, features = ["codec", "format", "filter", "static"] }
 # The JPEG pair: libjpeg-turbo, SIMD, linked via pkg-config against the dev
 # shell's library. Chosen because it was the codec the project streamed with
 # before AV1, and because a JPEG frame is a complete picture, which makes it
@@ -23,9 +25,18 @@ ffmpeg-next = { version = "9", default-features = false, features = ["codec", "f
 turbojpeg = { version = "1.5", default-features = false, features = ["pkg-config", "require-simd"] }
 # One error type for both halves of the codec pair.
 thiserror = { workspace = true }
+# The frame a capture hands a codec, and the codec id a session announces: shared with the
+# server and the client, so neither has to spell a capture's forms itself.
+wire = { workspace = true }
 # The codec id a session announces travels in a message archive, so it must be
 # archivable itself.
 rkyv = { workspace = true }
+# A captured dmabuf's format, named the way DRM names it: the fourcc and the
+# modifier are the kernel's vocabulary, not ours to re-spell.
+drm-fourcc = "2"
+# `mmap`, for the JPEG path's read of a linear dmabuf: JPEG is CPU by nature,
+# and mapping a plane is the cheapest way to hand it pixels.
+rustix = { workspace = true, features = ["mm"] }
 # The color conversions around the codec: B,G,R,A in, I420 to the codec, and
 # back. SIMD, maintained by someone whose job it is.
 yuvutils-rs = "0.8"

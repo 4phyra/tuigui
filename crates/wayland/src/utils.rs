@@ -61,6 +61,17 @@ pub(crate) fn proc_parent(pid: u32) -> Option<u32> {
 }
 
 
+/// The dmabuf a committed `wl_buffer` was imported from, if it is one.
+///
+/// `None` is a buffer of another kind — an shm one, or one this session never
+/// imported — which is the caller's question, not a failure.
+#[cfg_attr(feature = "tracy", tracing::instrument(skip_all))]
+pub(crate) fn dmabuf_of(
+    buffer: &smithay::reexports::wayland_server::protocol::wl_buffer::WlBuffer,
+) -> Option<smithay::backend::allocator::dmabuf::Dmabuf> {
+    smithay::wayland::dmabuf::get_dmabuf(buffer).ok().cloned()
+}
+
 /// Convert a committed wl_shm buffer into pixels in `out`, at the buffer's own size.
 ///
 /// The capture surface is ARGB8888 little-endian, i.e. bytes B,G,R,A. A

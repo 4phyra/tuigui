@@ -30,7 +30,7 @@
 //! enum's variant index now, and nothing here describes how bytes travel — that
 //! is the codec in [`crate::transport`].
 
-use codecs::CodecId;
+use crate::CodecId;
 use rkyv::rancor;
 
 /// Where a window's frame sits, and how big it is: the stacking rank and the box, in cells.

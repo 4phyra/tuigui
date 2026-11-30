@@ -16,7 +16,7 @@ use std::collections::HashMap;
 use std::io;
 use std::sync::Arc;
 
-use codecs::CodecId;
+use codecs::{CodecExt as _, CodecId};
 use easytgp::{Controller, Format, ImageRequest};
 use futures_retry::FutureRetry;
 use tokio::sync::mpsc;
@@ -120,12 +120,20 @@ impl<F: Format> Drop for Window<F> {
     /// screen: the last frame stays where it was for as long as the terminal keeps it. Saying so
     /// is the only thing that removes it, and this is the one place that always runs — a window
     /// closed, a session that ends, a link that dies.
+    ///
+    /// A frame whose acknowledgement has not arrived is not waited for here: the window is
+    /// closing, and holding the worker until a terminal answers is exactly the stall this
+    /// avoids. The delete is sent from a task of its own once the image is obtainable.
     #[cfg_attr(feature = "tracy", tracing::instrument(skip_all))]
     fn drop(&mut self) {
-        if let VideoStream::Shown(image, _) =
+        if let VideoStream::Shown(pending, _) =
             std::mem::replace(&mut self.picture, VideoStream::Nothing)
         {
-            image.delete();
+            drop(tokio::spawn(async move {
+                if let Ok(image) = pending.await {
+                    image.delete();
+                }
+            }));
         }
     }
 }
@@ -219,7 +227,7 @@ impl<F: Format> Session<F> {
                 // TODO: be triggered by the proxy (the scan that finds the cells) rather than
                 // by this timer — the sleep is a stand-in until the proxy can say when a cell
                 // went away or came back.
-                _ = tokio::time::sleep(RECONCILE) => self.reconcile(&anchors).await,
+                _ = tokio::time::sleep(RECONCILE) => self.reconcile(&anchors).await?,
             }
             // One frame per turn, marked once the turn's work is done: a message handled
             // or a reconcile tick, with the wait that preceded it outside the interval.
@@ -237,21 +245,20 @@ impl<F: Format> Session<F> {
     ///
     /// Both questions are the same lookup, so they are answered in one pass.
     #[cfg_attr(feature = "tracy", tracing::instrument(skip_all))]
-    async fn reconcile(&mut self, anchors: &Anchors) {
+    async fn reconcile(&mut self, anchors: &Anchors) -> Result<()> {
         let snapshot = anchors.load();
         for (surface, window) in &mut self.windows {
             match snapshot.get(surface) {
                 Some(Some(at)) => {
                     if window.picture.is_hidden() {
-                        if let Err(e) = window.picture.show(image_id(surface), *at).await {
-                            tracing::error!("could not put {surface:?}'s picture back: {e}");
-                        }
+                        window.picture.show(image_id(surface), *at).await?;
                     }
                 }
                 // Not in the table, or in it without a position: either way, not on screen.
-                _ => window.picture.hide(),
+                _ => window.picture.hide().await?,
             }
         }
+        Ok(())
     }
 
     /// One message, and what it means.
@@ -316,7 +323,7 @@ impl<F: Format> Session<F> {
                     // frame transmits a fresh picture under the same id.
                     None => {
                         if let Some(window) = self.windows.get_mut(&surface) {
-                            window.picture.hide();
+                            window.picture.hide().await?;
                         }
                     }
                 }

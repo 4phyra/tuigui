@@ -1,7 +1,7 @@
 //! JPEG, tested end to end: encode with the crate's encoder, decode with the
 //! crate's decoder, and compare pixels.
 
-use codecs::{CodecId, Decoder, Encoder};
+use codecs::{CodecExt as _, CodecId, Decoder, Encoder};
 
 /// The whole JPEG pair on a real picture: a picture in, the same picture out.
 ///
@@ -11,8 +11,12 @@ use codecs::{CodecId, Decoder, Encoder};
 #[test]
 fn jpeg_encode_then_decode_round_trip() {
     let mut encoder = codecs::jpeg::Encoder::new().expect("an encoder");
-    let bgra = vec![0u8, 0, 255, 255].repeat(16 * 16);
-    let jpeg = encoder.encode(&bgra, 16, 16, false).expect("encode");
+    let frame = wire::Frame::Pixels {
+        pixels: vec![0u8, 0, 255, 255].repeat(16 * 16),
+        width: 16,
+        height: 16,
+    };
+    let jpeg = encoder.encode(&frame, false).expect("encode");
     assert!(!jpeg.is_empty(), "a JPEG picture is one frame");
 
     let mut decoder = codecs::jpeg::Decoder::new().expect("a decoder");
@@ -31,8 +35,12 @@ fn jpeg_encode_then_decode_round_trip() {
 #[test]
 fn the_last_frame_is_the_answer_to_a_quiet_stream() {
     let mut encoder = codecs::jpeg::Encoder::new().expect("an encoder");
-    let bgra = vec![0u8, 0, 255, 255].repeat(16 * 16);
-    let jpeg = encoder.encode(&bgra, 16, 16, false).expect("encode");
+    let frame = wire::Frame::Pixels {
+        pixels: vec![0u8, 0, 255, 255].repeat(16 * 16),
+        width: 16,
+        height: 16,
+    };
+    let jpeg = encoder.encode(&frame, false).expect("encode");
 
     let mut decoder = codecs::jpeg::Decoder::new().expect("a decoder");
     let first = decoder.decode(&jpeg).expect("decodes").expect("a picture");

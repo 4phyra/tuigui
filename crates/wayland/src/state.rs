@@ -4,11 +4,13 @@
 use std::process::Child;
 use std::sync::Arc;
 
+use smithay::backend::allocator::{Format, Fourcc, Modifier};
 use smithay::input::keyboard::XkbConfig;
 use smithay::input::{Seat, SeatState};
 use smithay::reexports::wayland_server::DisplayHandle;
 use smithay::utils::Serial;
 use smithay::wayland::compositor::CompositorState;
+use smithay::wayland::dmabuf::{DmabufFeedbackBuilder, DmabufGlobal, DmabufState};
 use smithay::wayland::output::OutputManagerState;
 use smithay::wayland::selection::data_device::DataDeviceState;
 use smithay::wayland::shm::ShmState;
@@ -33,6 +35,14 @@ pub struct Globals {
     #[allow(dead_code)]
     pub xdg_decoration_state: smithay::wayland::shell::xdg::decoration::XdgDecorationState,
     pub shm_state: ShmState,
+    /// The `linux-dmabuf` import state: what clients may commit as a GPU
+    /// buffer instead of copying pixels through `wl_shm`.
+    pub dmabuf_state: DmabufState,
+    /// The global the import state published. `None` on a machine with no
+    /// render node: clients then keep the shm path rather than being told a
+    /// dmabuf will work.
+    #[allow(dead_code)]
+    pub dmabuf_global: Option<DmabufGlobal>,
     /// Clipboard / drag-and-drop. Required by GTK: it refuses to open a
     /// Wayland display entirely if `wl_data_device_manager` is absent.
     pub data_device_state: DataDeviceState,
@@ -100,7 +110,7 @@ pub struct State {
     ///
     /// Held by surface, drained by the admission that creates the window. Bounded by the
     /// number of surfaces mid-admission, which is one per client at a time.
-    pub pending_commits: std::collections::HashMap<smithay::reexports::wayland_server::protocol::wl_surface::WlSurface, (Vec<u8>, (u32, u32))>,
+    pub pending_commits: std::collections::HashMap<smithay::reexports::wayland_server::protocol::wl_surface::WlSurface, crate::window::Committed>,
 }
 
 impl State {
@@ -116,6 +126,15 @@ impl State {
     ) -> Result<Self, CompError> {
         let mut seat_state = SeatState::new();
         let mut seat = seat_state.new_wl_seat(dh, "compositor");
+        let mut dmabuf_state = DmabufState::new();
+        // The advertised set is exactly what the encoder imports: linear RGBA (imported as a
+        // VAAPI surface, converted by the GPU) and NV12 (mapped straight in).
+        let dmabuf_global = Some(dmabuf_state.create_global_with_default_feedback::<Self>(
+            dh,
+            &DmabufFeedbackBuilder::new(render_node()?, dmabuf_formats())
+                .build()
+                .map_err(|e| CompError::Server(format!("linux-dmabuf feedback: {e}")))?,
+        ));
         let state = State {
             globals: Globals {
                 compositor_state: CompositorState::new::<Self>(dh),
@@ -134,6 +153,8 @@ impl State {
                     ],
                 ),
                 data_device_state: DataDeviceState::new::<Self>(dh),
+                dmabuf_state,
+                dmabuf_global,
                 // The xwayland_shell global is what lets X11 apps (routed
                 // through XWayland) hand us their surfaces. Its global is
                 // created here; the XWayland server and the X11 WM are spawned
@@ -175,4 +196,37 @@ impl State {
         self.serial = self.serial.wrapping_add(1);
         Serial::from(self.serial as u32)
     }
+}
+
+/// The first DRM render node's `dev_t`: the device a client's dmabuf is
+/// imported against.
+///
+/// `None` when this machine exposes no render node, which is a machine with no
+/// GPU import path — the global is left unpublished rather than advertised and
+/// then failing every import.
+#[cfg_attr(feature = "tracy", tracing::instrument(skip_all))]
+fn dmabuf_formats() -> [Format; 3] {
+    [Fourcc::Argb8888, Fourcc::Xrgb8888, Fourcc::Nv12]
+        .map(|code| Format { code, modifier: Modifier::Linear })
+}
+
+fn render_node() -> Result<libc::dev_t, CompError> {
+    // The node's own device number is what the protocol's `main_device` names, and smithay
+    // already knows how to read it off a path — `DrmNode` is also what checks that the path
+    // is a DRM render node rather than a plain file.
+    let mut nodes: Vec<std::path::PathBuf> = std::fs::read_dir("/dev/dri")
+        .map_err(|e| CompError::Server(format!("reading /dev/dri: {e}")))?
+        .filter_map(|entry| {
+            let entry = entry.ok()?;
+            let name = entry.file_name().into_string().ok()?;
+            name.starts_with("renderD").then(|| entry.path())
+        })
+        .collect();
+    nodes.sort();
+    let path = nodes.into_iter().next().ok_or_else(|| {
+        CompError::Server("no /dev/dri/renderD* node to import a dmabuf with".into())
+    })?;
+    let node = smithay::backend::drm::DrmNode::from_path(&path)
+        .map_err(|e| CompError::Server(format!("{}: {e}", path.display())))?;
+    Ok(node.dev_id())
 }

@@ -14,6 +14,7 @@ use std::sync::{Arc, Mutex, RwLock, Weak};
 
 use derive_getters::Getters;
 use derive_setters::Setters;
+use smithay::backend::allocator::dmabuf::Dmabuf;
 use smithay::reexports::wayland_server::protocol::wl_buffer::WlBuffer;
 use smithay::reexports::wayland_server::protocol::wl_surface::WlSurface;
 use smithay::wayland::shell::xdg::{
@@ -28,12 +29,12 @@ use crate::state::State;
 /// One frame a client committed, waiting to be read.
 ///
 /// A value rather than three fields, because the three only mean anything together: the pixels
-/// are of that size and came from that buffer, and a buffer released before its pixels are sent
-/// is a frame the client overwrites while it is being read.
+/// are of that size, and a buffer released before its picture is sent is a frame the client
+/// overwrites while it is being read.
 #[derive(Clone)]
 pub(crate) struct Committed {
-    /// B, G, R, A at the size the client drew.
-    pub(crate) pixels: Vec<u8>,
+    /// What the client drew, in the form it arrived in.
+    pub(crate) pixels: Pixels,
     /// The size those pixels are.
     pub(crate) size: (u32, u32),
     /// The buffer they came from, held until this frame is presented.
@@ -47,6 +48,57 @@ pub(crate) struct Committed {
     /// `None` for a frame that arrived before its window existed: that buffer was released
     /// when it was read, because there was nothing to hold it for.
     pub(crate) buffer: Option<WlBuffer>,
+}
+
+/// What a committed frame is, before it becomes a [`wire::Frame`].
+///
+/// Named `Pixels` because that is what every arm is about — a picture the client drew —
+/// while the two arms differ in where those pixels are. The buffer they came from is the
+/// frame's, not this enum's: it is one thing whatever the picture turned out to be.
+#[derive(Clone)]
+pub(crate) enum Pixels {
+    /// B, G, R, A at the frame's size, copied out of an shm buffer.
+    Inline { pixels: Vec<u8> },
+    /// The client's dmabuf: nothing was copied, so the buffer is held until the frame is
+    /// encoded.
+    Dmabuf { dmabuf: ClientDmabuf },
+}
+
+/// A client's dmabuf, wrapped so this crate can spell its conversion to the wire's
+/// description as a `From`: both the smithay type and the wire type are foreign, and the
+/// orphan rule leaves no other place for it.
+#[derive(Clone)]
+pub(crate) struct ClientDmabuf(pub(crate) Dmabuf);
+
+
+impl From<ClientDmabuf> for wire::Dmabuf {
+    /// The client's buffer as the codec's own description: each plane's fd duplicated, the
+    /// DRM fourcc and modifier copied.
+    #[cfg_attr(feature = "tracy", tracing::instrument(skip_all))]
+    fn from(dmabuf: ClientDmabuf) -> Self {
+        use smithay::backend::allocator::Buffer;
+        let dmabuf = dmabuf.0;
+        let format = dmabuf.format();
+        let size = dmabuf.size();
+        Self {
+            width: size.w as u32,
+            height: size.h as u32,
+            format: format.code,
+            modifier: format.modifier,
+            planes: dmabuf
+                .handles()
+                .zip(dmabuf.offsets())
+                .zip(dmabuf.strides())
+                .filter_map(|((fd, offset), stride)| {
+                    Some(wire::DmabufPlane {
+                        fd: fd.try_clone_to_owned().ok()?,
+                        offset,
+                        stride,
+                    })
+                })
+                .collect(),
+        }
+    }
 }
 
 /// The surface a window is made of, and the role that makes it one.
@@ -220,8 +272,10 @@ impl Window {
     pub(crate) fn commit(&self, frame: Committed) {
         *self.size.lock().unwrap_or_else(|e| e.into_inner()) = frame.size;
         let replaced = self.frame.send_replace(Some(frame));
-        if let Some(replaced) = replaced.and_then(|replaced| replaced.buffer) {
-            replaced.release();
+        if let Some(replaced) = replaced {
+            if let Some(buffer) = replaced.buffer {
+                buffer.release();
+            }
         }
     }
 
@@ -230,13 +284,9 @@ impl Window {
     /// The buffer is already gone — released when it was read, because there was nothing to
     /// hold it for — so this is the one frame with no release waiting on presentation.
     #[cfg_attr(feature = "tracy", tracing::instrument(skip_all))]
-    pub(crate) fn adopt(&self, pixels: Vec<u8>, size: (u32, u32)) {
-        *self.size.lock().unwrap_or_else(|e| e.into_inner()) = size;
-        let _ = self.frame.send_replace(Some(Committed {
-            pixels,
-            size,
-            buffer: None,
-        }));
+    pub(crate) fn adopt(&self, frame: Committed) {
+        *self.size.lock().unwrap_or_else(|e| e.into_inner()) = frame.size;
+        let _ = self.frame.send_replace(Some(frame));
     }
 
     /// What the window last drew, if it has drawn anything the reader has not taken.
@@ -248,12 +298,12 @@ impl Window {
     /// client's next frame rather than answering "nothing" — which is what makes the caller's
     /// frame clock the client's own, instead of a tick that asks and is told "nothing" again.
     #[cfg_attr(feature = "tracy", tracing::instrument(name = "wayland.capture", skip_all))]
-    pub async fn capture(&self) -> Option<(Vec<u8>, (u32, u32))> {
+    pub async fn capture(&self) -> Option<wire::Frame> {
         // Subscribed before the take, so a commit that lands between the two is a change this
         // receiver sees rather than one nobody was listening for.
         let mut committed = self.frame.subscribe();
         // Taken, not read: the offer is emptied by the read, so a second call with no commit in
-        // between answers `None`. `send_replace` moves the pixels out, which is why this is not
+        // between answers `None`. `send_replace` moves the picture out, which is why this is not
         // `borrow` — a frame is copied once, into the far side's encoder, not twice.
         let frame = match self.frame.send_replace(None) {
             Some(frame) => frame,
@@ -268,18 +318,26 @@ impl Window {
                 self.frame.send_replace(None)?
             }
         };
-        // Both answers to "you may draw again", given here rather than at commit. The pixels
-        // are already copied out, so releasing the buffer cannot disturb them: the client
-        // renders the next frame into it, and that frame is read when this is called again.
-        // One commit in flight, so a client cannot get further ahead than one frame.
-        if let Some(buffer) = frame.buffer.as_ref() {
+        // The picture has been read, so the client may draw again now, and the frame
+        // callbacks fire with it: one commit in flight. The surface is the window's, read
+        // here rather than carried by every commit.
+        let size = frame.size;
+        let buffer = frame.buffer;
+        let frame = match frame.pixels {
+            Pixels::Inline { pixels } => wire::Frame::Pixels {
+                pixels,
+                width: size.0,
+                height: size.1,
+            },
+            Pixels::Dmabuf { dmabuf } => wire::Frame::Dmabuf {
+                dmabuf: dmabuf.into(),
+            },
+        };
+        if let Some(buffer) = buffer {
             buffer.release();
         }
-        // The client draws its *next* frame on this callback, so it is fired for every picture
-        // taken — a callback that only fired when a frame was ready would leave a client drawing
-        // nothing after its first one.
         crate::utils::fire_frame_callbacks(self.surface.wl_surface());
-        Some((frame.pixels, frame.size))
+        Some(frame)
     }
 
     /// Ask this window to draw at `size` **physical** pixels instead of its current one.

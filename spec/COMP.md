@@ -37,13 +37,22 @@ lives on `crates/wayland`'s `Window` and hands out the newest committed frame.
 the program inside it, and sends the captured window as frames
 (`crates/gui/src/windowing/wayland.rs`, over `crates/wayland`).
 
-## What the capture can and cannot read
+## What the capture can read
 
-`capture()` copies **wl_shm buffers**. A client that renders through EGL/dmabuf
-(kitty, foot's GL path, `weston-flower`) commits a dma-buf instead, which is not
-readable this way: the window runs, but every captured frame is the empty
-output. There is no GL capture path yet and no dma-buf code anywhere in the
-tree as of 2026-11; where one would live is unverified.
+Two kinds of picture arrive, and `capture()` hands both out
+(`crates/wayland/src/window.rs`):
+
+- **wl_shm buffers** are copied into an owned `Vec<u8>` at commit time.
+- **linux-dmabuf buffers** (EGL/render-node clients: kitty, foot's GL path,
+  `weston-flower`) are not copied at all. The buffer is held and handed to the
+  encoder as a `codecs::Dmabuf`; the GPU imports it (VAAPI) and converts it.
+
+The advertised dmabuf set is exactly what the encoder takes: `ARGB8888`,
+`XRGB8888` and `NV12`, linear modifiers only. Tiled modifiers are not
+advertised, because FFmpeg's DRM import does not take them here; a client that
+commits one anyhow fails the import with an error naming the format, rather
+than capturing black. The JPEG path is CPU by nature: it maps a *linear* plane
+and copies it, and refuses anything else.
 
 ## Window policy
 
@@ -62,33 +71,44 @@ a smaller fault than a frame that flickers.
 ### Backend
 
 Software compositing only — there is no GPU renderer. Smithay's compositor,
-xdg-shell, shm, seat and XWayland frontends are driven by `WaylandServer::step`,
-which the caller's loop calls; there is no dedicated compositor thread. The
-output is created once, headless, at the size in `Options::resolution`, with a
-frame-callback emulator firing `done()` so clients keep drawing.
+xdg-shell, shm, linux-dmabuf, seat and XWayland frontends are driven by
+`WaylandServer::step`, which the caller's loop calls; there is no dedicated
+compositor thread. The output is created once, headless, at the size in
+`Options::resolution`, with a frame-callback emulator firing `done()` so clients
+keep drawing.
 
 The size a window is configured with is `Options::default_window_size` (the
 pane, for the root; the default window size for later toplevels), and a window
 that commits at any other size replaces it.
 
+`zwp_linux_dmabuf_v1` is advertised on the first `/dev/dri/renderD*` node, with
+linear `ARGB8888`, `XRGB8888` and `NV12` only. An import is accepted without a
+renderer import: the advertised set is exactly what the encoder takes, so there
+is nothing the acceptance promises that the encode cannot honour. On a machine
+with no render node the global is not published and clients keep `wl_shm`.
+
 ### Capture
 
-There is no render pass and no GL read-back. The client's committed buffer is
-copied straight into an owned `Vec<u8>` at commit time:
+There is no render pass and no GL read-back. A committed buffer is either copied
+or held, depending on which kind it is:
 
-1. `map_rgba` (`crates/wayland/src/utils.rs`) copies the `wl_shm` buffer into
-   an owned `Vec<u8>` at commit time (`crates/wayland/src/handlers/compositor.rs`),
-   row by row (shm pools may be sparse, so the stride is never assumed to make
-   rows contiguous),
+1. `crates/wayland/src/handlers/compositor.rs` takes the attached buffer. A
+   `wl_shm` buffer is copied by `map_rgba` (`crates/wayland/src/utils.rs`) into
+   an owned `Vec<u8>`, row by row (shm pools may be sparse, so the stride is
+   never assumed to make rows contiguous). A dmabuf is described as it is.
 2. `Window::capture()` (`crates/wayland/src/window.rs`) hands out the newest
-   committed frame, taking it rather than copying it.
+   committed frame as a `wire::Frame` — `Pixels { pixels, width, height }` or
+   `Dmabuf { dmabuf }` — taking it rather than copying it. Reading it is what
+   releases the `wl_buffer` and fires the frame callbacks, so the client draws
+   again as soon as its picture has been read.
 
-This is the **shm-first MVP**. A dmabuf/EGL client's buffer is not read at all,
-so its window captures as black; no dma-buf code exists anywhere in the tree as
-of 2026-11, and whether the GL path is still where it would go is unverified.
-The output is `Argb8888`, whose bytes are B, G, R, A — the `Frame` is named
-RGBA because that was the intent, and `gui` encodes it as `BGRX` to match what
-is actually there.
+From there the encoder takes either form through one entry point,
+`Encoder::encode(&wire::Frame, ..)`. AV1 takes the dmabuf on the GPU: an
+`ARGB8888`/`XRGB8888` buffer is imported as a VAAPI surface and converted to
+NV12 by `scale_vaapi`; an `NV12` buffer at the coded size is mapped straight
+into the encoder. JPEG maps a linear plane and copies it, because a JPEG is CPU
+work by nature. There is no CPU BGRA→NV12 conversion on the AV1 path and no
+software fallback.
 
 ### Input
 

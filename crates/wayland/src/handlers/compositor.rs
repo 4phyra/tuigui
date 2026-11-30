@@ -1,6 +1,7 @@
 //! `wl_compositor` handler: buffer commits become owned pixels.
 
 
+use smithay::backend::allocator::Buffer;
 use smithay::reexports::wayland_server::Resource;
 use smithay::reexports::wayland_server::protocol::wl_surface::WlSurface;
 use smithay::wayland::compositor::{
@@ -8,7 +9,8 @@ use smithay::wayland::compositor::{
 };
 
 use crate::state::State;
-use crate::utils::map_rgba;
+use crate::utils::{dmabuf_of, map_rgba};
+use crate::window::{Committed, Pixels};
 
 impl CompositorHandler for State
 {
@@ -87,57 +89,73 @@ impl CompositorHandler for State
 
 /// Hold a commit whose surface has no window yet.
 ///
-/// The pixels are copied out now, because the buffer is released immediately after the
-/// commit: waiting until the window exists would mean reading a buffer the client has
-/// already been told to reuse.
+/// A dmabuf is held as it is: it is the client's memory, so there is nothing to copy and
+/// nothing to release until the window takes the picture. An shm buffer is copied out now,
+/// because the buffer is released immediately after the commit: waiting until the window
+/// exists would mean reading a buffer the client has already been told to reuse.
 ///
-/// The buffer is still released here for the same reason — a client waiting on
-/// `wl_buffer.release` would otherwise never draw again, and the window would be waiting
-/// for a picture from a client that is waiting for its buffer.
+/// Every such buffer is still released if it cannot be held — a client waiting on
+/// `wl_buffer.release` would otherwise never draw again, and the window would be waiting for
+/// a picture from a client that is waiting for its buffer.
 #[cfg_attr(feature = "tracy", tracing::instrument(name = "wayland.hold", skip_all, fields(surface = ?surface.id())))]
 fn hold(state: &mut State, surface: &WlSurface) {
     // A surface with a parent is a subsurface: client-side decorations, a tooltip, a cursor. It
     // belongs to the window that owns it rather than being a window of its own, so it will never
-    // be admitted — copying its picture would be a leak that grows once per commit.
+    // be admitted — holding its picture would be a leak that grows once per commit.
     //
     // Its buffer is still released: a buffer held is a client that never draws again, and for a
     // subsurface that is every decoration the program paints.
-    if smithay::wayland::compositor::get_parent(surface).is_some() {
-        smithay::wayland::compositor::with_states(surface, |states| {
-            let mut attrs = states.cached_state.get::<SurfaceAttributes>();
-            if let Some(BufferAssignment::NewBuffer(buffer)) = &attrs.current().buffer {
-                buffer.release();
-            }
-        });
-        return;
-    }
-
-    let mut pixels = Vec::new();
-    let mut size = (0, 0);
-    let mut release: Option<smithay::reexports::wayland_server::protocol::wl_buffer::WlBuffer> =
-        None;
+    let parented = smithay::wayland::compositor::get_parent(surface).is_some();
+    let mut commit: Option<Committed> = None;
     smithay::wayland::compositor::with_states(surface, |states| {
         let mut attrs = states.cached_state.get::<SurfaceAttributes>();
-        if let Some(BufferAssignment::NewBuffer(buffer)) = &attrs.current().buffer {
-            match map_rgba(buffer, &mut pixels) {
-                Ok(mapped) => {
-                    size = mapped;
-                    release = Some(buffer.clone());
-                }
-                Err(e) => log::warn!("a committed buffer could not be read: {e}"),
+        let Some(BufferAssignment::NewBuffer(buffer)) = attrs.current().buffer.as_ref() else {
+            return;
+        };
+        let buffer = buffer.clone();
+        if parented {
+            buffer.release();
+            return;
+        }
+        if let Some(dmabuf) = dmabuf_of(&buffer) {
+            let size = dmabuf.size();
+            if size.w <= 0 || size.h <= 0 || dmabuf.y_inverted() {
+                log::warn!("a committed dmabuf is {}x{} and inverted: {}, which is no picture", size.w, size.h, dmabuf.y_inverted());
+                attrs.current().buffer = None;
+                buffer.release();
+                return;
             }
+            // Taken out of the surface's state, so a later commit cannot release the buffer
+            // this frame holds: it goes back to the client when the encoder is done with it.
+            attrs.current().buffer = None;
+            commit = Some(Committed {
+                pixels: Pixels::Dmabuf {
+                    dmabuf: crate::window::ClientDmabuf(dmabuf),
+                },
+                size: (size.w as u32, size.h as u32),
+                buffer: Some(buffer),
+            });
+            return;
+        }
+        let mut pixels = Vec::new();
+        match map_rgba(&buffer, &mut pixels) {
+            Ok(size) => {
+                commit = Some(Committed {
+                    pixels: Pixels::Inline { pixels },
+                    size,
+                    buffer: Some(buffer),
+                });
+            }
+            Err(e) => log::warn!("a committed buffer could not be read: {e}"),
         }
     });
-    if let Some(buffer) = release {
-        buffer.release();
-    }
-    if pixels.is_empty() {
-        // No buffer in this commit: it was a state change, not a picture. Nothing to
-        // hold, and no reason to say so.
+    let Some(commit) = commit else {
+        // No buffer in this commit, or one that could not be held: it was a
+        // state change rather than a picture, and there is nothing to say.
         return;
-    }
+    };
     log::debug!("holding a commit from a surface whose window is not built yet");
-    state.pending_commits.insert(surface.clone(), (pixels, size));
+    state.pending_commits.insert(surface.clone(), commit);
 }
 
 #[cfg_attr(feature = "tracy", tracing::instrument(name = "wayland.commit_into", skip_all, fields(surface = ?surface.id())))]
@@ -155,14 +173,36 @@ fn commit_into(win: &crate::window::Window, surface: &WlSurface) {
         };
         let Some(attached) = attached else { return };
 
+        // A dmabuf is the picture itself, taken out of the surface's state so smithay does
+        // not release it: the buffer is held here until the encoder is done, which is what
+        // makes the client's rate the encode's rather than its own.
+        if let Some(dmabuf) = dmabuf_of(&attached) {
+            let size = dmabuf.size();
+            if size.w <= 0 || size.h <= 0 || dmabuf.y_inverted() {
+                log::warn!("a committed dmabuf is {}x{} and inverted: {}, which is no picture", size.w, size.h, dmabuf.y_inverted());
+                attrs.current().buffer = None;
+                attached.release();
+                return;
+            }
+            attrs.current().buffer = None;
+            frame = Some(Committed {
+                pixels: Pixels::Dmabuf {
+                    dmabuf: crate::window::ClientDmabuf(dmabuf),
+                },
+                size: (size.w as u32, size.h as u32),
+                buffer: Some(attached),
+            });
+            return;
+        }
+
         // Mapped at the size the client drew, which is the only size it has: nothing here
         // chooses it, and the picture is placed by the pane rather than stretched by this side.
         let mut pixels = Vec::new();
         match map_rgba(&attached, &mut pixels) {
             Ok(size) => {
                 attrs.current().buffer = None;
-                frame = Some(crate::window::Committed {
-                    pixels,
+                frame = Some(Committed {
+                    pixels: Pixels::Inline { pixels },
                     size,
                     buffer: Some(attached),
                 });

@@ -17,6 +17,7 @@
 
 use std::io;
 
+use drm_fourcc::{DrmFourcc, DrmModifier};
 use ffmpeg_next::ffi::{AVHWDeviceType, AVPictureType, AVPixelFormat};
 use ffmpeg_next::format::Pixel;
 use ffmpeg_next::{frame, Rational};
@@ -131,9 +132,17 @@ const DECODERS: &[DecoderBackend] = &[];
 /// Encode B,G,R,A pixels into an AV1 OBU stream on the hardware.
 pub struct Encoder {
     inner: ffmpeg_next::encoder::Video,
+    /// The device that does the encoding, kept because a client's dmabuf is
+    /// imported into a pool this side has to build from it.
+    device: Option<hw::Device>,
     /// The surface pool, and with it the device. `None` when the encoder takes
     /// system-memory NV12; no current backend does.
     frames: Option<hw::Frames>,
+    /// The pool a client's RGBA dmabuf is imported into, and the format it was
+    /// made for. A resized window or a different fourcc is a new pool.
+    imported: Option<(AVPixelFormat, u32, u32, hw::Frames)>,
+    /// The GPU conversion from an imported surface to the encoder's NV12.
+    vpp: Option<hw::Vpp>,
     width: u32,
     height: u32,
     pts: i64,
@@ -178,17 +187,19 @@ impl Encoder {
         let codec = ffmpeg_next::encoder::find_by_name(backend.name).ok_or_else(|| {
             io::Error::other(format!("{} is not built into this ffmpeg", backend.name))
         })?;
+        let mut device = None;
         let (frames, format) = match backend.hardware {
             Some((device_type, format)) => {
-                let device = hw::Device::open(device_type)?;
+                let hardware = hw::Device::open(device_type)?;
                 let frames = hw::Frames::new(
-                    &device,
+                    &hardware,
                     format,
                     AVPixelFormat::AV_PIX_FMT_NV12,
                     coded(width),
                     coded(height),
                     POOL,
                 )?;
+                device = Some(hardware);
                 (Some(frames), Pixel::from(format))
             }
             None => (None, Pixel::NV12),
@@ -218,7 +229,10 @@ impl Encoder {
         let inner = video.open_as(codec).map_err(io::Error::other)?;
         Ok(Self {
             inner,
+            device,
             frames,
+            imported: None,
+            vpp: None,
             width,
             height,
             pts: 0,
@@ -229,6 +243,25 @@ impl Encoder {
 impl crate::Encoder for Encoder {
     #[cfg_attr(feature = "tracy", tracing::instrument(name = "codec.encode", skip_all))]
     fn encode(
+        &mut self,
+        frame: &wire::Frame,
+        force_keyframe: bool,
+    ) -> Result<Vec<u8>, Error> {
+        match frame {
+            wire::Frame::Pixels {
+                pixels,
+                width,
+                height,
+            } => self.encode_pixels(pixels, *width, *height, force_keyframe),
+            wire::Frame::Dmabuf { dmabuf, .. } => self.encode_dmabuf(dmabuf, force_keyframe),
+        }
+    }
+}
+
+impl Encoder {
+    /// Encode a picture this side copied out of an shm buffer.
+    #[cfg_attr(feature = "tracy", tracing::instrument(name = "codec.encode", skip_all))]
+    fn encode_pixels(
         &mut self,
         bgra: &[u8],
         width: u32,
@@ -263,8 +296,128 @@ impl crate::Encoder for Encoder {
             Some(frames) => hw::upload(frames, &cpu).map_err(encode_error(width, height))?,
             None => cpu,
         };
-        // SAFETY: `picture` is this function's live frame, not yet handed to
-        // the codec, and these are plain AVFrame fields.
+        self.push(&mut picture, force_keyframe)
+    }
+
+    #[cfg_attr(feature = "tracy", tracing::instrument(name = "codec.encode_dmabuf", skip_all))]
+    fn encode_dmabuf(
+        &mut self,
+        dmabuf: &crate::Dmabuf,
+        force_keyframe: bool,
+    ) -> Result<Vec<u8>, Error> {
+        let (width, height) = (dmabuf.width, dmabuf.height);
+        if width == 0 || height == 0 {
+            return Err(unsupported(dmabuf, "a picture with no pixels"));
+        }
+        if dmabuf.modifier != DrmModifier::Linear {
+            return Err(unsupported(
+                dmabuf,
+                "only linear dmabufs can be imported",
+            ));
+        }
+        if (width, height) != (self.width, self.height) {
+            // A stream describes pictures of one size; a resized window is a new
+            // stream, exactly as it is for a captured picture.
+            *self = Self::new(width, height)?;
+        }
+        match dmabuf.format {
+            // The client's own B,G,R,A (or B,G,R,X): imported as a VAAPI
+            // surface, then converted by the GPU to the encoder's NV12.
+            DrmFourcc::Argb8888 | DrmFourcc::Xrgb8888 => {
+                let sw_format = match dmabuf.format {
+                    DrmFourcc::Argb8888 => AVPixelFormat::AV_PIX_FMT_BGRA,
+                    _ => AVPixelFormat::AV_PIX_FMT_BGR0,
+                };
+                let device = self.device.as_ref().ok_or_else(|| {
+                    unsupported(dmabuf, "this encoder has no hardware device to import into")
+                })?;
+                let stale = !matches!(
+                    &self.imported,
+                    Some((format, w, h, _)) if *format == sw_format && *w == width && *h == height
+                );
+                if stale {
+                    let frames = hw::Frames::new(
+                        device,
+                        AVPixelFormat::AV_PIX_FMT_VAAPI,
+                        sw_format,
+                        width,
+                        height,
+                        POOL,
+                    )
+                    .map_err(encode_error(width, height))?;
+                    self.imported = Some((sw_format, width, height, frames));
+                    // A new input pool is a new graph: the source filter holds a
+                    // reference to the pool it was built with.
+                    self.vpp = None;
+                }
+                if self.vpp.is_none() {
+                    let vpp = {
+                        let frames = self.imported_frames()?;
+                        hw::Vpp::new(frames, width, height, coded(width), coded(height))
+                            .map_err(encode_error(width, height))?
+                    };
+                    self.vpp = Some(vpp);
+                }
+                let drm = hw::drm_frame(dmabuf, sw_format).map_err(encode_error(width, height))?;
+                let surface = hw::map_drm(self.imported_frames()?, &drm, width, height)
+                    .map_err(encode_error(width, height))?;
+                let converted = match &self.vpp {
+                    Some(vpp) => vpp.push(&surface).map_err(encode_error(width, height))?,
+                    None => {
+                        return Err(unsupported(dmabuf, "the conversion graph is missing"));
+                    }
+                };
+                let mut converted = converted;
+                self.push(&mut converted, force_keyframe)
+            }
+            // Already NV12 at the size the encoder runs at: mapped straight in,
+            // with no conversion at all.
+            DrmFourcc::Nv12 => {
+                if (coded(width), coded(height)) != (width, height) {
+                    return Err(unsupported(
+                        dmabuf,
+                        "NV12 at an odd size, which the encoder cannot run at",
+                    ));
+                }
+                let frames = match &self.frames {
+                    Some(frames) => frames,
+                    None => {
+                        return Err(unsupported(dmabuf, "this encoder takes no hardware surfaces"));
+                    }
+                };
+                let drm = hw::drm_frame(dmabuf, AVPixelFormat::AV_PIX_FMT_NV12)
+                    .map_err(encode_error(width, height))?;
+                let mut surface = hw::map_drm(frames, &drm, width, height)
+                    .map_err(encode_error(width, height))?;
+                self.push(&mut surface, force_keyframe)
+            }
+            other => Err(unsupported(
+                dmabuf,
+                &format!("{other:?} is not a format this encoder imports"),
+            )),
+        }
+    }
+}
+
+impl Encoder {
+    /// The pool a client's RGBA dmabuf is imported into. Present exactly when
+    /// [`Self::encode_dmabuf`]'s RGBA branch has run for this size.
+    #[cfg_attr(feature = "tracy", tracing::instrument(skip_all))]
+    fn imported_frames(&self) -> Result<&hw::Frames, Error> {
+        match &self.imported {
+            Some((_, _, _, frames)) => Ok(frames),
+            None => Err(Error::UnsupportedDmabuf(
+                "no surface pool was built for the imported picture".into(),
+            )),
+        }
+    }
+
+    /// Hand one hardware surface to the codec and collect what it made of it.
+    #[cfg_attr(feature = "tracy", tracing::instrument(skip_all))]
+    fn push(&mut self, picture: &mut frame::Frame, force_keyframe: bool) -> Result<Vec<u8>, Error> {
+        let (width, height) = (self.width, self.height);
+        // SAFETY: `picture` is this call's live frame, not yet handed to the
+        // codec, and these are plain AVFrame fields.
         unsafe {
             let raw = picture.as_mut_ptr();
             (*raw).pts = self.pts;
@@ -279,7 +432,7 @@ impl crate::Encoder for Encoder {
             // calls an AV1 frame is actually spent in, so each gets its own zone.
             let _send = tracing::info_span!("codec.send_frame").entered();
             self.inner
-                .send_frame(&picture)
+                .send_frame(picture)
                 .map_err(encode_error(width, height))?;
         }
         let mut out = Vec::new();
@@ -489,6 +642,19 @@ where
         height,
         source: Box::new(e),
     }
+}
+
+/// A dmabuf this encoder has no import for, described as it arrived.
+#[cfg_attr(feature = "tracy", tracing::instrument(skip_all))]
+fn unsupported(dmabuf: &crate::Dmabuf, reason: &str) -> Error {
+    Error::UnsupportedDmabuf(format!(
+        "{} ({:?}) at {}x{} with {} plane(s): {reason}",
+        dmabuf.format,
+        dmabuf.modifier,
+        dmabuf.width,
+        dmabuf.height,
+        dmabuf.planes.len()
+    ))
 }
 
 /// B,G,R,A capture pixels into tightly packed NV12 planes.

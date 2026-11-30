@@ -64,7 +64,12 @@ impl Write for Terminal {
 fn codec_frame(width: u32, height: u32) -> Vec<u8> {
     let mut encoder = codecs::jpeg::Encoder::new().expect("an encoder");
     let bgra = vec![20u8, 20, 20, 255].repeat((width * height) as usize);
-    let stream = codecs::Encoder::encode(&mut encoder, &bgra, width, height, false)
+    let frame = wire::Frame::Pixels {
+        pixels: bgra,
+        width,
+        height,
+    };
+    let stream = codecs::Encoder::encode(&mut encoder, &frame, false)
         .expect("encode a frame");
     assert!(
         !stream.is_empty(),
@@ -437,9 +442,19 @@ async fn a_frame_keeps_its_picture_and_a_closed_window_removes_it() {
         .await
         .expect("the window is closed");
 
-    let closed = String::from_utf8(written.lock().unwrap().clone()).expect("escapes are text");
-    assert!(
-        closed.contains(&delete),
-        "the window's picture is removed with it: {closed:?}"
-    );
+    // The delete is sent once the last transmit's answer arrives, from a task of its own;
+    // wait with a deadline rather than assuming it ran already.
+    let deadline = tokio::time::Instant::now() + std::time::Duration::from_secs(2);
+    loop {
+        let closed =
+            String::from_utf8(written.lock().unwrap().clone()).expect("escapes are text");
+        if closed.contains(&delete) {
+            break;
+        }
+        assert!(
+            tokio::time::Instant::now() < deadline,
+            "the window's picture was not removed within 2s of closing it: {closed:?}"
+        );
+        tokio::time::sleep(std::time::Duration::from_millis(1)).await;
+    }
 }

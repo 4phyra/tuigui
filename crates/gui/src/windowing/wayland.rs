@@ -193,16 +193,17 @@ impl Compositable for WaylandWindow {
     }
     /// Take the picture the window drew.
     ///
-    /// The pixels, exactly as the program committed them: encoding is the sender's business, and
-    /// a window that encoded for itself would be a window that knows about the link.
+    /// The session hands back the frame itself — pixels or the client's GPU buffer — so this
+    /// side does not have to know which it is. A dmabuf's token travels inside it: dropping
+    /// the frame, after the encode, is what gives the client its buffer back.
     ///
     /// It waits for the client's next commit when nothing has been drawn since the last take,
     /// which is what makes this the frame clock: the caller's `select!` wakes when a picture
     /// exists, not on a tick. `None` is a window the session has let go.
     #[cfg_attr(feature = "tracy", tracing::instrument(name = "window.capture", skip_all))]
-    async fn capture(&self) -> std::io::Result<Option<Vec<u8>>> {
+    async fn capture(&self) -> std::io::Result<Option<wire::Frame>> {
         let window = self.inner.upgrade().ok_or(Error::Gone)?;
-        Ok(window.capture().await.map(|(pixels, _size)| pixels))
+        Ok(window.capture().await)
     }
 
     /// How big this window is, in pixels: what its program last committed, or the size it was

@@ -21,8 +21,8 @@ that OS's native display API:
 
 - **Linux**: the smithay compositor (current `wayland` crate). We *are* the
   Wayland compositor (plus XWayland for X11 apps). Windows are XDG toplevels,
-  inputs come through the seat we own, capture is shm buffer reads. Full
-  control over admission, configure, resize.
+  inputs come through the seat we own, capture is an shm buffer copy or a
+  dmabuf held for the encoder. Full control over admission, configure, resize.
 - **macOS**: a second backend implementing the same types against Quartz /
   WindowServer. No Wayland bridge, no X11 bridge — native apps never speak
   either, and bridging would reimplement the protocol as a WindowServer client
@@ -50,7 +50,7 @@ windows are `kCGWindowOwnerPID == pid`. That set is flat on macOS — a
 subclient's sibling windows are modeled as `Window.children` of its
 root window, not as fake XDG-style nesting. Because the whole tree is
 verifiable, a SubClient cannot be mistaken for the root and vice versa.
-| Capture          | shm buffer on commit    | `CGWindowListCreateImage` or ScreenCaptureKit, per window; works while occluded/offscreen |
+| Capture          | shm copy, or dmabuf held and imported by the encoder | `CGWindowListCreateImage` or ScreenCaptureKit, per window; works while occluded/offscreen |
 | Damage           | commit damage rects     | none — diff frames ourselves (as the AV1 path already does) |
 | Inputs           | seat, we own it         | `CGEventPostToPid` (mouse/keyboard at the pid) — needs the Accessibility permission |
 | Resize/configure | we are the compositor   | no public Quartz API; AX API (`AXUIElementSetAttributeValue`, `kAXSizeAttribute`) or AppleScript — same Accessibility permission |

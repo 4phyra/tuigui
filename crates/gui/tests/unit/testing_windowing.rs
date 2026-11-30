@@ -94,7 +94,7 @@ impl Compositable for TestWindow {
 
     /// Draw a picture every time the client asks for one. The pixels change every call, so
     /// every frame is new work for the codec, like a program that redraws continuously.
-    async fn capture(&self) -> std::io::Result<Option<Vec<u8>>> {
+    async fn capture(&self) -> std::io::Result<Option<wire::Frame>> {
         tokio::time::sleep(std::time::Duration::from_millis(16)).await;
         let n = self.frame_no.fetch_add(1, Ordering::Relaxed);
         const WIDTH: u32 = 96;
@@ -108,7 +108,11 @@ impl Compositable for TestWindow {
             pixel[3] = 0xff;
         }
         FRAMES_SENT.fetch_add(1, Ordering::Relaxed);
-        Ok(Some(pixels))
+        Ok(Some(wire::Frame::Pixels {
+            pixels,
+            width: WIDTH,
+            height: HEIGHT,
+        }))
     }
 
     fn size_px(&self) -> std::io::Result<(u32, u32)> {

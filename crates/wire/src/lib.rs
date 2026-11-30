@@ -13,7 +13,10 @@
 //! terminal it owns, and the escapes one side draws with go into a pipe that side reads.
 
 pub mod drain;
+pub mod frame;
 pub mod message;
 pub mod p2p;
 pub mod transport;
 pub mod unix;
+
+pub use frame::{CodecId, Dmabuf, DmabufPlane, Frame};

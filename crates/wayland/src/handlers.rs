@@ -8,6 +8,7 @@
 
 mod compositor;
 mod decoration;
+mod dmabuf;
 mod inputs;
 mod seat;
 mod xdg_shell;
@@ -89,11 +90,16 @@ forward_global!(ZxdgDecorationManagerV1: XdgDecorationManagerGlobalData => XdgDe
 forward!(ZxdgDecorationManagerV1: () => XdgDecorationState);
 forward!(ZxdgToplevelDecorationV1: ToplevelSurface => XdgDecorationState);
 
-// wl_shm: the only buffer path the MVP admits.
+// wl_shm: the copied path, kept for every client that does not commit a dmabuf.
 forward_global!(WlShm: () => ShmState);
 forward!(WlShm: () => ShmState);
 forward!(WlShmPool: ShmPoolUserData => ShmState);
 forward!(WlBuffer: ShmBufferUserData => ShmState);
+
+// linux-dmabuf: a client's picture as a GPU buffer, imported by smithay and
+// read at commit. The imports themselves are dispatched by smithay's own
+// delegate, because their bookkeeping is the protocol's, not ours.
+smithay::delegate_dmabuf!(State);
 
 // The seat and its input resources. `SeatState` is smithay's input-side
 // holder, which is what implements these dispatches (the `wayland::seat` one
@@ -136,6 +142,7 @@ impl ShmHandler for State
         &self.globals.shm_state
     }
 }
+
 
 impl OutputHandler for State
 {
