@@ -366,6 +366,8 @@
               # demo apps to stream + TGP test terminals
               pkgs.foot
               pkgs.kitty
+              # a program that draws forever, for the memory-leak test
+              pkgs.cmatrix
               # wayland-native demo clients for streaming tests. Note that the
               # EGL ones (weston-flower, weston-terminal) render through
               # dma-buf, which the compositor's shm-only capture cannot read, so
