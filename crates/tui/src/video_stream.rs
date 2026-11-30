@@ -251,8 +251,10 @@ impl<F: Format> VideoStream<F> {
         request: ImageRequest<F>,
     ) -> Result<()> {
         self.take_shown().await?;
-        let pending = request.transplace(image_id, placement_request(at, frame));
-        *self = VideoStream::Shown(pending, frame);
+        *self = VideoStream::Shown(
+            request.transplace(image_id, placement_request(at, frame)),
+            frame,
+        );
         Ok(())
     }
 }
