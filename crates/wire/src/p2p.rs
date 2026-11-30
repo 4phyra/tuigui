@@ -34,6 +34,7 @@ use std::sync::Arc;
 
 use futures_util::{SinkExt as _, StreamExt as _};
 use iroh::endpoint::presets;
+use iroh::endpoint::{QuicTransportConfig, VarInt};
 use iroh::{Endpoint, EndpointAddr};
 use iroh_tickets::endpoint::EndpointTicket;
 use tokio::sync::Mutex;
@@ -97,6 +98,24 @@ struct Link {
     write: Mutex<FramedWrite<iroh::endpoint::SendStream, MessageCodec>>,
 }
 
+/// How much the link may hold, in bytes: the whole of its buffering.
+///
+/// QUIC buffers whatever the flow-control windows allow, and iroh's defaults are megabytes —
+/// seconds of pictures at a session's bitrate. A write would be accepted into that buffer and
+/// only then wait, so a frame the peer had not seen yet was already behind a queue nobody
+/// measured. This is a frame's worth, not a stream's: a write blocks once this much is
+/// outstanding, which is what makes the sender's own clock the link's.
+const LINK_WINDOW: u64 = 256 * 1024;
+
+/// The transport's buffering, set so a write waits for the wire rather than for a queue.
+fn transport_config() -> QuicTransportConfig {
+    QuicTransportConfig::builder()
+        .send_window(LINK_WINDOW)
+        .stream_receive_window(VarInt::from_u32(LINK_WINDOW as u32))
+        .receive_window(VarInt::from_u32(LINK_WINDOW as u32))
+        .build()
+}
+
 impl P2p {
     /// Bind an endpoint a peer can reach, and be ready to be dialed.
     ///
@@ -113,6 +132,7 @@ impl P2p {
     pub async fn host() -> io::Result<Self> {
         let endpoint = Endpoint::builder(presets::N0)
             .alpns(vec![ALPN.to_vec()])
+            .transport_config(transport_config())
             .bind()
             .await
             .map_err(|e| io::Error::other(format!("could not bind an endpoint: {e}")))?;
@@ -141,6 +161,7 @@ impl P2p {
             *endpoint = Some(
                 Endpoint::builder(presets::N0)
                     .alpns(vec![ALPN.to_vec()])
+                    .transport_config(transport_config())
                     .bind()
                     .await
                     .map_err(|e| io::Error::other(format!("could not bind an endpoint: {e}")))?,
