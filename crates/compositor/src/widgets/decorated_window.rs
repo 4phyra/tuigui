@@ -35,6 +35,13 @@ pub struct DecoratedWindow {
     pub frame: Option<Frame>,
     /// Where this window sits, which cells are its own.
     pub state: WindowState,
+    /// The size this window's program was last asked for, in pixels.
+    ///
+    /// Kept because the answer is not the ask: a program may draw at a size nobody asked for
+    /// — a client with its own scale does exactly that — and comparing the two makes the ask
+    /// repeat on every turn, which is a configure per turn and a program that never finishes
+    /// laying itself out.
+    asked: Option<(u32, u32)>,
 }
 
 /// One cell of the terminal, in pixels: the whole grid divided out.
@@ -84,6 +91,7 @@ impl DecoratedWindow {
             window,
             frame,
             state,
+            asked: None,
         }
     }
 
@@ -111,9 +119,14 @@ impl DecoratedWindow {
         // there is nothing to ask for.
         let size = pixels(self.state.area, winsize);
         let committed = *self.window.size.lock().unwrap_or_else(|e| e.into_inner());
-        if committed == size {
+        // Asked only when this size has not been asked for already. The committed size is the
+        // program's answer, and a program that draws at a size of its own — one with its own
+        // scale, for instance — never matches it; asking again on every turn is a configure per
+        // turn, and a configure is a re-layout and a redraw on the program's side.
+        if committed == size || self.asked == Some(size) {
             return;
         }
+        self.asked = Some(size);
         // A window whose program is over is a window about to be dropped, so a send that fails is
         // that rather than a failure of the pane's.
         let _ = self.window.set_size.send(size);
@@ -193,5 +206,113 @@ impl Widget for &mut DecoratedWindow {
             frame.set_title(title);
             frame.render(area, buf);
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use std::sync::atomic::AtomicU32;
+    use std::sync::{Arc, Mutex};
+
+    /// A window whose program draws at `committed` and whose size asks nobody answers.
+    fn window(committed: (u32, u32)) -> (CompositableWindow, flume::Receiver<(u32, u32)>) {
+        let (set_size, asked) = flume::unbounded();
+        let (input, _) = flume::unbounded();
+        let (close, _) = flume::unbounded();
+        let (_children, new_children) = flume::unbounded();
+        let (_popups, new_popups) = flume::unbounded();
+        let window = CompositableWindow {
+            set_size,
+            size: Arc::new(Mutex::new(committed)),
+            title: Arc::new(Mutex::new(String::new())),
+            is_popup: false,
+            offset_px: None,
+            input,
+            new_children,
+            new_popups,
+            close,
+            rank: Arc::new(AtomicU32::new(0)),
+            render: Box::new(|_, _, _| {}),
+        };
+        (window, asked)
+    }
+
+    fn winsize() -> rustix::termios::Winsize {
+        rustix::termios::Winsize {
+            ws_row: 24,
+            ws_col: 80,
+            ws_xpixel: 800,
+            ws_ypixel: 480,
+        }
+    }
+
+    /// A program that draws at a size of its own is asked once, not once per turn.
+    ///
+    /// The ask is a configure: the program stops, lays itself out again and commits. A client
+    /// with its own scale never commits at the size it was asked for, so comparing the answer
+    /// with the ask makes every turn ask again — a program that never finishes one frame.
+    #[test]
+    fn a_window_is_asked_once_per_size_even_when_the_program_never_agrees() {
+        let (window, asked) = window((2182, 2150));
+        let mut window = DecoratedWindow::new(
+            window,
+            None,
+            WindowState {
+                area: Rect::new(0, 0, 20, 10),
+            },
+        );
+
+        for _ in 0..100 {
+            window.maybe_set_size(winsize());
+        }
+
+        let asks: Vec<(u32, u32)> = asked.try_iter().collect();
+        assert_eq!(
+            asks,
+            [(200, 200)],
+            "one ask for the box, however often the turn comes round"
+        );
+    }
+
+    /// A box that changes is asked for again, once.
+    #[test]
+    fn a_resized_window_is_asked_for_its_new_size() {
+        let (window, asked) = window((2182, 2150));
+        let mut window = DecoratedWindow::new(
+            window,
+            None,
+            WindowState {
+                area: Rect::new(0, 0, 20, 10),
+            },
+        );
+
+        window.maybe_set_size(winsize());
+        window.state.area = Rect::new(0, 0, 30, 10);
+        window.maybe_set_size(winsize());
+        window.maybe_set_size(winsize());
+
+        let asks: Vec<(u32, u32)> = asked.try_iter().collect();
+        assert_eq!(asks, [(200, 200), (300, 200)], "one ask per distinct box");
+    }
+
+    /// A program that already draws at its box is asked nothing.
+    #[test]
+    fn an_agreeing_window_is_not_asked() {
+        let (window, asked) = window((200, 200));
+        let mut window = DecoratedWindow::new(
+            window,
+            None,
+            WindowState {
+                area: Rect::new(0, 0, 20, 10),
+            },
+        );
+
+        window.maybe_set_size(winsize());
+
+        assert!(
+            asked.try_iter().next().is_none(),
+            "the box and the picture agree, so there is nothing to ask for"
+        );
     }
 }
