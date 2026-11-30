@@ -1292,6 +1292,7 @@ dependencies = [
  "crossterm",
  "derive_builder",
  "ffmpeg-sidecar",
+ "futures",
  "idalloc",
  "image",
  "itertools 0.15.0",

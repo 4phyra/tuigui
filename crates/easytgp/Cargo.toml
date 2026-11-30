@@ -15,6 +15,9 @@ idalloc = { workspace = true }
 static_init = { workspace = true }
 crossterm = { workspace = true }
 thiserror = { workspace = true }
+# A blocking wait on the reply router, without taking a runtime: this crate is used inside
+# tokio and inside plain threads, and must not require either.
+futures = "0.3"
 # Spans, so the protocol's own steps are zones in the profiler: a frame costs a transmit and
 # a wait for the terminal's answer, and both happen inside this crate.
 tracing = { workspace = true }

@@ -236,7 +236,7 @@ fn a_transmitted_frame_keeps_its_object_alive() {
         frames: HashMap::new(),
         // The base image's own object: held for the image's whole life, so
         // it is deliberately not one of the ones `sync` releases.
-        request: ImageRequest {
+        request: Some(ImageRequest {
             format: Shm,
             size: Some(ImageSize {
                 width: 8,
@@ -244,7 +244,7 @@ fn a_transmitted_frame_keeps_its_object_alive() {
             }),
             data: vec![],
             shm: None,
-        },
+        }),
         held: None,
         frame_shm: vec![],
         pl_id_alloc: {
@@ -291,6 +291,13 @@ fn a_transmitted_frame_keeps_its_object_alive() {
     assert!(
         std::fs::read(&path).is_ok(),
         "the held object must stay on disk"
+    );
+
+    // No terminal answers in this test, so the image is disarmed rather than dropped: its
+    // drop would send a delete and wait for an answer that never comes.
+    assert!(
+        image.request.take().is_some(),
+        "the image still owns its request"
     );
 }
 

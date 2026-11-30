@@ -17,9 +17,9 @@
 use std::{
     collections::{HashMap, HashSet},
     fmt::Display,
-    future::Future,
+    future::{poll_fn, Future},
     io::{BufReader, Cursor, Read},
-    pin::pin,
+    pin::{pin, Pin},
     sync::{Arc, Mutex},
     task::Waker,
     thread::JoinHandle,
@@ -267,6 +267,22 @@ fn log_reply_error(message: &str) {
     tracing::warn!("easytgp: {message}");
 }
 
+/// A future that resolves after `delay`.
+///
+/// The crate has no runtime and does not take one: a thread sleeping once is the clock for
+/// the one wait that has to be bounded, and it is only started when a picture is being torn
+/// down with nobody waiting for it.
+fn after(delay: Duration) -> impl Future<Output = ()> {
+    let (done, wait) = futures::channel::oneshot::channel();
+    std::thread::spawn(move || {
+        std::thread::sleep(delay);
+        let _ = done.send(());
+    });
+    async move {
+        let _ = wait.await;
+    }
+}
+
 pub struct PendingTransfer<F: Format> {
     reply: ReplyFuture,
     returns: Option<Box<dyn FnOnce(Reply) -> DynImage<F> + Send>>,
@@ -274,7 +290,10 @@ pub struct PendingTransfer<F: Format> {
 
 impl<F: Format> PendingTransfer<F> {
     #[cfg_attr(feature = "tracy", tracing::instrument(skip_all))]
-    fn new<C: FnOnce(Reply) -> DynImage<F> + Send + 'static>(reply: ReplyFuture, returns: C) -> Self {
+    fn new<C: FnOnce(Reply) -> DynImage<F> + Send + 'static>(
+        reply: ReplyFuture,
+        returns: C,
+    ) -> Self {
         Self {
             reply,
             returns: Some(Box::new(returns)),
@@ -326,6 +345,39 @@ impl ReplyFuture {
             ident,
             action_number: marker,
             diagnostic,
+        }
+    }
+}
+
+impl<F: Format> Drop for PendingTransfer<F> {
+    /// Take down an image nobody claimed.
+    ///
+    /// A transfer that resolved handed its image to its waiter and took `returns`, so there
+    /// is nothing left here; one dropped before its answer has left a transmit on the
+    /// terminal that no caller can name any more. The transfer is what names it, so the wait
+    /// happens here — bounded, and past the bound the terminal is not answering at all, which
+    /// is loud rather than a picture left on the screen for nobody.
+    #[cfg_attr(feature = "tracy", tracing::instrument(skip_all))]
+    fn drop(&mut self) {
+        let Some(returns) = self.returns.take() else {
+            return;
+        };
+        // The reply router is a thread of its own, so blocking here still gets the answer:
+        // the executor wakes this thread and the router delivers.
+        let reply = std::pin::pin!(poll_fn(|cx| Pin::new(&mut self.reply).poll(cx)));
+        let deadline = std::pin::pin!(after(Duration::from_secs(3)));
+        match futures::executor::block_on(futures::future::select(reply, deadline)) {
+            // The image's `delete` is what takes the picture down.
+            futures::future::Either::Left((reply, _)) => match Res::<Reply>::from(reply) {
+                Ok(reply) => {
+                    let image = returns(reply);
+                    image.delete();
+                }
+                Err(e) => tracing::warn!("easytgp: a dropped transmit failed: {e}"),
+            },
+            futures::future::Either::Right(_) => {
+                panic!("easytgp: a dropped transmit was not acknowledged within 3 s")
+            }
         }
     }
 }
@@ -398,7 +450,9 @@ pub fn take_terminal_raw() {
     if let Err(e) =
         rustix::termios::tcsetattr(&stdin, rustix::termios::OptionalActions::Now, &modes)
     {
-        log_reply_error(&format!("could not take the terminal out of line mode: {e}"));
+        log_reply_error(&format!(
+            "could not take the terminal out of line mode: {e}"
+        ));
     }
 }
 
@@ -859,10 +913,7 @@ impl Format for Rgba {
         }
         let image = image::RgbaImage::from_raw(width, height, rgba)
             .expect("the buffer is exactly width * height * 4 by construction");
-        Ok(controller.new_rgba(
-            image,
-            ImageSize { width, height },
-        ))
+        Ok(controller.new_rgba(image, ImageSize { width, height }))
     }
 }
 
@@ -983,11 +1034,7 @@ impl ShmFrame {
                 let _ = std::fs::remove_file(&path);
                 TGPError::Shm(format!("writing {}: {e}", path.display()))
             })?;
-        Ok(Self {
-            name,
-            path,
-            data,
-        })
+        Ok(Self { name, path, data })
     }
 
     /// Create a fresh object holding the same bytes.
@@ -1027,14 +1074,18 @@ impl ShmFrame {
     /// The base64 payload this medium carries in place of pixel data.
     #[cfg_attr(feature = "tracy", tracing::instrument(skip_all))]
     fn payload(&self) -> Vec<u8> {
-        base64_turbo::STANDARD.encode(self.name.as_bytes()).into_bytes()
+        base64_turbo::STANDARD
+            .encode(self.name.as_bytes())
+            .into_bytes()
     }
 }
 
 impl std::fmt::Debug for ShmFrame {
     #[cfg_attr(feature = "tracy", tracing::instrument(skip_all))]
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        f.debug_struct("ShmFrame").field("name", &self.name).finish()
+        f.debug_struct("ShmFrame")
+            .field("name", &self.name)
+            .finish()
     }
 }
 
@@ -1191,7 +1242,10 @@ impl<F: Format + 'static> ImageRequest<F> {
     /// The returned image holds the placement handle, so [`DynImage::displace`] and
     /// [`DynImage::delete`] see it — the placement was made by a command that also
     /// carried pixels, but it is an ordinary placement afterwards.
-    #[cfg_attr(feature = "tracy", tracing::instrument(name = "tgp.transplace", skip_all))]
+    #[cfg_attr(
+        feature = "tracy",
+        tracing::instrument(name = "tgp.transplace", skip_all)
+    )]
     pub fn transplace(self, id: Id, placement: PlacementRequest) -> PendingTransfer<F> {
         let placement_id = placement.placement_id.unwrap_or_else(id::alloc);
         let reply = self.exec_transplace(id, &placement, placement_id);
@@ -1285,6 +1339,10 @@ pub struct DynImage<F: Format> {
     // Remember what placements are attached to this image.
     placements: HashSet<PlacementHandle>,
     frames: HashMap<FrameHandle, FrameIdx>,
+    /// The request that can send these pixels again.
+    ///
+    /// Moved into a value that drops, never out of the image: this type has a `Drop`, and
+    /// Rust forbids moving a field out of one. `dispose` is what takes the image apart.
     request: ImageRequest<F>,
     /// Shared memory objects backing frames that have been sent but not yet
     /// acknowledged.
@@ -1383,6 +1441,18 @@ impl<'a> Future for PendingSync<'a> {
     }
 }
 
+impl<F: Format> Drop for DynImage<F> {
+    /// Take the picture off the terminal when nothing claims it any more.
+    ///
+    /// The terminal holds an image until it is told otherwise, and the image's id is the only
+    /// name the delete can use. Every path that hands the picture on goes through `dispose`,
+    /// which never runs this; what lands here is an image that was simply let go.
+    #[cfg_attr(feature = "tracy", tracing::instrument(skip_all))]
+    fn drop(&mut self) {
+        self.delete_escape();
+    }
+}
+
 impl<F: Format> DynImage<F> {
     /// The image's id on the wire.
     ///
@@ -1451,10 +1521,53 @@ impl<F: Format> DynImage<F> {
             self.request.shm = Some(held);
         }
 
+        // The picture is handed on: no delete, so the drop is the one thing that must not run.
         Ok(self
-            .request
+            .dispose()
             .temp_remove_this_api_maybe_resend_shm()?
             .transplace(id, placement))
+    }
+
+    /// [`ImageRequest::transplace`]'s exact command, sent from an image that already exists.
+    ///
+    /// Same keys, same answer: the image's own pixels, the id given here, and the placement
+    /// named in `placement`, in one `a=T`. The difference from [`DynImage::retransplace`] is
+    /// on the way out — this one takes the request and sends it as-is, without recreating the
+    /// medium, and consumes the image without running its `Drop`. That is the point: the
+    /// picture is being re-sent, not taken off the screen, and the delete a dropped image
+    /// sends would be one command per frame.
+    #[cfg_attr(feature = "tracy", tracing::instrument(skip_all))]
+    pub fn retransplace2(self, id: Id, placement: PlacementRequest) -> PendingTransfer<F> {
+        // The picture is handed on: no delete, so the drop is the one thing that must not run.
+        self.dispose().transplace(id, placement)
+    }
+
+    /// Let go of this image without taking its picture off the terminal.
+    ///
+    /// The `Drop` that would send the delete is the one thing a plain `drop` cannot avoid,
+    /// so the image is taken apart field by field — each moved into a value that drops here —
+    /// and the empty shell is forgotten. Nothing is leaked and no delete is sent, which is
+    /// what a picture that is being re-sent needs.
+    fn dispose(mut self) -> ImageRequest<F> {
+        let request = std::mem::take(&mut self.request);
+        let placements = std::mem::take(&mut self.placements);
+        let frames = std::mem::take(&mut self.frames);
+        let frame_shm = std::mem::take(&mut self.frame_shm);
+        let held = self.held.take();
+        let pending = std::mem::take(&mut self.pending);
+        let pl_id_alloc = std::mem::take(&mut self.pl_id_alloc);
+        let id = std::mem::replace(&mut self.id, DynId::Waiting());
+        std::mem::forget(self);
+        drop((
+            placements,
+            frames,
+            frame_shm,
+            held,
+            pending,
+            pl_id_alloc,
+            id,
+        ));
+        request
     }
 
     // TODO:
@@ -1483,11 +1596,16 @@ impl<F: Format> DynImage<F> {
     /// expensive way to get them.
     #[cfg_attr(feature = "tracy", tracing::instrument(skip_all))]
     pub fn delete(self) -> ImageRequest<F> {
+        self.delete_escape();
+        self.dispose()
+    }
+
+    /// Say that the terminal should forget this image.
+    fn delete_escape(&self) {
         Message::new()
             .cd('a', "d")
             .cd('i', self.id.assigned())
             .send();
-        self.request
     }
 
     #[cfg_attr(feature = "tracy", tracing::instrument(skip_all))]
@@ -1583,23 +1701,23 @@ impl<F: Format> DynImage<F> {
                 }
                 (
                     Message::new()
-                    // use standard frame action api
-                    .cd('a', "f")
-                    .cd('i', self.id.assigned())
-                    // "r" instead of "c" so it edits the frame instead of creating the new one
-                    .cd('r', frame_idx)
-                    // A raw upload is sized from these, so fall back to the
-                    // image's own dimensions rather than sending none; a
-                    // self-describing format declares nothing, as above.
-                    .cd_opt('s', upload_dims.0)
-                    .cd_opt('v', upload_dims.1)
-                    .cd_opt('x', x)
-                    .cd_opt('y', y)
-                    .push_cd(image.format.to_cd())
-                    // Same as a frame transmission: name the medium, and do not
-                    // chunk a payload that is an object name.
-                    .cd('t', image.format.medium())
-                    .payload(image.data.as_slice()),
+                        // use standard frame action api
+                        .cd('a', "f")
+                        .cd('i', self.id.assigned())
+                        // "r" instead of "c" so it edits the frame instead of creating the new one
+                        .cd('r', frame_idx)
+                        // A raw upload is sized from these, so fall back to the
+                        // image's own dimensions rather than sending none; a
+                        // self-describing format declares nothing, as above.
+                        .cd_opt('s', upload_dims.0)
+                        .cd_opt('v', upload_dims.1)
+                        .cd_opt('x', x)
+                        .cd_opt('y', y)
+                        .push_cd(image.format.to_cd())
+                        // Same as a frame transmission: name the medium, and do not
+                        // chunk a payload that is an object name.
+                        .cd('t', image.format.medium())
+                        .payload(image.data.as_slice()),
                     image.format.is_inline(),
                 )
             }
