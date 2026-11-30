@@ -34,8 +34,25 @@ impl XdgShellHandler for State
             admit_into_root_client(self, surface);
             return;
         }
-        if client.get_data::<SubClient>().is_some() {
-            admit_into_sub(self, surface);
+        if let Some(sub) = client.get_data::<SubClient>() {
+            // A program may speak Wayland over more than one connection: SDL's libdecor opens
+            // its own display, and the window is drawn from that one while the first took the
+            // root's slot. Whichever of the program's own connections draws it, the window is
+            // the root's — a sub-client's tree never fills the output, and a window hung on it
+            // is only announced once a root window exists.
+            //
+            // TODO: this rule is decided here and again in `compositor::commit`; both should be
+            // reviewed by a human and refactored into one place that answers "which tree does
+            // this connection's surface belong to".
+            let own_connection = self
+                .root_client
+                .as_ref()
+                .is_some_and(|root| root.child.id() == sub.pid);
+            if own_connection {
+                admit_into_root_client(self, surface);
+            } else {
+                admit_into_sub(self, surface);
+            }
             return;
         }
 
@@ -49,21 +66,29 @@ impl XdgShellHandler for State
     #[cfg_attr(feature = "tracy", tracing::instrument(name = "wayland.toplevel_destroyed", skip_all))]
     fn toplevel_destroyed(&mut self, surface: ToplevelSurface) {
         let Some(client) = surface.wl_surface().client() else { return };
-        if let Some(root) = client.get_data::<RootClient>() {
-            let was_root = {
-                let tree = root.root_window.read().unwrap();
-                tree.as_ref().is_some_and(|tree| {
-                    tree.surface.wl_surface() == surface.wl_surface()
-                })
-            };
-            if was_root {
-                // The root window is gone: the program is over. The Weak
-                // dies with the slot; the record drops (and kills the
-                // child) when the connection does.
+        // The session's root window may belong to any of the root program's connections — the
+        // one that draws it is not necessarily the one that took the root's slot — so it is
+        // found by surface rather than by which client data the connection carries.
+        let was_root = self.root_client.as_ref().is_some_and(|root| {
+            root.root_window
+                .read()
+                .unwrap()
+                .as_ref()
+                .is_some_and(|tree| tree.surface.wl_surface() == surface.wl_surface())
+        });
+        if was_root {
+            // The root window is gone: the program is over. The Weak
+            // dies with the slot; the record drops (and kills the
+            // child) when the connection does.
+            if let Some(root) = self.root_client.as_ref() {
                 *root.root_window.write().unwrap() = None;
-                self.root_client = None;
-                tracing::info!("compositor: the root window is gone; the root client is out");
-            } else if let Some(tree) = root.root_window.read().unwrap().as_ref() {
+            }
+            self.root_client = None;
+            tracing::info!("compositor: the root window is gone; the root client is out");
+            return;
+        }
+        if let Some(root) = client.get_data::<RootClient>() {
+            if let Some(tree) = root.root_window.read().unwrap().as_ref() {
                 tree.remove_surface(surface.wl_surface());
             }
         } else if let Some(sub) = client.get_data::<SubClient>() {

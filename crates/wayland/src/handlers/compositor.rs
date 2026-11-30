@@ -47,7 +47,24 @@ impl CompositorHandler for State
                 None => hold(self, surface),
             }
         } else if let Some(sub) = client.get_data::<crate::client::SubClient>() {
-            let tree = sub.root_window.read().unwrap().clone();
+            // A program's own second connection draws into the root's tree (see
+            // `xdg_shell::new_toplevel`), so its commits are looked up there and not in the
+            // sub-client's empty tree — which would hold every picture forever.
+            //
+            // TODO: this rule is the same one `xdg_shell::new_toplevel` applies; both should be
+            // reviewed by a human and refactored into one place that answers "which tree does
+            // this connection's surface belong to".
+            let own_connection = self
+                .root_client
+                .as_ref()
+                .is_some_and(|root| root.child.id() == sub.pid);
+            let tree = match own_connection {
+                true => self
+                    .root_client
+                    .as_ref()
+                    .and_then(|root| root.root_window.read().unwrap().clone()),
+                false => sub.root_window.read().unwrap().clone(),
+            };
             match tree.and_then(|tree| crate::window::Window::commit_target(&tree, surface)) {
                 Some(win) => commit_into(&win, surface),
                 // A client may commit between being configured and being admitted:
