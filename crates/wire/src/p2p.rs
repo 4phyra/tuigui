@@ -30,6 +30,7 @@
 //! which is a plain printable string, so the scan finds it the same way it finds a path.
 
 use std::io;
+use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::Arc;
 
 use futures_util::{SinkExt as _, StreamExt as _};
@@ -95,6 +96,43 @@ pub struct P2p {
 struct Link {
     read: Mutex<FramedRead<iroh::endpoint::RecvStream, MessageCodec>>,
     write: Mutex<FramedWrite<iroh::endpoint::SendStream, MessageCodec>>,
+    /// Bytes this side has written into the stream.
+    ///
+    /// Half of the queue gauge: the other half is how many UDP bytes have left the process.
+    /// The difference is what quinn still holds in memory, which is the queue a frame would
+    /// be joining.
+    written: AtomicU64,
+    /// The connection, because its counters are the only place the outgoing side is visible:
+    /// a stream write says nothing about whether the bytes were ever sent.
+    connection: iroh::endpoint::Connection,
+}
+
+impl Link {
+    /// Bytes written here that this process has not yet handed to the OS.
+    ///
+    /// `udp_tx.bytes` counts datagrams handed to the socket, so it grows as the queue drains.
+    /// It is approximate — datagram overhead and retransmissions both inflate it, which only
+    /// makes the queue look shorter — but it is the one local signal that does not wait for an
+    /// acknowledgement, and so does not cost a round trip.
+    fn queued(&self) -> u64 {
+        self.written
+            .load(Ordering::Relaxed)
+            .saturating_sub(self.connection.stats().udp_tx.bytes)
+    }
+}
+
+/// Roughly how many bytes a message takes on the wire: its payload plus the framing.
+///
+/// The frame is what a queue is made of, so it is the size the queue is held under. Header
+/// control data is a few dozen bytes and every other message is tiny, so one slack serves all.
+fn framed_len(message: &Message) -> u64 {
+    let payload = match message {
+        Message::Frame {
+            bytes: Some(bytes), ..
+        } => bytes.len() as u64,
+        _ => 0,
+    };
+    payload + 128
 }
 
 impl P2p {
@@ -156,10 +194,16 @@ impl P2p {
     ///
     /// Shared by dialing and accepting, which differ only in who opened the stream.
     #[cfg_attr(feature = "tracy", tracing::instrument(skip_all))]
-    async fn adopt(&self, (send, recv): (iroh::endpoint::SendStream, iroh::endpoint::RecvStream)) {
+    async fn adopt(
+        &self,
+        connection: iroh::endpoint::Connection,
+        (send, recv): (iroh::endpoint::SendStream, iroh::endpoint::RecvStream),
+    ) {
         self.link.store(Some(Arc::new(Link {
             read: Mutex::new(framed_read(recv)),
             write: Mutex::new(framed_write(send)),
+            written: AtomicU64::new(0),
+            connection,
         })));
     }
 
@@ -244,7 +288,7 @@ impl Transport for P2p {
             .open_bi()
             .await
             .map_err(|e| io::Error::other(format!("could not open a stream: {e}")))?;
-        self.adopt(stream).await;
+        self.adopt(conn.clone(), stream).await;
 
         self.send(&Message::Ping(label)).await?;
         match self.recv().await? {
@@ -275,7 +319,7 @@ impl Transport for P2p {
             .accept_bi()
             .await
             .map_err(|e| io::Error::other(format!("could not accept a stream: {e}")))?;
-        self.adopt(stream).await;
+        self.adopt(conn.clone(), stream).await;
 
         match self.recv().await? {
             // The greeting. Answering it is what completes the handshake, and until it
@@ -297,7 +341,18 @@ impl Transport for P2p {
             .link
             .load_full()
             .ok_or_else(|| io::Error::other("this transport has no link yet"))?;
+        // Held under a frame's worth of unsent bytes: a frame joins the queue only once the
+        // one before it has left this process. The wait is local — `udp_tx` counts datagrams
+        // handed to the socket — so it costs no round trip, unlike waiting for an
+        // acknowledgement, and the link's own buffer is what sets the pace.
+        let framed = framed_len(message);
+        while link.queued() >= framed {
+            tokio::time::sleep(std::time::Duration::from_millis(1)).await;
+        }
         let sent = link.write.lock().await.send(message.clone()).await;
+        if sent.is_ok() {
+            link.written.fetch_add(framed, Ordering::Relaxed);
+        }
         sent
     }
 
