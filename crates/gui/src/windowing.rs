@@ -89,7 +89,15 @@ pub trait Compositable: Send + Sync {
     fn key_input(&self, event: termina::event::KeyEvent) -> std::io::Result<()>;
 
     /// Queue one pointer event for delivery to this window.
-    fn pointer_input(&self, event: termina::event::MouseEvent) -> std::io::Result<()>;
+    ///
+    /// The report is the pane's, in whichever unit the terminal was asked for, and `winsize` is
+    /// what the window's own grid is measured in: the conversion to the pixels the seat takes is
+    /// this side's, done against the size the caller read.
+    fn pointer_input(
+        &self,
+        event: termina::event::MouseEvent,
+        winsize: rustix::termios::Winsize,
+    ) -> std::io::Result<()>;
 
     /// Take the window's next picture, ready to be encoded.
     ///

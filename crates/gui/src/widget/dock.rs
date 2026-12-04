@@ -244,6 +244,7 @@ impl Dock {
         &mut self,
         event: &termina::Event,
         area: Rect,
+        winsize: rustix::termios::Winsize,
         stage: &mut Result<Stage, String>,
     ) -> bool {
         // The geometry is the row inside the border, which is what the frame draws the furniture in.
@@ -266,8 +267,8 @@ impl Dock {
         let tabs = Rect::new(close.x.saturating_sub(width), inner.y, width, 1);
 
         let mut events = vec![event.clone()];
-        self.tabs.handle_events(tabs, &mut events);
-        self.cross.handle_events(close, &mut events);
+        self.tabs.handle_events(tabs, &mut events, winsize);
+        self.cross.handle_events(close, &mut events, winsize);
 
         if self.cross.was_released() {
             // The session is always there: a dock only exists inside one.

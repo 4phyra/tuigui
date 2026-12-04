@@ -28,6 +28,9 @@ wayland = { workspace = true }
 # The terminal's input parser: raw bytes from the pane go in, typed events
 # (keys, mouse, protocol responses) come out.
 termina = { workspace = true }
+# The terminal's answers about itself: whether the mouse can be reported in pixels, asked once
+# before the session starts, because the pane has to know which unit its events arrive in.
+scoutty = { workspace = true }
 # What an event becomes for a window: W3C UI Events as data, which is the shape the
 # wayland seat takes.
 ui-events = { workspace = true }

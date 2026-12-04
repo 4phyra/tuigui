@@ -178,11 +178,18 @@ impl Compositable for WaylandWindow {
     }
 
     #[cfg_attr(feature = "tracy", tracing::instrument(skip_all))]
-    fn pointer_input(&self, event: termina::event::MouseEvent) -> std::io::Result<()> {
+    fn pointer_input(
+        &self,
+        event: termina::event::MouseEvent,
+        winsize: rustix::termios::Winsize,
+    ) -> std::io::Result<()> {
         let window = self
             .inner
             .upgrade()
             .ok_or_else(|| std::io::Error::other("the window is gone"))?;
+        // The pane counts the pointer in cells and the seat counts it in pixels of the window, so
+        // the conversion belongs here: this is the side that knows what a cell is made of.
+        let event = crate::windowing::event_map::to_pixels(event, winsize);
         if let Some(event) = crate::windowing::event_map::pointer(
             &event,
             (f64::from(event.column), f64::from(event.row)),

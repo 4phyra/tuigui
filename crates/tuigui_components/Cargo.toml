@@ -6,6 +6,9 @@ license.workspace = true
 description = "The widgets a pane is built from: a button, a tab strip, and the input they share"
 
 [dependencies]
+# The pointer as the pane reads it: a report in cells or in pixels, converted in one place
+# because the pane and its furniture both hit-test with it.
+shared_utils = { workspace = true }
 tracing = { workspace = true }
 # The widgets themselves: each one draws into a buffer handed to it, and nothing here reaches
 # for a terminal of its own.

@@ -2,7 +2,7 @@
 //! The root has no frame — it is the pane, not a window over anything.
 
 use ratatui::buffer::Buffer;
-use ratatui::layout::{Position, Rect};
+use ratatui::layout::Rect;
 use ratatui::widgets::{Clear, Widget};
 use termina::event::MouseEvent;
 
@@ -44,18 +44,9 @@ pub struct DecoratedWindow {
     asked: Option<(u32, u32)>,
 }
 
-/// One cell of the terminal, in pixels: the whole grid divided out.
-///
-/// A window is laid out in cells and its program draws in pixels, so this is the
-/// conversion between the two, and the terminal's own report is the only place it
-/// comes from. A grid of no cells would be a division by zero rather than a size.
-#[cfg_attr(feature = "tracy", tracing::instrument(skip_all))]
-pub fn cell_size(winsize: rustix::termios::Winsize) -> (u32, u32) {
-    (
-        (u32::from(winsize.ws_xpixel) / u32::from(winsize.ws_col).max(1)).max(1),
-        (u32::from(winsize.ws_ypixel) / u32::from(winsize.ws_row).max(1)).max(1),
-    )
-}
+/// The cell of the terminal and the cell a report names: the pointer arrives in whichever unit
+/// the terminal was asked for, so the arithmetic that reads it lives where both halves can see it.
+pub use shared_utils::mouse::{cell_size, to_position};
 
 /// A box of cells as pixels: what a program is asked to draw at.
 ///
@@ -136,7 +127,6 @@ impl DecoratedWindow {
     ///
     /// `area` is handed in rather than read from the state, because a popup's state holds only
     /// where it sits *inside* its parent: the pane-wide box is the parent's corner plus that
-    /// offset, and only the compositor, which walks the two together, can say what it is.
     #[cfg_attr(feature = "tracy", tracing::instrument(skip_all))]
     pub fn handle_mouse(
         &mut self,
@@ -150,31 +140,45 @@ impl DecoratedWindow {
         // which has none — would then deliver no pointer event at all.
         let mouse = match self.frame.as_mut() {
             Some(frame) => {
-                match frame.handle_mouse(&self.window, &mut self.state, mouse, pane, area)? {
+                match frame.handle_mouse(
+                    &self.window,
+                    &mut self.state,
+                    mouse,
+                    pane,
+                    area,
+                    winsize,
+                )? {
                     Some(mouse) => mouse,
                     None => return Ok(None),
                 }
             }
             None => mouse,
         };
-        if !area.contains(Position::new(mouse.column, mouse.row)) {
+        if !area.contains(shared_utils::mouse::to_position(mouse, winsize)) {
             return Ok(Some(mouse));
         }
-        // The pane reports the pointer in cells of itself; what the program is told is the pixel
-        // inside its own picture, which is where the user aimed. One cell is not one pixel, so the
-        // offset is multiplied by the cell before it is sent — a pointer sent in cells lands in the
-        // window's top-left corner and never reaches the widget the user aimed at.
+        // What the program is told is the pointer relative to its own picture. A report in pixels
+        // already named the place, so the window's corner is taken off in pixels; a report in cells
+        // is the far side's to scale, and only the cell is taken off.
         let (cell_width, cell_height) = cell_size(winsize);
-        // `contains` above is what makes these offsets non-negative; saturating rather than
-        // subtracting because a placement this side got wrong would otherwise wrap to the far end
-        // of the picture instead of its corner.
-        let at = (
-            f64::from(mouse.column.saturating_sub(area.x)) * f64::from(cell_width),
-            f64::from(mouse.row.saturating_sub(area.y)) * f64::from(cell_height),
-        );
+        let (column, row) = if shared_utils::mouse::pixel_reports() {
+            (
+                mouse
+                    .column
+                    .saturating_sub((u32::from(area.x) * cell_width) as u16),
+                mouse
+                    .row
+                    .saturating_sub((u32::from(area.y) * cell_height) as u16),
+            )
+        } else {
+            (
+                mouse.column.saturating_sub(area.x),
+                mouse.row.saturating_sub(area.y),
+            )
+        };
         let _ = self.window.input.send(termina::Event::Mouse(MouseEvent {
-            column: at.0 as u16,
-            row: at.1 as u16,
+            column,
+            row,
             ..mouse
         }));
         Ok(None)

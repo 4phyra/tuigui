@@ -227,3 +227,11 @@ pub fn button_of(button: termina::event::MouseButton) -> Option<PointerButton> {
         MouseButton::Right => PointerButton::Secondary,
     })
 }
+
+/// The report in the pane's cells and in the window's pixels: the arithmetic is the pane's, shared
+/// with the compositor and the windowing side so no two halves can disagree about a press.
+pub use shared_utils::mouse::to_pixels;
+
+#[cfg(test)]
+#[path = "../../tests/unit/event_map.rs"]
+mod event_map;

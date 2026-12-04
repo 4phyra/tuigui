@@ -421,6 +421,40 @@ fn output_size() -> std::io::Result<(u32, u32)> {
 }
 
 /// Holds this terminal in the mode the session draws in, and gives it back when dropped.
+
+/// Whether mouse reports arrive in pixels rather than in cells.
+///
+/// The answer itself lives in [`shared_utils::mouse`], because the pane, the compositor and the
+/// windowing side all read it and one fact cannot be kept in three places.
+pub(crate) fn pixel_mouse() -> bool {
+    shared_utils::mouse::pixel_reports()
+}
+
+/// Ask the terminal whether the mouse can be reported in pixels, and keep its answer.
+///
+/// The probe is the terminal's own dialect — `CSI ?1016$p` and its reply — and it is one of the
+/// modes asked in the same breath, because a terminal answers them together. Anything but a
+/// clear "supported" leaves the mouse in cells.
+#[cfg_attr(feature = "tracy", tracing::instrument(skip_all))]
+fn probe_pixel_mouse() -> std::io::Result<()> {
+    let tty = scoutty::tty::Tty::open()?;
+    let output = scoutty::probe::run_probes(
+        &tty,
+        &scoutty::probes::modes::probes(),
+        std::time::Duration::from_millis(500),
+        false,
+    )
+    .map_err(std::io::Error::other)?;
+    let supported = output.results.iter().any(|result| {
+        result.name == "mouse-sgr-pixels"
+            && matches!(result.status, scoutty::probe::ProbeStatus::Supported)
+    });
+    shared_utils::mouse::set_pixel_reports(supported);
+    log::info!("the terminal reports the mouse in pixels: {supported}");
+    Ok(())
+}
+
+/// Holds this terminal in the mode the session draws in, and gives it back when dropped.
 ///
 /// Two things are taken: the line discipline, because a program that reads keys must see the
 /// bytes rather than the kernel's echo of them, and the screen, because the stream is drawn on
@@ -448,6 +482,15 @@ impl ModeGuard {
         raw.local_modes.insert(rustix::termios::LocalModes::ISIG);
         rustix::termios::tcsetattr(&stdin, rustix::termios::OptionalActions::Now, &raw)
             .map_err(std::io::Error::from)?;
+        // Asked before the reader exists, so the answer is this process's: the probe reads the
+        // terminal's reply to its own question, and a reader already holding stdin would take it.
+        probe_pixel_mouse()?;
+        if pixel_mouse() {
+            // DECSET 1016: the mouse is reported in pixels of the pane rather than in cells.
+            // Crossterm's capture enables 1006, whose reports are the same shape counted in cells,
+            // so the pixel encoding is a command of its own; it is the device's mode.
+            crossterm::execute!(std::io::stdout(), crossterm::style::Print("\x1b[?1016h"))?;
+        }
         Ok(Self { original })
     }
 }
@@ -457,6 +500,11 @@ impl Drop for ModeGuard {
     /// cursor, and the line discipline the kernel had before the first key was read.
     #[cfg_attr(feature = "tracy", tracing::instrument(skip_all))]
     fn drop(&mut self) {
+        // The encoding is given back only if it was asked for: a terminal that never heard of it
+        // is owed nothing.
+        if pixel_mouse() {
+            let _ = crossterm::execute!(std::io::stdout(), crossterm::style::Print("\x1b[?1016l"));
+        }
         let _ = crossterm::execute!(
             std::io::stdout(),
             crossterm::terminal::LeaveAlternateScreen,

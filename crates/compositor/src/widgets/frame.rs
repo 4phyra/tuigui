@@ -59,18 +59,21 @@ impl Frame {
         mouse: MouseEvent,
         pane: Rect,
         content: Rect,
+        winsize: rustix::termios::Winsize,
     ) -> Result<Option<MouseEvent>, crate::Error> {
         let mouse = match self.bar.as_mut() {
-            Some(bar) => match bar.handle_mouse(window, state, mouse, pane, bar_area(content))? {
-                Some(mouse) => mouse,
-                None => return Ok(None),
-            },
+            Some(bar) => {
+                match bar.handle_mouse(window, state, mouse, pane, bar_area(content), winsize)? {
+                    Some(mouse) => mouse,
+                    None => return Ok(None),
+                }
+            }
             None => mouse,
         };
         // A popup's size is its own program's to state, so the ring is not a grip on one: the
         // event goes through to the window like any other cell of it.
         if !window.is_popup {
-            return self.handle_resize(window, state, mouse, pane, content);
+            return self.handle_resize(window, state, mouse, pane, content, winsize);
         }
         Ok(Some(mouse))
     }
@@ -83,8 +86,9 @@ impl Frame {
         mouse: MouseEvent,
         pane: Rect,
         content: Rect,
+        winsize: rustix::termios::Winsize,
     ) -> Result<Option<MouseEvent>, crate::Error> {
-        let at = Position::new(mouse.column, mouse.row);
+        let at = shared_utils::mouse::to_position(mouse, winsize);
         let ring = content.outer(Margin::new(1, 1));
         let started = matches!(mouse.kind, MouseEventKind::Down(MouseButton::Left))
             && ring.contains(at)

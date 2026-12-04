@@ -4,6 +4,7 @@ use ratatui::buffer::Buffer;
 use ratatui::layout::Rect;
 use ratatui::style::{Color, Modifier, Style};
 use ratatui::widgets::Widget;
+use rustix::termios::Winsize;
 use termina::event::Event;
 
 use crate::events::{pointer_at, take_press, take_release};
@@ -94,20 +95,20 @@ fn brighter(colour: Color) -> Color {
 impl Button {
     /// Take this frame's input for a button drawn in `area`.
     #[cfg_attr(feature = "tracy", tracing::instrument(skip_all))]
-    pub fn handle_events(&mut self, area: Rect, events: &mut Vec<Event>) {
+    pub fn handle_events(&mut self, area: Rect, events: &mut Vec<Event>, winsize: Winsize) {
         // A frame with no pointer event leaves the last answer alone: the pointer did not move, it
         // did not leave.
-        if let Some(at) = pointer_at(events) {
+        if let Some(at) = pointer_at(events, winsize) {
             self.hovered = area.contains(at);
         }
         // Only a held button takes the release. A release is one event for the whole pane and
         // every widget is offered the same list: a widget that took it without being held would
         // eat the release of whatever was really pressed, and that widget would stay held
         // forever.
-        if self.held && take_release(events).is_some() {
+        if self.held && take_release(events, winsize).is_some() {
             self.held = false;
         }
-        if take_press(events, area).is_some() {
+        if take_press(events, area, winsize).is_some() {
             self.held = true;
             (self.on_click)();
         }

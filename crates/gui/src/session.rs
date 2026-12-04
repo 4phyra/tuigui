@@ -109,6 +109,8 @@ impl Session {
         winsize: rustix::termios::Winsize,
         dock_area: Rect,
     ) -> bool {
+        // Handed on as it came: a report in pixels is the one the program is aimed with, and the
+        // hit tests are where a cell is derived from it.
         // The program first: it is what the pane shows, and the pointer and the keyboard belong to
         // it while its window is on screen.
         let painted = match &mut self.stage.0 {
@@ -118,7 +120,9 @@ impl Session {
 
         // Then the furniture, which is offered the same event rather than the leftovers: the dock
         // draws the strip and the cross, and neither is placed by the compositor.
-        let furniture = self.dock.handle_event(event, dock_area, &mut self.stage.0);
+        let furniture = self
+            .dock
+            .handle_event(event, dock_area, winsize, &mut self.stage.0);
 
         painted || furniture
     }

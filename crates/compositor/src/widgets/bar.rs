@@ -50,14 +50,15 @@ impl Bar {
         mouse: MouseEvent,
         pane: Rect,
         area: Rect,
+        winsize: rustix::termios::Winsize,
     ) -> Result<Option<MouseEvent>, crate::Error> {
-        let at = Position::new(mouse.column, mouse.row);
+        let at = shared_utils::mouse::to_position(mouse, winsize);
         // The cross is offered this frame's one event, which is what `handle_events` is for: the
         // same state machine and the same drawing as a pane's cross, driven by whatever event
         // model the caller has.
         if let Some(close) = Self::close_area(area) {
             let mut events = vec![termina::Event::Mouse(mouse)];
-            self.close.handle_events(close, &mut events);
+            self.close.handle_events(close, &mut events, winsize);
             // A click — pressed and let go inside the box — is what closes. The cross answers that
             // once, so this does not have to remember the last frame to notice the edge.
             if self.close.was_released() {

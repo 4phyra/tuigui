@@ -88,7 +88,11 @@ impl Compositable for TestWindow {
         Ok(())
     }
 
-    fn pointer_input(&self, _event: termina::event::MouseEvent) -> std::io::Result<()> {
+    fn pointer_input(
+        &self,
+        _event: termina::event::MouseEvent,
+        _winsize: rustix::termios::Winsize,
+    ) -> std::io::Result<()> {
         Ok(())
     }
 

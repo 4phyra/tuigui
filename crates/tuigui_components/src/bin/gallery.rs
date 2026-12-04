@@ -215,6 +215,10 @@ impl Gallery {
 
     #[cfg_attr(feature = "tracy", tracing::instrument(skip_all))]
     fn draw(&mut self, area: Rect, buf: &mut Buffer, events: &mut Vec<Event>) {
+        // The pointer is reported against the terminal, so a hit test needs the terminal's own grid:
+        // a report in pixels is a cell only after the division, and this is where it is read.
+        let winsize = rustix::termios::tcgetwinsize(std::io::stdin())
+            .expect("the terminal must report its own size");
         // The column is as tall as its elements plus the gaps between them, and it starts
         // where centring it leaves it: the list is laid out before anything is drawn, so a
         // frame that is too small clips rather than drawing a skewed list.
@@ -231,21 +235,21 @@ impl Gallery {
         // rather than against its left edge.
         let width = self.tabs.width().min(area.width);
         let tabs_area = Rect::new(centred(area, width), y, width, TABS_HEIGHT);
-        self.tabs.handle_events(tabs_area, events);
+        self.tabs.handle_events(tabs_area, events, winsize);
         Widget::render(&self.tabs, tabs_area, buf);
         y = y.saturating_add(TABS_HEIGHT + SEPARATION);
 
         for button in &mut self.buttons {
             let width = button.width().min(area.width);
             let row = Rect::new(centred(area, width), y, width, BUTTON_HEIGHT);
-            button.handle_events(row, events);
+            button.handle_events(row, events, winsize);
             Widget::render(&*button, row, buf);
             y = y.saturating_add(BUTTON_HEIGHT + SEPARATION);
         }
         // The cross on a row of its own, three cells wide: the glyph is the target, and the block
         // it becomes while held needs the cells either side of it.
         let cross_area = Rect::new(centred(area, cross::WIDTH), y, cross::WIDTH, LINE_HEIGHT);
-        self.cross.handle_events(cross_area, events);
+        self.cross.handle_events(cross_area, events, winsize);
         Widget::render(&self.cross, cross_area, buf);
         y = y.saturating_add(LINE_HEIGHT + SEPARATION);
 

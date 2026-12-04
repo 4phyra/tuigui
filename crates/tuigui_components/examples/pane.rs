@@ -177,6 +177,9 @@ impl Pane {
     }
 
     fn draw(&mut self, area: Rect, buf: &mut Buffer, events: &mut Vec<Event>) {
+        // The pointer is reported against the terminal, so a hit test needs its own grid.
+        let winsize = rustix::termios::tcgetwinsize(std::io::stdin())
+            .expect("the terminal must report its own size");
         let width = match self {
             Self::Button { button, .. } => button.width(),
             Self::Tabs(tabs) => tabs.width(),
@@ -189,12 +192,12 @@ impl Pane {
 
         let said = match self {
             Self::Button { clicks, button } => {
-                button.handle_events(widget, events);
+                button.handle_events(widget, events, winsize);
                 Widget::render(&*button, widget, buf);
                 format!("clicks: {}", clicks.get())
             }
             Self::Tabs(tabs) => {
-                tabs.handle_events(widget, events);
+                tabs.handle_events(widget, events, winsize);
                 Widget::render(&*tabs, widget, buf);
                 match tabs.is_moving() {
                     true => format!("tab: {} moving", tabs.active()),
@@ -202,7 +205,7 @@ impl Pane {
                 }
             }
             Self::Cross(cross) => {
-                cross.handle_events(widget, events);
+                cross.handle_events(widget, events, winsize);
                 Widget::render(&*cross, widget, buf);
                 match cross.is_held() {
                     true => "cross: down".into(),

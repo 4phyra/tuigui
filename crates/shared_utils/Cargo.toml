@@ -9,6 +9,11 @@ description = "What both halves of a session need and neither should own"
 tracing = { workspace = true }
 rustix = { workspace = true }
 tokio = { workspace = true }
+# The mouse report both halves read: its unit is the terminal's, and the conversion between
+# cells and pixels is one arithmetic rather than one per half.
+termina = { workspace = true }
+# A cell of the grid as a position: the pointer is read by the pane and by its furniture.
+ratatui = { workspace = true }
 # The handler every failure this program prints is drawn with, so both halves report the same way.
 miette = { workspace = true }
 

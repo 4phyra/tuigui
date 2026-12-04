@@ -6,7 +6,10 @@
 //! turn and whatever is left over afterwards is what nobody wanted.
 
 use ratatui::layout::{Position, Rect};
+use rustix::termios::Winsize;
 use termina::event::{Event, KeyEvent, MouseButton, MouseEvent, MouseEventKind};
+
+use shared_utils::mouse::to_position;
 
 /// The pointer's last event, if this frame has one.
 #[cfg_attr(feature = "tracy", tracing::instrument(skip_all))]
@@ -22,8 +25,8 @@ fn pointer(events: &[Event]) -> Option<MouseEvent> {
 /// `None` is not "the pointer left": a frame with no mouse event is a frame in which the pointer
 /// did not move, so a widget must keep what it last heard rather than treat the silence as an exit.
 #[cfg_attr(feature = "tracy", tracing::instrument(skip_all))]
-pub fn pointer_at(events: &[Event]) -> Option<Position> {
-    pointer(events).map(|mouse| Position::new(mouse.column, mouse.row))
+pub fn pointer_at(events: &[Event], winsize: Winsize) -> Option<Position> {
+    pointer(events).map(|mouse| to_position(mouse, winsize))
 }
 
 /// Take the left press inside `area`.
@@ -31,18 +34,18 @@ pub fn pointer_at(events: &[Event]) -> Option<Position> {
 /// Taking it is what stops the press reaching a widget further down: the widget that was
 /// pressed is the one that acted.
 #[cfg_attr(feature = "tracy", tracing::instrument(skip_all))]
-pub fn take_press(events: &mut Vec<Event>, area: Rect) -> Option<Position> {
+pub fn take_press(events: &mut Vec<Event>, area: Rect, winsize: Winsize) -> Option<Position> {
     let at = events.iter().position(|event| match event {
         Event::Mouse(mouse) => {
             matches!(mouse.kind, MouseEventKind::Down(MouseButton::Left))
-                && area.contains(Position::new(mouse.column, mouse.row))
+                && area.contains(to_position(*mouse, winsize))
         }
         _ => false,
     })?;
     let Event::Mouse(mouse) = events.remove(at) else {
         return None;
     };
-    Some(Position::new(mouse.column, mouse.row))
+    Some(to_position(mouse, winsize))
 }
 
 /// Take the release of the left button, wherever it happened.
@@ -51,7 +54,7 @@ pub fn take_press(events: &mut Vec<Event>, area: Rect) -> Option<Position> {
 /// let go, and a widget that only heard about releases inside its own box would stay held down
 /// forever.
 #[cfg_attr(feature = "tracy", tracing::instrument(skip_all))]
-pub fn take_release(events: &mut Vec<Event>) -> Option<Position> {
+pub fn take_release(events: &mut Vec<Event>, winsize: Winsize) -> Option<Position> {
     let at = events.iter().position(|event| match event {
         Event::Mouse(mouse) => matches!(mouse.kind, MouseEventKind::Up(MouseButton::Left)),
         _ => false,
@@ -59,7 +62,7 @@ pub fn take_release(events: &mut Vec<Event>) -> Option<Position> {
     let Event::Mouse(mouse) = events.remove(at) else {
         return None;
     };
-    Some(Position::new(mouse.column, mouse.row))
+    Some(to_position(mouse, winsize))
 }
 
 /// Take the first keypress `want` accepts, leaving the others for whoever looks next.

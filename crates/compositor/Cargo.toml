@@ -19,6 +19,9 @@ termina = { workspace = true }
 # The terminal's report of its own size, which is the size a window's program is
 # configured at.
 rustix = { workspace = true }
+# The pointer as the pane reads it: a report in cells or in pixels, converted in one place
+# because both halves of a session read the same report.
+shared_utils = { workspace = true }
 # Diagnostics: a window that could not hand its frame on is a pane that stopped
 # moving, and the reason has to be somewhere.
 log = { workspace = true }

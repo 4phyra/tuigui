@@ -276,7 +276,11 @@ impl Stage {
     /// on the screen at all, so a key typed there is the furniture's — the strip's shortcut included
     /// — and forwarding it would let the program act on a press the strip already claimed.
     #[cfg_attr(feature = "tracy", tracing::instrument(skip_all))]
-    pub fn handle_event(&mut self, event: &termina::Event, winsize: rustix::termios::Winsize) -> bool {
+    pub fn handle_event(
+        &mut self,
+        event: &termina::Event,
+        winsize: rustix::termios::Winsize,
+    ) -> bool {
         let Page::Stream { compositor, .. } = &mut self.page else {
             return false;
         };

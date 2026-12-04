@@ -64,6 +64,7 @@ use ratatui::layout::Rect;
 use ratatui::style::{Color, Style};
 use ratatui::text::Line;
 use ratatui::widgets::Widget;
+use rustix::termios::Winsize;
 use termina::event::{Event, KeyCode, KeyEventKind};
 
 use crate::events::{pointer_at, take_key, take_press};
@@ -201,7 +202,7 @@ impl Tabs {
     }
 
     #[cfg_attr(feature = "tracy", tracing::instrument(skip_all))]
-    pub fn handle_events(&mut self, area: Rect, events: &mut Vec<Event>) {
+    pub fn handle_events(&mut self, area: Rect, events: &mut Vec<Event>, winsize: Winsize) {
         // The columns run from the near gutter to the far one: a strip's first tab overshoots into
         // the gutter behind it.
         let left = area.x.saturating_add(GUTTER);
@@ -222,7 +223,7 @@ impl Tabs {
         // swallowed the motion would not know it was under the pointer next frame. A frame with
         // no pointer event leaves the last answer alone — the pointer did not move, it did not
         // leave.
-        if let Some(at) = pointer_at(events) {
+        if let Some(at) = pointer_at(events, winsize) {
             self.hovered = boxes.iter().position(|tab| tab.contains(at));
         }
 
@@ -231,7 +232,7 @@ impl Tabs {
         // name belongs to the row, not to the strip. The index is recorded for the caller, which
         // may put it back when moving there is not something it can agree to.
         for (index, tab) in boxes.into_iter().enumerate() {
-            if take_press(events, tab).is_some() {
+            if take_press(events, tab, winsize).is_some() {
                 self.chosen = Some(index);
                 self.set_active(index);
                 return;

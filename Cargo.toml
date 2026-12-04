@@ -83,6 +83,9 @@ crossterm = { version = "0.29", default-features = false, features = ["events"] 
 # The terminal input parser: the gui client's reader thread feeds it the pane's
 # raw bytes and reads typed events out, instead of parsing escapes by hand.
 termina = "0.4"
+# What a terminal says about itself, asked as the escapes that ask it: the pane needs to know
+# whether the mouse can be reported in pixels before it asks for that encoding.
+scoutty = "0.1.1"
 derive_deref = "1.1"
 derive-getters = "0.5"
 derive_setters = "0.1"
