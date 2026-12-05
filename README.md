@@ -1,6 +1,16 @@
-<p align="left">
-  <img src="assets/tuigui-10x.png" alt="tuigui" width="259" height="84">
-</p>
+<table>
+  <tr>
+    <td width="30%" valign="middle">
+      <img src="assets/tuigui-10x.png" alt="tuigui" width="259" height="84">
+    </td>
+    <td valign="middle">
+      <strong>Real GUI apps, right in your terminal.</strong> Run them locally or
+      remotely, in a terminal multiplexer or bare, with efficient streaming near
+      60fps, without manual port forwarding or complicated setup. Works on Linux,
+      and soon on macOS.
+    </td>
+  </tr>
+</table>
 
 https://github.com/user-attachments/assets/1760b6aa-c868-426d-85b9-d6fa5b1213e3
 
@@ -13,10 +23,6 @@ https://github.com/user-attachments/assets/1760b6aa-c868-426d-85b9-d6fa5b1213e3
 > [!WARNING]
 > **tuigui is very early work in progress.** Not every app or
 > terminal/multiplexer combination works yet. macOS support is planned.
-
-**Real GUI apps, right in your terminal.** Run them locally or remotely, in a
-terminal multiplexer or bare, with efficient streaming near 60fps, without
-manual port forwarding or complicated setup. Works on Linux, and soon on macOS.
 
 ## Features
 
