@@ -1,10 +1,4 @@
-<video src="assets/demo.mp4" controls width="100%"></video>
-
-
-
 https://github.com/user-attachments/assets/1760b6aa-c868-426d-85b9-d6fa5b1213e3
-
-
 
 <p align="center">
   <img src="assets/tuigui-10x.png" alt="tuigui" width="340" height="110">
