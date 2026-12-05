@@ -127,17 +127,17 @@ just test            # nextest; changed screens wait for `just test-review`
 Built on excellent crates:
 
 <p>
-  <a href="https://github.com/tokio-rs/tokio"><img src="https://img.shields.io/badge/tokio-async%20runtime-2b2b2b?logo=tokio&logoColor=white" alt="tokio: async runtime"></a>
-  <a href="https://github.com/ratatui/ratatui"><img src="https://img.shields.io/badge/ratatui-widgets%20and%20layout-2b2b2b?logo=ratatui&logoColor=white" alt="ratatui: widgets and layout"></a>
-  <a href="https://github.com/Smithay/smithay"><img src="https://img.shields.io/badge/smithay-Wayland%20compositor-2b2b2b" alt="smithay: the Wayland compositor"></a>
-  <a href="https://github.com/crossterm-rs/crossterm"><img src="https://img.shields.io/badge/crossterm-terminal%20I%2FO-2b2b2b" alt="crossterm: terminal I/O"></a>
-  <a href="https://github.com/helix-editor/termina"><img src="https://img.shields.io/badge/termina-input%20parsing-2b2b2b" alt="termina: input parsing"></a>
-  <a href="https://github.com/doy/vt100-rust"><img src="https://img.shields.io/badge/vt100-terminal%20emulation-2b2b2b" alt="vt100: terminal emulation"></a>
-  <a href="https://github.com/dfrankland/keycode"><img src="https://img.shields.io/badge/keycode-physical%20key%20codes-2b2b2b" alt="keycode: physical key codes"></a>
-  <a href="https://github.com/n0-computer/iroh"><img src="https://img.shields.io/badge/iroh-QUIC%20transport-2b2b2b" alt="iroh: QUIC transport"></a>
-  <a href="https://github.com/rkyv/rkyv"><img src="https://img.shields.io/badge/rkyv-message%20format-2b2b2b" alt="rkyv: message format"></a>
-  <a href="https://github.com/zesterer/flume"><img src="https://img.shields.io/badge/flume-channels-2b2b2b" alt="flume: channels"></a>
-  <a href="https://github.com/bytecodealliance/rustix"><img src="https://img.shields.io/badge/rustix-system%20calls-2b2b2b?logo=rust&logoColor=white" alt="rustix: system calls"></a>
+  <a href="https://github.com/tokio-rs/tokio"><img src="https://img.shields.io/badge/tokio-async%20runtime-df7126?logo=tokio&logoColor=white" alt="tokio: async runtime"></a>
+  <a href="https://github.com/ratatui/ratatui"><img src="https://img.shields.io/badge/ratatui-widgets%20and%20layout-daa9cb?logo=ratatui&logoColor=white" alt="ratatui: widgets and layout"></a>
+  <a href="https://github.com/Smithay/smithay"><img src="https://img.shields.io/badge/smithay-Wayland%20compositor-a78bfa" alt="smithay: the Wayland compositor"></a>
+  <a href="https://github.com/crossterm-rs/crossterm"><img src="https://img.shields.io/badge/crossterm-terminal%20I%2FO-4fc3f7" alt="crossterm: terminal I/O"></a>
+  <a href="https://github.com/helix-editor/termina"><img src="https://img.shields.io/badge/termina-input%20parsing-f472b6" alt="termina: input parsing"></a>
+  <a href="https://github.com/doy/vt100-rust"><img src="https://img.shields.io/badge/vt100-terminal%20emulation-34d399" alt="vt100: terminal emulation"></a>
+  <a href="https://github.com/dfrankland/keycode"><img src="https://img.shields.io/badge/keycode-physical%20key%20codes-fbbf24" alt="keycode: physical key codes"></a>
+  <a href="https://github.com/n0-computer/iroh"><img src="https://img.shields.io/badge/iroh-QUIC%20transport-22d3ee" alt="iroh: QUIC transport"></a>
+  <a href="https://github.com/rkyv/rkyv"><img src="https://img.shields.io/badge/rkyv-message%20format-f87171" alt="rkyv: message format"></a>
+  <a href="https://github.com/zesterer/flume"><img src="https://img.shields.io/badge/flume-channels-a3e635" alt="flume: channels"></a>
+  <a href="https://github.com/bytecodealliance/rustix"><img src="https://img.shields.io/badge/rustix-system%20calls-dea584?logo=rust&logoColor=white" alt="rustix: system calls"></a>
 </p>
 
 ## License
