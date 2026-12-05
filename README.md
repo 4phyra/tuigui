@@ -1,13 +1,6 @@
-<table border="0">
-  <tr>
-    <td width="50%" valign="top">
-      <img src="assets/capybara.gif" alt="Capybara walking" width="100%">
-    </td>
-    <td width="50%" align="center" valign="bottom">
-      <img src="assets/tuigui-10x.png" alt="tuigui" width="340" height="110">
-    </td>
-  </tr>
-</table>
+<p align="center">
+  <img src="assets/hero.gif" alt="Capybara walking beside the tuigui logo" width="840">
+</p>
 
 <p align="center">
   <a href="https://github.com/4phyra/tuigui"><img src="https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2F4phyra%2Ftuigui%2Fmaster%2F.github%2Ftokei.json" alt="Rust lines of code"></a>
