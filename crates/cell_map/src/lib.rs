@@ -49,6 +49,14 @@ impl<F: FnMut(Cell) -> Cell> Map for F {
     }
 }
 
+/// The longest sequence held for a chunk boundary.
+///
+/// Every sequence a program really draws is far shorter than this: a colour, a cursor move, a
+/// title, a hyperlink. Images do not count against it — the medium that carries pixels here names
+/// a shared memory object rather than spelling the pixels into the escape — so a sequence past
+/// this length is one that is not going to end.
+const LONGEST_HELD: usize = 64 << 10;
+
 /// The start of a character or sequence that the last read cut in half. It is held until the
 /// bytes that finish it arrive, because writing half of one would put the terminal
 /// mid-character.
@@ -134,6 +142,20 @@ impl CellMap {
                     // The chunk ended inside this sequence. It is not obeyed and not written until
                     // its final byte arrives: half of one is not a shorter sequence, it is a
                     // prefix the terminal would wait on forever.
+                    //
+                    // A prefix is held, but only up to a point. Nothing in the stream promises
+                    // that the final byte ever comes — a truncated `OSC`, a `DCS` whose `ST` was
+                    // lost, a binary blob a program printed — and a sequence that never ends makes
+                    // every byte after it part of itself: the map then holds the rest of the
+                    // session, at whatever rate the program prints. Past the longest sequence that
+                    // is still a sequence, the bytes are drawn instead, which is what a terminal
+                    // does with one it cannot parse: broken text is visible, and a session that
+                    // silently eats its screen and its heap is not.
+                    false if escape.len() > LONGEST_HELD => {
+                        out.extend_from_slice(escape);
+                        rest = tail;
+                        continue;
+                    }
                     false => {
                         self.escape.extend_from_slice(escape);
                         break;

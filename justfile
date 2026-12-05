@@ -12,12 +12,12 @@
 # rather than with the command that started it.
 
 
-# The profiler's client, linked into every build these recipes make.
+# The profiler's client, linked only into the `tracy-` recipes below.
 #
 # It is a compiled C++ library, so it only exists when the `tracy` feature is on — and the
 # flags that turn it on (`--dbg-trace-tui`, `--dbg-trace-gui`) are compiled out along with
-# it. Built with it here so a session can be looked at without needing a second way of
-# building it; a plain `cargo build` links no profiler and offers no way to ask for one.
+# it. The ordinary recipes leave it out: a subscriber is not free, and a session that draws
+# for hours pays for one nobody is reading.
 tracy := "--features=tracy"
 
 # Build the server around a command, then run it in this terminal.
@@ -26,7 +26,7 @@ tracy := "--features=tracy"
 # runs the client inside the server — which is the usual shape, since the client announces
 # itself in the pane's output and the server is what reads it.
 tui *command:
-    @cargo run --release -p tui --bin tui {{tracy}} -- {{command}}
+    @cargo run --release -p tui --bin tui -- {{command}}
 
 # Build and run the client.
 #
@@ -34,11 +34,24 @@ tui *command:
 # server is reading the pane it draws in. `just tui` with this as the command is the usual
 # way to start it.
 gui *args:
-    @cargo run --release -p gui --bin gui {{tracy}} -- {{args}}
+    @cargo run --release -p gui --bin gui -- {{args}}
 
 # Build and run both halves as one command: the server owns this terminal, and the client
 # runs inside the pty it creates.
 tuigui *args:
+    @cargo run --release -p tuigui --bin tuigui -- {{args}}
+
+# The same three, with the profiler's client linked in: start Tracy first, and the session's
+# spans appear in it. These are for a session somebody is watching — the subscriber collects
+# spans whether or not a profiler is reading them, so a traced build run with Tracy closed
+# pays for all of them and climbs for as long as it draws.
+traced-tui *command:
+    @cargo run --release -p tui --bin tui {{tracy}} -- {{command}}
+
+traced-gui *args:
+    @cargo run --release -p gui --bin gui {{tracy}} -- {{args}}
+
+traced-tuigui *args:
     @cargo run --release -p tuigui --bin tuigui {{tracy}} -- {{args}}
 
 lines:

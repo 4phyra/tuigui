@@ -367,3 +367,94 @@ fn neither_half_grows_while_streaming() -> termlens::Result<()> {
     }
     Ok(())
 }
+
+/// `cmatrix` from the dev shell, checked rather than assumed: a missing one fails here, naming
+/// what is missing, instead of as a session that draws nothing.
+fn require_cmatrix() {
+    let found = std::env::var_os("PATH")
+        .into_iter()
+        .flat_map(|paths| std::env::split_paths(&paths).collect::<Vec<_>>())
+        .any(|dir| dir.join("cmatrix").is_file());
+    assert!(
+        found,
+        "cmatrix is not on PATH; run these tests inside `nix develop`"
+    );
+}
+
+/// A command that keeps drawing, with no client at all, does not grow the server.
+///
+/// Nothing is captured and nothing is placed: the whole of the path is the pty's bytes through
+/// the rewrite and the scan, which is what `tui` is when it is run on its own. `cmatrix` draws
+/// forever, so every second of it is a second of that path.
+#[test]
+fn a_command_that_keeps_drawing_does_not_grow_the_server() -> termlens::Result<()> {
+    leak_check(&half("tui"))
+}
+
+/// The same, on the build that carries the profiler's tracing.
+///
+/// The spans are the difference: every chunk enters and leaves several, and a subscriber that
+/// keeps something per event turns a stream of chunks into a stream of memory. The binary is
+/// built by hand — a feature cannot be turned on for another package's binary from here:
+///
+/// ```text
+/// cargo build -p tui --features tracy --bins
+/// cp target/debug/tui target/debug/tui-tracy
+/// ```
+#[test]
+fn a_traced_command_that_keeps_drawing_does_not_grow_the_server() -> termlens::Result<()> {
+    let traced = half("tui").with_file_name("tui-tracy");
+    if !traced.exists() {
+        eprintln!(
+            "skipping: {} is not built; build `tui` with `--features tracy` and copy it there",
+            traced.display()
+        );
+        return Ok(());
+    }
+    leak_check(&traced)
+}
+
+/// Run `server` on `cmatrix` and assert its resident set does not climb while it draws.
+fn leak_check(server: &Path) -> termlens::Result<()> {
+    require_cmatrix();
+    let runtime = common::runtime_dir("memory-leak-cmatrix");
+    let mut session = Terminal::builder()
+        .size(SIZE.0, SIZE.1)
+        .graphics(Graphics::Kitty)
+        .cell_size(8, 16)
+        .env("XDG_RUNTIME_DIR", &runtime)
+        // Longer than the warm-up and the measurement together: the session is meant to still be
+        // drawing at the last sample, not to have ended under it.
+        .timeout(Duration::from_secs(300))
+        .arg("cmatrix")
+        .spawn(server)?;
+
+    // The first characters are what say it is drawing rather than starting.
+    session.wait_until(|screen| !screen.full_text().trim().is_empty())?;
+    let pid = session.pid().expect("the server is running");
+
+    // Slept between probes, never to decide anything: the readings are the verdict.
+    let mut baseline = Meter::of(pid).expect("the server's footprint is readable");
+    let warmup_end = Instant::now() + WARMUP;
+    while Instant::now() < warmup_end {
+        thread::sleep(EVERY);
+        baseline = Meter::of(pid).expect("the server's footprint is readable");
+    }
+
+    let before = baseline.rss_kib;
+    let mut peak = baseline;
+    let measure_end = Instant::now() + MEASURE;
+    while Instant::now() < measure_end {
+        thread::sleep(EVERY);
+        peak = peak.peak(Meter::of(pid).expect("the server's footprint is readable"));
+    }
+
+    assert!(
+        peak.rss_kib < before + MAX_GROWTH_MIB * 1024,
+        "{} grew from {} MiB to {} MiB over {MEASURE:?} of a command that keeps drawing",
+        server.display(),
+        before / 1024,
+        peak.rss_kib / 1024
+    );
+    Ok(())
+}

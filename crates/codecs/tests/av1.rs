@@ -133,3 +133,64 @@ fn an_odd_capture_size_still_makes_a_picture() {
     let pixel = &frame.rgb[..3];
     assert!(pixel[0] > 150, "red stayed red: {pixel:?}");
 }
+
+/// This process's resident set, in MiB.
+fn rss_mib() -> u64 {
+    let status = std::fs::read_to_string("/proc/self/status").expect("this process's status");
+    let kib = status
+        .lines()
+        .find_map(|line| line.strip_prefix("VmRSS:"))
+        .and_then(|kib| kib.trim().split_whitespace().next())
+        .and_then(|kib| kib.parse::<u64>().ok())
+        .expect("a resident set size");
+    kib / 1024
+}
+
+/// A decoder hands back every frame it was given, and keeps none of them.
+///
+/// The session drains one picture per packet, because a packet usually is one. A decoder that
+/// produces two for one packet holds the difference — hardware surfaces, tens of megabytes
+/// each — and the process climbs by a frame for every frame it placed. Decoding a stream the
+/// same way the session does is where that shows: the frames decoded here are freed as they
+/// are replaced, so what the process holds at the end is the codec's own state and nothing
+/// per frame.
+#[test]
+fn decoding_a_long_stream_does_not_keep_its_frames() {
+    if !hw_backend() {
+        return;
+    }
+    let (width, height) = (640, 480);
+    let mut encoder = codecs::av1::Encoder::new(width, height).expect("an encoder");
+    let mut streams = Vec::new();
+    for step in 0..200u32 {
+        let shade = (step % 256) as u8;
+        let bgra = [shade, 0, 255 - shade, 255].repeat((width * height) as usize);
+        let frame = wire::Frame::Pixels {
+            pixels: bgra,
+            width,
+            height,
+        };
+        if let Ok(stream) = encoder.encode(&frame, false) {
+            if !stream.is_empty() {
+                streams.push(stream);
+            }
+        }
+    }
+    assert!(streams.len() > 100, "enough packets to see a queue grow");
+
+    let mut decoder = codecs::av1::Decoder::new().expect("a decoder");
+    // The first picture is where the codec's own state is allocated; nothing after it may
+    // add to the process.
+    let _ = decoder.decode(&streams[0]).expect("the first picture");
+    let before = rss_mib();
+    for stream in &streams[1..] {
+        let _ = decoder.decode(stream).expect("a picture");
+    }
+    let after = rss_mib();
+    assert!(
+        after < before + 64,
+        "decoding {} packets grew the process from {before} MiB to {after} MiB, so the decoder \
+         is holding the frames the session never asked it for",
+        streams.len() - 1
+    );
+}

@@ -213,3 +213,34 @@ fn a_character_split_across_reads_waits_for_its_bytes() {
     let second = map.rewrite(&mut terminal, &[0xa9], &mut unchanged);
     assert_eq!(second, vec![0xc3, 0xa9]);
 }
+
+/// An escape that never ends does not become a buffer that never stops growing.
+///
+/// A sequence waits in the map until the byte that finishes it arrives, which is what keeps a
+/// chunk boundary invisible. Nothing bounds that wait: a stream whose `CSI` never gets its final
+/// byte — a truncated one, a binary blob cut in half, a `DCS` whose `ST` never came — makes every
+/// byte after it part of the sequence. The map then holds the rest of the session, which at a
+/// program's output rate is a buffer that climbs for as long as it runs.
+///
+/// A terminal gives up on such a sequence: it is not one, and drawing the bytes is truer to the
+/// stream than swallowing the screen. So does this.
+#[test]
+fn an_escape_that_never_ends_does_not_leak_the_stream() {
+    let mut map = CellMap::new();
+    let mut terminal = terminal();
+    // An `OSC` whose `BEL`/`ST` never arrives, followed by what the program went on to print.
+    let wrote = b"\x1b]0;no terminator";
+    let mut written = map.rewrite(&mut terminal, wrote, &mut unchanged);
+    // The rest of the stream, a chunk at a time, all of it after a sequence nothing will finish.
+    // Well past the longest sequence that is still a sequence, a chunk at a time.
+    let chunk = 2048;
+    for _ in 0..64 {
+        written.extend(map.rewrite(&mut terminal, &vec![b'x'; chunk], &mut unchanged));
+    }
+    assert!(
+        written.len() > chunk,
+        "the map swallowed {} bytes of a stream it can never complete; the screen would be \
+         blank and the memory that holds them would be the rest of the session",
+        64 * chunk
+    );
+}
