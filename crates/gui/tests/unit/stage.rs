@@ -34,7 +34,7 @@ fn streaming_with_words(words: &str) -> Stage {
                 close,
                 rank: std::sync::Arc::new(std::sync::atomic::AtomicU32::new(0)),
                 render: Box::new(|_, _, _| {}),
-            }),
+            }, Options::default()),
             stdout,
         },
     }

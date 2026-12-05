@@ -94,6 +94,9 @@ impl TuiGui {
         if self.gui.no_accept {
             args.push("--dbg-no-accept".into());
         }
+        if self.gui.pointer {
+            args.push("--dbg-pointer".into());
+        }
         args
     }
 

@@ -24,7 +24,7 @@ use ratatui::layout::Rect;
 use ratatui::widgets::StatefulWidget;
 use wire::transport::Transport;
 
-use compositor::CompositableWindow;
+use compositor::{CompositableWindow, Options};
 
 use crate::widget::{dock, stage, Stage};
 
@@ -90,9 +90,10 @@ impl Session {
         &mut self,
         root: CompositableWindow,
         stdout: std::io::PipeReader,
+        options: Options,
     ) {
         if let Ok(stage) = &mut self.stage.0 {
-            stage.from_any_to_windows(root, stdout);
+            stage.from_any_to_windows(root, stdout, options);
         }
         self.dock.state = dock::DockState::Streaming;
     }

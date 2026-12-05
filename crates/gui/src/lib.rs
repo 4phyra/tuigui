@@ -179,6 +179,14 @@ pub struct DebugOptions {
     /// no dial ever answered, which is the state the server's dial path is measured against.
     #[arg(long = "dbg-no-accept", hide = true)]
     pub no_accept: bool,
+    /// Draw the pane's own pointer over the windows.
+    ///
+    /// The pointer is a glyph in one cell, painted over a picture the program did not draw. The
+    /// terminal has a pointer of its own, so this is off unless asked for: what it shows is
+    /// where *this side* thinks the mouse is, which is a fact about the pane, not about the
+    /// program in it.
+    #[arg(long = "dbg-pointer", hide = true)]
+    pub pointer: bool,
 }
 
 impl Gui {

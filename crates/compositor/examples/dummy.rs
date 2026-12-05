@@ -37,7 +37,12 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
 
     let winsize = rustix::termios::tcgetwinsize(std::io::stdin())?;
     let root = spawn_window(pane_pixels(&winsize));
-    let mut compositor = Compositor::new(root);
+    let mut compositor = Compositor::new(
+        root,
+        compositor::Options {
+            display_pointer: true,
+        },
+    );
 
     // A thread that does nothing but read stdin and forward the bytes: the async side reads from
     // the channel, so a keystroke and a window change are two answers to the same `select!`.

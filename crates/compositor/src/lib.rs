@@ -38,6 +38,20 @@ pub type Task = Box<dyn FnOnce(&mut Compositor, rustix::termios::Winsize)>;
 /// can find it in the cells rather than repeating the character.
 pub const CURSOR: char = '➤';
 
+/// What the pane's own drawing is asked for.
+///
+/// Separate from the windows and their state, which is what the *program* says: this is what the
+/// side that draws the pane decides about the marks it makes itself.
+#[derive(Debug, Clone, Copy, Default)]
+pub struct Options {
+    /// Draw [`CURSOR`] where the mouse last was.
+    ///
+    /// Off unless asked for. The terminal has a pointer of its own, and a glyph painted into the
+    /// cells sits on top of a picture the program did not make — a mark that reads as the
+    /// program's until you remember it is ours.
+    pub display_pointer: bool,
+}
+
 /// A program, or several, running in a compositor of ours.
 pub struct Compositor {
     /// Every window, in stacking order, each with the windows its program placed inside it.
@@ -62,6 +76,8 @@ pub struct Compositor {
     /// arrives between frames and the pane is drawn once per frame, so the cell has to outlive the
     /// event to be drawn. `None` until the pointer has moved.
     pointer: Option<Position>,
+    /// What the pane draws of its own.
+    options: Options,
 }
 
 impl Compositor {
@@ -70,7 +86,7 @@ impl Compositor {
     /// The root is the program itself: it has no chrome, and a key pressed before anything was
     /// clicked is its. Every other window arrives through [`Compositor::run`].
     #[cfg_attr(feature = "tracy", tracing::instrument(skip_all))]
-    pub fn new(root: CompositableWindow) -> Self {
+    pub fn new(root: CompositableWindow, options: Options) -> Self {
         Self {
             windows: vec![vec![DecoratedWindow::new(
                 root,
@@ -80,6 +96,7 @@ impl Compositor {
             focused: (0, 0),
             pane: Rect::ZERO,
             pointer: None,
+            options,
         }
     }
 
@@ -371,13 +388,16 @@ impl Widget for &mut Compositor {
             }
         }
         // The pointer last, over every window: it belongs to the pane rather than to any one of
-        // them, and a window drawn after it would cover it.
-        if let Some(pointer) = self.pointer {
-            if area.contains(pointer) {
-                if let Some(cell) = buf.cell_mut(pointer) {
-                    cell.set_char(CURSOR)
-                        .set_fg(Color::Rgb(0xff, 0xff, 0xff))
-                        .set_bg(Color::Rgb(0, 0, 0));
+        // them, and a window drawn after it would cover it. Only when asked for, because it is
+        // this side's mark rather than the program's.
+        if self.options.display_pointer {
+            if let Some(pointer) = self.pointer {
+                if area.contains(pointer) {
+                    if let Some(cell) = buf.cell_mut(pointer) {
+                        cell.set_char(CURSOR)
+                            .set_fg(Color::Rgb(0xff, 0xff, 0xff))
+                            .set_bg(Color::Rgb(0, 0, 0));
+                    }
                 }
             }
         }

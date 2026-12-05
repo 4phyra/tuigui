@@ -20,7 +20,7 @@ use ratatui::widgets::{StatefulWidget, Widget};
 use ringbuf::traits::{Consumer as _, Observer as _, Producer as _, Split as _};
 use std::io::BufRead as _;
 
-use compositor::{CompositableWindow, Compositor};
+use compositor::{CompositableWindow, Compositor, Options};
 
 /// How many bytes of the program's output can wait to be looked at.
 ///
@@ -226,8 +226,9 @@ impl Stage {
         &mut self,
         root: CompositableWindow,
         stdout: std::io::PipeReader,
+        options: Options,
     ) {
-        let compositor = Compositor::new(root);
+        let compositor = Compositor::new(root, options);
         self.page = Page::Stream {
             compositor,
             stdout: ring(stdout),
