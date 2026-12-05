@@ -1,4 +1,7 @@
-<img src="assets/banner.png" alt="tuigui" width="100%">
+<picture>
+  <source media="(max-width: 600px)" srcset="assets/tuigui-10x.png">
+  <img src="assets/banner.png" alt="tuigui" width="100%">
+</picture>
 
 https://github.com/user-attachments/assets/1760b6aa-c868-426d-85b9-d6fa5b1213e3
 
