@@ -251,7 +251,10 @@ compositor = { workspace = true }
 # that exports `CARGO_MANIFEST_DIR` and one from a plain shell never agree, and ring's C is
 # recompiled on each alternation — half a minute of it, with everything above it as well.
 #
-# Fixed upstream and unpublished (ring #2454, PRs #2496/#2507): those variables are read
-# without being watched. Pinned to the commit, because the version there is a placeholder.
+# Fixed upstream but unpublished (ring #2454, PRs #2496/#2507), and that fix cannot be taken
+# here: the git source has no `pregenerated/` directory, which the published tarball ships and
+# a sandboxed build cannot regenerate. So the published crate stays, and the variable is kept
+# away from the builds instead — the devshell unsets it.
+
 [patch.crates-io]
 ring = { git = "https://github.com/briansmith/ring", rev = "b287c58f1dc2764e98c7c48583c2726ded52e6c7" }

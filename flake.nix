@@ -68,15 +68,17 @@
                 !pkgs.lib.hasInfix ".crush" path && path != toString ./result && path != toString ./target;
             };
 
-            cargoLock = {
-              lockFile = ./Cargo.lock;
-              # The one dependency that is a git checkout: `ring`, pinned to the commit that
-              # stops it recompiling on every build (see the `[patch.crates-io]` comment in
-              # Cargo.toml). Cargo records a revision, not a hash, so the source's hash is
-              # given here for the sandboxed build to fetch.
-              outputHashes."ring-0.17.16000" =
-                "sha256-rqCnwOXk4weo3CA9Dv/it3t4GQRQ653fo6SabMNWrU8=";
-            };
+            # The lock without the `ring` patch, and a tree without it: the pinned commit is a
+            # git checkout, and ring's git source has no `pregenerated/` directory — the
+            # published tarball ships it, and a sandbox cannot regenerate it. Everything else
+            # is the same resolution, so the build differs from a local one in that crate only.
+            cargoLock.lockFile = ./Cargo.lock.nix;
+            postPatch = ''
+              # The `[patch.crates-io]` section is last in the manifest, and the lock beside it
+              # is the one resolved without it.
+              sed -i '/^\[patch\.crates-io\]/,$d' Cargo.toml
+              cp Cargo.lock.nix Cargo.lock
+            '';
             auditable = false;
 
             # The suite streams real terminals: it looks for `foot` and `kitty` on
