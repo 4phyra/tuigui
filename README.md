@@ -26,8 +26,8 @@ manual port forwarding or complicated setup. Works on Linux, and soon on macOS.
   own position and stacking order.
 - [x] **Local or remote.** Run apps on this machine or a headless remote host
   over SSH, with no manual port forwarding.
-- [x] **Peer-to-peer connections.** Direct paths when possible for the best
-  available connection quality.
+- [x] **Peer-to-peer connections.** [Direct paths over iroh](https://www.iroh.computer/)
+  when possible for the best available connection quality.
 - [x] **Works in most terminal multiplexers.** <sup>*</sup>
 - [x] **AV1 coding.**
 - [x] **Event-driven.** Zero CPU load while idle.
