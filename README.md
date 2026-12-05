@@ -1,5 +1,5 @@
 <p align="left">
-  <img src="assets/tuigui-10x.png" alt="tuigui" width="199" height="65">
+  <img src="assets/tuigui-10x.png" alt="tuigui" width="259" height="84">
 </p>
 
 https://github.com/user-attachments/assets/1760b6aa-c868-426d-85b9-d6fa5b1213e3
