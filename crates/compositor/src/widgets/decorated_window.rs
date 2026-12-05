@@ -46,7 +46,7 @@ pub struct DecoratedWindow {
 
 /// The cell of the terminal and the cell a report names: the pointer arrives in whichever unit
 /// the terminal was asked for, so the arithmetic that reads it lives where both halves can see it.
-pub use shared_utils::mouse::{cell_size, to_position};
+pub use shared_utils::inputs::{cell_size, to_position};
 
 /// A box of cells as pixels: what a program is asked to draw at.
 ///
@@ -154,14 +154,14 @@ impl DecoratedWindow {
             }
             None => mouse,
         };
-        if !area.contains(shared_utils::mouse::to_position(mouse, winsize)) {
+        if !area.contains(shared_utils::inputs::to_position(mouse, winsize)) {
             return Ok(Some(mouse));
         }
         // What the program is told is the pointer relative to its own picture. A report in pixels
         // already named the place, so the window's corner is taken off in pixels; a report in cells
         // is the far side's to scale, and only the cell is taken off.
         let (cell_width, cell_height) = cell_size(winsize);
-        let (column, row) = if shared_utils::mouse::pixel_reports() {
+        let (column, row) = if shared_utils::inputs::pixel_reports() {
             (
                 mouse
                     .column

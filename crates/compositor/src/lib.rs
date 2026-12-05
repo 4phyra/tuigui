@@ -305,7 +305,7 @@ impl Compositor {
             }
             termina::Event::Mouse(mouse) => {
                 let pane = self.pane;
-                self.pointer = Some(shared_utils::mouse::to_position(mouse, winsize));
+                self.pointer = Some(shared_utils::inputs::to_position(mouse, winsize));
                 // Back to front, and innermost first within a group: a popup is over the window
                 // that holds it, so a menu is offered the event before the window it hangs off,
                 // and the root last because it fills the pane.

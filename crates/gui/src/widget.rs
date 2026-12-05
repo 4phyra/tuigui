@@ -188,6 +188,29 @@ impl MainWidget {
                         self.secondary.backend_mut(),
                         crossterm::event::EnableMouseCapture
                     )?;
+                    // Crossterm's capture asks for the SGR mouse encoding (1006), and a terminal
+                    // keeps the encoding it was asked for last. The pixel encoding this side
+                    // parses is a different mode, so it is asked for after the capture rather
+                    // than before it.
+                    if shared_utils::inputs::pixel_reports() {
+                        crossterm::execute!(
+                            self.secondary.backend_mut(),
+                            crossterm::style::Print("\x1b[?1016h")
+                        )?;
+                    }
+                }
+                if shared_utils::inputs::reports_releases() {
+                    // Kitty keyboard protocol, flags 1|2|4|8: disambiguate escape codes, report
+                    // press, repeat and release as three event types, report alternate keys, and
+                    // report every key as an escape code. The last is what a pane application
+                    // inside a multiplexer needs to see a release at all (herdr#2302), and all
+                    // four are what makes a held key's release say itself. Asked for here, after
+                    // the alternate screen is entered, because a terminal puts its keyboard
+                    // modes back when it switches screens: a push before the switch is gone.
+                    crossterm::execute!(
+                        self.secondary.backend_mut(),
+                        crossterm::style::Print("\x1b[>15u")
+                    )?;
                 }
                 // The terminal diffs against the buffer it drew last, and that buffer belongs to
                 // the screen it drew on. Coming back to the alternate screen whose contents were

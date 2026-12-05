@@ -279,6 +279,9 @@ impl Gui {
                 default_window_size: (size.0 / 2, size.1 / 2),
                 dpi: self.scale,
                 use_x11: false,
+                // The answer the terminal gave this side before the session started: it is what
+                // decides whether a key let go of has to be inferred from its silence.
+                key_releases_reported: shared_utils::inputs::reports_releases(),
             },
             self.streaming.codec(),
             self.debug.clone(),
@@ -424,33 +427,52 @@ fn output_size() -> std::io::Result<(u32, u32)> {
 
 /// Whether mouse reports arrive in pixels rather than in cells.
 ///
-/// The answer itself lives in [`shared_utils::mouse`], because the pane, the compositor and the
+/// The answer itself lives in [`shared_utils::inputs`], because the pane, the compositor and the
 /// windowing side all read it and one fact cannot be kept in three places.
 pub(crate) fn pixel_mouse() -> bool {
-    shared_utils::mouse::pixel_reports()
+    shared_utils::inputs::pixel_reports()
 }
 
-/// Ask the terminal whether the mouse can be reported in pixels, and keep its answer.
+/// Ask the terminal what it can report, and keep its answers.
 ///
-/// The probe is the terminal's own dialect — `CSI ?1016$p` and its reply — and it is one of the
-/// modes asked in the same breath, because a terminal answers them together. Anything but a
-/// clear "supported" leaves the mouse in cells.
+/// The probes are the terminal's own dialect — `CSI ?1016$p` and `CSI ?u` with their replies.
+/// Each set is asked in its own round trip: the reader stops at the device-attributes sentinel,
+/// and a terminal that answers the keyboard query after that sentinel would have its answer
+/// dropped when the two are asked together.
+///
+/// Each answer stands alone: a probe that fails is that capability being off, and the other one
+/// keeps its own answer. Only a terminal that cannot be opened at all is an error, because then
+/// the session has nothing to read and write.
 #[cfg_attr(feature = "tracy", tracing::instrument(skip_all))]
-fn probe_pixel_mouse() -> std::io::Result<()> {
+fn probe_terminal() -> std::io::Result<()> {
     let tty = scoutty::tty::Tty::open()?;
-    let output = scoutty::probe::run_probes(
-        &tty,
-        &scoutty::probes::modes::probes(),
-        std::time::Duration::from_millis(500),
-        false,
-    )
-    .map_err(std::io::Error::other)?;
-    let supported = output.results.iter().any(|result| {
-        result.name == "mouse-sgr-pixels"
-            && matches!(result.status, scoutty::probe::ProbeStatus::Supported)
-    });
-    shared_utils::mouse::set_pixel_reports(supported);
-    log::info!("the terminal reports the mouse in pixels: {supported}");
+    let supported = |probes: &[scoutty::probe::Probe], name: &str| -> bool {
+        let output = match scoutty::probe::run_probes(
+            &tty,
+            probes,
+            std::time::Duration::from_millis(500),
+            false,
+        ) {
+            Ok(output) => output,
+            Err(e) => {
+                log::warn!("the terminal did not answer the {name} probe: {e}");
+                return false;
+            }
+        };
+        output.results.iter().any(|result| {
+            result.name == name
+                && matches!(result.status, scoutty::probe::ProbeStatus::Supported)
+        })
+    };
+    let pixels = supported(&scoutty::probes::modes::probes(), "mouse-sgr-pixels");
+    shared_utils::inputs::set_pixel_reports(pixels);
+    // The kitty protocol answering at all is what makes a release sayable; the flags it answers
+    // with are the ones already pushed, which is nothing before this session pushes its own.
+    let releases = supported(&scoutty::probes::keyboard::probes(), "kitty-keyboard");
+    shared_utils::inputs::set_reports_releases(releases);
+    log::info!(
+        "the terminal reports the mouse in pixels: {pixels}, and a key's release: {releases}"
+    );
     Ok(())
 }
 
@@ -484,13 +506,9 @@ impl ModeGuard {
             .map_err(std::io::Error::from)?;
         // Asked before the reader exists, so the answer is this process's: the probe reads the
         // terminal's reply to its own question, and a reader already holding stdin would take it.
-        probe_pixel_mouse()?;
-        if pixel_mouse() {
-            // DECSET 1016: the mouse is reported in pixels of the pane rather than in cells.
-            // Crossterm's capture enables 1006, whose reports are the same shape counted in cells,
-            // so the pixel encoding is a command of its own; it is the device's mode.
-            crossterm::execute!(std::io::stdout(), crossterm::style::Print("\x1b[?1016h"))?;
-        }
+        probe_terminal()?;
+        // The keyboard flags and the pixel mouse are asked for by the dock instead: both belong
+        // to the alternate screen, and entering it puts them back to what the terminal had.
         Ok(Self { original })
     }
 }
@@ -504,6 +522,11 @@ impl Drop for ModeGuard {
         // is owed nothing.
         if pixel_mouse() {
             let _ = crossterm::execute!(std::io::stdout(), crossterm::style::Print("\x1b[?1016l"));
+        }
+        // The flags were pushed, so they are popped rather than cleared: a stack a session
+        // borrowed is one it gives back to the state it found.
+        if shared_utils::inputs::reports_releases() {
+            let _ = crossterm::execute!(std::io::stdout(), crossterm::style::Print("\x1b[<u"));
         }
         let _ = crossterm::execute!(
             std::io::stdout(),

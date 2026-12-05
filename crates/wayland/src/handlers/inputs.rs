@@ -92,10 +92,12 @@ impl State {
 
     /// Let go of every key the seat holds that this step's queue did not carry.
     ///
-    /// A terminal reports a press and cannot report the release unless the keyboard
-    /// protocol asked for event types, which nothing asks for. So a key that is down
-    /// and was not in this step's queue is a key whose release was never said, and
-    /// leaving it pressed leaves the program repeating it for the rest of the session.
+    /// This is the fallback for a terminal that cannot say a release — one that never answered
+    /// the keyboard protocol's capability probe, or answered and still sends only presses. A key
+    /// that is down and was not renewed by this step's queue is a key whose release was never
+    /// said, and leaving it pressed leaves the program repeating it for the rest of the session.
+    /// Where the terminal does report event types, the release arrives as its own event and this
+    /// is not called: inference there would lift a key still held.
     ///
     /// Only the focused surface releases, because the pressed keys are the seat's and the
     /// seat has one recipient: every other window in the walk has an empty queue, and
@@ -327,7 +329,7 @@ impl State {
             .ok_or_else(|| CompError::Server("an input target has no client".into()))?;
         let compositor = crate::client::compositor_client_state(&client)
             .ok_or_else(|| CompError::Server("an input target has no compositor state".into()))?;
-        let scale = compositor.client_scale() * self.output_scale;
+        let scale = compositor.client_scale() * self.options.dpi;
         if scale.is_finite() && scale > 0.0 {
             Ok(scale)
         } else {

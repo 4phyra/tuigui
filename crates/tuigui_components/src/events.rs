@@ -9,7 +9,7 @@ use ratatui::layout::{Position, Rect};
 use rustix::termios::Winsize;
 use termina::event::{Event, KeyEvent, MouseButton, MouseEvent, MouseEventKind};
 
-use shared_utils::mouse::to_position;
+use shared_utils::inputs::to_position;
 
 /// The pointer's last event, if this frame has one.
 #[cfg_attr(feature = "tracy", tracing::instrument(skip_all))]

@@ -69,14 +69,15 @@ pub struct State {
     pub output: smithay::output::Output,
     pub seat: Seat<Self>,
     pub display_handle: DisplayHandle,
-    pub server_size: (u32, u32),
-    /// The size a window is drawn at before its program has said how big it wants to be, in
-    /// pixels.
+    /// Everything the caller said when it started the session: the output's size and scale, the
+    /// size an uncommitted window is proposed, and what the terminal can report.
     ///
-    /// A toplevel states no size of its own — xdg-shell has no "I would like to be this big" —
-    /// so until it commits a buffer this is the only size there is. A popup is the exception:
-    /// its positioner carries a size, and it is adopted at that instead.
-    pub default_window_size: (u32, u32),
+    /// Kept whole rather than copied field by field: the caller's answer about the terminal is a
+    /// fact about this session, and a field per answer would be one more thing to keep in step
+    /// with the struct it came from.
+    pub options: crate::Options,
+    /// The pane's size in pixels: the caller's to change, on a resize.
+    pub server_size: (u32, u32),
     /// The last serial this session handed out; bumped by [`State::next_serial`].
     serial: u64,
     /// The root client, once the caller spawned it: its process, its root
@@ -91,9 +92,6 @@ pub struct State {
     /// Holding it strongly costs nothing: the slot and this field share one count, and
     /// when the connection ends the slot drops its share, leaving this one.
     pub root_client: Option<Arc<RootClient>>,
-    /// The scale the output advertises (the session's `dpi`): what a client
-    /// multiplies the size it is configured with by to get its buffer.
-    pub output_scale: f64,
     /// X11 display number for the XWayland server, once its WM is up —
     /// `Some(Ok(":n"))` when advertised, `Some(Err(why))` when XWayland is
     /// known to be unavailable. Read at `spawn` time to set `DISPLAY` for
@@ -120,9 +118,7 @@ impl State {
     pub(crate) fn new(
         dh: &DisplayHandle,
         output: smithay::output::Output,
-        server_size: (u32, u32),
-        default_window_size: (u32, u32),
-        output_scale: f64,
+        options: crate::Options,
     ) -> Result<Self, CompError> {
         let mut seat_state = SeatState::new();
         let mut seat = seat_state.new_wl_seat(dh, "compositor");
@@ -167,11 +163,10 @@ impl State {
             output,
             seat: seat.clone(),
             display_handle: dh.clone(),
-            server_size,
-            default_window_size,
+            options,
+            server_size: options.resolution,
             serial: 0,
             root_client: None,
-            output_scale,
             x11_display: None,
             pending_commits: std::collections::HashMap::new(),
         };

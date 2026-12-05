@@ -52,7 +52,7 @@ impl Bar {
         area: Rect,
         winsize: rustix::termios::Winsize,
     ) -> Result<Option<MouseEvent>, crate::Error> {
-        let at = shared_utils::mouse::to_position(mouse, winsize);
+        let at = shared_utils::inputs::to_position(mouse, winsize);
         // The cross is offered this frame's one event, which is what `handle_events` is for: the
         // same state machine and the same drawing as a pane's cross, driven by whatever event
         // model the caller has.

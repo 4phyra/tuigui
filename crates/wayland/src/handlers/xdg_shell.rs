@@ -174,18 +174,18 @@ impl XdgShellHandler for State
         // commits something. A positioner states everything in the parent's **logical** units,
         // and the compositor places and measures in physical pixels, so both the size and the
         // offset are multiplied by the session's scale on the way in.
-        let physical = |logical: i32| ((f64::from(logical) * self.output_scale).round() as u32).max(1);
+        let physical = |logical: i32| ((f64::from(logical) * self.options.dpi).round() as u32).max(1);
         let win = Window::new(
             UnifiedSurface::Popup(surface.clone()),
             (physical(geometry.size.w), physical(geometry.size.h)),
-            self.output_scale,
+            self.options.dpi,
         );
         let mut win = win;
         // Where it sits inside the parent, in the parent's own **physical** pixels. Clamped at
         // zero: a negative offset is legal — a menu may hang off the left edge — but nothing draws
         // outside the picture it is composited into.
         let scaled = |logical: i32| {
-            ((f64::from(logical.max(0)) * self.output_scale).round() as i32).max(0)
+            ((f64::from(logical.max(0)) * self.options.dpi).round() as i32).max(0)
         };
         win.offset = Some((scaled(geometry.loc.x), scaled(geometry.loc.y)));
         let win = Arc::new(win);
@@ -301,11 +301,11 @@ fn admit_into_root_client(state: &mut State, surface: ToplevelSurface)
     // commit at its own size instead.
     let has_root = root.root_window.read().unwrap().is_some();
     let size = if has_root {
-        state.default_window_size
+        state.options.default_window_size
     } else {
         state.server_size
     };
-    let win = admit(&surface, size, state.output_scale, serial);
+    let win = admit(&surface, size, state.options.dpi, serial);
 
     let mut tree = root.root_window.write().unwrap();
     let target = match tree.as_ref() {
@@ -363,8 +363,8 @@ fn admit_into_sub(state: &mut State, surface: ToplevelSurface)
     let sub = client.get_data::<SubClient>().expect("seen above");
     let win = Arc::new(admit(
         &surface,
-        state.default_window_size,
-        state.output_scale,
+        state.options.default_window_size,
+        state.options.dpi,
         serial,
     ));
 

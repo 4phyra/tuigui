@@ -68,6 +68,13 @@ pub struct Options {
     /// session. When false, only native Wayland clients are supported
     /// (`DISPLAY` is left unset).
     pub use_x11: bool,
+    /// Whether the terminal reports a key's release as its own event.
+    ///
+    /// A terminal that was never asked for the keyboard protocol's event types reports a press
+    /// and nothing else, so a key let go of has to be inferred from its silence; one that does
+    /// report it sends the release, and inferring one would lift a key still held. The caller
+    /// is the side that owns the terminal and asked, so it is the caller that says.
+    pub key_releases_reported: bool,
 }
 
 /// How long one [`WaylandServer::step`] turn dispatches for at most.
@@ -141,13 +148,7 @@ impl WaylandServer {
         let output_global = output.create_global::<State>(&dh);
 
         // The globals, the seat with its keyboard and pointer, and the output.
-        let state = State::new(
-            &dh,
-            output,
-            options.resolution,
-            options.default_window_size,
-            options.dpi,
-        )?;
+        let state = State::new(&dh, output, options)?;
 
         // The loop that sources ride on; XWayland's source joins when asked.
         let event_loop =

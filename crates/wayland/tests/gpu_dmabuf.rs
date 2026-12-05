@@ -33,6 +33,7 @@ fn a_gl_client_reaches_the_encoder_as_a_dmabuf() {
         default_window_size: (640, 480),
         dpi: 1.0,
         use_x11: false,
+        key_releases_reported: false,
     })
     .expect("a Wayland session");
     ffmpeg_next::util::log::set_level(ffmpeg_next::util::log::Level::Debug);

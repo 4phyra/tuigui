@@ -491,11 +491,12 @@ impl Window {
                 tracing::debug!("a queued key did not dispatch: {e}");
             }
         }
-        // What this window's queue did not carry is a key nobody renewed: the terminal
-        // has no way to say a release, so letting go is the only thing that stops the
-        // program repeating it forever. Only the focused window does this — the guard is
-        // inside, because the pressed keys belong to the seat and not to a window.
-        state.release_unrenewed(self.surface.wl_surface(), &keys);
+        // Only where the terminal cannot say a release is one inferred: a key down that no
+        // turn renewed is a key nobody is holding, and letting go here is what stops the
+        // program repeating it for the rest of the session.
+        if !state.options.key_releases_reported {
+            state.release_unrenewed(self.surface.wl_surface(), &keys);
+        }
         let pointers: Vec<PointerEvent> = self.pointers.lock().unwrap().drain(..).collect();
         for event in pointers {
             if let Err(e) = state.dispatch_mouse_input(self.surface.wl_surface(), &event) {

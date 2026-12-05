@@ -88,7 +88,7 @@ impl Frame {
         content: Rect,
         winsize: rustix::termios::Winsize,
     ) -> Result<Option<MouseEvent>, crate::Error> {
-        let at = shared_utils::mouse::to_position(mouse, winsize);
+        let at = shared_utils::inputs::to_position(mouse, winsize);
         let ring = content.outer(Margin::new(1, 1));
         let started = matches!(mouse.kind, MouseEventKind::Down(MouseButton::Left))
             && ring.contains(at)

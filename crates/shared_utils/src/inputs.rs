@@ -1,9 +1,23 @@
-//! A mouse report, in the pane's two units.
+//! What the terminal said it can report, and what that makes of a report.
+//!
+//! Two questions are asked of the terminal before the first event, and both answers are one fact
+//! for the whole session: whether the mouse arrives in pixels rather than cells, and whether a
+//! key's release arrives as its own event. They are kept here rather than carried through the
+//! call chain, because the terminal's mode is the terminal's, not a window's.
+//!
+//! # The mouse
 //!
 //! A terminal reports the pointer in cells or in pixels, depending on the encoding it was asked
 //! for, and the report itself cannot say which: SGR 1006 and SGR 1016 put the same shape on the
-//! wire. The side that asked for the encoding says it here, once, and the halves that read a
-//! report — the pane's grid and a window's picture — convert in one direction each.
+//! wire. The side that asked says it here, once, and the halves that read a report — the pane's
+//! grid and a window's picture — convert in one direction each.
+//!
+//! # Keys
+//!
+//! A terminal asked for the kitty keyboard protocol's event types says a press, a repeat and a
+//! release as three events. One that does not know the protocol, or was never asked, says a
+//! press and nothing else: a key held down and a key let go look exactly alike, and the side
+//! that has to guess which is which needs to know whether it must guess at all.
 
 use std::sync::atomic::{AtomicBool, Ordering};
 
@@ -72,4 +86,17 @@ pub fn to_pixels(mouse: MouseEvent, winsize: Winsize) -> MouseEvent {
         row: (u32::from(mouse.row) * cell_height) as u16,
         ..mouse
     }
+}
+
+/// Whether the terminal says a release, having been asked for the keyboard protocol's event types.
+static REPORTS_RELEASES: AtomicBool = AtomicBool::new(false);
+
+/// Say whether key releases arrive as their own events, once the terminal has answered.
+pub fn set_reports_releases(enabled: bool) {
+    REPORTS_RELEASES.store(enabled, Ordering::Relaxed);
+}
+
+/// Whether a key let go of is reported, or has to be inferred from the absence of a repeat.
+pub fn reports_releases() -> bool {
+    REPORTS_RELEASES.load(Ordering::Relaxed)
 }
