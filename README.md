@@ -30,8 +30,9 @@ manual port forwarding or complicated setup. Works on Linux, and soon on macOS.
 - [x] **Peer-to-peer connections (over [iroh](https://www.iroh.computer/)).**
   Direct paths when possible for the best available connection quality.
 - [x] **Works in most terminal multiplexers.** <sup>*</sup>
-- [x] **AV1 coding.** Hardware-accelerated and temporally compressed, so a still
-  pane costs almost nothing and motion stays cheap at near 60fps.
+- [x] **AV1 coding.** Hardware-accelerated and temporally compressed, making the
+  stream very bandwidth-efficient: a still pane costs almost nothing and motion
+  stays cheap.
 - [x] **Event-driven.** Zero CPU load while idle.
 - [x] **Minimal codebase.** Just under 15k lines of code, excluding tests.
 - [ ] **Native desktop integration.** Webcam, ports, sound, and clipboard
