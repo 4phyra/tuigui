@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="assets/hero.gif" alt="tuigui demo with logo" width="840">
+  <img src="assets/hero.gif" alt="tuigui demo" width="100%">
 </p>
 
 <p align="center">
