@@ -32,7 +32,8 @@ manual port forwarding or complicated setup. Works on Linux, and soon on macOS.
   pixel coordinates for the mouse.
 - [x] **Event-driven.** Zero CPU load while idle.
 - [x] **Minimal codebase.** Just under 15k lines of code, excluding tests.
-- [ ] **Native desktop integration.** Webcam and ports.
+- [ ] **Native desktop integration.** Webcam, ports, sound, and clipboard
+  forwarding.
 - [ ] **Agent-driven apps.** Let your agent launch an app, see its screen, and
   navigate its interface.
 
