@@ -1,6 +1,6 @@
-<p align="center">
-  <img src="assets/hero.gif" alt="tuigui demo" width="100%">
-</p>
+<video src="assets/demo.mp4" controls width="100%"></video>
+
+[Watch the demo](assets/demo.mp4)
 
 <p align="center">
   <a href="https://github.com/4phyra/tuigui"><img src="https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2F4phyra%2Ftuigui%2Fmaster%2F.github%2Ftokei.json" alt="Rust lines of code"></a>
