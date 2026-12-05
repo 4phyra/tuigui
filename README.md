@@ -1,6 +1,6 @@
-<table>
+<table style="border:none">
   <tr>
-    <td width="30%" valign="middle">
+    <td width="30%" valign="middle" style="border:none">
       <img src="assets/tuigui-10x.png" alt="tuigui" width="259" height="84">
     </td>
     <td valign="middle">
