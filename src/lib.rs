@@ -17,8 +17,6 @@
 //! into [`TuiGui`], so a switch defined on either side is accepted here without being
 //! re-declared — and a switch added to one side cannot fail to appear.
 
-use std::path::{Path, PathBuf};
-
 use miette::IntoDiagnostic as _;
 
 /// Everything `tuigui` decides, assembled from the two halves it starts.
@@ -34,8 +32,14 @@ use miette::IntoDiagnostic as _;
     about = "Run the tui server and its gui client as one command"
 )]
 pub struct TuiGui {
-    /// The runnable to draw, which is what produces the frames.
-    pub runnable: PathBuf,
+    /// The runnable to draw, with its own arguments, forwarded untouched.
+    ///
+    /// The first word is the program every frame comes from; the rest are its own — a
+    /// subcommand, a file, its flags, and its `--`, which is the program's separator and
+    /// not one this command consumes. Trailing and hyphen-taking for the reason `tui`'s
+    /// command is: everything after the first word belongs to the program.
+    #[arg(required = true, trailing_var_arg = true, allow_hyphen_values = true)]
+    pub command: Vec<String>,
     /// The server's switches, used by the server this command starts.
     #[command(flatten)]
     pub tui: tui::DebugOptions,
@@ -114,7 +118,7 @@ impl TuiGui {
         // client's own: two halves of one program should not print two shapes of report.
         shared_utils::report::install_report_handler();
         let session = tui::Tui {
-            command: server_command(&self.runnable, &self.client_args()),
+            command: server_command(&self.command, &self.client_args()),
             debug: self.tui.clone(),
         };
         // Nothing is drawn from this thread: the client runs inside the pty, which is
@@ -132,19 +136,23 @@ impl TuiGui {
 }
 
 /// The command the server runs: this same binary, re-entered as the client for
-/// `runnable`.
+/// `command`.
 ///
-/// The client's own flags go after the re-entry flag and before the runnable, which is
+/// The client's own flags go after the re-entry flag and before the program, which is
 /// where `gui` expects them. Position does not actually matter to clap, but putting them
-/// here keeps the runnable last, so the shape of the command reads the same however many
-/// flags are added.
-fn server_command(runnable: &Path, client_args: &[String]) -> Vec<String> {
+/// here keeps the program and its words last, so the shape of the command reads the same
+/// however many flags are added.
+///
+/// The program's whole command line is copied after the flags unchanged, because `gui`
+/// splits it the same way this command's own line was split: first word the program,
+/// every word after it the program's.
+fn server_command(command: &[String], client_args: &[String]) -> Vec<String> {
     let mut cmd = vec![std::env::current_exe()
         .map(|p| p.to_string_lossy().into_owned())
         .unwrap_or_else(|_| "tuigui".into())];
     cmd.push(INTERNAL_CLIENT_FLAG.into());
     cmd.extend_from_slice(client_args);
-    cmd.push(runnable.to_string_lossy().into_owned());
+    cmd.extend_from_slice(command);
     cmd
 }
 

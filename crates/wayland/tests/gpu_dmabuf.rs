@@ -39,7 +39,7 @@ fn a_gl_client_reaches_the_encoder_as_a_dmabuf() {
     ffmpeg_next::util::log::set_level(ffmpeg_next::util::log::Level::Debug);
 
     let words = server
-        .spawn(&on_path("es2gears_wayland"))
+        .spawn(std::process::Command::new(on_path("es2gears_wayland")))
         .expect("spawn es2gears_wayland");
     // Drained continuously: a full pipe stalls the client, and its words are the
     // diagnosis when a step fails.
