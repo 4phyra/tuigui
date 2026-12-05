@@ -7,6 +7,10 @@ https://github.com/user-attachments/assets/1760b6aa-c868-426d-85b9-d6fa5b1213e3
 
 
 <p align="center">
+  <img src="assets/tuigui-10x.png" alt="tuigui" width="340" height="110">
+</p>
+
+<p align="center">
   <a href="https://github.com/4phyra/tuigui"><img src="https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2F4phyra%2Ftuigui%2Fmaster%2F.github%2Ftokei.json" alt="Rust lines of code"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-EUPL--1.2-blue.svg" alt="License: EUPL-1.2"></a>
   <a href="https://www.rust-lang.org/"><img src="https://img.shields.io/badge/rust-1.88%2B-orange.svg" alt="Rust: 1.88+"></a>
