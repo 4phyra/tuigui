@@ -68,7 +68,15 @@
                 !pkgs.lib.hasInfix ".crush" path && path != toString ./result && path != toString ./target;
             };
 
-            cargoLock.lockFile = ./Cargo.lock;
+            cargoLock = {
+              lockFile = ./Cargo.lock;
+              # The one dependency that is a git checkout: `ring`, pinned to the commit that
+              # stops it recompiling on every build (see the `[patch.crates-io]` comment in
+              # Cargo.toml). Cargo records a revision, not a hash, so the source's hash is
+              # given here for the sandboxed build to fetch.
+              outputHashes."ring-0.17.16000" =
+                "sha256-0kxdav1nr6m4lggrvssh0hcphyxpwbzhwg90vjl0gqz4wp0ag85f";
+            };
             auditable = false;
 
             # The suite streams real terminals: it looks for `foot` and `kitty` on
