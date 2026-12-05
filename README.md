@@ -20,16 +20,16 @@ manual port forwarding or complicated setup. Works on Linux, and soon on macOS.
 
 - [x] **Interact with the real app.** Keyboard, pointer, and scroll input go
   straight to the running application.
-- [x] **Local or remote.** Run apps on this machine or a headless remote host
-  over SSH, with no manual port forwarding.
-- [x] **Real windows.** Additional windows and popups stay separate, with their
-  own position and stacking order.
-- [x] **Works in most terminal multiplexers.** <sup>*</sup>
-- [x] **AV1 coding.**
-- [x] **Peer-to-peer connections.** Direct paths when possible for the best
-  available connection quality.
 - [x] **Pixel-accurate rendering and input.** Real pixels on screen, and real
   pixel coordinates for the mouse.
+- [x] **Real windows.** Additional windows and popups stay separate, with their
+  own position and stacking order.
+- [x] **Local or remote.** Run apps on this machine or a headless remote host
+  over SSH, with no manual port forwarding.
+- [x] **Peer-to-peer connections.** Direct paths when possible for the best
+  available connection quality.
+- [x] **Works in most terminal multiplexers.** <sup>*</sup>
+- [x] **AV1 coding.**
 - [x] **Event-driven.** Zero CPU load while idle.
 - [x] **Minimal codebase.** Just under 15k lines of code, excluding tests.
 - [ ] **Native desktop integration.** Webcam, ports, sound, and clipboard
