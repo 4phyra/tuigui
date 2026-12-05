@@ -75,7 +75,7 @@
               # Cargo.toml). Cargo records a revision, not a hash, so the source's hash is
               # given here for the sandboxed build to fetch.
               outputHashes."ring-0.17.16000" =
-                "sha256-0kxdav1nr6m4lggrvssh0hcphyxpwbzhwg90vjl0gqz4wp0ag85f";
+                "sha256-rqCnwOXk4weo3CA9Dv/it3t4GQRQ653fo6SabMNWrU8=";
             };
             auditable = false;
 
