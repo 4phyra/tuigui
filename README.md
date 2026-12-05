@@ -30,6 +30,8 @@ manual port forwarding or complicated setup. Works on Linux, and soon on macOS.
   available connection quality.
 - [x] **Pixel-accurate rendering and input.** Real pixels on screen, and real
   pixel coordinates for the mouse.
+- [x] **Event-driven.** Zero CPU load while idle.
+- [x] **Minimal codebase.** Just under 15k lines of code, excluding tests.
 - [ ] **Native desktop integration.** Webcam and ports.
 - [ ] **Agent-driven apps.** Let your agent launch an app, see its screen, and
   navigate its interface.
