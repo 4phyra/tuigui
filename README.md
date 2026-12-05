@@ -1,4 +1,4 @@
-<table>
+<table border="0">
   <tr>
     <td width="50%" valign="top">
       <img src="assets/capybara.gif" alt="Capybara walking" width="100%">
