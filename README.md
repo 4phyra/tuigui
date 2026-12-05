@@ -1,12 +1,10 @@
-
 <table>
   <tr>
-    <td width="55%" valign="middle">
-      <video src="assets/tuigui-demo.mp4" controls width="100%"></video>
+    <td width="50%" valign="top">
+      <video src="assets/capybara.mp4" controls width="100%"></video>
     </td>
-    <td width="45%" align="center">
+    <td width="50%" align="center" valign="top">
       <img src="assets/tuigui-10x.png" alt="tuigui" width="340" height="110">
-      <p><strong>Run real graphical apps inside your terminal.</strong></p>
       <p>
         <a href="https://github.com/4phyra/tuigui"><img src="https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2F4phyra%2Ftuigui%2Fmaster%2F.github%2Ftokei.json" alt="Rust lines of code"></a>
         <a href="LICENSE"><img src="https://img.shields.io/badge/license-EUPL--1.2-blue.svg" alt="License: EUPL-1.2"></a>
