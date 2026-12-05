@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="assets/hero.gif" alt="Capybara walking beside the tuigui logo" width="840">
+  <img src="assets/hero.gif" alt="tuigui demo with logo" width="840">
 </p>
 
 <p align="center">
