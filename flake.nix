@@ -315,11 +315,17 @@
             shellHook = ''
               export CAPY_VID_PATH="${capy}/capybara.mp4"
               export CAPYBARA_IMG_DIR="${capys}/train"
-              # A `CARGO_MANIFEST_DIR` inherited from outside is handed to *every* build
-              # script, overriding the per-package value cargo would set. `ring`'s build script
-              # records it, so the recorded directory never matches the package being built and
-              # its C is recompiled on every run — minutes each time. Nothing here sets one.
+              # `ring`'s build script asks cargo to watch every `CARGO_*` variable it reads, and
+              # cargo compares those against the invoking process rather than the build script.
+              # A `CARGO_MANIFEST_DIR` inherited from outside therefore never matches what ring
+              # records, and its C is recompiled on every build — half a minute each time, with
+              # everything above it. Nothing here sets one, and nothing outside should reach it.
               unset CARGO_MANIFEST_DIR
+              # `ring` from the patch above is a git checkout, and treats that as local
+              # development: its C is built with `-Werror`. A debug build hands the C compiler
+              # `-O0`, where glibc's `_FORTIFY_SOURCE` warns and that warning becomes the error
+              # that fails the build. One optimization flag is all it takes to keep both.
+              export CFLAGS="-O1"
             '';
             packages = [
               # rustup "minimal" profile (rustc, cargo, rust-std) plus the two

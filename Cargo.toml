@@ -1,5 +1,11 @@
 [workspace]
-resolver = "2"
+# Resolver 1, and not 2: with 2, features are unified only among the packages one invocation
+# selects, so `cargo build -p tui` and `cargo build -p gui` activate different features on a
+# crate both depend on — `getrandom` gets `["std"]` one way and `["std", "sys_rng"]` the other —
+# which is a different build of it and of everything above it, `ring` first. Half a minute of C
+# compiled again on every alternation, and `just tui` then `just gui` is exactly that. One set
+# of features for the whole workspace is what makes the two invocations share their units.
+resolver = "1"
 members = [
     "crates/easytgp",
     "crates/wire",
@@ -240,14 +246,12 @@ termlens = { version = "0.11", default-features = false, features = ["insta"] }
 # compositor draws.
 compositor = { workspace = true }
 
-# `ring` 0.17.14 registers `rerun-if-env-changed` for every `CARGO_*` variable it reads, which
-# cargo's own documentation says is not something a build script may do: the value is compared
-# against whatever cargo invocation is running, so a build started from a program that has
-# `CARGO_MANIFEST_DIR` set and one started from a plain shell never agree, and `ring`'s C is
-# recompiled on every alternation — half a minute each time, and everything above it with it.
+# `ring` 0.17.14 asks cargo to watch every `CARGO_*` variable it reads, which a build script may
+# not do: cargo compares those against the invoking process, so a build started from a program
+# that exports `CARGO_MANIFEST_DIR` and one from a plain shell never agree, and ring's C is
+# recompiled on each alternation — half a minute of it, with everything above it as well.
 #
-# Fixed upstream, unpublished: `main` marks those variables `SetByCargo` and tells cargo
-# nothing about them (ring #2454, PRs #2496/#2507). Pinned to the commit, because the crate
-# version there is a placeholder (`0.17.16000`) and a branch would move under us.
+# Fixed upstream and unpublished (ring #2454, PRs #2496/#2507): those variables are read
+# without being watched. Pinned to the commit, because the version there is a placeholder.
 [patch.crates-io]
 ring = { git = "https://github.com/briansmith/ring", rev = "b287c58f1dc2764e98c7c48583c2726ded52e6c7" }
