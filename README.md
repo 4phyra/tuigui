@@ -1,7 +1,7 @@
 <table>
   <tr>
     <td width="50%" valign="top">
-      <video src="assets/capybara.mp4" controls width="100%"></video>
+      <img src="assets/capybara.gif" alt="Capybara walking" width="100%">
     </td>
     <td width="50%" align="center" valign="top">
       <img src="assets/tuigui-10x.png" alt="tuigui" width="340" height="110">
