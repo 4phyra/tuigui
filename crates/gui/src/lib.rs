@@ -71,8 +71,13 @@ const BANNER: &str = r#"
     about = "Draw a program's output into the pane `tui` is serving"
 )]
 pub struct Gui {
-    /// The program to run and draw.
-    pub program: std::path::PathBuf,
+    /// The program to run and draw, with its own arguments.
+    ///
+    /// The first word is the program; every word after it belongs to the program — its
+    /// subcommand, its files, its flags, and its own `--`. Hyphen-taking so its flags
+    /// are not read as this command's, trailing so none of them is.
+    #[arg(required = true, trailing_var_arg = true, allow_hyphen_values = true)]
+    pub command: Vec<String>,
     /// The channel this session is reachable over.
     #[arg(long, value_enum, default_value_t = Channel::P2p)]
     pub channel: Channel,
@@ -215,7 +220,7 @@ impl Gui {
         install_tracing()?;
         log::info!(
             "gui {} starting, log at {}",
-            self.program.display(),
+            self.command[0],
             log_path.display()
         );
 
@@ -248,7 +253,7 @@ impl Gui {
         let (transport, recv_transport) = tokio::sync::oneshot::channel();
         let session = Session::new(
             self.channel,
-            self.program.display().to_string(),
+            self.command[0].clone(),
             transport,
         )
         .await?;
@@ -279,6 +284,13 @@ impl Gui {
         // The run path and the render path, driven together: the run path owns the program, so its
         // ending ends the session, and this loop owns the pane. The client is pinned outside the
         // loop and polled in place, so a turn of the pane never restarts it.
+        // The one `Command` every layer below spawns from, built here because this is where
+        // the command line stops being clap's and becomes the process to start: nothing
+        // below has to know that it arrived as one list of words. Two statements rather
+        // than a chain because `args` hands back `&mut Command`, not the owned value the
+        // call needs.
+        let mut program = std::process::Command::new(&self.command[0]);
+        program.args(&self.command[1..]);
         let (root_initializer, root) = tokio::sync::oneshot::channel();
         let mut client = std::pin::pin!(crate::client::run(
             root_initializer,
@@ -293,7 +305,7 @@ impl Gui {
             },
             self.streaming.codec(),
             self.debug.clone(),
-            self.program.clone(),
+            program,
             recv_transport,
         ));
         // Pinned for the reason the client is: an arm's future is dropped when another arm wins,

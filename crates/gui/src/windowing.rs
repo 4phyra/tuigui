@@ -45,7 +45,10 @@ pub trait WindowingServer {
     /// A session whose program is not its own to start — a dummy's, or one attached to a session
     /// already running — starts nothing and gives back nothing.
     #[cfg_attr(feature = "tracy", tracing::instrument(skip_all))]
-    fn spawn(&mut self, _path: &std::path::Path) -> std::io::Result<Option<std::io::PipeReader>> {
+    fn spawn(
+        &mut self,
+        _command: std::process::Command,
+    ) -> std::io::Result<Option<std::io::PipeReader>> {
         Ok(None)
     }
 

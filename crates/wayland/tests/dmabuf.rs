@@ -30,7 +30,7 @@ fn a_dmabuf_commit_gives_the_buffer_back_at_once() {
     .expect("a Wayland session");
 
     let words = server
-        .spawn(std::path::Path::new(env!("CARGO_BIN_EXE_wayland-smoke")))
+        .spawn(std::process::Command::new(env!("CARGO_BIN_EXE_wayland-smoke")))
         .expect("spawn the smoke client");
 
     // The client's words, drained as they arrive: a full pipe would stall it,

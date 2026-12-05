@@ -138,11 +138,14 @@ impl WaylandServer {
 
 impl WindowingServer for WaylandServer {
     #[cfg_attr(feature = "tracy", tracing::instrument(skip_all))]
-    fn spawn(&mut self, path: &std::path::Path) -> std::io::Result<Option<std::io::PipeReader>> {
+    fn spawn(
+        &mut self,
+        command: std::process::Command,
+    ) -> std::io::Result<Option<std::io::PipeReader>> {
         // The program's own words, kept until someone takes them: what a program says belongs to
         // whoever shows it, and this side only started it. Both of its streams arrive here, in
         // the order it wrote them, because the session gives the child one pipe for both.
-        self.stdout = Some(self.inner.spawn(path)?);
+        self.stdout = Some(self.inner.spawn(command)?);
         Ok(None)
     }
 

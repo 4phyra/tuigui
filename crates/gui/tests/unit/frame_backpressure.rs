@@ -181,7 +181,7 @@ async fn a_session_over_a_slow_link_loses_nothing() {
         },
         codecs::CodecId::Jpeg,
         crate::DebugOptions::default(),
-        std::path::PathBuf::from("test-windowing"),
+        std::process::Command::new("test-windowing"),
         transport_rx,
     ));
 

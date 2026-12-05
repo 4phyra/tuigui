@@ -320,8 +320,10 @@ impl WaylandServer {
     /// agree, and the child finds no display at all. An absolute path needs neither,
     /// and travels through any number of grandchildren unchanged.
     #[cfg_attr(feature = "tracy", tracing::instrument(skip_all))]
-    fn new_command(path: &Path, socket_name: &Path) -> std::process::Command {
-        let mut command = std::process::Command::new(path);
+    fn new_command(
+        mut command: std::process::Command,
+        socket_name: &Path,
+    ) -> std::process::Command {
         command
             .env("WAYLAND_DISPLAY", socket_name)
             .env("XDG_SESSION_TYPE", "wayland");
@@ -383,7 +385,7 @@ impl WaylandServer {
         }
     }
 
-    /// Spawn `path` into the session and return at once.
+    /// Spawn `command` into the session and return at once.
     ///
     /// Native Wayland clients reach our private socket via `WAYLAND_DISPLAY`;
     /// X11-only clients are routed to the XWayland server we own via `DISPLAY`.
@@ -394,13 +396,14 @@ impl WaylandServer {
     #[cfg_attr(feature = "tracy", tracing::instrument(name = "wayland.spawn", skip_all))]
     pub fn spawn(
         &mut self,
-        path: &std::path::Path,
+        command: std::process::Command,
     ) -> std::io::Result<std::io::PipeReader> {
-        tracing::info!(path = %path.display(), "spawning client");
+        let program = command.get_program().to_string_lossy().into_owned();
+        tracing::info!(program = %program, "spawning client");
 
         // The command that can reach both display stacks, scrubbed of
         // everything that could reach a host compositor.
-        let mut command = Self::new_command(path, &self.socket_name);
+        let mut command = Self::new_command(command, &self.socket_name);
 
         // X11-only clients are routed to our XWayland; step until it is up.
         if self.use_x11 {
@@ -420,7 +423,7 @@ impl WaylandServer {
         // profiler build installs one that keeps every event to itself.
         log::info!(
             "launching {} with WAYLAND_DISPLAY={} (socket exists: {})",
-            path.display(),
+            program,
             self.socket_name.display(),
             self.socket_name.exists()
         );
@@ -438,7 +441,7 @@ impl WaylandServer {
         command.stderr(writer);
         let child = command
             .spawn()
-            .map_err(|e| std::io::Error::other(format!("{}: {e}", path.display())))?;
+            .map_err(|e| std::io::Error::other(format!("{program}: {e}")))?;
 
         // The child becomes the session's root client; its connection
         // attaches at the next step.

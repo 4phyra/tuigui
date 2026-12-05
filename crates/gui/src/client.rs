@@ -62,11 +62,11 @@ pub async fn run(
     options: crate::windowing::Options,
     codec: codecs::CodecId,
     debug: crate::DebugOptions,
-    program: std::path::PathBuf,
+    program: std::process::Command,
     transport: tokio::sync::oneshot::Receiver<Box<dyn Transport>>,
 ) -> Result<(), Error> {
     let mut windowing = PlatformWindowing::new(options)?;
-    windowing.spawn(&program)?;
+    windowing.spawn(program)?;
     // The program's own words, for the screen that prints them. Taken once: a pipe has one reader.
     let stdout = windowing
         .take_stdout()

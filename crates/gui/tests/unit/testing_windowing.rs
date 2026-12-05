@@ -60,7 +60,10 @@ impl TestingWindowing {
 }
 
 impl WindowingServer for TestingWindowing {
-    fn spawn(&mut self, _path: &std::path::Path) -> std::io::Result<Option<std::io::PipeReader>> {
+    fn spawn(
+        &mut self,
+        _command: std::process::Command,
+    ) -> std::io::Result<Option<std::io::PipeReader>> {
         // The program is not started for real; the pipe handed out in `new` is the reader
         // `take_stdout` will return, kept here until then.
         Ok(None)
