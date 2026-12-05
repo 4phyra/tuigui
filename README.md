@@ -1,4 +1,4 @@
-<img src="assets/header.png" alt="tuigui: your apps, in the terminal" width="100%">
+<img src="assets/banner.png" alt="tuigui" width="100%">
 
 https://github.com/user-attachments/assets/1760b6aa-c868-426d-85b9-d6fa5b1213e3
 
