@@ -131,6 +131,14 @@ pub struct DebugOptions {
     /// makes this side the slow one on purpose, so the queue is observable.
     #[arg(long = "dbg-frame-lag-ms", hide = true)]
     pub frame_lag_ms: Option<u64>,
+    /// Make the first frame of a window wait this long before it is placed.
+    ///
+    /// What a pane the terminal stopped reading looks like from this side: one picture takes far
+    /// longer than the stream does, and the pace is seeded by it — so this is the frame that can
+    /// leave a window slow for the rest of its life. Every other frame is untouched, which is
+    /// what separates "one bad sample" from "a stream that is genuinely slow".
+    #[arg(long = "dbg-stall-first-frame-ms", hide = true)]
+    pub stall_first_frame_ms: Option<u64>,
 }
 
 impl Tui {

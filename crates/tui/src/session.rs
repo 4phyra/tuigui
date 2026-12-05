@@ -100,10 +100,16 @@ pub struct Window<F: Format> {
 impl<F: Format> Window<F> {
     /// Fold one placement's cost into the pace, and answer what it is now.
     ///
-    /// Alpha 1/8: a step in service time is followed in about eight pictures, which is quicker
-    /// than a user notices and slow enough not to chase frame-to-frame noise.
+    /// A measurement is capped at the slowest pace a client is told to hold, so one frame that
+    /// took seconds cannot ask the client to run at a frame a minute for the rest of the
+    /// window's life.
     #[cfg_attr(feature = "tracy", tracing::instrument(skip_all))]
     fn observe_pace(&mut self, took: std::time::Duration) -> std::time::Duration {
+        // Five pictures a second, and no slower: what a placement that took longer is reported
+        // as.
+        const SLOWEST_PACE: std::time::Duration = std::time::Duration::from_millis(200);
+
+        let took = took.min(SLOWEST_PACE);
         let pace = match self.pace {
             None => took,
             Some(pace) => pace.mul_f64(7.0 / 8.0) + took.mul_f64(1.0 / 8.0),
@@ -295,6 +301,17 @@ impl<F: Format> Session<F> {
                         // the screen, not how long one call took.
                         if let Some(ms) = self.debug.frame_lag_ms {
                             tokio::time::sleep(std::time::Duration::from_millis(ms)).await;
+                        }
+                        // A window with no pace has placed nothing yet, so this is its first
+                        // frame, and the one the pace gets seeded by.
+                        if let Some(ms) = self.debug.stall_first_frame_ms {
+                            let first = self
+                                .windows
+                                .get(&surface)
+                                .is_some_and(|window| window.pace.is_none());
+                            if first {
+                                tokio::time::sleep(std::time::Duration::from_millis(ms)).await;
+                            }
                         }
                         self.place_frame(surface, *at, position, bytes.as_deref())
                             .await?;
