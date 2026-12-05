@@ -315,6 +315,11 @@
             shellHook = ''
               export CAPY_VID_PATH="${capy}/capybara.mp4"
               export CAPYBARA_IMG_DIR="${capys}/train"
+              # A `CARGO_MANIFEST_DIR` inherited from outside is handed to *every* build
+              # script, overriding the per-package value cargo would set. `ring`'s build script
+              # records it, so the recorded directory never matches the package being built and
+              # its C is recompiled on every run — minutes each time. Nothing here sets one.
+              unset CARGO_MANIFEST_DIR
             '';
             packages = [
               # rustup "minimal" profile (rustc, cargo, rust-std) plus the two

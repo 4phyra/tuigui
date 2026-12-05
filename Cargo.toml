@@ -239,3 +239,15 @@ termlens = { version = "0.11", default-features = false, features = ["insta"] }
 # The pane's own character: the cursor the test counts is the one the
 # compositor draws.
 compositor = { workspace = true }
+
+# `ring` 0.17.14 registers `rerun-if-env-changed` for every `CARGO_*` variable it reads, which
+# cargo's own documentation says is not something a build script may do: the value is compared
+# against whatever cargo invocation is running, so a build started from a program that has
+# `CARGO_MANIFEST_DIR` set and one started from a plain shell never agree, and `ring`'s C is
+# recompiled on every alternation — half a minute each time, and everything above it with it.
+#
+# Fixed upstream, unpublished: `main` marks those variables `SetByCargo` and tells cargo
+# nothing about them (ring #2454, PRs #2496/#2507). Pinned to the commit, because the crate
+# version there is a placeholder (`0.17.16000`) and a branch would move under us.
+[patch.crates-io]
+ring = { git = "https://github.com/briansmith/ring", rev = "b287c58f1dc2764e98c7c48583c2726ded52e6c7" }
