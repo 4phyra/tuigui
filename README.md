@@ -127,8 +127,8 @@ just test            # nextest; changed screens wait for `just test-review`
 Built on excellent crates:
 
 <p>
-  <a href="https://github.com/tokio-rs/tokio"><img src="https://img.shields.io/badge/tokio-async%20runtime-df7126?logo=tokio&logoColor=white" alt="tokio: async runtime"></a>
-  <a href="https://github.com/ratatui/ratatui"><img src="https://img.shields.io/badge/ratatui-widgets%20and%20layout-daa9cb?logo=ratatui&logoColor=white" alt="ratatui: widgets and layout"></a>
+  <a href="https://github.com/tokio-rs/tokio"><img src="https://img.shields.io/badge/tokio-async%20runtime-2b2b2b?logo=tokio&logoColor=white" alt="tokio: async runtime"></a>
+  <a href="https://github.com/ratatui/ratatui"><img src="https://img.shields.io/badge/ratatui-widgets%20and%20layout-b5c2c8?logo=ratatui&logoColor=2b2b2b" alt="ratatui: widgets and layout"></a>
   <a href="https://github.com/Smithay/smithay"><img src="https://img.shields.io/badge/smithay-Wayland%20compositor-a78bfa" alt="smithay: the Wayland compositor"></a>
   <a href="https://github.com/crossterm-rs/crossterm"><img src="https://img.shields.io/badge/crossterm-terminal%20I%2FO-4fc3f7" alt="crossterm: terminal I/O"></a>
   <a href="https://github.com/helix-editor/termina"><img src="https://img.shields.io/badge/termina-input%20parsing-f472b6" alt="termina: input parsing"></a>
