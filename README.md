@@ -4,7 +4,8 @@ https://github.com/user-attachments/assets/1760b6aa-c868-426d-85b9-d6fa5b1213e3
 
 > [!WARNING]
 > **tuigui is very early work in progress.** Not every app or
-> terminal/multiplexer combination works yet. macOS support is planned.
+> terminal/multiplexer combination works yet, many things are not ready, and
+> overall breaking changes are expected. macOS support is planned.
 
 <p align="center">
   <a href="https://github.com/4phyra/tuigui"><img src="https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2F4phyra%2Ftuigui%2Fmaster%2F.github%2Ftokei.json" alt="Rust lines of code"></a>
