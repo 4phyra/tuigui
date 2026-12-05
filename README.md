@@ -1,5 +1,5 @@
 <picture>
-  <source media="(max-width: 600px)" srcset="assets/tuigui-10x.png">
+  <source media="(max-width: 600px)" srcset="assets/banner-mobile.png">
   <img src="assets/banner.png" alt="tuigui" width="100%">
 </picture>
 
