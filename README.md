@@ -1,70 +1,127 @@
-<p align="center">
-  <img src="assets/tuigui-10x.png" alt="tuigui" width="340" height="110">
-</p>
 
-<p align="center">
-  <a href="https://github.com/4phyra/tuigui"><img src="https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2F4phyra%2Ftuigui%2Fmaster%2F.github%2Ftokei.json" alt="Rust lines of code"></a>
-  <a href="LICENSE"><img src="https://img.shields.io/badge/license-EUPL--1.2-blue.svg" alt="License: EUPL-1.2"></a>
-  <a href="https://www.rust-lang.org/"><img src="https://img.shields.io/badge/rust-1.88%2B-orange.svg" alt="Rust: 1.88+"></a>
-</p>
+<table>
+  <tr>
+    <td width="55%" valign="middle">
+      <video src="assets/tuigui-demo.mp4" controls width="100%"></video>
+    </td>
+    <td width="45%" align="center">
+      <img src="assets/tuigui-10x.png" alt="tuigui" width="340" height="110">
+      <p><strong>Run real graphical apps inside your terminal.</strong></p>
+      <p>
+        <a href="https://github.com/4phyra/tuigui"><img src="https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2F4phyra%2Ftuigui%2Fmaster%2F.github%2Ftokei.json" alt="Rust lines of code"></a>
+        <a href="LICENSE"><img src="https://img.shields.io/badge/license-EUPL--1.2-blue.svg" alt="License: EUPL-1.2"></a>
+        <a href="https://www.rust-lang.org/"><img src="https://img.shields.io/badge/rust-1.88%2B-orange.svg" alt="Rust: 1.88+"></a>
+      </p>
+    </td>
+  </tr>
+</table>
 
-## What is tuigui?
+> [!WARNING]
+> **tuigui is very early work in progress.** Not every app or
+> terminal/multiplexer combination works yet. macOS support is planned.
 
-tuigui puts graphical programs in the terminal, alongside the text tools you
-already use. You give it a program; it gives you that program's window and
-video in the pane, through the kitty graphics protocol, while keeping the
-terminal's normal input and output intact. The same split between the terminal
-side and the program side is intended to let a program run on another machine
-and still be used from your terminal.
+**Real GUI apps, right in your terminal.** Run them locally or remotely, in a
+terminal multiplexer or bare, with efficient streaming near 60fps, without
+manual port forwarding or complicated setup. Works on Linux, and soon on macOS.
 
-## Installation
+## Features
 
-`tui!` and `gui!` are the two halves of a session: the server that owns your
-terminal and the client that draws into it. The bang keeps them clear of a
-`tui` or `gui` your PATH may already answer.
+- [x] **Interact with the real app.** Keyboard, pointer, and scroll input go
+  straight to the running application.
+- [x] **Local or remote.** Run apps on this machine or a headless remote host
+  over SSH, with no manual port forwarding.
+- [x] **Real windows.** Additional windows and popups stay separate, with their
+  own position and stacking order.
+- [x] **Works in most terminal multiplexers.** <sup>*</sup>
+- [x] **AV1 coding.**
+- [x] **Peer-to-peer connections.** Direct paths when possible for the best
+  available connection quality.
+- [x] **Pixel-accurate rendering and input.** Real pixels on screen, and real
+  pixel coordinates for the mouse.
+- [ ] **Native desktop integration.** Webcam and ports.
+- [ ] **Agent-driven apps.** Let your agent launch an app, see its screen, and
+  navigate its interface.
+
+<sup>*</sup> Currently tested only with herdr.
+
+## Quickstart
+
+### 1. Install
 
 ```sh
-# Added to your profile: both halves, on PATH.
 nix profile add github:4phyra/tuigui
-
-# Or one half at a time, without touching your profile.
-nix run github:4phyra/tuigui#tui -- <command>
-nix run github:4phyra/tuigui#gui -- <program>
 ```
 
-Bare `nix run github:4phyra/tuigui` refuses on purpose: the package holds two
-programs and there is no single one to pick.
-
-## Usage
-
-A local session is the server, with the client as the command it runs:
+Or run either half without installing it:
 
 ```sh
-tui! gui! foot
+nix run github:4phyra/tuigui#tui -- PROGRAM
+nix run github:4phyra/tuigui#gui -- PROGRAM
 ```
 
-The server owns the pane, `gui!` draws `foot`'s windows into it, and the picture
-comes through the kitty graphics protocol.
+### 2. Run an app locally
 
-A remote session splits the two ends. The server wraps the command that reaches
-the other machine, and the client that runs there draws the program:
+In a kitty-capable terminal:
 
 ```sh
-# where the terminal is: the server owns the pane, the command is an ssh away
-tui! ssh host gui! foot
+tui! gui! <app>
 ```
 
-The client announces itself in the pane's output and the server dials it back
-over `p2p`, so no port has to be forwarded. The terminal must speak the kitty
-graphics protocol, and the program must be an X11 or Wayland app: the session
-puts it on its own headless Wayland display. `--channel p2p` is the default and
-the only one that crosses machines; `--channel unix` is the cheaper one when
-both ends share a host.
+### 3. Run inside a terminal multiplexer
 
-## Contributing
+Start the multiplexer under `tui!`:
 
-The dev shell carries the toolchain and the system libraries, so development
-happens inside it:
+```sh
+tui! <muxer>
+```
+
+Then, inside the pane:
+
+```sh
+gui! <app>
+```
+
+### 4. Run over SSH
+
+On a remote host with `gui!` installed, start the SSH session locally:
+
+```sh
+tui! ssh host
+```
+
+Then, in the remote shell:
+
+```sh
+gui! <app>
+```
+
+## How it works
+
+Local session:
+
+```text
+app ⇄ gui! ⇄ unix socket ⇄ tui! ⇄ terminal
+```
+
+Remote session:
+
+```text
+app ⇄ gui! ⇄ p2p/QUIC ⇄ tui! ⇄ terminal
+     remote host          local host
+```
+
+Pixels travel toward the terminal; keyboard and pointer input travel toward the
+application. `gui!` runs the program in a private headless display.
+`tui!` owns the terminal and paints the windows through the kitty graphics
+protocol.
+
+SSH starts the remote client; frames travel over `p2p`, not through the SSH
+connection. The p2p transport uses iroh's relay and discovery services and tries
+to establish a direct path.
+
+## Development
+
+The dev shell carries the toolchain and system libraries:
 
 ```sh
 nix develop
@@ -98,3 +155,11 @@ EUPL-1.2. See [LICENSE](LICENSE).
 The AV1 codec is royalty-free under the Alliance for Open Media Patent License
 1.0; its text ships in
 [docs/licenses/AV1-PATENT-LICENSE](docs/licenses/AV1-PATENT-LICENSE).
+
+## AI disclosure
+
+This project relies heavily on the work of LLMs. Most of the code is reviewed by
+a human, and the authors aim for high code quality and taste.
+
+The authors neither depend on nor support proprietary models. Only open-weight
+models are used.
