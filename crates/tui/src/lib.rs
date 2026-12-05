@@ -114,6 +114,15 @@ pub struct DebugOptions {
     /// visible over their pictures, and whatever is still wrong is then not the rewrite's doing.
     #[arg(long = "dbg-no-strip-anchors", hide = true)]
     pub no_strip_anchors: bool,
+    /// Write one line to stderr, once this process owns the terminal.
+    ///
+    /// fd 2 is the pane. Every C library that prints its own diagnostics writes there — ffmpeg's
+    /// `av_log` is the one that does in practice — and the line lands in the middle of a frame,
+    /// which is the trash this switch is for. Nothing in this crate writes to stderr on purpose,
+    /// so the switch is the only way to make such a line happen on demand, and the test that
+    /// asserts stderr reaches a file needs one.
+    #[arg(long = "dbg-stderr-noise", hide = true)]
+    pub stderr_noise: bool,
     /// Spend a fixed lag on every frame handled.
     ///
     /// The producer and the consumer run at their own speeds, and a consumer that keeps
@@ -158,6 +167,20 @@ impl Tui {
         // reads, and the escapes the screen is drawn with. Without this the command would be typed
         // the terminal's own acknowledgements.
         let (controller, input) = easytgp::Controller::init_with_pipe(stdin)?;
+
+        // fd 2 is this process's pane once it owns the terminal: a library that writes its own
+        // diagnostics there — ffmpeg's `av_log` is the one that does — puts them in the middle of
+        // a frame, where they stay until the next one. Sent to a file before the pane is drawn,
+        // because a failure after that has nowhere else to go.
+        rustix::stdio::dup2_stderr(
+            std::fs::File::create(std::env::temp_dir().join("tuigui-stderr.log"))
+                .expect("a file for the session's stderr"),
+        )
+        .expect("stderr to a file");
+
+        if debug.stderr_noise {
+            eprintln!("STDERR-NOISE");
+        }
 
         // Every byte this side puts on the screen goes through easytgp's writer: the rewrite of
         // the command's output and a session's placement both. One writer and one lock between

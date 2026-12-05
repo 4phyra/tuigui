@@ -16,10 +16,9 @@ async fn main() {
     // `parse`, not `try_parse_from`: clap needs `argv[0]` to name itself in a
     // usage message, and skipping it made `--help` come out as the program name.
     let session = Tui::parse();
-    // Handled here rather than returned from `main`. A returned error is printed to stderr by
-    // the runtime, and this process owns the terminal: its stderr *is* the pane, so the report
-    // would be drawn into (and scroll) the interface it is about. The log the session already
-    // writes to is where a failure belongs.
+    // Handled here rather than returned from `main`: the failure belongs in the log the session
+    // already writes to, and a report drawn where the picture goes is a report about the
+    // picture that ruined it.
     if let Err(e) = session.run(std::io::stdin(), std::io::stdout()).await {
         log::error!("the session failed: {e}");
         std::process::exit(1);

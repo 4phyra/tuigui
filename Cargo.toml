@@ -34,7 +34,7 @@ derive_builder = "0.20"
 # type of its state — is not `Default` under std's derive at all.
 better_default = "1"
 clap = { version = "4", features = ["derive", "env"] }
-rustix = { version = "1.1", features = ["fs", "termios", "process", "pty", "net", "event"] }
+rustix = { version = "1.1", features = ["fs", "termios", "process", "pty", "net", "event", "stdio"] }
 png = "0.18"
 # Only `png` is on: the crate's default is every format it can decode — AVIF (and
 # so the whole `rav1e` AV1 encoder and its scene analysis), OpenEXR, TIFF, GIF,
