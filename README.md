@@ -29,8 +29,7 @@ manual port forwarding or complicated setup. Works on Linux, and soon on macOS.
   over SSH, with no manual port forwarding.
 - [x] **Peer-to-peer connections (over [iroh](https://www.iroh.computer/)).**
   Direct paths when possible for the best available connection quality.
-- [x] **Works in terminal multiplexers, even ones without kitty graphics.**
-  <sup>*</sup>
+- [x] **Works in terminal multiplexers, even ones without kitty graphics.** <sup>*</sup>
 - [x] **AV1 coding.** Hardware-accelerated and temporally compressed, so the
   stream is very bandwidth-efficient.
 - [x] **Event-driven.** Zero CPU load while idle.
