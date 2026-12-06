@@ -53,3 +53,16 @@ pub fn require_foot() {
         _ => panic!("foot is not runnable here; run these tests inside `nix develop`"),
     }
 }
+
+/// The `wev` the keyboard test hosts, from the dev shell's `PATH`.
+///
+/// `wev` writes its events to a file, so nothing it does is visible on the pane: a
+/// missing binary is otherwise a session that draws a window and answers every key
+/// with silence.
+pub fn require_wev() {
+    let version = std::process::Command::new("wev").arg("-h").output();
+    match version {
+        Ok(_) => {}
+        _ => panic!("wev is not runnable here; run this test inside `nix develop`"),
+    }
+}

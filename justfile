@@ -92,6 +92,14 @@ test *args:
 test-frame:
     @cargo nextest run -p gui --features test-windowing -E 'test(frame_backpressure)'
 
+# Run the keyboard-map test: every key a terminal can send, checked at the window.
+#
+# The list is long and each key it drops costs its own deadline, so it is kept out of
+# the suite's default filter. The unit half is the fast list of gaps:
+# `cargo nextest run -p gui keyboard_map`.
+test-keys:
+    @cargo nextest run -p tuigui --test keyboard-map
+
 # Open the Slint scene on the running compositor: a window, subwindows, two popups each
 # and a nested popup, each with its own gradient and caption. It closes itself after 20s.
 slint-test:

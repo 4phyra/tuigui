@@ -362,6 +362,10 @@
               # demo apps to stream + TGP test terminals
               pkgs.foot
               pkgs.kitty
+              # the keyboard test's "tiny app": a stock Wayland event viewer that
+              # prints every key the seat delivers, so the event map is checked
+              # against a real client rather than against itself
+              pkgs.wev
               # a program that draws forever, for the memory-leak test
               pkgs.cmatrix
               # wayland-native demo clients for streaming tests. Note that the
