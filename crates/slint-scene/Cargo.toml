@@ -8,18 +8,24 @@ description = "A Slint client that opens windows, subwindows and nested popups f
 [features]
 default = []
 # The scene itself. Off by default so a workspace build does not compile Slint and its
-# Qt backend; `just slint-test` turns it on for the one test that needs the client.
+# winit backend; `just slint-test` turns it on for the one test that needs the client.
 scene = ["dep:slint", "dep:rand"]
 
 [dependencies]
-# The Qt backend, and not the winit one: winit renders popups inside the parent
-# surface, so the compositor would never see an `xdg_popup`. Qt makes each popup a
-# real Wayland window, which is what the compositing test is about.
-slint = { version = "1.19", default-features = false, features = ["backend-qt", "compat-1-18"], optional = true }
+# The winit backend on Slint's winit-0.31 branch (PR #14701): there a `PopupWindow` is a
+# real native popup, and winit only asks for a popup grab when it has an input serial to
+# prove it with. With no serial the popup is still mapped, which is what lets a kiosk
+# client that nobody ever clicks show its menus. Released Slint draws popups inside the
+# parent surface instead, so the compositor would see no `xdg_popup` at all.
+#
+# The software renderer, not femtovg: it draws into an shm buffer, which is what the
+# compositor's capture reads. A GL renderer would hand it a dmabuf.
+slint = { path = "/home/sun/.herdr/worktrees/slint/feature-winit-0.31/api/rs/slint", default-features = false, features = ["backend-winit", "renderer-software", "compat-1-18"], optional = true }
 rand = { version = "0.9", optional = true }
 
 [build-dependencies]
-slint-build = "1.19"
+# From the same checkout, so the generated code matches the runtime version.
+slint-build = { path = "/home/sun/.herdr/worktrees/slint/feature-winit-0.31/api/rs/build" }
 
 [[bin]]
 name = "slint-scene"

@@ -1,14 +1,16 @@
 //! The compositor's picture of one client's scene: a root window, subwindows, and
 //! popups — some of them parented to another popup — each with its own colours.
 //!
-//! The client is `slint-scene`, a real Wayland program on Qt. Everything it opens is
-//! opened by itself: nothing here clicks, so what the compositor knows is the answer
-//! to "does a self-driving program's window tree arrive", not "did a person manage to
-//! open a menu".
+//! The client is `slint-scene`, a real Wayland program on Slint's winit backend (the
+//! winit-0.31 branch): there a `PopupWindow` is a native popup, and winit asks the
+//! compositor for a grab only when it holds an input serial, so an automated client
+//! that nobody clicks still gets its popups mapped. Everything it opens is opened by
+//! itself: nothing here clicks, so what the compositor knows is the answer to "does a
+//! self-driving program's window tree arrive", not "did a person manage to open a
+//! menu".
 //!
-//! Qt and not winit because winit draws a popup inside its parent surface; there is
-//! no `xdg_popup` to place. The scene asks Qt for the shm buffer integration, because
-//! the compositor's capture reads shm and an EGL client hands it a dmabuf.
+//! The software renderer, because the compositor's capture reads shm and a GL client
+//! would hand it a dmabuf.
 
 #![cfg(all(target_os = "linux", feature = "scene"))]
 
@@ -293,7 +295,7 @@ fn pixels(frame: &Frame, what: &str) -> (Rgb, Rgb) {
         height,
     } = frame
     else {
-        panic!("{what} was captured as a dmabuf, not the shm pixels the scene asked Qt for")
+        panic!("{what} was captured as a dmabuf, not the shm pixels the scene draws into")
     };
     let at = |x: u32, y: u32| {
         let index = ((y * width + x) * 4) as usize;

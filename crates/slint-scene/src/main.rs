@@ -46,15 +46,10 @@ fn paint(window: &SceneWindow, rng: &mut impl Rng, caption: &str) -> ((u8, u8, u
 fn main() {
     // The session removes these from a launched program's environment so a host
     // display cannot leak in, so the choices belong here, after launch.
-    std::env::set_var("QT_QPA_PLATFORM", "wayland");
-    // Several backends are compiled into Slint; name the one this scene is about.
-    std::env::set_var("SLINT_BACKEND", "qt");
-    // The Wayland QPA's account of popup creation goes to stderr, which the test reads
-    // into a failure message. A popup the plugin refuses is otherwise a silent nothing.
-    std::env::set_var("QT_LOGGING_RULES", "qt.qpa.wayland*=true");
-    // The compositor's capture is the shm path; Qt's EGL path would hand it a dmabuf,
-    // which is not what this scene is drawing.
-    std::env::set_var("QT_WAYLAND_CLIENT_BUFFER_INTEGRATION", "shm");
+    std::env::set_var("SLINT_BACKEND", "winit");
+    // The compositor's capture reads shm, and the software renderer is the one that
+    // draws into it; say so rather than leaving the choice to a default.
+    std::env::set_var("SLINT_RENDERER", "software");
 
     let mut rng = rand::rng();
 
