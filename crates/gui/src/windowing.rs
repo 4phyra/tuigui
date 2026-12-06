@@ -113,16 +113,6 @@ pub trait Compositable: Send + Sync {
     /// `None` is a window the session has let go.
     fn size_px(&self) -> Option<(u32, u32)>;
 
-    /// How big this window is, in cells: the unit the pane lays out in.
-    ///
-    /// Derived from [`Compositable::size_px`] through the same conversion the ask uses, so a
-    /// program that followed a configure exactly answers with the box it was given.
-    #[cfg_attr(feature = "tracy", tracing::instrument(skip_all))]
-    fn size_cells(&self, winsize: rustix::termios::Winsize) -> Option<(u16, u16)> {
-        self.size_px()
-            .map(|pixels| compositor::widgets::cells(pixels, winsize))
-    }
-
     /// Ask this window to draw at `size` pixels instead of its current one.
     ///
     /// The client decides whether to follow: its next commit is the answer.

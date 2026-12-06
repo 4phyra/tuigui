@@ -245,9 +245,10 @@ async fn serve_window(
         // where the picture goes: the program's own committed size is a different number — a client
         // may draw at whatever size it chose — and placing by that is a picture that overflows the
         // box it was given.
-        let mut box_cells = window
-            .size_cells(winsize()?)
-            .ok_or_else(|| io::Error::other("the window is gone"))?;
+        //
+        // From the size read above rather than from the window: this future is a turn behind, and
+        // a window the program closed by then has no size to ask for.
+        let mut box_cells = compositor::widgets::cells(size, winsize()?);
         // What this window's pictures are encoded with, built on the first one that has pixels:
         // an encoder is made for a size, and the size is only known once the window has drawn.
         let mut encoder: Option<Box<dyn codecs::Encoder>> = None;
@@ -343,11 +344,10 @@ async fn serve_window(
                 }
                 // The compositor asked this window to close. A request: the program is told and
                 // decides, and the window it chose to keep is one this keeps serving. A receive
-                // that failed is that ask's sender being gone, which is the pane being over.
+                // that failed is that ask's sender being gone — the pane's placement for this
+                // window dropped — which is this window being over, not a session failure.
                 asked = recv_close.recv_async() => {
-                    asked.map_err(|_| {
-                        std::io::Error::other("the close request was dropped unread")
-                    })?;
+                    let Ok(()) = asked else { break Ok(()) };
                     window.terminate();
                 }
                 // One of the windows this one opened is over. Nothing to place — the compositor
