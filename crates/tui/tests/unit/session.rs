@@ -432,7 +432,7 @@ async fn a_frame_keeps_its_picture_and_a_closed_window_removes_it() {
     }
 
     let painted = String::from_utf8(written.lock().unwrap().clone()).expect("escapes are text");
-    let delete = format!("a=d,i={}", image_id(&SURFACE));
+    let delete = format!("a=d,d=i,i={}", image_id(&SURFACE));
     assert!(
         !painted.contains(&delete),
         "a frame does not delete the picture it just put up: {painted:?}"
@@ -462,4 +462,101 @@ async fn a_frame_keeps_its_picture_and_a_closed_window_removes_it() {
         );
         tokio::time::sleep(std::time::Duration::from_millis(1)).await;
     }
+}
+
+/// A frame whose cells the scan has not found yet is kept, and placed when they appear.
+///
+/// A window's first frame can arrive before the pane has drawn the cells it carries: the surface
+/// is known, but without a position. The bytes used to be dropped with the `hide`, and a window
+/// that draws once never sends another, so it stayed blank for the rest of the session.
+#[tokio::test]
+async fn a_frame_waiting_for_its_cells_is_placed_when_they_appear() {
+    let written = Arc::new(Mutex::new(Vec::new()));
+    let (answers, replies) = std::io::pipe().expect("a pipe for the terminal's answers");
+    let (controller, input) =
+        easytgp::Controller::init_with_pipe(answers).expect("the controller's pipes");
+    drop(input);
+    assert!(
+        easytgp::set_sink(Box::new(Terminal {
+            written: written.clone(),
+            keys: Mutex::new(replies),
+        })),
+        "this test installs the only sink in the process"
+    );
+
+    let (mut session, _peer) = {
+        let (accepted, peer) = connection::<UnixSocket>().await;
+        (
+            Session::<easytgp::Shm>::new(
+                accepted,
+                Arc::new(DebugOptions::default()),
+                controller,
+            ),
+            peer,
+        )
+    };
+    // The surface is registered, but the scan has not found its cells yet.
+    let not_yet = std::sync::Arc::new(arc_swap::ArcSwap::from_pointee(HashMap::from([(
+        SURFACE,
+        None,
+    )])));
+
+    session
+        .handle_inner(
+            Message::OpenWindow {
+                surface: SURFACE,
+                codec: CodecId::Jpeg,
+            },
+            std::time::Instant::now(),
+            &not_yet,
+        )
+        .await
+        .expect("the window is opened");
+    session
+        .handle_inner(
+            Message::Frame {
+                surface: SURFACE,
+                seq: 0,
+                position: FramePosition {
+                    z: 0,
+                    cols: 8,
+                    rows: 8,
+                },
+                bytes: Some(codec_frame(8, 8)),
+            },
+            std::time::Instant::now(),
+            &not_yet,
+        )
+        .await
+        .expect("a frame with nowhere to go yet is kept");
+
+    let waiting = String::from_utf8(written.lock().unwrap().clone()).expect("escapes are text");
+    assert!(
+        !waiting.contains("a=T"),
+        "nothing is transmitted before the cells exist: {waiting:?}"
+    );
+
+    session
+        .reconcile(&where_it_is())
+        .await
+        .expect("the cells appear");
+
+    let placed = String::from_utf8(written.lock().unwrap().clone()).expect("escapes are text");
+    assert!(
+        placed.contains("a=T"),
+        "the kept frame is transmitted: {placed:?}"
+    );
+    assert!(
+        placed.contains(&format!("i={}", image_id(&SURFACE))),
+        "under the window's own id: {placed:?}"
+    );
+    // Where the scan found the cells: (3, 5) is row 6, column 4 in the protocol's one-based
+    // cursor move.
+    assert!(
+        placed.contains("\u{1b}[6;4H"),
+        "at the cells the scan found: {placed:?}"
+    );
+    assert!(placed.contains("s=8"), "{placed:?}");
+    assert!(placed.contains("v=8"), "{placed:?}");
+    assert!(placed.contains("p=98"), "{placed:?}");
 }
