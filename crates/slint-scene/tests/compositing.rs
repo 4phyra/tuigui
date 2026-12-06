@@ -50,13 +50,12 @@ static PROBE: Probe = Probe;
 
 /// How long the client has to place its whole scene.
 const DEADLINE: Duration = Duration::from_secs(12);
-/// How far a captured corner may be from the colour the program asked for. Qt
+/// How far a captured corner may be from the colour the program asked for. The renderer
 /// converts through its own colour space and the compositor stores BGRA, so exact
 /// equality is not the fact under test.
 const TOLERANCE: i16 = 16;
 
 #[test]
-#[ignore = "the session places no popup yet; `just slint-test` runs this and shows the gap"]
 fn a_self_driving_scene_places_windows_popups_and_nested_popups() {
     let _ = log::set_logger(&PROBE);
     log::set_max_level(log::LevelFilter::Info);
@@ -72,7 +71,7 @@ fn a_self_driving_scene_places_windows_popups_and_nested_popups() {
     let runtime_dir =
         std::env::temp_dir().join(format!("tuigui-slint-scene-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&runtime_dir);
-    std::fs::create_dir_all(&runtime_dir).expect("a runtime dir for Qt");
+    std::fs::create_dir_all(&runtime_dir).expect("a runtime dir for the client");
     {
         use std::os::unix::fs::PermissionsExt as _;
         std::fs::set_permissions(&runtime_dir, std::fs::Permissions::from_mode(0o700))
@@ -141,8 +140,8 @@ fn a_self_driving_scene_places_windows_popups_and_nested_popups() {
         );
     }
 
-    // The nested popups are the ones whose parent is itself a popup: that is the fact
-    // the client asked Qt for and the compositor had to keep.
+    // The nested popups are the ones whose parent is itself a popup: that is what the
+    // client declared and the compositor had to keep.
     let nested: Vec<&Placed> = popups
         .iter()
         .filter(|(window, _)| window.size() == (180, 120))

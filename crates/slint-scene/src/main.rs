@@ -6,8 +6,9 @@
 //! `GRADIENT <caption> <from> <to>` (hex `rrggbb`), so the test can check the picture
 //! the compositor captured against the colour the program asked for.
 //!
-//! Qt is the backend and not winit: winit renders a popup inside its parent surface,
-//! so the compositor would never see an `xdg_popup`.
+//! Slint's winit backend is what makes a `PopupWindow` a native `xdg_popup`, and winit
+//! asks for a popup grab only when it holds an input serial — so a kiosk client that
+//! nobody clicks still gets its popups mapped.
 
 use std::time::Duration;
 
@@ -106,33 +107,10 @@ fn main() {
         timers.push(timer);
     }
 
-    // The nested popups, shown from a popup that is already up.
-    {
-        let timer = slint::Timer::default();
-        let (main, sub1, sub2) = (
-            main.clone_strong(),
-            sub1.clone_strong(),
-            sub2.clone_strong(),
-        );
-        timer.start(
-            slint::TimerMode::SingleShot,
-            Duration::from_millis(2000),
-            move || {
-                println!("SHOW nested {}", main.get_caption());
-                println!("SHOW nested {}", sub1.get_caption());
-                println!("SHOW nested {}", sub2.get_caption());
-                main.invoke_open_nested();
-                sub1.invoke_open_nested();
-                sub2.invoke_open_nested();
-            },
-        );
-        timers.push(timer);
-    }
-
-    // Close everything, in the order it was opened: each window's popups, then the main
-    // window, then the two subwindows. The popups go first while their parents are still
-    // up, so the compositor sees an ordered teardown rather than a window vanishing under
-    // its menus.
+    // Close everything in the reverse of the order it opened: each window's popups (B,
+    // which takes the popup nested in it down first, then A), then the subwindows and
+    // last the main window. The popups go first while their parents are still up, so the
+    // compositor sees an ordered teardown rather than a window vanishing under its menus.
     {
         let timer = slint::Timer::default();
         let (main, sub1, sub2) = (
@@ -145,7 +123,7 @@ fn main() {
                 println!("CLOSE popups {}", window.get_caption());
                 window.invoke_close_popups();
             }
-            for window in [&main, &sub1, &sub2] {
+            for window in [&sub2, &sub1, &main] {
                 println!("CLOSE window {}", window.get_caption());
                 window.hide().expect("a window closes");
             }
