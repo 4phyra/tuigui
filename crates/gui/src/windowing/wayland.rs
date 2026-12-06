@@ -19,7 +19,6 @@
 
 use std::sync::Weak;
 
-use compositor::Error;
 use tokio::sync::broadcast;
 use wayland::WaylandServer as Native;
 
@@ -38,6 +37,28 @@ pub struct WaylandServer {
     /// started it. Kept rather than dropped for the same reason any pipe must be read — a writer
     /// blocks once it fills — and taken once, because a pipe has one reader.
     stdout: Option<std::io::PipeReader>,
+}
+
+/// A window's end, as something that can be awaited.
+///
+/// The weak is the only handle the proxy keeps, so this waits on the window without owning it.
+/// [`wait_exit`](Compositable::wait_exit) is the signal the servant ends on; a method that finds
+/// the window gone is the fallback for a turn that lost the race.
+pub struct Exit(Weak<wayland::Window>);
+
+impl std::future::Future for Exit {
+    type Output = ();
+
+    fn poll(
+        self: std::pin::Pin<&mut Self>,
+        _cx: &mut std::task::Context<'_>,
+    ) -> std::task::Poll<()> {
+        if self.0.strong_count() == 0 {
+            std::task::Poll::Ready(())
+        } else {
+            std::task::Poll::Pending
+        }
+    }
 }
 
 /// One window of the session: the session's window, the windows its program
@@ -171,13 +192,11 @@ impl WindowingServer for WaylandServer {
 #[async_trait::async_trait]
 impl Compositable for WaylandWindow {
     #[cfg_attr(feature = "tracy", tracing::instrument(skip_all))]
-    fn key_input(&self, event: termina::event::KeyEvent) -> std::io::Result<()> {
-        let window = self
-            .inner
-            .upgrade()
-            .ok_or_else(|| std::io::Error::other("the window is gone"))?;
+    fn key_input(&self, event: termina::event::KeyEvent) {
+        let Some(window) = self.inner.upgrade() else {
+            return;
+        };
         window.queue_key(crate::windowing::event_map::key(&event));
-        Ok(())
     }
 
     #[cfg_attr(feature = "tracy", tracing::instrument(skip_all))]
@@ -185,11 +204,10 @@ impl Compositable for WaylandWindow {
         &self,
         event: termina::event::MouseEvent,
         winsize: rustix::termios::Winsize,
-    ) -> std::io::Result<()> {
-        let window = self
-            .inner
-            .upgrade()
-            .ok_or_else(|| std::io::Error::other("the window is gone"))?;
+    ) {
+        let Some(window) = self.inner.upgrade() else {
+            return;
+        };
         // The pane counts the pointer in cells and the seat counts it in pixels of the window, so
         // the conversion belongs here: this is the side that knows what a cell is made of.
         let event = crate::windowing::event_map::to_pixels(event, winsize);
@@ -199,7 +217,6 @@ impl Compositable for WaylandWindow {
         ) {
             window.queue_pointer(event);
         }
-        Ok(())
     }
     /// Take the picture the window drew.
     ///
@@ -211,20 +228,16 @@ impl Compositable for WaylandWindow {
     /// which is what makes this the frame clock: the caller's `select!` wakes when a picture
     /// exists, not on a tick. `None` is a window the session has let go.
     #[cfg_attr(feature = "tracy", tracing::instrument(name = "window.capture", skip_all))]
-    async fn capture(&self) -> std::io::Result<Option<wire::Frame>> {
-        let window = self.inner.upgrade().ok_or(Error::Gone)?;
-        Ok(window.capture().await)
+    async fn capture(&self) -> Option<wire::Frame> {
+        // A dead handle is the window being over, which is the trait's `None`.
+        self.inner.upgrade()?.capture().await
     }
 
     /// How big this window is, in pixels: what its program last committed, or the size it was
     /// adopted at before it drew.
     #[cfg_attr(feature = "tracy", tracing::instrument(skip_all))]
-    fn size_px(&self) -> std::io::Result<(u32, u32)> {
-        Ok(self
-            .inner
-            .upgrade()
-            .ok_or_else(|| std::io::Error::other("the window is gone"))?
-            .size())
+    fn size_px(&self) -> Option<(u32, u32)> {
+        Some(self.inner.upgrade()?.size())
     }
 
     /// Ask the session's window to draw at a size. The next commit answers.
@@ -233,12 +246,10 @@ impl Compositable for WaylandWindow {
     /// caller's record, not this one's — the window knows what its program last committed at,
     /// which is the answer to the ask rather than the ask itself.
     #[cfg_attr(feature = "tracy", tracing::instrument(name = "window.set_size", skip_all))]
-    fn set_size(&self, size: (u32, u32)) -> std::io::Result<()> {
-        self.inner
-            .upgrade()
-            .ok_or_else(|| std::io::Error::other("the window is gone"))?
-            .set_size(size);
-        Ok(())
+    fn set_size(&self, size: (u32, u32)) {
+        if let Some(window) = self.inner.upgrade() {
+            window.set_size(size);
+        }
     }
 
     /// Whether this window is a popup, which its own program sized.
@@ -272,35 +283,28 @@ impl Compositable for WaylandWindow {
     /// In the parent's pixels, because that is what the client's own surface is measured in. The
     /// conversion into the pane's cells is the trait's, so it happens once for every backend.
     #[cfg_attr(feature = "tracy", tracing::instrument(skip_all))]
-    fn offset_px(&self) -> std::io::Result<Option<(i32, i32)>> {
-        Ok(*self
-            .inner
-            .upgrade()
-            .ok_or_else(|| std::io::Error::other("the window is gone"))?
-            .offset())
+    fn offset_px(&self) -> Option<(i32, i32)> {
+        self.inner.upgrade().and_then(|window| *window.offset())
     }
 
     /// What the program calls its window: the title it set, or its app id when it set no title, or
     /// nothing when it set neither.
     #[cfg_attr(feature = "tracy", tracing::instrument(skip_all))]
-    fn title(&self) -> std::io::Result<String> {
-        Ok(self
-            .inner
-            .upgrade()
-            .ok_or_else(|| std::io::Error::other("the window is gone"))?
-            .title()
-            .unwrap_or_default())
+    fn title(&self) -> Option<String> {
+        Some(self.inner.upgrade()?.title().unwrap_or_default())
     }
 
     /// Ask the program to close the window. It is a request: the client is told and decides, which
     /// is why the window may still be there afterwards.
     #[cfg_attr(feature = "tracy", tracing::instrument(skip_all))]
-    fn terminate(&self) -> std::io::Result<()> {
-        self.inner
-            .upgrade()
-            .ok_or_else(|| std::io::Error::other("the window is gone"))?
-            .terminate();
-        Ok(())
+    fn terminate(&self) {
+        if let Some(window) = self.inner.upgrade() {
+            window.terminate();
+        }
+    }
+
+    async fn wait_exit(&self) {
+        Exit(self.inner.clone()).await
     }
 }
 

@@ -139,17 +139,37 @@ impl<F: Format> VideoStream<F> {
     /// image, and the image lives inside the variant, so it has to be taken out before it can
     /// be given away. Obtaining it means waiting for the frame's acknowledgement, if it has
     /// not arrived yet; one that does not arrive in time leaves the picture where it is and
-    /// the session carrying on. Nothing to do for the other two — a hidden picture is already
-    /// off the screen and one that never drew has nothing to take off.
+    /// the session carrying on.
+    ///
+    /// `ready` is a picture decoded for a frame whose cells are not on screen yet. There is
+    /// nothing of it to take down, but the request is all that exists of that frame, and
+    /// dropped here it is a window that stays blank until its program draws again. Stored as
+    /// [`VideoStream::Hidden`], it is placed by the reconcile that next finds the cells.
     #[cfg_attr(feature = "tracy", tracing::instrument(skip_all))]
-    pub async fn hide(&mut self) -> Result<()> {
+    pub async fn hide(
+        &mut self,
+        ready: Option<(ImageRequest<F>, FramePosition)>,
+    ) -> Result<()> {
         let taken = std::mem::replace(self, VideoStream::Nothing);
         *self = match taken {
             VideoStream::Shown(pending, placed) => {
                 let image = pending.timeout(TRANSMIT_TIMEOUT).await??;
-                VideoStream::Hidden(image.delete(), placed)
+                // The placement goes whether or not a newer picture replaces it: an image left
+                // where its cells used to be is a picture over text that has moved on.
+                let deleted = image.delete();
+                match ready {
+                    Some((request, frame)) => VideoStream::Hidden(request, frame),
+                    None => VideoStream::Hidden(deleted, placed),
+                }
             }
-            other => other,
+            VideoStream::Nothing => match ready {
+                Some((request, frame)) => VideoStream::Hidden(request, frame),
+                None => VideoStream::Nothing,
+            },
+            hidden @ VideoStream::Hidden(..) => match ready {
+                Some((request, frame)) => VideoStream::Hidden(request, frame),
+                None => hidden,
+            },
         };
         Ok(())
     }

@@ -1621,6 +1621,7 @@ impl<F: Format> DynImage<F> {
     fn delete_escape(&self) {
         Message::new()
             .cd('a', "d")
+            .cd('d', "i")
             .cd('i', self.id.assigned())
             .send();
     }

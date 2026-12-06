@@ -93,7 +93,7 @@ impl Dock {
                 vec![
                     ("Logs".to_string(), None, tuigui_components::CORAL),
                     (
-                        "Windows".to_string(),
+                        "App".to_string(),
                         Some(termina::event::KeyCode::Char('w')),
                         tuigui_components::VIOLET,
                     ),

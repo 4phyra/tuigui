@@ -89,42 +89,34 @@ pub trait Compositable: Send + Sync {
     /// and a seat depends on it: a modified key is a sequence of key events that only means
     /// something in order, while a pointer event carries a whole state and must not be interleaved
     /// into that sequence.
-    fn key_input(&self, event: termina::event::KeyEvent) -> std::io::Result<()>;
+    ///
+    /// A window the session has let go takes the event with it: the end is reported by
+    /// [`Compositable::wait_exit`], and a late key is not a failure to raise.
+    fn key_input(&self, event: termina::event::KeyEvent);
 
     /// Queue one pointer event for delivery to this window.
     ///
     /// The report is the pane's, in whichever unit the terminal was asked for, and `winsize` is
     /// what the window's own grid is measured in: the conversion to the pixels the seat takes is
     /// this side's, done against the size the caller read.
-    fn pointer_input(
-        &self,
-        event: termina::event::MouseEvent,
-        winsize: rustix::termios::Winsize,
-    ) -> std::io::Result<()>;
+    fn pointer_input(&self, event: termina::event::MouseEvent, winsize: rustix::termios::Winsize);
 
     /// Take the window's next picture, ready to be encoded.
     ///
     /// Async, and it answers when there is something to send: with nothing drawn it waits for
     /// the client's next commit instead of answering "nothing yet", which is what makes the
     /// caller's frame clock the client's own. `None` is a window the session has let go.
-    async fn capture(&self) -> std::io::Result<Option<wire::Frame>>;
+    async fn capture(&self) -> Option<wire::Frame>;
 
     /// How big this window is, in pixels: what its program last committed.
-    fn size_px(&self) -> std::io::Result<(u32, u32)>;
-
-    /// How big this window is, in cells: the unit the pane lays out in.
     ///
-    /// Derived from [`Compositable::size_px`] through the same conversion the ask uses, so a
-    /// program that followed a configure exactly answers with the box it was given.
-    #[cfg_attr(feature = "tracy", tracing::instrument(skip_all))]
-    fn size_cells(&self, winsize: rustix::termios::Winsize) -> std::io::Result<(u16, u16)> {
-        Ok(compositor::widgets::cells(self.size_px()?, winsize))
-    }
+    /// `None` is a window the session has let go.
+    fn size_px(&self) -> Option<(u32, u32)>;
 
     /// Ask this window to draw at `size` pixels instead of its current one.
     ///
     /// The client decides whether to follow: its next commit is the answer.
-    fn set_size(&self, size: (u32, u32)) -> std::io::Result<()>;
+    fn set_size(&self, size: (u32, u32));
 
     /// Whether this window is a popup: a menu, a tooltip, a dropdown.
     ///
@@ -134,15 +126,17 @@ pub trait Compositable: Send + Sync {
 
     /// Where this window sits inside the one that opened it, in that parent's pixels.
     ///
-    /// `Ok(None)` means the window was not placed by its own client, which is every window the
+    /// `None` means the window was not placed by its own client, which is every window the
     /// compositor puts somewhere: a toplevel asks to be placed rather than saying where.
     #[cfg_attr(feature = "tracy", tracing::instrument(skip_all))]
-    fn offset_px(&self) -> std::io::Result<Option<(i32, i32)>> {
-        Ok(None)
+    fn offset_px(&self) -> Option<(i32, i32)> {
+        None
     }
 
     /// What the program calls this window: the title it set, or the name it goes by.
-    fn title(&self) -> std::io::Result<String>;
+    ///
+    /// `None` is a window the session has let go.
+    fn title(&self) -> Option<String>;
 
     /// The windows this one's program opens from now on.
     ///
@@ -158,6 +152,13 @@ pub trait Compositable: Send + Sync {
     ///
     /// A request and not a verdict: the client is told and decides, which is why the window may
     /// still be there afterwards.
-    fn terminate(&self) -> std::io::Result<()>;
+    fn terminate(&self);
+
+    /// Resolves when this window is over.
+    ///
+    /// The end as a signal rather than as a failed call: the servant ends on it and sends
+    /// `CloseWindow`, and a method that finds the window gone is the fallback for a turn that
+    /// lost the race, not the mechanism.
+    async fn wait_exit(&self);
 }
 

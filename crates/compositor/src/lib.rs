@@ -122,10 +122,25 @@ impl Compositor {
     #[cfg_attr(feature = "tracy", tracing::instrument(skip_all))]
     pub async fn step(&mut self, winsize: rustix::termios::Winsize) -> Result<(), Error> {
         self.maybe_resize_root(winsize)?;
+        self.rerank();
         if let Some(place) = self.recv_tasks().await {
             place(self, winsize);
         }
         Ok(())
+    }
+
+    /// Number the windows in stack order, furthest away first.
+    ///
+    /// The rank is what the gui sends with every frame and what the pane turns into kitty's
+    /// z-index, so it is written every turn: adding, removing, and raising a window all change
+    /// the order.
+    fn rerank(&mut self) {
+        for (rank, entry) in self.windows.iter().flatten().enumerate() {
+            entry
+                .window
+                .rank
+                .store(rank as u32, std::sync::atomic::Ordering::Relaxed);
+        }
     }
 
     /// Wait for the first window to change, and hand back the work that change wants.
@@ -235,12 +250,12 @@ impl Compositor {
             window,
             Some(Frame::with_bar()),
             WindowState {
-                area: Rect::new(
+                area: crate::widgets::off_origin(Rect::new(
                     pane.x + pane.width.saturating_sub(width) / 2,
                     pane.y + pane.height.saturating_sub(height) / 2,
                     width,
                     height,
-                ),
+                )),
             },
         )]);
         self.focused = (self.windows.len() - 1, 0);
@@ -260,7 +275,9 @@ impl Compositor {
         window: CompositableWindow,
         winsize: rustix::termios::Winsize,
     ) {
-        // A popup that asked for no offset sits at the origin of the window that owns it.
+        // A popup is placed at least two cells in from the corner of the window that owns it:
+        // its ring is one cell outside its box, so one cell in would still paint the border over
+        // the parent's anchor cell, and the scan then finds the parent where the popup is.
         let offset = match window.offset_px {
             Some(offset) => offset,
             None => (0, 0),
@@ -271,20 +288,20 @@ impl Compositor {
         // cells: adding one to the other puts the menu a thousand columns away, off the pane and
         // into arithmetic that underflows the first time a click is measured against it.
         let (offset_x, offset_y) = (
-            (offset.0.max(0) as u32 / cell_width) as u16,
-            (offset.1.max(0) as u32 / cell_height) as u16,
+            ((offset.0.max(0) as u32 / cell_width) as u16).max(2),
+            ((offset.1.max(0) as u32 / cell_height) as u16).max(2),
         );
         let area = self.windows[group][parent].state.area;
         self.windows[group].push(DecoratedWindow::new(
             window,
             Some(Frame::bare()),
             WindowState {
-                area: Rect::new(
+                area: crate::widgets::off_origin(Rect::new(
                     area.x.saturating_add(offset_x),
                     area.y.saturating_add(offset_y),
                     width,
                     height,
-                ),
+                )),
             },
         ));
     }
@@ -433,3 +450,7 @@ impl From<Error> for std::io::Error {
         std::io::Error::other(error)
     }
 }
+
+#[cfg(test)]
+#[path = "../tests/unit/stack.rs"]
+mod stack;

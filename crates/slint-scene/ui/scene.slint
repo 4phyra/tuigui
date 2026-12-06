@@ -1,0 +1,158 @@
+// The scene one client draws: a window, subwindows, two popups each, and a popup
+// nested inside another popup — the way a menu opened from another menu is. Every
+// window paints a gradient the program chose, and its caption, so a captured picture
+// can be told from every other window's.
+//
+// Declared in a file rather than with the `slint!` macro so the scene can grow
+// without turning Rust into a UI language, and so `slint-viewer ui/scene.slint`
+// shows the same thing by hand.
+//
+// The nesting is Slint's own: a popup declared inside another popup's component has
+// that popup as its parent, so the compositor reads one `xdg_popup` inside another.
+// Slint does not allow `export component ... inherits PopupWindow` (a popup is not a
+// top level), which is why the popups live in `SceneWindow` and in `TintedPopup`.
+
+// The popup that hangs off a popup. Declared separately from `TintedPopup` so a popup
+// can contain one of these without containing a popup of its own type.
+component LeafPopup inherits PopupWindow {
+    in property <color> tint-from;
+    in property <color> tint-to;
+    in property <string> caption;
+    width: 180px;
+    height: 120px;
+    close-policy: no-auto-close;
+
+    Rectangle {
+        background: @linear-gradient(135deg, root.tint-from, root.tint-to);
+        Text {
+            text: root.caption;
+            color: #000000;
+            font-size: 14px;
+            horizontal-alignment: center;
+            vertical-alignment: center;
+        }
+    }
+}
+
+component TintedPopup inherits PopupWindow {
+    in property <color> tint-from;
+    in property <color> tint-to;
+    in property <string> caption;
+    // Whether this popup opens a popup of its own. Set where the popup is declared.
+    in property <bool> with-nested: false;
+    width: 220px;
+    height: 140px;
+    x: 20px;
+    y: 20px;
+    close-policy: no-auto-close;
+
+    Rectangle {
+        background: @linear-gradient(135deg, root.tint-from, root.tint-to);
+        Text {
+            text: root.caption;
+            color: #000000;
+            font-size: 14px;
+            horizontal-alignment: center;
+            vertical-alignment: center;
+        }
+    }
+
+    // Inside this popup, so its parent in the compositor is this popup and not the
+    // window. It overhangs the 220x140 popup that opens it.
+    nested := LeafPopup {
+        tint-from: root.tint-from;
+        tint-to: root.tint-to;
+        caption: root.caption + " nested";
+        x: 120px;
+        y: 80px;
+    }
+
+    // There is no "shown" event, and a popup's own `is-open` does not change while it
+    // exists, so neither can start the nested popup. An animation does: `init` starts one,
+    // its first tick lands after the popup is up, and that tick opens the nested popup
+    // with this popup as its parent.
+    in-out property <float> beat: 0;
+    in-out property <bool> nested-open: false;
+    init => { root.beat = 1; }
+    animate beat { duration: 200ms; }
+    changed beat => {
+        if (root.with-nested && root.beat > 0.0 && !root.nested-open) {
+            root.nested-open = true;
+            nested.show();
+        }
+    }
+}
+
+export component SceneWindow inherits Window {
+    in property <color> tint-from;
+    in property <color> tint-to;
+    in property <string> caption;
+    // No width or height: a tiling compositor owns a window's size, and a client that
+    // pins one is a window it has to float instead of tile.
+    title: root.caption;
+    background: @linear-gradient(135deg, root.tint-from, root.tint-to);
+
+    VerticalLayout {
+        alignment: center;
+        Text {
+            text: root.caption;
+            color: #000000;
+            font-size: 22px;
+            horizontal-alignment: center;
+        }
+    }
+
+    // Each popup overhangs its parent: part of it sits outside the parent's bounds, the
+    // way a menu hangs over the edge of the window that opened it. The positions are tied
+    // to the window's own width and height, not to fixed pixels: a tiling compositor
+    // chooses the window's size, and only a position derived from it keeps the popup
+    // straddling the edge on every tile size. Each is declared inside its own zero-sized
+    // host, because Slint closes the popups that share a parent when a new one on that
+    // parent opens; two popups that must be up together need two parents.
+    popup-host-a := Rectangle {
+        x: 0;
+        y: 0;
+        width: 0;
+        height: 0;
+        popup-a := TintedPopup {
+            tint-from: root.tint-to;
+            tint-to: root.tint-from;
+            caption: root.caption + " popup A";
+            // 120px before the right edge, 80px before the bottom: 100px and 60px of the
+            // 220x140 popup hang outside the window.
+            x: root.width - 120px;
+            y: root.height - 80px;
+        }
+    }
+
+    popup-host-b := Rectangle {
+        x: 0;
+        y: 0;
+        width: 0;
+        height: 0;
+        popup-b := TintedPopup {
+            tint-from: root.tint-from;
+            tint-to: root.tint-to;
+            caption: root.caption + " popup B";
+            // 40px past the left edge and 70px before the bottom: it hangs off both.
+            x: -40px;
+            y: root.height - 70px;
+            with-nested: true;
+        }
+    }
+
+    public function open-popups() {
+        popup-a.show();
+        popup-b.show();
+    }
+
+    // One at a time, because the caller closes the scene in the reverse of the order it
+    // opened and each step has to be its own turn of the event loop to be seen.
+    public function close-popup-b() {
+        popup-b.close();
+    }
+
+    public function close-popup-a() {
+        popup-a.close();
+    }
+}

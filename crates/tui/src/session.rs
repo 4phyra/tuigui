@@ -268,7 +268,7 @@ impl<F: Format> Session<F> {
                     }
                 }
                 // Not in the table, or in it without a position: either way, not on screen.
-                _ => window.picture.hide().await?,
+                _ => window.picture.hide(None).await?,
             }
         }
         Ok(())
@@ -362,7 +362,24 @@ impl<F: Format> Session<F> {
                     // frame transmits a fresh picture under the same id.
                     None => {
                         if let Some(window) = self.windows.get_mut(&surface) {
-                            window.picture.hide().await?;
+                            // The frame's cells are not on the pane yet, but its bytes are all
+                            // this window has drawn: decoded and kept, it is placed by the
+                            // reconcile that next finds the cells.
+                            let ready = bytes
+                                .as_deref()
+                                .map(|data| {
+                                    Self::decode(
+                                        &self.debug,
+                                        &self.controller,
+                                        window,
+                                        surface,
+                                        data,
+                                    )
+                                })
+                                .transpose()?
+                                .flatten()
+                                .map(|request| (request, position));
+                            window.picture.hide(ready).await?;
                         }
                     }
                 }

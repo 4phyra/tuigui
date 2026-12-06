@@ -303,6 +303,11 @@
               # `-O0`, where glibc's `_FORTIFY_SOURCE` warns and that warning becomes the error
               # that fails the build. One optimization flag is all it takes to keep both.
               export CFLAGS="-O1"
+              # The winit backend Slint's scene uses reaches libwayland and libxkbcommon
+              # through dlopen, not a link-time dependency, so they are not on the loader's
+              # path from the packages alone. `slint-test` fails "wayland library could not
+              # be loaded" without this.
+              export LD_LIBRARY_PATH="${pkgs.wayland}/lib:${pkgs.libxkbcommon}/lib''${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
             '';
             packages = [
               # rustup "minimal" profile (rustc, cargo, rust-std) plus the two
@@ -314,6 +319,9 @@
                 ];
               })
               pkgs.pkg-config
+              # Slint's software renderer (the client in `crates/slint-scene`) finds system
+              # fonts through fontconfig, both at build time (pkg-config) and at run time.
+              pkgs.fontconfig
               pkgs.rust-analyzer
               # `just`, for the recipes in the justfile: building and running the
               # three binaries is a fixed set of invocations, and a shell script

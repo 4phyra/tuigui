@@ -5,4 +5,4 @@ pub mod bar;
 pub mod decorated_window;
 pub mod frame;
 
-pub use decorated_window::{cell_size, cells, pixels, to_position, DecoratedWindow, WindowState};
+pub use decorated_window::{cell_size, cells, off_origin, pixels, to_position, DecoratedWindow, WindowState};
