@@ -323,6 +323,10 @@
             LIBCLANG_PATH = "${pkgs.libclang.lib}/lib";
             BINDGEN_EXTRA_CLANG_ARGS = "-isystem ${pkgs.glibc.dev}/include";
             shellHook = ''
+              # Qt finds the platform plugin by a path baked at its build, and the Wayland
+              # plugin lives in a separate package here. Both prefixes are named so a plain
+              # `cargo test` process (not wrapped by Qt's own hook) can load the plugin.
+              export QT_PLUGIN_PATH="${pkgs.qt6.qtbase}/lib/qt-6/plugins:${pkgs.qt6.qtwayland}/lib/qt-6/plugins"
               export CAPY_VID_PATH="${capy}/capybara.mp4"
               export CAPYBARA_IMG_DIR="${capys}/train"
               # `ring`'s build script asks cargo to watch every `CARGO_*` variable it reads, and
@@ -413,6 +417,15 @@
               # diff-review TUI invoked by .agents/skills/revdiff (binary
               # release, defined in packages above)
               self.packages.${system}.revdiff
+            ];
+            # The Slint client in `crates/slint-scene` links against Qt at build time and
+            # loads the Wayland platform plugin at run time. A Qt backend and not the winit
+            # one: winit has no popup windows, and the compositing test needs real
+            # `xdg_popup`s. `qtwayland` carries the plugin; `qtbase` the headers, `qmake6`
+            # and QtCore/Gui/Widgets the crate links.
+            buildInputs = with pkgs; [
+              qt6.qtbase
+              qt6.qtwayland
             ];
           };
         }

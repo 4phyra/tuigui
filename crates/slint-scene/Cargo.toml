@@ -1,0 +1,33 @@
+[package]
+name = "slint-scene"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "A Slint client that opens windows, subwindows and nested popups for the compositing test"
+
+[features]
+default = []
+# The scene itself. Off by default so a workspace build does not compile Slint and its
+# Qt backend; `just slint-test` turns it on for the one test that needs the client.
+scene = ["dep:slint", "dep:rand"]
+
+[dependencies]
+# The Qt backend, and not the winit one: winit renders popups inside the parent
+# surface, so the compositor would never see an `xdg_popup`. Qt makes each popup a
+# real Wayland window, which is what the compositing test is about.
+slint = { version = "1.19", default-features = false, features = ["backend-qt", "compat-1-18"], optional = true }
+rand = { version = "0.9", optional = true }
+
+[build-dependencies]
+slint-build = "1.19"
+
+[[bin]]
+name = "slint-scene"
+path = "src/main.rs"
+required-features = ["scene"]
+
+[dev-dependencies]
+wayland = { workspace = true }
+wire = { workspace = true }
+tokio = { workspace = true }
+log = { workspace = true }

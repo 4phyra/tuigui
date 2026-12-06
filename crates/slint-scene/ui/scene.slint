@@ -1,0 +1,90 @@
+// The scene one client draws: a window, subwindows, two popups each, and a popup
+// that Qt parents to the topmost popup already up — the way a real menu opened from
+// another menu is nested. Every window paints a gradient the program chose, and its
+// caption, so a captured picture can be told from every other window's.
+//
+// Declared in a file rather than with the `slint!` macro so the scene can grow
+// without turning Rust into a UI language, and so `slint-viewer ui/scene.slint`
+// shows the same thing by hand.
+//
+// Slint does not allow `export component ... inherits PopupWindow`: a popup is not a
+// top level. The popups therefore live in `SceneWindow`, and the nesting is Qt's
+// own: its Wayland plugin parents a new popup to the topmost grabbing popup, which
+// is the popup shown just before it.
+
+component TintedPopup inherits PopupWindow {
+    in property <color> tint-from;
+    in property <color> tint-to;
+    in property <string> caption;
+    width: 220px;
+    height: 140px;
+    x: 20px;
+    y: 20px;
+    close-policy: no-auto-close;
+
+    Rectangle {
+        background: @linear-gradient(45deg, root.tint-from, root.tint-to);
+        Text {
+            text: root.caption;
+            color: #000000;
+            font-size: 14px;
+            horizontal-alignment: center;
+            vertical-alignment: center;
+        }
+    }
+}
+
+export component SceneWindow inherits Window {
+    in property <color> tint-from;
+    in property <color> tint-to;
+    in property <string> caption;
+    width: 480px;
+    height: 320px;
+    title: root.caption;
+    background: @linear-gradient(135deg, root.tint-from, root.tint-to);
+
+    VerticalLayout {
+        alignment: center;
+        Text {
+            text: root.caption;
+            color: #000000;
+            font-size: 22px;
+            horizontal-alignment: center;
+        }
+    }
+
+    popup-a := TintedPopup {
+        tint-from: root.tint-to;
+        tint-to: root.tint-from;
+        caption: root.caption + " popup A";
+    }
+
+    popup-b := TintedPopup {
+        tint-from: root.tint-from;
+        tint-to: root.tint-to;
+        caption: root.caption + " popup B";
+        x: 240px;
+        y: 40px;
+    }
+
+    // Shown while `popup-b` is the topmost popup, so Qt gives it `popup-b` as its
+    // parent and the compositor reads one popup inside another.
+    nested := TintedPopup {
+        tint-from: root.tint-from;
+        tint-to: root.tint-to;
+        caption: root.caption + " popup B nested";
+        width: 180px;
+        height: 120px;
+        x: 60px;
+        y: 100px;
+    }
+
+    public function open-popups() {
+        popup-a.show();
+        popup-b.show();
+    }
+
+    public function open-nested() {
+        nested.show();
+    }
+}
