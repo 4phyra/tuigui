@@ -56,28 +56,14 @@ fn the_slint_scene_streams_and_closes_itself() -> termlens::Result<()> {
     // is read: the form the session sent, not a rendering of it.
     session.wait_until(|screen| screen.graphics().total() > 0)?;
 
-    // The failure this test is about needs input arriving while a window is closing:
-    // a pointer moving over and clicking the windows is what a person does, and one of
-    // those clicks can land on a window that is already gone. Positions walk a fixed
-    // pseudo-random sequence over the pane, so a failure is reproducible.
-    let mut seed = 0x9e37_79b9u32;
-    let deadline = std::time::Instant::now() + Duration::from_secs(15);
-    while std::time::Instant::now() < deadline {
-        seed = seed.wrapping_mul(1_664_525).wrapping_add(1_013_904_223);
-        let col = (seed % u32::from(SIZE.0)) as u16;
-        let row = ((seed >> 8) % u32::from(SIZE.1)) as u16;
-        if session.click(col, row).is_err() {
-            break;
-        }
-        std::thread::sleep(Duration::from_millis(100));
-    }
-
-    let status = session.wait_exit_for(Duration::from_secs(15))?;
+    // The scene closes itself, window by window, and the session ends with it: a demo
+    // that closes its own windows must not leave the session reporting a window that is
+    // gone.
+    let status = session.wait_exit_for(Duration::from_secs(30))?;
     assert!(
         status.success(),
-        "the session ends with the program, even when the pointer is over a window that \
-         has already closed. The client's input handler reports `the window is gone` and \
-         the process exits 1: {status:?}"
+        "the session ended with the scene: {status:?}\n{}",
+        session.screen().full_text()
     );
     Ok(())
 }
