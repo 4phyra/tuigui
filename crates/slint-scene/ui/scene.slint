@@ -103,9 +103,12 @@ export component SceneWindow inherits Window {
     }
 
     // Each popup overhangs its parent: part of it sits outside the parent's bounds, the
-    // way a menu hangs over the edge of the window that opened it. Each is declared inside
-    // its own zero-sized host, because Slint closes the popups that share a parent when a
-    // new one on that parent opens; two popups that must be up together need two parents.
+    // way a menu hangs over the edge of the window that opened it. The positions are tied
+    // to the window's own width and height, not to fixed pixels: a tiling compositor
+    // chooses the window's size, and only a position derived from it keeps the popup
+    // straddling the edge on every tile size. Each is declared inside its own zero-sized
+    // host, because Slint closes the popups that share a parent when a new one on that
+    // parent opens; two popups that must be up together need two parents.
     popup-host-a := Rectangle {
         x: 0;
         y: 0;
@@ -115,8 +118,10 @@ export component SceneWindow inherits Window {
             tint-from: root.tint-to;
             tint-to: root.tint-from;
             caption: root.caption + " popup A";
-            x: 300px;
-            y: 230px;
+            // 120px before the right edge, 80px before the bottom: 100px and 60px of the
+            // 220x140 popup hang outside the window.
+            x: root.width - 120px;
+            y: root.height - 80px;
         }
     }
 
@@ -129,8 +134,9 @@ export component SceneWindow inherits Window {
             tint-from: root.tint-from;
             tint-to: root.tint-to;
             caption: root.caption + " popup B";
-            x: -20px;
-            y: 260px;
+            // 40px past the left edge and 70px before the bottom: it hangs off both.
+            x: -40px;
+            y: root.height - 70px;
             with-nested: true;
         }
     }

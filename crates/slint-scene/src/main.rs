@@ -119,7 +119,7 @@ fn main() {
             sub2.clone_strong(),
         );
         timer.start(slint::TimerMode::SingleShot, CLOSE_AFTER, move || {
-            for window in [&main, &sub1, &sub2] {
+            for window in [&sub2, &sub1, &main] {
                 println!("CLOSE popups {}", window.get_caption());
                 window.invoke_close_popups();
             }
