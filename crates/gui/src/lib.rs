@@ -253,7 +253,7 @@ impl Gui {
         let (transport, recv_transport) = tokio::sync::oneshot::channel();
         let session = Session::new(
             self.channel,
-            self.command[0].clone(),
+            self.command.join(" "),
             transport,
         )
         .await?;
