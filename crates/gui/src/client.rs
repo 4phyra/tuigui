@@ -100,14 +100,19 @@ pub async fn run(
     // session, so the turn beside it can find the root: a wait holding the session would make the
     // very turn that answers it impossible.
     let mut serve = std::pin::pin!(async move {
-        let (placed, servant) = serve_window(
+        // The root window is every session: one that came and went before this side heard of
+        // it leaves nothing to serve, and that is the program being over, not a failure.
+        let Some((placed, servant)) = serve_window(
             recv_root.await?,
             codec,
             debug,
             serve_connection,
             rebroadcaster_recvr,
         )
-        .await?;
+        .await?
+        else {
+            return Ok(());
+        };
         root_initializer.send((placed, stdout)).map_err(|_| {
             io::Error::other("the root window was not wanted: the render path is gone")
         })?;
@@ -172,7 +177,7 @@ async fn serve_window(
     debug: crate::DebugOptions,
     connection: Connection,
     mut rebroadcaster: tokio::sync::broadcast::Receiver<wire::message::Message>,
-) -> io::Result<(CompositableWindow, Proxy)> {
+) -> io::Result<Option<(CompositableWindow, Proxy)>> {
     // The channels this window's placement is wired to: one per thing the compositor asks of it.
     let (
         (set_size, recv_set_size),
@@ -198,12 +203,17 @@ async fn serve_window(
         anchor
     };
 
+    // A window whose handle is already dead is a window that came and went between the program
+    // opening it and this side hearing about it: there is nothing to serve, and nothing wrong.
+    let (Some(size), Some(title)) = (window.size_px(), window.title()) else {
+        return Ok(None);
+    };
     let placed = CompositableWindow {
         set_size,
-        size: Arc::new(Mutex::new(window.size_px()?)),
-        title: Arc::new(Mutex::new(window.title()?)),
+        size: Arc::new(Mutex::new(size)),
+        title: Arc::new(Mutex::new(title)),
         is_popup: window.is_popup(),
-        offset_px: window.offset_px()?,
+        offset_px: window.offset_px(),
         input,
         new_children,
         new_popups,
@@ -235,7 +245,9 @@ async fn serve_window(
         // where the picture goes: the program's own committed size is a different number — a client
         // may draw at whatever size it chose — and placing by that is a picture that overflows the
         // box it was given.
-        let mut box_cells = window.size_cells(winsize()?)?;
+        let mut box_cells = window
+            .size_cells(winsize()?)
+            .ok_or_else(|| io::Error::other("the window is gone"))?;
         // What this window's pictures are encoded with, built on the first one that has pixels:
         // an encoder is made for a size, and the size is only known once the window has drawn.
         let mut encoder: Option<Box<dyn codecs::Encoder>> = None;
@@ -251,6 +263,9 @@ async fn serve_window(
         let mut seq = 0u16;
         let served = loop {
             tokio::select! {
+                // The window is over. Breaking with `Ok` is what reaches the `CloseWindow` send
+                // after the loop, which is how the pane drops the cells.
+                _ = window.wait_exit() => break Ok(()),
                 // The pane's own clock, reported after it placed a picture. Every window of the
                 // session reads the same channel; a pace another window names is not this one's.
                 message = rebroadcaster.recv() => {
@@ -276,7 +291,7 @@ async fn serve_window(
                 size = recv_set_size.recv_async() => {
                     let Ok(size) = size else { break Ok(()) };
                     box_cells = compositor::widgets::cells(size, winsize()?);
-                    window.set_size(size)?;
+                    window.set_size(size);
                     // The box the picture goes in is the frame's other half: a window dragged or
                     // resized has moved without drawing, and this is what tells the pane so.
                     send_frame(
@@ -293,18 +308,10 @@ async fn serve_window(
                 event = recv_input.recv_async() => {
                     let Ok(event) = event else { break Ok(()) };
                     match event {
-                        termina::Event::Key(key) => {
-                            if window.key_input(key).is_err() {
-                                break Ok(());
-                            }
-                        }
+                        termina::Event::Key(key) => window.key_input(key),
                         // Forwarded as it came: the pixel it is in is the window's arithmetic,
                         // so the side that owns the window converts, against the size read here.
-                        termina::Event::Mouse(mouse) => {
-                            if window.pointer_input(mouse, winsize()?).is_err() {
-                                break Ok(());
-                            }
-                        }
+                        termina::Event::Mouse(mouse) => window.pointer_input(mouse, winsize()?),
                         _ => {}
                     }
                 }
@@ -313,9 +320,12 @@ async fn serve_window(
                 // `None` is that program being over, which ends this servant on its last frame.
                 child = window.recv_new_child() => {
                     let Some(child) = child else { break Ok(()) };
-                    let (placed, servant) =
+                    let Some((placed, servant)) =
                         serve_window(child, codec, debug.clone(), connection.clone(), rebroadcaster.resubscribe())
-                            .await?;
+                            .await?
+                    else {
+                        continue;
+                    };
                     // A failed send is the compositor having dropped this window's placement: the
                     // window is over, and so is the news of it.
                     (children.send(placed).ok(), futures.spawn(servant));
@@ -323,9 +333,12 @@ async fn serve_window(
                 // A menu inside this window: placed the same way, announced on its own channel.
                 popup = window.recv_new_popup() => {
                     let Some(popup) = popup else { break Ok(()) };
-                    let (placed, servant) =
+                    let Some((placed, servant)) =
                         serve_window(popup, codec, debug.clone(), connection.clone(), rebroadcaster.resubscribe())
-                            .await?;
+                            .await?
+                    else {
+                        continue;
+                    };
                     (popups.send(placed).ok(), futures.spawn(servant));
                 }
                 // The compositor asked this window to close. A request: the program is told and
@@ -335,7 +348,7 @@ async fn serve_window(
                     asked.map_err(|_| {
                         std::io::Error::other("the close request was dropped unread")
                     })?;
-                    window.terminate()?;
+                    window.terminate();
                 }
                 // One of the windows this one opened is over. Nothing to place — the compositor
                 // learns it when the child's channel closes — so the news is only that a servant
@@ -354,7 +367,8 @@ async fn serve_window(
                     window.capture().await
                 } => {
                     let started = tokio::time::Instant::now();
-                    let Some(frame) = captured? else { continue };
+                    // `None` is the window the session has let go, which is this loop's end.
+                    let Some(frame) = captured else { break Ok(()) };
                     let bytes = encode(codec, &mut encoder, &frame)?;
                     let picture = bytes.is_some();
                     send_frame(
@@ -383,7 +397,7 @@ async fn serve_window(
         served
     });
 
-    Ok((placed, servant))
+    Ok(Some((placed, servant)))
 }
 
 /// Encode one picture for the link.
@@ -496,3 +510,7 @@ fn paint_surface(
 #[cfg(all(test, feature = "test-windowing"))]
 #[path = "../tests/unit/frame_backpressure.rs"]
 mod frame_backpressure;
+
+#[cfg(all(test, feature = "test-windowing"))]
+#[path = "../tests/unit/gone_window.rs"]
+mod gone_window;

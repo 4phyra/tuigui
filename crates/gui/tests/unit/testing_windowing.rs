@@ -87,21 +87,14 @@ struct TestWindow {
 
 #[async_trait::async_trait]
 impl Compositable for TestWindow {
-    fn key_input(&self, _event: termina::event::KeyEvent) -> std::io::Result<()> {
-        Ok(())
-    }
+    fn key_input(&self, _event: termina::event::KeyEvent) {}
 
-    fn pointer_input(
-        &self,
-        _event: termina::event::MouseEvent,
-        _winsize: rustix::termios::Winsize,
-    ) -> std::io::Result<()> {
-        Ok(())
+    fn pointer_input(&self, _event: termina::event::MouseEvent, _winsize: rustix::termios::Winsize) {
     }
 
     /// Draw a picture every time the client asks for one. The pixels change every call, so
     /// every frame is new work for the codec, like a program that redraws continuously.
-    async fn capture(&self) -> std::io::Result<Option<wire::Frame>> {
+    async fn capture(&self) -> Option<wire::Frame> {
         tokio::time::sleep(std::time::Duration::from_millis(16)).await;
         let n = self.frame_no.fetch_add(1, Ordering::Relaxed);
         const WIDTH: u32 = 96;
@@ -115,27 +108,25 @@ impl Compositable for TestWindow {
             pixel[3] = 0xff;
         }
         FRAMES_SENT.fetch_add(1, Ordering::Relaxed);
-        Ok(Some(wire::Frame::Pixels {
+        Some(wire::Frame::Pixels {
             pixels,
             width: WIDTH,
             height: HEIGHT,
-        }))
+        })
     }
 
-    fn size_px(&self) -> std::io::Result<(u32, u32)> {
-        Ok((96, 64))
+    fn size_px(&self) -> Option<(u32, u32)> {
+        Some((96, 64))
     }
 
-    fn set_size(&self, _size: (u32, u32)) -> std::io::Result<()> {
-        Ok(())
-    }
+    fn set_size(&self, _size: (u32, u32)) {}
 
     fn is_popup(&self) -> bool {
         false
     }
 
-    fn title(&self) -> std::io::Result<String> {
-        Ok("test window".to_string())
+    fn title(&self) -> Option<String> {
+        Some("test window".to_string())
     }
 
     async fn recv_new_child(&self) -> Option<Box<dyn Compositable>> {
@@ -146,7 +137,9 @@ impl Compositable for TestWindow {
         std::future::pending().await
     }
 
-    fn terminate(&self) -> std::io::Result<()> {
-        Ok(())
+    fn terminate(&self) {}
+
+    async fn wait_exit(&self) {
+        std::future::pending().await
     }
 }

@@ -122,10 +122,25 @@ impl Compositor {
     #[cfg_attr(feature = "tracy", tracing::instrument(skip_all))]
     pub async fn step(&mut self, winsize: rustix::termios::Winsize) -> Result<(), Error> {
         self.maybe_resize_root(winsize)?;
+        self.rerank();
         if let Some(place) = self.recv_tasks().await {
             place(self, winsize);
         }
         Ok(())
+    }
+
+    /// Number the windows in stack order, furthest away first.
+    ///
+    /// The rank is what the gui sends with every frame and what the pane turns into kitty's
+    /// z-index, so it is written every turn: adding, removing, and raising a window all change
+    /// the order.
+    fn rerank(&mut self) {
+        for (rank, entry) in self.windows.iter().flatten().enumerate() {
+            entry
+                .window
+                .rank
+                .store(rank as u32, std::sync::atomic::Ordering::Relaxed);
+        }
     }
 
     /// Wait for the first window to change, and hand back the work that change wants.
@@ -433,3 +448,7 @@ impl From<Error> for std::io::Error {
         std::io::Error::other(error)
     }
 }
+
+#[cfg(test)]
+#[path = "../tests/unit/stack.rs"]
+mod stack;
