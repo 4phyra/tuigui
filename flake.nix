@@ -249,39 +249,6 @@
             '';
           };
 
-          # revdiff — TUI diff-review tool used by the repo's Crush skill
-          # (.agents/skills/revdiff). Not packaged in this nixpkgs pin, so
-          # fetch the upstream static release tarball (hashes match the
-          # published checksums.txt for v1.13.0).
-          revdiff =
-            let
-              srcs = {
-                x86_64-linux = {
-                  url = "https://github.com/umputun/revdiff/releases/download/v1.13.0/revdiff_1.13.0_linux_amd64.tar.gz";
-                  sha256 = "sha256-bML8vcsuhlpwY5RfBzX2mRb2jMIaiGhUIXIzx5PttMc=";
-                };
-                aarch64-linux = {
-                  url = "https://github.com/umputun/revdiff/releases/download/v1.13.0/revdiff_1.13.0_linux_arm64.tar.gz";
-                  sha256 = "sha256-QEkq6zalfxDCvKGlzJX66GnXI2v7BO+32dHD2ChRr/U=";
-                };
-              };
-            in
-            pkgs.stdenv.mkDerivation {
-              pname = "revdiff";
-              version = "1.13.0";
-              src = pkgs.fetchurl srcs.${system};
-              sourceRoot = ".";
-              installPhase = ''
-                install -Dm755 revdiff $out/bin/revdiff
-              '';
-              meta = with pkgs.lib; {
-                description = "Terminal UI for reviewing and annotating diffs";
-                license = licenses.mit;
-                platforms = platforms.linux;
-                mainProgram = "revdiff";
-              };
-            };
-
           # Installed by `nix profile add`: both halves, under their bang
           # names, and no wrapper. No `mainProgram`, so a bare `nix run` on the
           # flake has no program to pick and refuses; `#tui` and `#gui` are the
@@ -410,9 +377,6 @@
               pkgs.xdotool
               # profiler GUI the client half streams its spans to
               pkgs.tracy
-              # diff-review TUI invoked by .agents/skills/revdiff (binary
-              # release, defined in packages above)
-              self.packages.${system}.revdiff
             ];
           };
         }
