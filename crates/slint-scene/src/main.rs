@@ -47,6 +47,8 @@ fn main() {
     // The session removes these from a launched program's environment so a host
     // display cannot leak in, so the choices belong here, after launch.
     std::env::set_var("QT_QPA_PLATFORM", "wayland");
+    // Several backends are compiled into Slint; name the one this scene is about.
+    std::env::set_var("SLINT_BACKEND", "qt");
     // The Wayland QPA's account of popup creation goes to stderr, which the test reads
     // into a failure message. A popup the plugin refuses is otherwise a silent nothing.
     std::env::set_var("QT_LOGGING_RULES", "qt.qpa.wayland*=true");
