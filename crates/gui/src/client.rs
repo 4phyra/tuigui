@@ -293,10 +293,18 @@ async fn serve_window(
                 event = recv_input.recv_async() => {
                     let Ok(event) = event else { break Ok(()) };
                     match event {
-                        termina::Event::Key(key) => window.key_input(key)?,
+                        termina::Event::Key(key) => {
+                            if window.key_input(key).is_err() {
+                                break Ok(());
+                            }
+                        }
                         // Forwarded as it came: the pixel it is in is the window's arithmetic,
                         // so the side that owns the window converts, against the size read here.
-                        termina::Event::Mouse(mouse) => window.pointer_input(mouse, winsize()?)?,
+                        termina::Event::Mouse(mouse) => {
+                            if window.pointer_input(mouse, winsize()?).is_err() {
+                                break Ok(());
+                            }
+                        }
                         _ => {}
                     }
                 }
