@@ -18,6 +18,9 @@ slint::include_modules!();
 /// seconds; the rest is time to look at it. The test finishes well before this, and the
 /// timer is also the safety net that keeps a failed test from leaving a client behind.
 const CLOSE_AFTER: Duration = Duration::from_secs(8);
+/// How long each step of the teardown holds before the next one. One step per popup and
+/// per window, so the reverse order is visible instead of every unmap landing at once.
+const STEP: Duration = Duration::from_millis(250);
 
 use rand::Rng;
 
@@ -109,27 +112,48 @@ fn main() {
 
     // Close everything in the reverse of the order it opened: each window's popups (B,
     // which takes the popup nested in it down first, then A), then the subwindows and
-    // last the main window. The popups go first while their parents are still up, so the
-    // compositor sees an ordered teardown rather than a window vanishing under its menus.
+    // last the main window. Every step is its own timer, because closing them all in one
+    // callback puts every unmap on the wire in the same turn and the compositor sees one
+    // instant close instead of an order.
     {
-        let timer = slint::Timer::default();
-        let (main, sub1, sub2) = (
-            main.clone_strong(),
-            sub1.clone_strong(),
-            sub2.clone_strong(),
-        );
-        timer.start(slint::TimerMode::SingleShot, CLOSE_AFTER, move || {
-            for window in [&sub2, &sub1, &main] {
-                println!("CLOSE popups {}", window.get_caption());
-                window.invoke_close_popups();
-            }
-            for window in [&sub2, &sub1, &main] {
-                println!("CLOSE window {}", window.get_caption());
-                window.hide().expect("a window closes");
-            }
+        /// Run `action` once, `delay` from now.
+        fn later(
+            timers: &mut Vec<slint::Timer>,
+            delay: Duration,
+            action: impl FnMut() + 'static,
+        ) {
+            let timer = slint::Timer::default();
+            timer.start(slint::TimerMode::SingleShot, delay, action);
+            timers.push(timer);
+        }
+
+        let mut delay = CLOSE_AFTER;
+        for window in [&sub2, &sub1, &main] {
+            let b = window.clone_strong();
+            later(&mut timers, delay, move || {
+                println!("CLOSE popup B {}", b.get_caption());
+                b.invoke_close_popup_b();
+            });
+            delay += STEP;
+
+            let a = window.clone_strong();
+            later(&mut timers, delay, move || {
+                println!("CLOSE popup A {}", a.get_caption());
+                a.invoke_close_popup_a();
+            });
+            delay += STEP;
+        }
+        for window in [&sub2, &sub1, &main] {
+            let closing = window.clone_strong();
+            later(&mut timers, delay, move || {
+                println!("CLOSE window {}", closing.get_caption());
+                closing.hide().expect("a window closes");
+            });
+            delay += STEP;
+        }
+        later(&mut timers, delay, || {
             slint::quit_event_loop().expect("the event loop is running")
         });
-        timers.push(timer);
     }
 
     slint::run_event_loop().expect("the Slint event loop runs");

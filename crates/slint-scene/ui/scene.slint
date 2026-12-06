@@ -146,10 +146,13 @@ export component SceneWindow inherits Window {
         popup-b.show();
     }
 
-    // Reverse of the order the popups opened in. Closing B takes the popup nested in it
-    // down first, which is the first of the three to have opened.
-    public function close-popups() {
+    // One at a time, because the caller closes the scene in the reverse of the order it
+    // opened and each step has to be its own turn of the event loop to be seen.
+    public function close-popup-b() {
         popup-b.close();
+    }
+
+    public function close-popup-a() {
         popup-a.close();
     }
 }
