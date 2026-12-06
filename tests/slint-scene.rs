@@ -27,7 +27,7 @@ fn scene_binary() -> PathBuf {
     let scene = tuigui.with_file_name("slint-scene");
     assert!(
         scene.exists(),
-        "{} is missing; build it with `cargo build -p slint-scene --features scene`",
+        "{} is missing; build it with `just slint-test`",
         scene.display()
     );
     scene

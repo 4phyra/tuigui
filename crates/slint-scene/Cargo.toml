@@ -1,9 +1,14 @@
 [package]
 name = "slint-scene"
-version.workspace = true
-edition.workspace = true
-license.workspace = true
+version = "0.1.0"
+edition = "2021"
+license = "EUPL-1.2"
 description = "A Slint client that opens windows, subwindows and nested popups for the compositing test"
+
+# A workspace of its own, on purpose: this crate is a demo/test client, and its Slint
+# dependency is a git branch. The workspace's build must not resolve it — the release
+# package builds `tui` and `gui`, and a git source there is a source Nix cannot vendor.
+[workspace]
 
 [features]
 default = []

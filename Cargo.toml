@@ -19,7 +19,6 @@ members = [
     "crates/compositor",
     "crates/tuigui_components",
     "crates/shared_utils",
-    "crates/slint-scene",
 ]
 
 [workspace.package]

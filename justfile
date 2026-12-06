@@ -95,7 +95,7 @@ test-frame:
 # Open the Slint scene on the running compositor: a window, subwindows, two popups each
 # and a nested popup, each with its own gradient and caption. It closes itself after 20s.
 slint-test:
-    @cargo run -p slint-scene --features slint-scene/scene
+    @CARGO_TARGET_DIR="$PWD/target" cargo run --manifest-path crates/slint-scene/Cargo.toml --features scene --bin slint-scene
 
 # Look at the screens a run left behind: accept, reject, or skip each one.
 #
