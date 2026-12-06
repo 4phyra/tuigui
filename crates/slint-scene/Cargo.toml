@@ -32,8 +32,3 @@ name = "slint-scene"
 path = "src/main.rs"
 required-features = ["scene"]
 
-[dev-dependencies]
-wayland = { workspace = true }
-wire = { workspace = true }
-tokio = { workspace = true }
-log = { workspace = true }
