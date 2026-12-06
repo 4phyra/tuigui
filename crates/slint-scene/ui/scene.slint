@@ -38,8 +38,8 @@ export component SceneWindow inherits Window {
     in property <color> tint-from;
     in property <color> tint-to;
     in property <string> caption;
-    width: 480px;
-    height: 320px;
+    // No width or height: a tiling compositor owns a window's size, and a client that
+    // pins one is a window it has to float instead of tile.
     title: root.caption;
     background: @linear-gradient(135deg, root.tint-from, root.tint-to);
 
@@ -53,35 +53,46 @@ export component SceneWindow inherits Window {
         }
     }
 
+    // Each popup overhangs its parent: part of it sits outside the parent's bounds, the
+    // way a menu hangs over the edge of the window that opened it.
     popup-a := TintedPopup {
         tint-from: root.tint-to;
         tint-to: root.tint-from;
         caption: root.caption + " popup A";
+        x: 300px;
+        y: 230px;
     }
 
     popup-b := TintedPopup {
         tint-from: root.tint-from;
         tint-to: root.tint-to;
         caption: root.caption + " popup B";
-        x: 240px;
-        y: 40px;
+        x: -20px;
+        y: 260px;
     }
 
     // Shown while `popup-b` is the topmost popup, so Qt gives it `popup-b` as its
-    // parent and the compositor reads one popup inside another.
+    // parent and the compositor reads one popup inside another. It overhangs `popup-b`,
+    // which is 220x140.
     nested := TintedPopup {
         tint-from: root.tint-from;
         tint-to: root.tint-to;
         caption: root.caption + " popup B nested";
         width: 180px;
         height: 120px;
-        x: 60px;
-        y: 100px;
+        x: 120px;
+        y: 80px;
     }
 
     public function open-popups() {
         popup-a.show();
         popup-b.show();
+    }
+
+    public function close-popups() {
+        popup-a.close();
+        popup-b.close();
+        nested.close();
     }
 
     public function open-nested() {

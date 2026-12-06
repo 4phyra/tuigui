@@ -13,9 +13,10 @@ use std::time::Duration;
 
 slint::include_modules!();
 
-/// How long the scene stays up. The test finishes well before this; the timer is the
-/// safety net that keeps a failed test from leaving a client behind.
-const EXIT_AFTER: Duration = Duration::from_secs(20);
+/// How long the whole scene stays up before it closes itself. Opening ends at two
+/// seconds; the rest is time to look at it. The test finishes well before this, and the
+/// timer is also the safety net that keeps a failed test from leaving a client behind.
+const CLOSE_AFTER: Duration = Duration::from_secs(8);
 
 use rand::Rng;
 
@@ -80,8 +81,9 @@ fn main() {
         timers.push(timer);
     }
 
-    // Each window's popups: two for every window. Late enough that the test has clicked
-    // the window first: a Wayland popup needs the serial of an input event.
+    // Each window's popups: two for every window, after the windows are up. A popup is
+    // mapped by the compositor without a grab when the client holds no input serial, so
+    // nothing has to click first; that is what makes this scene work in kiosk mode.
     {
         let timer = slint::Timer::default();
         let (main, sub1, sub2) = (
@@ -127,9 +129,26 @@ fn main() {
         timers.push(timer);
     }
 
+    // Close everything, in the order it was opened: each window's popups, then the main
+    // window, then the two subwindows. The popups go first while their parents are still
+    // up, so the compositor sees an ordered teardown rather than a window vanishing under
+    // its menus.
     {
         let timer = slint::Timer::default();
-        timer.start(slint::TimerMode::SingleShot, EXIT_AFTER, || {
+        let (main, sub1, sub2) = (
+            main.clone_strong(),
+            sub1.clone_strong(),
+            sub2.clone_strong(),
+        );
+        timer.start(slint::TimerMode::SingleShot, CLOSE_AFTER, move || {
+            for window in [&main, &sub1, &sub2] {
+                println!("CLOSE popups {}", window.get_caption());
+                window.invoke_close_popups();
+            }
+            for window in [&main, &sub1, &sub2] {
+                println!("CLOSE window {}", window.get_caption());
+                window.hide().expect("a window closes");
+            }
             slint::quit_event_loop().expect("the event loop is running")
         });
         timers.push(timer);
