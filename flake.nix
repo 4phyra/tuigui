@@ -347,6 +347,9 @@
                 ];
               })
               pkgs.pkg-config
+              # Slint's software renderer (the client in `crates/slint-scene`) finds system
+              # fonts through fontconfig, both at build time (pkg-config) and at run time.
+              pkgs.fontconfig
               pkgs.rust-analyzer
               # `just`, for the recipes in the justfile: building and running the
               # three binaries is a fixed set of invocations, and a shell script

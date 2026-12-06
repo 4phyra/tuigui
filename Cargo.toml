@@ -1,11 +1,12 @@
 [workspace]
-# Resolver 1, and not 2: with 2, features are unified only among the packages one invocation
-# selects, so `cargo build -p tui` and `cargo build -p gui` activate different features on a
-# crate both depend on — `getrandom` gets `["std"]` one way and `["std", "sys_rng"]` the other —
-# which is a different build of it and of everything above it, `ring` first. Half a minute of C
-# compiled again on every alternation, and `just tui` then `just gui` is exactly that. One set
-# of features for the whole workspace is what makes the two invocations share their units.
-resolver = "1"
+# Resolver 2, so features are resolved per target: resolver 1 unified them across every
+# target, and winit's macOS crates then enabled `winit-common/foundation` on Linux, which
+# pulls in `objc2` — a crate that refuses to compile off Apple. The cost is that features
+# are now unified only among the packages one invocation selects, so `cargo build -p tui`
+# and `cargo build -p gui` can activate different features on a crate both depend on —
+# `getrandom` gets `["std"]` one way and `["std", "sys_rng"]` the other — which is a
+# different build of it and of everything above it, `ring` first.
+resolver = "2"
 members = [
     "crates/easytgp",
     "crates/wire",
