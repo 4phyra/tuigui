@@ -75,6 +75,24 @@ pub fn cells(px: (u32, u32), winsize: rustix::termios::Winsize) -> (u16, u16) {
     )
 }
 
+/// A window's box, clamped to leave the pane's first row and column to the root.
+///
+/// The root is the pane, and its anchor cells start at the origin. A window's ring is drawn one
+/// cell outside its box (`Frame` renders at `area.outer(1, 1)`), so a box at (1, 1) still paints
+/// its border over the root's first cell, and the scan then finds the root at the window's
+/// corner: the window behind moves. Two cells in keeps both the box and its ring clear.
+///
+/// TODO: this only defends the origin. Two subwindows that overlap anywhere else still draw
+/// their anchor cells over each other, and the one behind is placed at the front one's next
+/// surviving cell.
+pub fn off_origin(area: Rect) -> Rect {
+    Rect {
+        x: area.x.max(2),
+        y: area.y.max(2),
+        ..area
+    }
+}
+
 impl DecoratedWindow {
     #[cfg_attr(feature = "tracy", tracing::instrument(skip_all))]
     pub fn new(window: CompositableWindow, frame: Option<Frame>, state: WindowState) -> Self {

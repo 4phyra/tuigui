@@ -76,3 +76,46 @@ fn the_stack_is_numbered_bottom_first() {
 
     assert_eq!(ranks(&compositor), [0, 1], "the window that left takes its number with it");
 }
+
+/// Only the root may sit at the pane's origin: a second window there draws over the root's
+/// anchor cells, and the scan then finds the root at the window's corner, so the picture
+/// behind is placed there.
+#[test]
+fn a_window_other_than_the_root_is_off_the_origin() {
+    let root = window((800, 480));
+    let mut compositor = Compositor::new(
+        root,
+        Options {
+            display_pointer: false,
+        },
+    );
+    compositor.pane = Rect::new(0, 0, 80, 24);
+
+    // A child as big as the pane centres on its origin.
+    compositor.add_window(0, window((800, 480)), winsize());
+    let child = compositor.windows[1][0].state.area;
+    assert!(
+        child.x >= 2 && child.y >= 2,
+        "the child shares the root's first cell: {child:?}"
+    );
+
+    // A popup that asked for no offset sits at its parent's corner, which is the origin here.
+    let mut popup = window((100, 40));
+    popup.is_popup = true;
+    compositor.add_popup(0, 0, popup, winsize());
+    let menu = compositor.windows[0][1].state.area;
+    assert!(
+        menu.x >= 2 && menu.y >= 2,
+        "the menu shares the root's first cell: {menu:?}"
+    );
+
+    // A popup inside that menu must not sit on the menu's own anchor cell either.
+    let mut nested = window((100, 40));
+    nested.is_popup = true;
+    compositor.add_popup(0, 1, nested, winsize());
+    let submenu = compositor.windows[0][2].state.area;
+    assert!(
+        submenu.x >= menu.x + 2 && submenu.y >= menu.y + 2,
+        "the submenu shares its parent's first cell: {submenu:?} over {menu:?}"
+    );
+}

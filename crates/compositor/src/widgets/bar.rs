@@ -88,7 +88,7 @@ impl Bar {
         let room = pane.resize(Size::new(pane.width, pane.height.saturating_sub(1)));
         // Moved, not resized: the box keeps its size, so the program has nothing to answer and its
         // next picture is still about this box, which is why no countdown is armed here.
-        state.area = (state.area + delta).clamp(room);
+        state.area = crate::widgets::off_origin((state.area + delta).clamp(room));
         self.drag = (!matches!(mouse.kind, MouseEventKind::Up(_))).then_some(at);
         Ok(None)
     }

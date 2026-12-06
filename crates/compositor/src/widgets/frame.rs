@@ -116,7 +116,7 @@ impl Frame {
             Rect::new(x, y, w, from.bottom() - y)
         };
 
-        state.area = area;
+        state.area = crate::widgets::off_origin(area);
         self.resize = (!matches!(mouse.kind, MouseEventKind::Up(_))).then_some((pressed, from));
         Ok(None)
     }
