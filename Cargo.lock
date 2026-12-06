@@ -1031,6 +1031,7 @@ dependencies = [
 [[package]]
 name = "const-field-offset"
 version = "0.2.1"
+source = "git+https://github.com/slint-ui/slint?branch=feature%2Fwinit-0.31#62219c3bb5cef995791f532d290d4848089e2d6d"
 dependencies = [
  "const-field-offset-macro",
  "field-offset",
@@ -1039,6 +1040,7 @@ dependencies = [
 [[package]]
 name = "const-field-offset-macro"
 version = "0.2.1"
+source = "git+https://github.com/slint-ui/slint?branch=feature%2Fwinit-0.31#62219c3bb5cef995791f532d290d4848089e2d6d"
 dependencies = [
  "proc-macro2",
  "quote",
@@ -2679,6 +2681,7 @@ dependencies = [
 [[package]]
 name = "i-slint-backend-linuxkms"
 version = "1.20.0"
+source = "git+https://github.com/slint-ui/slint?branch=feature%2Fwinit-0.31#62219c3bb5cef995791f532d290d4848089e2d6d"
 dependencies = [
  "bytemuck",
  "calloop",
@@ -2695,6 +2698,7 @@ dependencies = [
 [[package]]
 name = "i-slint-backend-selector"
 version = "1.20.0"
+source = "git+https://github.com/slint-ui/slint?branch=feature%2Fwinit-0.31#62219c3bb5cef995791f532d290d4848089e2d6d"
 dependencies = [
  "cfg_aliases 0.2.2",
  "i-slint-backend-linuxkms",
@@ -2708,6 +2712,7 @@ dependencies = [
 [[package]]
 name = "i-slint-backend-testing"
 version = "1.20.0"
+source = "git+https://github.com/slint-ui/slint?branch=feature%2Fwinit-0.31#62219c3bb5cef995791f532d290d4848089e2d6d"
 dependencies = [
  "cfg_aliases 0.2.2",
  "i-slint-common",
@@ -2719,6 +2724,7 @@ dependencies = [
 [[package]]
 name = "i-slint-backend-winit"
 version = "1.20.0"
+source = "git+https://github.com/slint-ui/slint?branch=feature%2Fwinit-0.31#62219c3bb5cef995791f532d290d4848089e2d6d"
 dependencies = [
  "arboard",
  "block2",
@@ -2765,6 +2771,7 @@ dependencies = [
 [[package]]
 name = "i-slint-common"
 version = "1.20.0"
+source = "git+https://github.com/slint-ui/slint?branch=feature%2Fwinit-0.31#62219c3bb5cef995791f532d290d4848089e2d6d"
 dependencies = [
  "derive_more",
  "euclid",
@@ -2782,6 +2789,7 @@ dependencies = [
 [[package]]
 name = "i-slint-compiler"
 version = "1.20.0"
+source = "git+https://github.com/slint-ui/slint?branch=feature%2Fwinit-0.31#62219c3bb5cef995791f532d290d4848089e2d6d"
 dependencies = [
  "annotate-snippets",
  "by_address",
@@ -2819,6 +2827,7 @@ dependencies = [
 [[package]]
 name = "i-slint-core"
 version = "1.20.0"
+source = "git+https://github.com/slint-ui/slint?branch=feature%2Fwinit-0.31#62219c3bb5cef995791f532d290d4848089e2d6d"
 dependencies = [
  "bitflags 2.13.2",
  "bytemuck",
@@ -2869,6 +2878,7 @@ dependencies = [
 [[package]]
 name = "i-slint-core-macros"
 version = "1.20.0"
+source = "git+https://github.com/slint-ui/slint?branch=feature%2Fwinit-0.31#62219c3bb5cef995791f532d290d4848089e2d6d"
 dependencies = [
  "quote",
  "serde_json",
@@ -2878,6 +2888,7 @@ dependencies = [
 [[package]]
 name = "i-slint-renderer-skia"
 version = "1.20.0"
+source = "git+https://github.com/slint-ui/slint?branch=feature%2Fwinit-0.31#62219c3bb5cef995791f532d290d4848089e2d6d"
 dependencies = [
  "bytemuck",
  "cfg_aliases 0.2.2",
@@ -2914,6 +2925,7 @@ dependencies = [
 [[package]]
 name = "i-slint-renderer-software"
 version = "1.20.0"
+source = "git+https://github.com/slint-ui/slint?branch=feature%2Fwinit-0.31#62219c3bb5cef995791f532d290d4848089e2d6d"
 dependencies = [
  "bytemuck",
  "clru",
@@ -6461,6 +6473,7 @@ checksum = "0c790de23124f9ab44544d7ac05d60440adc586479ce501c1d6d7da3cd8c9cf5"
 [[package]]
 name = "slint"
 version = "1.20.0"
+source = "git+https://github.com/slint-ui/slint?branch=feature%2Fwinit-0.31#62219c3bb5cef995791f532d290d4848089e2d6d"
 dependencies = [
  "const-field-offset",
  "i-slint-backend-selector",
@@ -6477,6 +6490,7 @@ dependencies = [
 [[package]]
 name = "slint-build"
 version = "1.20.0"
+source = "git+https://github.com/slint-ui/slint?branch=feature%2Fwinit-0.31#62219c3bb5cef995791f532d290d4848089e2d6d"
 dependencies = [
  "derive_more",
  "fontique",
@@ -6488,6 +6502,7 @@ dependencies = [
 [[package]]
 name = "slint-macros"
 version = "1.20.0"
+source = "git+https://github.com/slint-ui/slint?branch=feature%2Fwinit-0.31#62219c3bb5cef995791f532d290d4848089e2d6d"
 dependencies = [
  "i-slint-compiler",
  "proc-macro2",
@@ -7899,6 +7914,7 @@ dependencies = [
 [[package]]
 name = "vtable"
 version = "0.5.1"
+source = "git+https://github.com/slint-ui/slint?branch=feature%2Fwinit-0.31#62219c3bb5cef995791f532d290d4848089e2d6d"
 dependencies = [
  "const-field-offset",
  "portable-atomic",
@@ -7909,6 +7925,7 @@ dependencies = [
 [[package]]
 name = "vtable-macro"
 version = "0.5.1"
+source = "git+https://github.com/slint-ui/slint?branch=feature%2Fwinit-0.31#62219c3bb5cef995791f532d290d4848089e2d6d"
 dependencies = [
  "proc-macro2",
  "quote",
