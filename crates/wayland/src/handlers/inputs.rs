@@ -55,9 +55,16 @@ impl State {
     ///
     /// A modified key is a *sequence*, not one event: the seat derives its
     /// modifier state from the keys it has seen pressed, so `Ctrl+C` is press
-    /// control, press `c`, release `c`, release control. The modifiers hold for
-    /// the group, which is why they are pressed once around it rather than per
+    /// control, press `c`, release `c`, release control. The modifiers hold for the
+    /// group, which is why they are pressed once around it rather than per
     /// event.
+    ///
+    /// The mask an event carries is the terminal's answer for what was held at that
+    /// moment, so it is also the seat's: a modifier the mask no longer names is one
+    /// nobody holds, and is let go of here. Without that, a modifier pressed for a
+    /// chord outlives it the moment a release stops naming it — a user lets go of
+    /// Shift before the letter, the letter's release arrives with an empty mask, and
+    /// every key after that would be uppercase.
     #[cfg_attr(feature = "tracy", tracing::instrument(name = "wayland.dispatch_key", skip_all))]
     pub(crate) fn dispatch_key_input(
         &mut self,
@@ -70,19 +77,49 @@ impl State {
             // A key with no position on this keyboard: nothing to press.
             return Ok(());
         };
-        // The modifiers wrap the key, so they are pressed before it and released
-        // after it, in the reverse order they went down.
+        // The modifiers wrap the key: pressed before it, released after it.
         let held = modifier_evdev(event.modifiers);
+        // The modifier positions this side ever presses, from the same table.
+        let all = modifier_evdev(
+            Modifiers::SHIFT | Modifiers::CONTROL | Modifiers::ALT | Modifiers::META,
+        );
+        // What the seat is holding right now, narrowed to those positions: the seat knows
+        // the keys, the mask knows what the client was told, and the two are reconciled
+        // per event rather than remembered here. A remembered set would be a second truth
+        // about a fact the seat already has.
+        //
+        // TODO(refactor): this reads the seat on every key event to answer a question
+        // that has one caller. The reconciliation belongs next to `modifier_evdev` in a
+        // helper that takes the mask and returns the presses and releases, so `key_evdev`,
+        // `modifier_evdev` and this stay one table of positions and one rule about masks.
+        let down: Vec<u32> = self
+            .seat
+            .get_keyboard()
+            .ok_or(CompError::NotReady)?
+            .pressed_keys()
+            .into_iter()
+            // Wayland keycodes carry X11's offset of 8, which `press_keycode` adds.
+            .map(|keycode| u32::from(keycode.raw()).saturating_sub(8))
+            .filter(|evdev| all.contains(evdev))
+            .collect();
         match event.state {
             KeyState::Down => {
-                for modifier in &held {
+                // A modifier the mask stopped naming goes first: it is the end of a group
+                // whose next key has already begun.
+                for modifier in down.iter().filter(|modifier| !held.contains(modifier)) {
+                    self.press_keycode(focus, *modifier, KeyState::Up)?;
+                }
+                for modifier in held.iter().filter(|modifier| !down.contains(modifier)) {
                     self.press_keycode(focus, *modifier, KeyState::Down)?;
                 }
                 self.press_keycode(focus, code, KeyState::Down)?;
             }
             KeyState::Up => {
+                // The key first, then whatever the mask no longer holds — in the reverse
+                // order the modifiers went down, because that is the order a hand lets go
+                // of them.
                 self.press_keycode(focus, code, KeyState::Up)?;
-                for modifier in held.iter().rev() {
+                for modifier in down.iter().rev().filter(|modifier| !held.contains(modifier)) {
                     self.press_keycode(focus, *modifier, KeyState::Up)?;
                 }
             }
