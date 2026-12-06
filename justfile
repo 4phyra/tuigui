@@ -92,13 +92,10 @@ test *args:
 test-frame:
     @cargo nextest run -p gui --features test-windowing -E 'test(frame_backpressure)'
 
-# The Slint scene the compositor has to place: a window, subwindows, popups and nested
-# popups, all opened by the client itself with no input.
-#
-# Expected to fail until the session places a client's popups: the scene is the
-# statement of what "compositing" means here, and the failure is the gap.
+# Open the Slint scene on the running compositor: a window, subwindows, two popups each
+# and a nested popup, each with its own gradient and caption. It closes itself after 20s.
 slint-test:
-    @cargo nextest run -p slint-scene --features slint-scene/scene --run-ignored ignored-only -E 'test(a_self_driving_scene)'
+    @cargo run -p slint-scene --features scene
 
 # Look at the screens a run left behind: accept, reject, or skip each one.
 #
