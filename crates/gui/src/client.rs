@@ -247,6 +247,8 @@ async fn serve_window(
         // is what unpaced means. A guard on the capture rather than a sleep: a sleep would hold
         // the pointer and the program still while it ran.
         let mut next = tokio::time::Instant::now();
+        // This window's frame counter: the pane asserts each frame is one more than the last.
+        let mut seq = 0u16;
         let served = loop {
             tokio::select! {
                 // The pane's own clock, reported after it placed a picture. Every window of the
@@ -280,6 +282,7 @@ async fn serve_window(
                     send_frame(
                         &connection,
                         anchor,
+                        &mut seq,
                         rank.load(Ordering::Relaxed),
                         box_cells,
                         None,
@@ -349,6 +352,7 @@ async fn serve_window(
                     send_frame(
                         &connection,
                         anchor,
+                        &mut seq,
                         rank.load(Ordering::Relaxed),
                         box_cells,
                         bytes,
@@ -403,6 +407,7 @@ fn encode(
 async fn send_frame(
     connection: &Connection,
     surface: wire::message::SurfaceId,
+    seq: &mut u16,
     rank: u32,
     cells: (u16, u16),
     bytes: Option<Vec<u8>>,
@@ -410,6 +415,7 @@ async fn send_frame(
     let payload = bytes.as_ref().map_or(0, |bytes| bytes.len() as u64);
     let message = Message::Frame {
         surface,
+        seq: *seq,
         position: wire::message::FramePosition {
             z: rank,
             cols: u32::from(cells.0),
@@ -418,6 +424,7 @@ async fn send_frame(
         bytes,
     };
     connection.send(&message).await?;
+    *seq = seq.wrapping_add(1);
     // A frame mark is a picture that actually went on the wire: an encode the codec held back
     // leaves a gap here, which is exactly what a missing send looks like on the timeline.
     crate::frame_mark();

@@ -192,6 +192,7 @@ fn frame(index: u32, payload: usize) -> Message {
     bytes[..4].copy_from_slice(&index.to_le_bytes());
     Message::Frame {
         surface: surface(),
+        seq: index as u16,
         position: FramePosition {
             z: 0,
             cols: 80,

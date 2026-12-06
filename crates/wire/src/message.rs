@@ -85,6 +85,13 @@ pub enum Message {
     Frame {
         /// The cells of the window this frame draws.
         surface: SurfaceId,
+        /// This window's frame counter: the first is 0, and every one after it is the one
+        /// before plus one, wrapping.
+        ///
+        /// Incremented by the client per window, not per session — each window is its own
+        /// stream. The server asserts the next frame is exactly one more, so a frame that was
+        /// lost or reordered on the link is a failure rather than a picture placed out of turn.
+        seq: u16,
         /// Where and how big this frame is: the rank and the box. The two change without
         /// the picture changing — a window being dragged moves while its program draws
         /// nothing — which is what makes it a separate thing from the pixels.

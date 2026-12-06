@@ -15,6 +15,7 @@ fn messages_round_trip() {
                 fg: (1, 2, 3),
                 bg: (4, 5, 6),
             },
+            seq: 0,
             position: FramePosition {
                 z: 0,
                 cols: 80,
@@ -29,6 +30,7 @@ fn messages_round_trip() {
                 fg: (0, 0, 0),
                 bg: (255, 255, 255),
             },
+            seq: 1,
             position: FramePosition {
                 z: 9,
                 cols: 1,
@@ -43,6 +45,7 @@ fn messages_round_trip() {
                 fg: (7, 8, 9),
                 bg: (10, 11, 12),
             },
+            seq: 2,
             position: FramePosition {
                 z: 1,
                 cols: 12,

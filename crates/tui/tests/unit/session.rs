@@ -177,6 +177,7 @@ async fn every_frame_reuses_one_id_and_places_itself_again() {
         .handle_inner(
             Message::Frame {
                 surface: SURFACE,
+                seq: 0,
                 position: FramePosition {
                     z: 0,
                     cols: 8,
@@ -230,6 +231,7 @@ async fn every_frame_reuses_one_id_and_places_itself_again() {
         .handle_inner(
             Message::Frame {
                 surface: SURFACE,
+                seq: 1,
                 position: FramePosition {
                     z: 3,
                     cols: 8,
@@ -312,6 +314,7 @@ async fn a_frame_with_no_new_pixels_sends_its_picture_again() {
         .handle_inner(
             Message::Frame {
                 surface: SURFACE,
+                seq: 0,
                 position: FramePosition {
                     z: 0,
                     cols: 8,
@@ -330,6 +333,7 @@ async fn a_frame_with_no_new_pixels_sends_its_picture_again() {
         .handle_inner(
             Message::Frame {
                 surface: SURFACE,
+                seq: 1,
                 position: FramePosition {
                     z: 0,
                     cols: 8,
@@ -407,11 +411,12 @@ async fn a_frame_keeps_its_picture_and_a_closed_window_removes_it() {
         .await
         .expect("the window is opened");
 
-    for _ in 0..2 {
+    for seq in 0..2u16 {
         session
             .handle_inner(
                 Message::Frame {
                     surface: SURFACE,
+                    seq,
                     position: FramePosition {
                         z: 0,
                         cols: 8,

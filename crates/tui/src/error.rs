@@ -168,6 +168,25 @@ pub enum ErrorInner {
     #[error("writing to the screen: {0}")]
     Screen(#[source] std::io::Error),
 
+    /// A frame named a window this session has not been told about.
+    ///
+    /// The client announces a window with [`wire::message::Message::OpenWindow`] before its
+    /// first frame, so this is a frame for a window that was never opened — or one already
+    /// closed. Worth its own variant because the surface names which window it was.
+    #[error("no window draws into {surface:?}")]
+    UnknownWindow { surface: wire::message::SurfaceId },
+
+    /// A frame arrived with the wrong sequence number.
+    ///
+    /// The client counts frames per window from 0 and wraps at `u16::MAX`; anything else means
+    /// a frame was lost or reordered on the link, and placing it would put a picture out of turn.
+    #[error("frame {got} on {surface:?} arrived where frame {expected} was next")]
+    FrameOutOfOrder {
+        surface: wire::message::SurfaceId,
+        expected: u16,
+        got: u16,
+    },
+
     /// A stream failed.
     ///
     /// The catch-all, and deliberately last: anything with a name of its own above is

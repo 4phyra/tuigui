@@ -95,6 +95,13 @@ pub struct Window<F: Format> {
     /// belongs to the window because it is that window's stream: a big picture costs more to
     /// place than a small one. `None` until one has been placed.
     pub pace: Option<std::time::Duration>,
+    /// The sequence number of the last frame this window placed, or `None` before its first.
+    ///
+    /// The client counts from 0 and wraps; a frame must name exactly this plus one, or it was
+    /// lost or reordered on the link and placing it would put a picture out of turn. `None` is
+    /// the honest answer for a window that has placed nothing, so the first frame is checked
+    /// against 0 rather than against a made-up predecessor.
+    pub seq: Option<u16>,
 }
 
 impl<F: Format> Window<F> {
@@ -278,9 +285,24 @@ impl<F: Format> Session<F> {
         match message {
             Message::Frame {
                 surface,
+                seq,
                 position,
                 bytes,
             } => {
+                let window = self
+                    .windows
+                    .get_mut(&surface)
+                    .ok_or(crate::error::ErrorInner::UnknownWindow { surface })?;
+                let expected = window.seq.map_or(0, |last| last.wrapping_add(1));
+                if seq != expected {
+                    return Err(crate::error::ErrorInner::FrameOutOfOrder {
+                        surface,
+                        expected,
+                        got: seq,
+                    }
+                    .into());
+                }
+                window.seq = Some(seq);
                 // Where the window is, looked up rather than tracked: nothing about position
                 // travels on the wire, because the cells carrying the surface are its box — so a
                 // multiplexer that moved the text moved the window without anyone saying so.
@@ -362,6 +384,7 @@ impl<F: Format> Session<F> {
                         picture: VideoStream::Nothing,
                         decoder: codec.to_decoder()?,
                         pace: None,
+                        seq: None,
                     },
                 );
                 // Announced before anything is drawn: the cells carrying this surface are what the
