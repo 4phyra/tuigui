@@ -12,19 +12,22 @@
 //! cannot follow it is rebuilt from a fresh keyframe rather than from its
 //! own history.
 //!
-//! AV1 here is hardware-only: it runs on the silicon vendor's codec through
-//! the OS and driver (VAAPI, NVENC/CUVID, VideoToolbox), and there is no
-//! software AV1 compiled in, linked in, or called — tests included. A
-//! machine with no hardware AV1 path fails loudly and names `--jpeg`;
-//! JPEG is the hardware-free codec, and the escape hatch.
+//! The video codecs are hardware-only: H.264 runs on the GPU's video engine
+//! through Vulkan Video, and PyroWave runs on its compute shaders. There is
+//! no software video codec compiled in, linked in, or called — tests
+//! included. A machine with no path for the chosen codec fails loudly and
+//! names `--jpeg`; JPEG is the codec that needs nothing but a CPU.
+//!
+//! AV1 is not carried by this build: its Vulkan decode path is refused by
+//! drivers that do not decode into the DPB image itself (AMD's, among
+//! others), so a session that asked for it would fail rather than stream.
 
-pub mod av1;
 pub mod jpeg;
-mod hw;
+mod pixelforge;
 
 /// The codec a session streams with, and the frame a capture hands it: both live in
 /// `wire`, because the two halves of a session share them.
-pub use wire::{CodecId, Dmabuf, DmabufPlane};
+pub use wire::{CodecId, Dmabuf};
 
 /// Encode one captured picture into a stream the wire can carry.
 ///
@@ -72,7 +75,8 @@ pub trait CodecExt: Sized {
 
     /// Build the encoder for this codec, which the client keeps for the session.
     ///
-    /// `size` is what the session draws at, which AV1 needs up front.
+    /// `size` is what the session draws at, which the video codecs need up
+    /// front.
     ///
     /// # Errors
     ///
@@ -98,7 +102,12 @@ impl CodecExt for CodecId {
     #[cfg_attr(feature = "tracy", tracing::instrument(skip_all))]
     fn to_decoder(self) -> Result<Box<dyn Decoder>, Error> {
         match self {
-            Self::Av1 => Ok(Box::new(av1::Decoder::new()?)),
+            Self::Av1 | Self::H264 | Self::PyroWave => {
+                Ok(Box::new(pixelforge::PFDecoder::new(
+                    self,
+                    pixelforge::decoder_context(self)?,
+                )?))
+            }
             Self::Jpeg => Ok(Box::new(jpeg::Decoder::new()?)),
         }
     }
@@ -115,7 +124,12 @@ impl CodecExt for CodecId {
     #[cfg_attr(feature = "tracy", tracing::instrument(skip_all))]
     fn to_encoder(self, size: (u32, u32)) -> Result<Box<dyn Encoder>, Error> {
         match self {
-            Self::Av1 => Ok(Box::new(av1::Encoder::new(size.0, size.1)?)),
+            Self::Av1 | Self::H264 | Self::PyroWave => {
+                let context = pixelforge::encoder_context(self)?;
+                Ok(Box::new(pixelforge::PFEncoder::new(
+                    self, context, size.0, size.1,
+                )))
+            }
             Self::Jpeg => Ok(Box::new(jpeg::Encoder::new()?)),
         }
     }
@@ -223,7 +237,7 @@ pub enum Error {
 
     /// A pixel conversion between the capture's colors and the codec's failed.
     #[error("converting pixels: {0}")]
-    Conversion(#[from] yuvutils_rs::YuvError),
+    Conversion(String),
 }
 
 impl Error {

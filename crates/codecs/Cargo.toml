@@ -6,17 +6,23 @@ license.workspace = true
 description = "The codec pair a session streams with, behind traits a codec can be swapped behind"
 
 [dependencies]
-# Hardware AV1 only, through the system's FFmpeg (linked statically from the
-# dev shell / tuiguiBin build): the driver underneath — VAAPI, NVENC/CUVID,
-# VideoToolbox — is what does the codec work, and there is no
-# software fallback anywhere, tests included. `static` links FFmpeg's archives
-# into our binary, so libav* is not a run-time dependency; `format` is enabled
-# because ffmpeg-next's codec half does not build without it (its packet type
-# names the avformat contexts); nothing here opens a container. `filter` carries
-# `scale_vaapi`, which is the GPU's own colour conversion from a client's
-# dmabuf to the encoder's NV12 — the one filter this tree compiles in. No
-# swscale, no resampler.
-ffmpeg-next = { version = "9", default-features = false, features = ["codec", "format", "filter", "static"] }
+# The GPU's own codec work: Vulkan Video for H.264 and the PyroWave compute
+# shaders, both from one library. The driver is loaded at run time (ash's
+# `loaded` entry point), so libvulkan is not a link-time dependency and a build
+# runs on a machine with no Vulkan driver; opening a codec is where it says so.
+# No software video codec anywhere, tests included. On macOS neither path
+# opens: Vulkan Video does not exist there.
+pixelforge = { version = "0.15", features = ["pyrowave", "dmabuf"] }
+# A Vulkan Video encode is asynchronous: `submit` hands back a future that
+# completes when the bitstream is readable, and this crate's callers are
+# synchronous, so the one place that waits parks the thread here.
+pollster = "1"
+
+[target.'cfg(target_os = "linux")'.dependencies]
+# A capture's dma-buf imported as the encoder's own image, with no copy: both
+# codecs read the picture where the compositor's GPU wrote it. dma-buf is
+# Linux's vocabulary; elsewhere no capture produces one.
+pixelforge = { version = "0.15", features = ["dmabuf", "pyrowave"] }
 # The JPEG pair: libjpeg-turbo, SIMD, linked via pkg-config against the dev
 # shell's library. Chosen because it was the codec the project streamed with
 # before AV1, and because a JPEG frame is a complete picture, which makes it
@@ -37,9 +43,16 @@ drm-fourcc = "2"
 # `mmap`, for the JPEG path's read of a linear dmabuf: JPEG is CPU by nature,
 # and mapping a plane is the cheapest way to hand it pixels.
 rustix = { workspace = true, features = ["mm"] }
-# The color conversions around the codec: B,G,R,A in, I420 to the codec, and
-# back. SIMD, maintained by someone whose job it is.
-yuvutils-rs = "0.8"
+# The captured picture's buffer: smithay's own `Dmabuf`, so the compositor and a
+# codec share one spelling of an fd, an offset and a stride.
+smithay = { workspace = true }
+# The colour conversions around the codec: B,G,R,A in, NV12 to the codec, and
+# back out. Amazon's DCV primitives: one call per direction, strides included,
+# and the full-range BT.601 the encoder's stream signals.
+# The colour conversions around the codec: B,G,R,A in, NV12 to the codec, and
+# back out. The planes its `alloc` makes are the codec's layout, strides
+# included.
+yuv = { package = "yuvutils-rs", version = "0.8" }
 # Spans become zones in the Tracy profiler, for seeing where a frame's time
 # goes; a span with no subscriber is a no-op, so the instrumented code is the
 # same code either way.

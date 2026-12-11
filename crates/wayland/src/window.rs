@@ -61,44 +61,7 @@ pub(crate) enum Pixels {
     Inline { pixels: Vec<u8> },
     /// The client's dmabuf: nothing was copied, so the buffer is held until the frame is
     /// encoded.
-    Dmabuf { dmabuf: ClientDmabuf },
-}
-
-/// A client's dmabuf, wrapped so this crate can spell its conversion to the wire's
-/// description as a `From`: both the smithay type and the wire type are foreign, and the
-/// orphan rule leaves no other place for it.
-#[derive(Clone)]
-pub(crate) struct ClientDmabuf(pub(crate) Dmabuf);
-
-
-impl From<ClientDmabuf> for wire::Dmabuf {
-    /// The client's buffer as the codec's own description: each plane's fd duplicated, the
-    /// DRM fourcc and modifier copied.
-    #[cfg_attr(feature = "tracy", tracing::instrument(skip_all))]
-    fn from(dmabuf: ClientDmabuf) -> Self {
-        use smithay::backend::allocator::Buffer;
-        let dmabuf = dmabuf.0;
-        let format = dmabuf.format();
-        let size = dmabuf.size();
-        Self {
-            width: size.w as u32,
-            height: size.h as u32,
-            format: format.code,
-            modifier: format.modifier,
-            planes: dmabuf
-                .handles()
-                .zip(dmabuf.offsets())
-                .zip(dmabuf.strides())
-                .filter_map(|((fd, offset), stride)| {
-                    Some(wire::DmabufPlane {
-                        fd: fd.try_clone_to_owned().ok()?,
-                        offset,
-                        stride,
-                    })
-                })
-                .collect(),
-        }
-    }
+    Dmabuf { dmabuf: Dmabuf },
 }
 
 /// The surface a window is made of, and the role that makes it one.
@@ -329,9 +292,7 @@ impl Window {
                 width: size.0,
                 height: size.1,
             },
-            Pixels::Dmabuf { dmabuf } => wire::Frame::Dmabuf {
-                dmabuf: dmabuf.into(),
-            },
+            Pixels::Dmabuf { dmabuf } => wire::Frame::Dmabuf { dmabuf },
         };
         if let Some(buffer) = buffer {
             buffer.release();
