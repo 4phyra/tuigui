@@ -307,7 +307,13 @@
               # through dlopen, not a link-time dependency, so they are not on the loader's
               # path from the packages alone. `slint-test` fails "wayland library could not
               # be loaded" without this.
-              export LD_LIBRARY_PATH="${pkgs.wayland}/lib:${pkgs.libxkbcommon}/lib''${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
+              #
+              # libvulkan is here for the same reason: the codecs reach the GPU through
+              # Vulkan, which wgpu and ash dlopen when one is opened. It is deliberately not
+              # in `packages`: vulkan-loader ships a `vulkan.pc`, and a pkg-config file in the
+              # shell changes the fingerprint of every pkg-config unit (turbojpeg-sys among
+              # them), rebuilding the TLS stack for a path nothing compiles against.
+              export LD_LIBRARY_PATH="${pkgs.vulkan-loader}/lib:${pkgs.wayland}/lib:${pkgs.libxkbcommon}/lib''${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
             '';
             packages = [
               # rustup "minimal" profile (rustc, cargo, rust-std) plus the two

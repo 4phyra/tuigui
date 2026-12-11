@@ -19,4 +19,4 @@ pub mod p2p;
 pub mod transport;
 pub mod unix;
 
-pub use frame::{CodecId, Dmabuf, DmabufPlane, Frame};
+pub use frame::{CodecId, Dmabuf, Frame};

@@ -147,7 +147,7 @@ fn hold(state: &mut State, surface: &WlSurface) {
             attrs.current().buffer = None;
             commit = Some(Committed {
                 pixels: Pixels::Dmabuf {
-                    dmabuf: crate::window::ClientDmabuf(dmabuf),
+                    dmabuf,
                 },
                 size: (size.w as u32, size.h as u32),
                 buffer: Some(buffer),
@@ -204,7 +204,7 @@ fn commit_into(win: &crate::window::Window, surface: &WlSurface) {
             attrs.current().buffer = None;
             frame = Some(Committed {
                 pixels: Pixels::Dmabuf {
-                    dmabuf: crate::window::ClientDmabuf(dmabuf),
+                    dmabuf,
                 },
                 size: (size.w as u32, size.h as u32),
                 buffer: Some(attached),

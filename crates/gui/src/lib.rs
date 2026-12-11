@@ -119,31 +119,61 @@ pub enum Channel {
     Unix,
 }
 
-/// The codec a session streams with: the one choice a session is used with.
-///
-/// AV1 is the default: it is temporally compressed, so a still pane costs
-/// little and a moving one costs less than a JPEG per frame, and the work is
-/// done by the machine's hardware codec. `--jpeg` opts out, for a machine
-/// without hardware AV1 or a pane that wants each frame to stand alone. The
-/// two flags are mutually exclusive, and neither given means AV1.
+/// The codec a session streams with: one choice, because the three are
+/// alternatives and never together, and a set of flags would have states that
+/// mean nothing. An enum makes those unrepresentable and lets clap reject
+/// them rather than this code having to.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default, clap::ValueEnum)]
+pub enum CodecChoice {
+    /// One GPU-coded picture per frame: no history, no keyframe to wait for.
+    Pyrowave,
+    /// AV1 on the GPU's video engine: temporally compressed like H.264, and
+    /// with no 4096-pixel frame cap to hit on a large display.
+    Av1,
+    /// H.264 on the GPU's video engine: temporally compressed, so a frame
+    /// costs less but depends on the ones before it.
+    #[default]
+    H264,
+    /// One still picture per message, on the CPU: the codec for a machine with
+    /// no GPU codec for it.
+    Jpeg,
+}
+
+impl CodecChoice {
+    /// The codec id both halves of a session agree on.
+    pub fn id(self) -> CodecId {
+        match self {
+            Self::Pyrowave => CodecId::PyroWave,
+            Self::Av1 => CodecId::Av1,
+            Self::H264 => CodecId::H264,
+            Self::Jpeg => CodecId::Jpeg,
+        }
+    }
+
+    /// The name this choice has on the command line, for the client process
+    /// this one starts.
+    pub fn name(self) -> &'static str {
+        match self {
+            Self::Pyrowave => "pyrowave",
+            Self::Av1 => "av1",
+            Self::H264 => "h264",
+            Self::Jpeg => "jpeg",
+        }
+    }
+}
+
 #[derive(Debug, Clone, Copy, Default, clap::Args)]
 pub struct StreamingOptions {
-    /// Stream JPEG: one complete picture per frame, without hardware.
-    #[arg(long, conflicts_with = "av1")]
-    pub jpeg: bool,
-    /// Stream AV1: hardware-accelerated and temporally compressed (Default).
-    #[arg(long, conflicts_with = "jpeg")]
-    pub av1: bool,
+    /// The codec this session streams with.
+    #[arg(long, value_enum, default_value_t = CodecChoice::default())]
+    pub codec: CodecChoice,
 }
 
 impl StreamingOptions {
     /// The codec this session streams with.
     #[cfg_attr(feature = "tracy", tracing::instrument(skip_all))]
     pub fn codec(&self) -> CodecId {
-        match self.jpeg {
-            true => CodecId::Jpeg,
-            false => CodecId::Av1,
-        }
+        self.codec.id()
     }
 }
 

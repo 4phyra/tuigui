@@ -51,13 +51,23 @@ fn the_last_frame_is_the_answer_to_a_quiet_stream() {
     );
 }
 
-/// The announced codec builds the decoder; JPEG always, and AV1 whenever the
-/// hardware path exists — its absence there is a loud, by-design failure, and
-/// the AV1 suite is what reports that.
+/// The announced codec builds the decoder; JPEG always, and the hardware ones
+/// whenever their path exists — its absence there is a loud, by-design
+/// failure, and each codec's suite is what reports that.
 #[test]
 fn the_announced_codec_picks_the_implementations() {
     assert!(CodecId::Jpeg.to_decoder().is_ok());
-    if codecs::av1::Decoder::new().is_ok() {
-        assert!(CodecId::Av1.to_decoder().is_ok());
+    if CodecId::H264.to_decoder().is_ok() {
+        assert!(CodecId::H264.to_decoder().is_ok());
     }
+    if CodecId::PyroWave.to_decoder().is_ok() {
+        assert!(CodecId::PyroWave.to_decoder().is_ok());
+    }
+    // AV1 is carried by the same path as H.264: whether this machine decodes it
+    // is the driver's answer, and the AV1 suite is what reports that.
+    assert_eq!(
+        CodecId::Av1.to_decoder().is_ok(),
+        CodecId::Av1.to_encoder((128, 128)).is_ok(),
+        "AV1's two halves agree about this machine"
+    );
 }

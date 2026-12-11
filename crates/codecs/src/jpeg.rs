@@ -10,7 +10,7 @@
 //! exactly that picture.
 
 use drm_fourcc::{DrmFourcc, DrmModifier};
-use turbojpeg::{PixelFormat, decompress};
+use turbojpeg::{decompress, PixelFormat};
 
 use crate::{Dmabuf, Error, Frame};
 
@@ -41,12 +41,11 @@ impl Encoder {
 }
 
 impl crate::Encoder for Encoder {
-    #[cfg_attr(feature = "tracy", tracing::instrument(name = "codec.encode", skip_all))]
-    fn encode(
-        &mut self,
-        frame: &wire::Frame,
-        _force_keyframe: bool,
-    ) -> Result<Vec<u8>, Error> {
+    #[cfg_attr(
+        feature = "tracy",
+        tracing::instrument(name = "codec.encode", skip_all)
+    )]
+    fn encode(&mut self, frame: &wire::Frame, _force_keyframe: bool) -> Result<Vec<u8>, Error> {
         match frame {
             wire::Frame::Pixels {
                 pixels,
@@ -62,13 +61,11 @@ impl crate::Encoder for Encoder {
 
 impl Encoder {
     /// Encode B,G,R,A pixels this side copied out of an shm buffer.
-    #[cfg_attr(feature = "tracy", tracing::instrument(name = "codec.encode", skip_all))]
-    fn encode_pixels(
-        &mut self,
-        bgra: &[u8],
-        width: u32,
-        height: u32,
-    ) -> Result<Vec<u8>, Error> {
+    #[cfg_attr(
+        feature = "tracy",
+        tracing::instrument(name = "codec.encode", skip_all)
+    )]
+    fn encode_pixels(&mut self, bgra: &[u8], width: u32, height: u32) -> Result<Vec<u8>, Error> {
         assert!(
             bgra.len() == width as usize * height as usize * 4,
             "a capture is {}x{}x4 B,G,R,A, and this one is {} bytes",
@@ -97,47 +94,53 @@ impl Encoder {
     /// linear plane is mapped and copied into a dense B,G,R,A picture, and the
     /// ordinary encode does the work. This is the codec's nature, not a
     /// fallback from a path that exists.
-    #[cfg_attr(feature = "tracy", tracing::instrument(name = "codec.encode_dmabuf", skip_all))]
+    #[cfg_attr(
+        feature = "tracy",
+        tracing::instrument(name = "codec.encode_dmabuf", skip_all)
+    )]
     fn encode_dmabuf(&mut self, frame: &Dmabuf) -> Result<Vec<u8>, Error> {
-        let (width, height) = (frame.width, frame.height);
+        use smithay::backend::allocator::Buffer as _;
+        let size = frame.size();
+        let (width, height) = (size.w as u32, size.h as u32);
+        let format = frame.format();
         if width == 0 || height == 0 {
             return Err(Error::UnsupportedDmabuf(format!(
                 "{} at {width}x{height} is a picture with no pixels",
-                frame.format
+                format.code
             )));
         }
-        if !matches!(frame.format, DrmFourcc::Argb8888 | DrmFourcc::Xrgb8888) {
+        if !matches!(format.code, DrmFourcc::Argb8888 | DrmFourcc::Xrgb8888) {
             return Err(Error::UnsupportedDmabuf(format!(
                 "{} is not a B,G,R,A dmabuf",
-                frame.format
+                format.code
             )));
         }
-        if frame.modifier != DrmModifier::Linear {
+        if format.modifier != DrmModifier::Linear {
             return Err(Error::UnsupportedDmabuf(format!(
                 "a {:?} dmabuf cannot be read on the CPU",
-                frame.modifier
+                format.modifier
             )));
         }
-        let plane = match frame.planes.as_slice() {
-            [plane] => plane,
-            planes => {
-                return Err(Error::UnsupportedDmabuf(format!(
-                    "{} has {} planes, and a B,G,R,A picture is one",
-                    frame.format,
-                    planes.len()
-                )));
-            }
-        };
-        let row = width as usize * 4;
-        if (plane.stride as usize) < row {
+        let planes = frame.num_planes();
+        if planes != 1 {
             return Err(Error::UnsupportedDmabuf(format!(
-                "a stride of {} does not hold a {width} pixel row",
-                plane.stride
+                "{} has {planes} planes, and a B,G,R,A picture is one",
+                format.code
             )));
         }
-        let end = (plane.stride as usize)
+        let unmeasured = || Error::UnsupportedDmabuf("a plane without geometry".into());
+        let fd = frame.handles().next().ok_or_else(unmeasured)?;
+        let offset = frame.offsets().next().ok_or_else(unmeasured)?;
+        let stride = frame.strides().next().ok_or_else(unmeasured)?;
+        let row = width as usize * 4;
+        if (stride as usize) < row {
+            return Err(Error::UnsupportedDmabuf(format!(
+                "a stride of {stride} does not hold a {width} pixel row"
+            )));
+        }
+        let end = (stride as usize)
             .checked_mul(height as usize)
-            .and_then(|bytes| bytes.checked_add(plane.offset as usize))
+            .and_then(|bytes| bytes.checked_add(offset as usize))
             .ok_or_else(|| Error::UnsupportedDmabuf("the plane's size overflows".into()))?;
         // SAFETY: the fd is this description's, the mapping is read-only, and
         // the slice below covers exactly the bytes the plane's geometry names.
@@ -147,7 +150,7 @@ impl Encoder {
                 end,
                 rustix::mm::ProtFlags::READ,
                 rustix::mm::MapFlags::SHARED,
-                &plane.fd,
+                fd,
                 0,
             )
         }
@@ -158,7 +161,7 @@ impl Encoder {
         })?;
         let mut bgra = vec![0u8; row * height as usize];
         for row_no in 0..height as usize {
-            let from = plane.offset as usize + row_no * plane.stride as usize;
+            let from = offset as usize + row_no * stride as usize;
             // SAFETY: `from + row` is within `end`, the mapping's length, and
             // `bgra` has exactly `row` bytes for this row.
             unsafe {
@@ -170,12 +173,11 @@ impl Encoder {
             }
         }
         // SAFETY: the mapping is this call's, and nothing borrows it any more.
-        unsafe { rustix::mm::munmap(map, end) }
-            .map_err(|e| Error::Encode {
-                width,
-                height,
-                source: Box::new(e),
-            })?;
+        unsafe { rustix::mm::munmap(map, end) }.map_err(|e| Error::Encode {
+            width,
+            height,
+            source: Box::new(e),
+        })?;
         self.encode_pixels(&bgra, width, height)
     }
 }
@@ -207,7 +209,10 @@ impl Default for Decoder {
 }
 
 impl crate::Decoder for Decoder {
-    #[cfg_attr(feature = "tracy", tracing::instrument(name = "codec.decode", skip_all))]
+    #[cfg_attr(
+        feature = "tracy",
+        tracing::instrument(name = "codec.decode", skip_all)
+    )]
     fn decode(&mut self, stream: &[u8]) -> Result<Option<Frame>, Error> {
         let image = decompress(stream, PixelFormat::RGB).map_err(|e| Error::Decode {
             len: stream.len(),

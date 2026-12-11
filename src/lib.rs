@@ -78,14 +78,9 @@ impl TuiGui {
         args.push("--scale".into());
         args.push(self.scale.to_string());
         // The codec is a choice the client process is told about, because the
-        // announcement on the wire is its to make. Neither flag means the
-        // client's own default, which is AV1.
-        if self.streaming.av1 {
-            args.push("--av1".into());
-        }
-        if self.streaming.jpeg {
-            args.push("--jpeg".into());
-        }
+        // announcement on the wire is its to make.
+        args.push("--codec".into());
+        args.push(self.streaming.codec.name().into());
         if self.gui.loop_video {
             args.push("--dbg-loop-video".into());
         }

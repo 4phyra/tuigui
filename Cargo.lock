@@ -652,9 +652,11 @@ name = "codecs"
 version = "0.1.0"
 dependencies = [
  "drm-fourcc",
- "ffmpeg-next",
+ "pixelforge",
+ "pollster",
  "rkyv",
  "rustix 1.1.5",
+ "smithay",
  "thiserror 2.0.21",
  "tracing",
  "turbojpeg",
@@ -3740,6 +3742,28 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "a89322df9ebe1c1578d689c92318e070967d1042b512afbe49518723f4e6d5cd"
 
 [[package]]
+name = "pixelforge"
+version = "0.15.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "430e38cd4f6cc2339151794e6f9c76d6207759623a98a0a1acea8c2e645a697e"
+dependencies = [
+ "futures-channel",
+ "futures-core",
+ "pixelforge-ash",
+ "thiserror 2.0.21",
+ "tracing",
+]
+
+[[package]]
+name = "pixelforge-ash"
+version = "0.38.1+1.4.352.f4c2ca3"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "2d81c4ac49b6f49a334783c30092ad10953deb6345f6e0fc287ed49f47675232"
+dependencies = [
+ "libloading",
+]
+
+[[package]]
 name = "pixman"
 version = "0.2.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -3812,6 +3836,12 @@ dependencies = [
  "rustix 1.1.5",
  "windows-sys 0.61.2",
 ]
+
+[[package]]
+name = "pollster"
+version = "1.0.3"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "7e9b9cf600136f5b976fbc5727d58c26e1ecab8ee23088d44ef1c7af793550ab"
 
 [[package]]
 name = "polycool"
@@ -6614,7 +6644,6 @@ dependencies = [
  "async-trait",
  "bytes",
  "cell_map",
- "drm-fourcc",
  "futures-util",
  "iroh",
  "iroh-tickets",
@@ -6622,6 +6651,7 @@ dependencies = [
  "rustix 1.1.5",
  "serde",
  "serde_json",
+ "smithay",
  "tokio",
  "tokio-util",
  "tracing",
