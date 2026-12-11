@@ -3,22 +3,24 @@
 use drm_fourcc::DrmFourcc;
 use pixelforge::pyrowave::{PyroWaveChroma, PyroWaveConfig, PyroWaveEncoder};
 use pixelforge::{
-    BitDepth, ChromaFormat, Codec, ColorRange, ColorSpec, DmaBuf, DmaBufImage, EncodeConfig, Encoder,
+    BitDepth, ChromaFormat, ColorRange, ColorSpec, DmaBuf, DmaBufImage, EncodeConfig, Encoder,
     Frame as Picture, RateControl, RgbFormat, RgbSource, Source, StreamColor, VideoContext,
     YuvLayout, YuvUploader,
 };
 
 use smithay::backend::allocator::Buffer as _;
 
-use super::shared::{aligned, encode_error, nv12, unsupported, Imported};
+use super::shared::{
+    aligned, as_planes, conversion, encode_error, nv12, unsupported, video_codec, Imported,
+};
 use crate::{CodecId, Dmabuf, Error};
 
 /// Frames per second both streams run at.
 const FRAMERATE: u32 = 90;
-/// Frames between H.264 keyframes.
+/// Frames between keyframes.
 const GOP: u32 = 30;
-/// H.264 target: 8 Mb/s.
-const H264_BPS: u32 = 2 * 1000 * 1024 * 8;
+/// Target for the video codecs: 8 Mb/s.
+const VIDEO_BPS: u32 = 2 * 1000 * 1024 * 8;
 /// PyroWave target: 40 Mb/s, ten times what the video codec gets. PyroWave
 /// spends bits instead of looking ahead: at 4 Mb/s a full-screen picture was
 /// visibly poor, and 20 Mb/s still left it soft.
@@ -117,10 +119,7 @@ impl PFEncoder {
 
     /// The range and matrix this codec's pictures are converted with.
     fn conversion(&self) -> (yuv::YuvRange, yuv::YuvStandardMatrix) {
-        match self.codec {
-            CodecId::PyroWave => (yuv::YuvRange::Limited, yuv::YuvStandardMatrix::Bt709),
-            _ => (yuv::YuvRange::Full, yuv::YuvStandardMatrix::Bt601),
-        }
+        conversion(self.codec)
     }
 
     /// The encoder for the codec, at this stream's size.
@@ -130,8 +129,8 @@ impl PFEncoder {
     fn open(&self, from_texture: bool) -> Result<Engine, Error> {
         let (width, height) = (aligned(self.width), aligned(self.height));
         let source = Source::Rgb(RgbSource::new(RgbFormat::BGRA, ColorSpec::Srgb));
-        match self.codec {
-            CodecId::PyroWave => {
+        match video_codec(self.codec) {
+            None => {
                 let mut config = PyroWaveConfig::new(width, height, PyroWaveChroma::Yuv420)
                     .with_bit_rate(PYROWAVE_BPS, f64::from(FRAMERATE));
                 if from_texture {
@@ -141,16 +140,12 @@ impl PFEncoder {
                     .map(Engine::Shaders)
                     .map_err(Error::boxed)
             }
-            _ => {
-                let codec = match self.codec {
-                    CodecId::Av1 => Codec::AV1,
-                    _ => Codec::H264,
-                };
+            Some(codec) => {
                 let mut config = EncodeConfig::new(codec, width, height)
                     .with_chroma_format(ChromaFormat::Yuv420)
                     .with_bit_depth(BitDepth::Eight)
                     .with_rate_control(RateControl::Cbr {
-                        bitrate: H264_BPS,
+                        bitrate: VIDEO_BPS,
                     })
                     .with_frame_rate(FRAMERATE, 1)
                     .with_gop_size(GOP)
@@ -174,14 +169,7 @@ impl PFEncoder {
     ///
     /// `None` is a format this encoder does not import at all.
     fn as_planes(&self, code: DrmFourcc) -> Option<bool> {
-        match code {
-            DrmFourcc::Argb8888 | DrmFourcc::Xrgb8888 => Some(false),
-            DrmFourcc::Nv12 => match self.codec {
-                CodecId::PyroWave => None,
-                _ => Some(true),
-            },
-            _ => None,
-        }
+        as_planes(self.codec, code)
     }
 
     /// The encoder for one of the two ways, built on first use.

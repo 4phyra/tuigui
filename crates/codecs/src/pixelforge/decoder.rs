@@ -3,12 +3,12 @@
 
 use pixelforge::pyrowave::PyroWaveDecodeConfig;
 use pixelforge::{
-    BitDepth, ChromaFormat, Codec, DecodeConfig, DecodeStatus, DecodedFrame, Decoder, FramePoll,
+    BitDepth, ChromaFormat, DecodeConfig, DecodeStatus, DecodedFrame, Decoder, FramePoll,
     VideoContext, YuvDownloader,
 };
 use yuv::{yuv_nv12_to_rgb, YuvBiPlanarImage, YuvConversionMode, YuvRange, YuvStandardMatrix};
 
-use super::shared::hardware_unavailable;
+use super::shared::{conversion, hardware_unavailable, tried, video_codec};
 use crate::{CodecId, Error, Frame};
 
 /// One stream's decoder, for whichever codec the session announced.
@@ -23,26 +23,13 @@ pub(crate) struct PFDecoder {
 
 impl PFDecoder {
     /// Build the decoder; the stream says what size its pictures are.
-    pub(crate) fn new(codec: CodecId, context: VideoContext) -> Result<Self, Error> {
-        let (inner, range, matrix) = match codec {
-            CodecId::PyroWave => (
-                Decoder::new_pyrowave(context.clone(), PyroWaveDecodeConfig::default())
-                    .map_err(Error::boxed)?,
-                YuvRange::Limited,
-                YuvStandardMatrix::Bt709,
-            ),
-            _ => {
-                let codec = match codec {
-                    CodecId::Av1 => Codec::AV1,
-                    _ => Codec::H264,
-                };
-                (
-                    Decoder::new(context.clone(), DecodeConfig::new(codec))
-                        .map_err(|e| hardware_unavailable("decoder", "Vulkan Video", e))?,
-                    YuvRange::Full,
-                    YuvStandardMatrix::Bt601,
-                )
-            }
+    pub(crate) fn new(codec_id: CodecId, context: VideoContext) -> Result<Self, Error> {
+        let (range, matrix) = conversion(codec_id);
+        let inner = match video_codec(codec_id) {
+            Some(codec) => Decoder::new(context.clone(), DecodeConfig::new(codec))
+                .map_err(|e| hardware_unavailable("decoder", &tried(codec_id), e))?,
+            None => Decoder::new_pyrowave(context.clone(), PyroWaveDecodeConfig::default())
+                .map_err(Error::boxed)?,
         };
         let downloader = YuvDownloader::new(&context).map_err(Error::boxed)?;
         Ok(Self {

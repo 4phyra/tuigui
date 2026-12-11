@@ -39,6 +39,9 @@ ui-events = { workspace = true }
 codecs = { workspace = true }
 rustix = { workspace = true }
 clap = { workspace = true }
+# The codec's command-line name is the enum's own name, lowercased: the same
+# derive the wire's `CodecId` prints itself with.
+strum = { version = "0.28", features = ["derive"] }
 tokio = { workspace = true }
 # `ReaderStream`: this terminal's bytes as a stream, so the draw loop waits on a key and on the
 # program in one `select!` rather than reading stdin on a thread of its own.

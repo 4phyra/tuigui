@@ -20,35 +20,70 @@ use yuv::{
 
 use crate::{CodecId, Dmabuf, Error};
 
-/// What the session asked the GPU for, as [`Error::HardwareUnavailable`] names it.
-fn tried(codec: CodecId) -> &'static str {
+/// The `pixelforge` codec a session's id names, where it names one at all.
+///
+/// PyroWave is not a `Codec`: it runs on the compute shaders and needs no video
+/// queue, so it is asked for by name instead.
+pub(crate) fn video_codec(codec: CodecId) -> Option<Codec> {
     match codec {
-        CodecId::PyroWave => "PyroWave compute shaders",
-        CodecId::Av1 => "Vulkan Video (AV1)",
-        _ => "Vulkan Video (H264)",
+        CodecId::H264 => Some(Codec::H264),
+        CodecId::H265 => Some(Codec::H265),
+        // CodecId::Av1 => Some(Codec::AV1),
+        //   https://github.com/hgaiser/pixelforge/issues/70
+        _ => None,
+    }
+}
+
+/// What the session asked the GPU for, as [`Error::HardwareUnavailable`] names it.
+pub(crate) fn tried(codec: CodecId) -> String {
+    match video_codec(codec) {
+        Some(_) => format!("Vulkan Video ({codec})"),
+        None => format!("{codec} compute shaders"),
+    }
+}
+
+/// The range and matrix this codec's pictures are converted with.
+pub(crate) fn conversion(codec: CodecId) -> (YuvRange, YuvStandardMatrix) {
+    match codec {
+        CodecId::PyroWave => (YuvRange::Limited, YuvStandardMatrix::Bt709),
+        _ => (YuvRange::Full, YuvStandardMatrix::Bt601),
+    }
+}
+
+/// Whether a dma-buf of this format is read as planes rather than a texture.
+///
+/// `None` is a format this encoder does not import at all.
+pub(crate) fn as_planes(codec: CodecId, code: drm_fourcc::DrmFourcc) -> Option<bool> {
+    match code {
+        drm_fourcc::DrmFourcc::Argb8888 | drm_fourcc::DrmFourcc::Xrgb8888 => Some(false),
+        drm_fourcc::DrmFourcc::Nv12 => match codec {
+            CodecId::PyroWave => None,
+            _ => Some(true),
+        },
+        _ => None,
     }
 }
 
 /// The context an encoder runs on, with the request that must hold for it.
 pub(crate) fn encoder_context(codec: CodecId) -> Result<VideoContext, Error> {
     let builder = VideoContextBuilder::new().app_name("tuigui");
-    let built = match codec {
-        CodecId::PyroWave => builder.require_pyrowave(),
-        _ => builder.require_encode(Codec::H264),
+    match video_codec(codec) {
+        Some(codec) => builder.require_encode(codec),
+        None => builder.require_pyrowave(),
     }
-    .build();
-    built.map_err(|e| hardware_unavailable("encoder", tried(codec), e))
+    .build()
+    .map_err(|e| hardware_unavailable("encoder", &tried(codec), e))
 }
 
 /// The context a decoder runs on, with the request that must hold for it.
 pub(crate) fn decoder_context(codec: CodecId) -> Result<VideoContext, Error> {
     let builder = VideoContextBuilder::new().app_name("tuigui");
-    let built = match codec {
-        CodecId::PyroWave => builder.require_pyrowave(),
-        _ => builder.require_decode(Codec::H264),
+    match video_codec(codec) {
+        Some(codec) => builder.require_decode(codec),
+        None => builder.require_pyrowave(),
     }
-    .build();
-    built.map_err(|e| hardware_unavailable("decoder", tried(codec), e))
+    .build()
+    .map_err(|e| hardware_unavailable("decoder", &tried(codec), e))
 }
 
 /// The designed failure: this machine has no path for the codec.

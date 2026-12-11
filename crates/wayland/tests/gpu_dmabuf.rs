@@ -115,9 +115,9 @@ fn a_gl_client_reaches_the_encoder_as_a_dmabuf() {
         let encoder = match &mut encoder {
             Some(encoder) => encoder,
             None => encoder.insert(
-                codecs::CodecId::Av1
+                codecs::CodecId::H264
                     .to_encoder(size)
-                    .expect("a hardware AV1 encoder"),
+                    .expect("a hardware H.264 encoder"),
             ),
         };
         let stream = match encoder.encode(&frame, false) {
@@ -142,9 +142,9 @@ fn a_gl_client_reaches_the_encoder_as_a_dmabuf() {
         // from the keyframe.
         if decoded_size != Some(size) {
             decoder = Some(
-                codecs::CodecId::Av1
+                codecs::CodecId::H264
                     .to_decoder()
-                    .expect("a hardware AV1 decoder"),
+                    .expect("a hardware H.264 decoder"),
             );
             decoded_size = Some(size);
         }
