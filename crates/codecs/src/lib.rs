@@ -102,7 +102,9 @@ impl CodecExt for CodecId {
     #[cfg_attr(feature = "tracy", tracing::instrument(skip_all))]
     fn to_decoder(self) -> Result<Box<dyn Decoder>, Error> {
         match self {
-            Self::Av1 | Self::H264 | Self::PyroWave => {
+            // Self::Av1 => Err(Error::Unsupported(self)),
+            //   https://github.com/hgaiser/pixelforge/issues/70
+            Self::H264 | Self::H265 | Self::PyroWave => {
                 Ok(Box::new(pixelforge::PFDecoder::new(
                     self,
                     pixelforge::decoder_context(self)?,
@@ -124,7 +126,9 @@ impl CodecExt for CodecId {
     #[cfg_attr(feature = "tracy", tracing::instrument(skip_all))]
     fn to_encoder(self, size: (u32, u32)) -> Result<Box<dyn Encoder>, Error> {
         match self {
-            Self::Av1 | Self::H264 | Self::PyroWave => {
+            // Self::Av1 => Err(Error::Unsupported(self)),
+            //   https://github.com/hgaiser/pixelforge/issues/70
+            Self::H264 | Self::H265 | Self::PyroWave => {
                 let context = pixelforge::encoder_context(self)?;
                 Ok(Box::new(pixelforge::PFEncoder::new(
                     self, context, size.0, size.1,

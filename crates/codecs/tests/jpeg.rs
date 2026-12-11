@@ -63,11 +63,6 @@ fn the_announced_codec_picks_the_implementations() {
     if CodecId::PyroWave.to_decoder().is_ok() {
         assert!(CodecId::PyroWave.to_decoder().is_ok());
     }
-    // AV1 is carried by the same path as H.264: whether this machine decodes it
-    // is the driver's answer, and the AV1 suite is what reports that.
-    assert_eq!(
-        CodecId::Av1.to_decoder().is_ok(),
-        CodecId::Av1.to_encoder((128, 128)).is_ok(),
-        "AV1's two halves agree about this machine"
-    );
+    // AV1 is not carried; the variant is commented out in `CodecId`.
+    // https://github.com/hgaiser/pixelforge/issues/70
 }

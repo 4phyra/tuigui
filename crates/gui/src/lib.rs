@@ -123,17 +123,31 @@ pub enum Channel {
 /// alternatives and never together, and a set of flags would have states that
 /// mean nothing. An enum makes those unrepresentable and lets clap reject
 /// them rather than this code having to.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Default, clap::ValueEnum)]
+#[derive(
+    Debug,
+    Clone,
+    Copy,
+    PartialEq,
+    Eq,
+    Default,
+    clap::ValueEnum,
+    strum::Display,
+)]
+#[strum(serialize_all = "lowercase")]
 pub enum CodecChoice {
     /// One GPU-coded picture per frame: no history, no keyframe to wait for.
     Pyrowave,
-    /// AV1 on the GPU's video engine: temporally compressed like H.264, and
-    /// with no 4096-pixel frame cap to hit on a large display.
-    Av1,
+    // Not offered: RADV advertises DPB and output images as distinct for AV1,
+    // which pixelforge cannot decode yet.
+    // https://github.com/hgaiser/pixelforge/issues/70
+    // Av1,
     /// H.264 on the GPU's video engine: temporally compressed, so a frame
     /// costs less but depends on the ones before it.
     #[default]
     H264,
+    /// H.265/HEVC on the video engine: the same shape as H.264, at the sizes
+    /// H.264's 4096-pixel encoder limit cannot reach.
+    H265,
     /// One still picture per message, on the CPU: the codec for a machine with
     /// no GPU codec for it.
     Jpeg,
@@ -144,21 +158,17 @@ impl CodecChoice {
     pub fn id(self) -> CodecId {
         match self {
             Self::Pyrowave => CodecId::PyroWave,
-            Self::Av1 => CodecId::Av1,
+            // Self::Av1 => CodecId::Av1,
             Self::H264 => CodecId::H264,
+            Self::H265 => CodecId::H265,
             Self::Jpeg => CodecId::Jpeg,
         }
     }
 
     /// The name this choice has on the command line, for the client process
-    /// this one starts.
-    pub fn name(self) -> &'static str {
-        match self {
-            Self::Pyrowave => "pyrowave",
-            Self::Av1 => "av1",
-            Self::H264 => "h264",
-            Self::Jpeg => "jpeg",
-        }
+    /// this one starts: the enum's own name, lowercased.
+    pub fn name(self) -> String {
+        self.to_string()
     }
 }
 

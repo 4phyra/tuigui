@@ -16,12 +16,19 @@ pub use smithay::backend::allocator::dmabuf::Dmabuf;
 /// Carried by [`crate::message::Message::InitStreaming`], which is the client telling the
 /// server which decoder to build. It lives here with the frame the codec takes, so neither
 /// side has to name the codec crate to talk about a session.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, rkyv::Archive, rkyv::Serialize, rkyv::Deserialize)]
+#[derive(
+    Debug, Clone, Copy, PartialEq, Eq, rkyv::Archive, rkyv::Serialize, rkyv::Deserialize,
+    strum::Display,
+)]
 pub enum CodecId {
-    /// AV1, as an OBU stream. Not carried by this build.
-    Av1,
+    // Not carried: RADV advertises DPB and output images as distinct for AV1,
+    // and pixelforge's decoder needs them to coincide.
+    // https://github.com/hgaiser/pixelforge/issues/70
+    // Av1,
     /// H.264, as an Annex B stream.
     H264,
+    /// H.265/HEVC, as an Annex B stream.
+    H265,
     /// PyroWave, one complete wavelet picture per frame.
     PyroWave,
     /// JPEG, one still frame per message.
