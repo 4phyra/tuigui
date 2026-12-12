@@ -6,8 +6,8 @@ license.workspace = true
 description = "The headless Wayland session an app runs in, owned and driven inline"
 
 [[bin]]
-name = "wayland-smoke"
-path = "src/bin/wayland-smoke.rs"
+name = "wayland-probe"
+path = "src/bin/wayland-probe.rs"
 
 [target.'cfg(target_os = "linux")'.dependencies]
 wire = { workspace = true }

@@ -18,7 +18,7 @@ fn a_dmabuf_commit_gives_the_buffer_back_at_once() {
     // The smoke client commits a dmabuf instead of an shm buffer. The variable
     // is inherited by the child the session spawns, and it is this test binary's
     // own environment that carries it.
-    std::env::set_var("TUIGUI_SMOKE_DMABUF", "1");
+    std::env::set_var("TUIGUI_PROBE_DMABUF", "1");
 
     let mut server = WaylandServer::new(Options {
         resolution: (320, 240),
@@ -31,7 +31,7 @@ fn a_dmabuf_commit_gives_the_buffer_back_at_once() {
     .expect("a Wayland session");
 
     let words = server
-        .spawn(std::process::Command::new(env!("CARGO_BIN_EXE_wayland-smoke")))
+        .spawn(std::process::Command::new(env!("CARGO_BIN_EXE_wayland-probe")))
         .expect("spawn the smoke client");
 
     // The client's words, drained as they arrive: a full pipe would stall it,
@@ -106,7 +106,7 @@ fn a_dmabuf_commit_gives_the_buffer_back_at_once() {
     loop {
         server.step(Duration::from_millis(2));
         said.extend(heard.try_iter());
-        if said.iter().any(|line| line == "SMOKE BUFFER RELEASED") {
+        if said.iter().any(|line| line == "PROBE released") {
             break;
         }
         assert!(
