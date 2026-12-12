@@ -286,7 +286,10 @@ impl Window {
                 width: size.0,
                 height: size.1,
             },
-            Pixels::Dmabuf { dmabuf } => wire::Frame::Dmabuf { dmabuf },
+            Pixels::Dmabuf { dmabuf } => wire::Frame::Dmabuf {
+                dmabuf,
+                dst_size: size,
+            },
         };
         if let Some(buffer) = buffer {
             buffer.release();
