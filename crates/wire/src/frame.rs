@@ -7,8 +7,6 @@
 //! never depends on the session's protocol plumbing, and no second spelling of an fd, an
 //! offset and a stride exists to drift from the one smithay built.
 
-use smithay::backend::allocator::Buffer as _;
-
 pub use smithay::backend::allocator::dmabuf::Dmabuf;
 
 /// The codec a session streams with, named so both halves can agree.
@@ -48,18 +46,24 @@ pub enum Frame {
     /// Nothing is held here beyond the buffer's own references: the permit to draw again
     /// belongs to the session that read the buffer, and it was given back when the picture
     /// was taken.
-    Dmabuf { dmabuf: Dmabuf },
+    ///
+    /// `dst_size` is the window the client declared the buffer covers, in the pane's
+    /// pixels -- its viewport destination. An allocation may be larger than that (a client
+    /// pads, a swapchain rounds up), and the picture is the declared size, not the
+    /// allocation: a padded buffer is drawn into the size it was declared for.
+    Dmabuf {
+        dmabuf: Dmabuf,
+        dst_size: (u32, u32),
+    },
 }
 
 impl Frame {
-    /// The size the picture is, in pixels.
+    /// The size the picture is, in pixels: the window's size, which for a padded buffer is
+    /// smaller than the allocation it came from.
     pub fn size(&self) -> (u32, u32) {
         match self {
             Self::Pixels { width, height, .. } => (*width, *height),
-            Self::Dmabuf { dmabuf } => {
-                let size = dmabuf.size();
-                (size.w as u32, size.h as u32)
-            }
+            Self::Dmabuf { dst_size, .. } => *dst_size,
         }
     }
 }

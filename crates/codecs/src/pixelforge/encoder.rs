@@ -251,12 +251,23 @@ impl PFEncoder {
     }
 
     /// Encode a dma-buf the client's GPU wrote, with no copy.
-    fn encode_dmabuf(&mut self, dmabuf: &Dmabuf, force_keyframe: bool) -> Result<Vec<u8>, Error> {
-        let size = dmabuf.size();
-        let (width, height) = (size.w as u32, size.h as u32);
+    ///
+    /// `dst_size` is the window the client declared the buffer covers. The stream is
+    /// coded at that size, not at the allocation's: a padded buffer is a picture of the
+    /// declared window, and the encoder's RGB source samples the whole texture into the
+    /// extent it is built at, so this is what turns 2048 pixels of allocation into the 1661
+    /// pixels of window they stand for.
+    fn encode_dmabuf(
+        &mut self,
+        dmabuf: &Dmabuf,
+        dst_size: (u32, u32),
+        force_keyframe: bool,
+    ) -> Result<Vec<u8>, Error> {
+        let (width, height) = dst_size;
         if width == 0 || height == 0 {
             return Err(unsupported(dmabuf, "a picture with no pixels"));
         }
+        let buffer = Imported::try_from(dmabuf)?;
         self.resized(width, height);
         let planes = self.as_planes(dmabuf.format().code).ok_or_else(|| {
             unsupported(
@@ -267,7 +278,6 @@ impl PFEncoder {
                 ),
             )
         })?;
-        let buffer = Imported::try_from(dmabuf)?;
         let engine = self.engine(planes)?;
         let imported = engine.import(&buffer.0)?;
         if force_keyframe {
@@ -298,7 +308,9 @@ impl crate::Encoder for PFEncoder {
                 width,
                 height,
             } => self.encode_pixels(pixels, *width, *height, force_keyframe),
-            wire::Frame::Dmabuf { dmabuf } => self.encode_dmabuf(dmabuf, force_keyframe),
+            wire::Frame::Dmabuf { dmabuf, dst_size } => {
+                self.encode_dmabuf(dmabuf, *dst_size, force_keyframe)
+            }
         }
     }
 }

@@ -235,11 +235,12 @@ fn commit_into(win: &crate::window::Window, surface: &WlSurface, dpi: f64) {
                 .cached_state
                 .get::<ViewportCachedState>()
                 .current();
+            let placed = placed_size((size.w, size.h), viewport.size(), dpi);
             frame = Some(Committed {
                 pixels: Pixels::Dmabuf {
                     dmabuf,
                 },
-                size: placed_size((size.w, size.h), viewport.size(), dpi),
+                size: placed,
                 buffer: Some(attached),
             });
             return;

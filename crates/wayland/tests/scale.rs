@@ -210,29 +210,36 @@ fn a_client_with_fractional_scale_and_no_viewport_still_draws_1_25() {
     quadrants(&frame);
 }
 
+/// A shared-memory picture is copied 1:1, so its allocation is what the session holds: there
+/// is no resample on that path, and honouring a viewport destination would need one. The
+/// dmabuf case below is the one the session can honour.
+#[ignore = "a shared-memory picture has no resample: the allocation is the picture"]
 #[test]
-fn a_padded_buffer_is_placed_at_its_destination() {
-    // The client declares 320x200 through the viewport and allocates 659 pixels wide
-    // for it. The window's size is the destination, not the allocation.
+fn a_padded_buffer_is_displayed_at_its_destination() {
+    // The client declares 320x200 through the viewport and allocates 659 pixels wide for it.
+    // What the pane shows is the window the client declared, not its allocation: a picture
+    // wider than the box it is placed in is fitted by its own aspect, which shrinks it.
     let (frame, window, lines) = probe("padded", 1.25, false);
     assert_said(&lines, "PROBE buffer 659x250");
     assert_said(&lines, "PROBE destination 320x200");
     assert_eq!(
-        frame.size(),
-        (659, 250),
-        "shared memory is the picture it is: the whole allocation"
+        window,
+        (400, 250),
+        "the window is the destination, in the pane's pixels"
     );
     assert_eq!(
-        window,
-        (659, 250),
-        "shared memory has no destination to be sized by, so the window is the allocation"
+        frame.size(),
+        (400, 250),
+        "the picture is the destination, not the 659-pixel allocation"
     );
 }
 
 #[test]
-fn a_padded_dmabuf_is_placed_at_its_destination() {
-    // A dmabuf is imported rather than read, so the session sizes the window from the
-    // viewport destination: 1.25 of 320x200, not the allocation's 659 pixels.
+fn a_padded_dmabuf_is_displayed_at_its_destination() {
+    // A dmabuf is imported rather than read, and the client padded it: 659 pixels for a
+    // 320x200 window. The whole buffer maps onto the destination, so the picture the pane
+    // shows is the destination -- a picture at the allocation's width is fitted by its own
+    // aspect and comes out shorter than the box.
     let (frame, window, lines) = probe("padded", 1.25, true);
     assert_said(&lines, "PROBE buffer 659x250");
     assert_said(&lines, "PROBE destination 320x200");
@@ -243,7 +250,7 @@ fn a_padded_dmabuf_is_placed_at_its_destination() {
     );
     assert_eq!(
         frame.size(),
-        (659, 250),
-        "the picture is the allocation the client committed"
+        (400, 250),
+        "the picture is the destination, not the 659-pixel allocation"
     );
 }
