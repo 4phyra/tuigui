@@ -63,18 +63,20 @@ pub const PLACEMENT_ID: u32 = 98;
 /// rank and box.
 #[cfg_attr(feature = "tracy", tracing::instrument(skip_all))]
 fn placement_request(at: Position, frame: FramePosition) -> PlacementRequest {
-    let FramePosition { z, cols, rows } = frame;
+    let FramePosition { z, cols, rows, .. } = frame;
+    let crop = crop_pixels(cols, rows);
     PlacementRequest {
-        // The box the picture is scaled into, in cells, as the side that owns the window laid
-        // it out. `c`/`r` are the keys that scale: the terminal fits the image into that many
-        // cells and computes the other dimension from the picture's own aspect ratio, so the
-        // window keeps its shape at whatever size the pane gives it.
-        //
-        // Not `w`/`h`, which look like a size and are not: they name a *source* rectangle to
-        // crop the image by, so the pixels sent there would cut the picture down and leave it
-        // drawn at its own resolution inside a box of a different one.
-        cols: Some(cols),
-        rows: Some(rows),
+        // The box the picture is scaled into, in cells. Commented out: the fit preserves the
+        // picture's aspect, so a picture whose aspect does not match the box is drawn at a size
+        // the box never asked for.
+        // cols: Some(cols),
+        // rows: Some(rows),
+        // `x`/`y`/`w`/`h` are the source rectangle: the terminal shows that part of the image
+        // and nothing else, with no scaling. The window's own box, in the picture's pixels.
+        x: crop.map(|c| c.0),
+        y: crop.map(|c| c.1),
+        width: crop.map(|c| c.2),
+        height: crop.map(|c| c.3),
         // Behind the text *and* behind the cell backgrounds, so a window's picture cannot
         // cover another window's content. Ordered among windows by `z`, which is what
         // `stacking` is for.
@@ -95,6 +97,31 @@ fn placement_request(at: Position, frame: FramePosition) -> PlacementRequest {
         at: Some((at.1, at.0)),
         ..Default::default()
     }
+}
+
+/// The source rectangle a window's `cols` x `rows` cells cover, in the picture's own pixels.
+///
+/// The one place the two units meet: a cell is `ws_xpixel / ws_col` across and `ws_ypixel /
+/// ws_row` down, so a box measured in cells becomes a crop in pixels. `None` when the terminal
+/// cannot say its size: a crop nobody measured is a picture cut at an invented size, and the
+/// natural size is the honest answer.
+#[cfg_attr(feature = "tracy", tracing::instrument(skip_all))]
+fn crop_pixels(cols: u32, rows: u32) -> Option<(u32, u32, u32, u32)> {
+    let ws = match shared_utils::resize::size() {
+        Ok(ws) => ws,
+        Err(e) => {
+            log::warn!("the terminal's size cannot be read for a crop: {e}");
+            return None;
+        }
+    };
+    let cell = |pixels: u16, cells: u16| {
+        u32::from(pixels) / u32::from(cells).max(1)
+    };
+    let (width, height) = (
+        cell(ws.ws_xpixel, ws.ws_col),
+        cell(ws.ws_ypixel, ws.ws_row),
+    );
+    (width > 0 && height > 0).then_some((0, 0, cols * width, rows * height))
 }
 
 /// One window's picture: what state it is in, and the operations that move it.

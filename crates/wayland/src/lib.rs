@@ -6,11 +6,12 @@
 //! There is no session thread and no control channel — the server only moves
 //! forward when stepped, so whoever owns it owns the loop.
 //!
-//! The output's resolution is the terminal's resolution, always; the session
-//! is never resized on the Wayland level. `Options::dpi` is the one scale
-//! knob: it is the scale the output advertises, and it decides how large a
-//! client's elements look in the pane. Saving bandwidth means downscaling the
-//! captured frame somewhere else, not shrinking the session.
+//! The output's resolution is the terminal's, in the logical units a client lays out in:
+//! the terminal reports the pane in pixels and the caller divides that by the scale once,
+//! at the edge, so everything below speaks the numbers a configure carries. `Options::dpi`
+//! is the scale the output advertises, and the physical mode is derived from the logical
+//! size by it. Saving bandwidth means downscaling the captured frame somewhere else, not
+//! shrinking the session.
 //!
 //! Linux-only: smithay is this crate's backend, and smithay does not run on
 //! macOS. TODO: implement the macOS windowing backend (Quartz/WindowServer;
@@ -47,7 +48,11 @@ use crate::state::State;
 /// Everything the session needs, passed once, at `WaylandServer::new`.
 #[derive(Debug, Clone, Copy)]
 pub struct Options {
-    /// The output's resolution in pixels. The terminal's, always.
+    /// The output's resolution in **logical** pixels: the pane's pixels divided by `dpi`.
+    ///
+    /// This is the number a configure carries and the extent a client lays its interface out
+    /// over. The mode advertised on `wl_output` is this multiplied back by `dpi`, which is the
+    /// pane's own pixel size.
     pub resolution: (u32, u32),
     /// The size a window is drawn at before its program has committed anything, in pixels.
     ///
@@ -64,6 +69,12 @@ pub struct Options {
     /// logical size times this, so the capture scales that back to the output
     /// instead of assuming the two are the same.
     pub dpi: f64,
+    /// The refresh rate the output's mode advertises, in frames per second.
+    ///
+    /// A mode is a size and a rate, and a client that reads the output's mode — a fullscreen
+    /// program picking a frame clock, a tool report — reads both back. Nothing here paces
+    /// itself by it: the stream is paced by the pane (`Message::Pace`), not by the mode.
+    pub refresh_hz: u32,
     /// Spawn an XWayland server so X11-only clients can render through the
     /// session. When false, only native Wayland clients are supported
     /// (`DISPLAY` is left unset).
@@ -79,6 +90,17 @@ pub struct Options {
 
 /// How long one [`WaylandServer::step`] turn dispatches for at most.
 pub const STEP_TIMEOUT: Duration = Duration::from_millis(4);
+
+/// The physical mode an output of `logical` size advertises at `dpi`.
+///
+/// An output is a mode in pixels plus a scale, and the logical size a client is told is the
+/// mode divided by that scale. The session holds the logical number because that is the one a
+/// configure carries; this is the one multiplication back to the pane's own pixels.
+#[cfg_attr(feature = "tracy", tracing::instrument(skip_all))]
+pub(crate) fn mode_size(logical: (u32, u32), dpi: f64) -> (u32, u32) {
+    let side = |units: u32| ((f64::from(units) * dpi).round() as u32).max(1);
+    (side(logical.0), side(logical.1))
+}
 
 /// A monotonic timestamp for event delivery, since process start.
 #[cfg_attr(feature = "tracy", tracing::instrument(skip_all))]
@@ -144,7 +166,7 @@ impl WaylandServer {
 
         // The one output, at the resolution the session is asked for; the
         // window fills it.
-        let output = Self::new_output(options.resolution, options.dpi)?;
+        let output = Self::new_output(options.resolution, options.dpi, options.refresh_hz)?;
         let output_global = output.create_global::<State>(&dh);
 
         // The globals, the seat with its keyboard and pointer, and the output.
@@ -248,13 +270,15 @@ impl WaylandServer {
     fn new_output(
         resolution: (u32, u32),
         dpi: f64,
+        hz: u32,
     ) -> Result<smithay::output::Output, CompError> {
         use smithay::output::{Mode, Output, PhysicalProperties, Scale, Subpixel};
 
-        let (w, h) = (resolution.0 as i32, resolution.1 as i32);
+        let (w, h) = mode_size(resolution, dpi);
+        let (w, h) = (w as i32, h as i32);
         let mode = Mode {
             size: (w, h).into(),
-            refresh: 60_000,
+            refresh: (hz * 1000) as i32,
         };
         let output = Output::new(
             "wayland-headless".into(),
@@ -271,21 +295,28 @@ impl WaylandServer {
         // honours it draws the same interface larger rather than the window
         // changing size.
         //
-        // A whole value is advertised as an integer and not a fraction: some
-        // clients only understand integer scaling, and a fractional value
-        // would be rounded up for them, making 2.0 arrive as 2 and 1.5 arrive
-        // as 2 as well -- two different requests answered the same way.
-        let advertised = if dpi.fract() == 0.0 {
-            Scale::Integer(dpi as i32)
-        } else {
-            Scale::Fractional(dpi)
-        };
+        // `wl_output` can only carry an integer, and only the ceiling would keep
+        // an integer client at the pane's size -- but 1.25 ceilinged is 2, and a
+        // client that draws twice its logical size commits a buffer 1.6 times the
+        // pane, which nothing here can shrink. The integer is therefore the floor:
+        // an integer client draws at 1x and its buffer is *smaller* than the pane,
+        // never larger. The exact fraction travels on `wp_fractional_scale_v1`,
+        // advertised in `State::new` and answered with `Options::dpi` in
+        // `handlers/fractional_scale.rs`, so a client that supports it draws at
+        // 1.25 and its buffer is the pane's size.
+        //
+        // A buffer smaller than the pane is drawn at its own size, leaving the
+        // rest of the pane empty. Stretching it to fill would be the other
+        // answer, and it is not this one: the picture would be resampled by
+        // whoever draws it, and a client that rounded the scale down is exactly
+        // the case where that shows.
+        let advertised = Scale::Integer(dpi.floor().max(1.0) as i32);
         output.change_current_state(Some(mode), None, Some(advertised), Some((0, 0).into()));
         output.set_preferred(mode);
         Ok(output)
     }
 
-    /// The output's resolution in pixels.
+    /// The output's resolution in **logical** pixels: the number every configure carries.
     #[cfg_attr(feature = "tracy", tracing::instrument(skip_all))]
     pub fn size(&self) -> (u32, u32) {
         self.state.server_size
@@ -527,11 +558,15 @@ impl WaylandServer {
     /// windows are configured and captured at. Windows are not re-configured
     /// here; whoever wants one resized asks the window itself, through
     /// `wayland::Window::set_size`.
+    ///
+    /// `size` is logical, like [`Options::resolution`]; the mode the output advertises is that
+    /// multiplied back by the session's scale, so the pane keeps its pixels.
     #[cfg_attr(feature = "tracy", tracing::instrument(skip_all))]
     pub fn set_size(&mut self, size: (u32, u32)) {
+        let (w, h) = mode_size(size, self.state.options.dpi);
         let mode = smithay::output::Mode {
-            size: (size.0 as i32, size.1 as i32).into(),
-            refresh: 60_000,
+            size: (w as i32, h as i32).into(),
+            refresh: (self.state.options.refresh_hz * 1000) as i32,
         };
         self.state.output.change_current_state(Some(mode), None, None, None);
         self.state.output.set_preferred(mode);

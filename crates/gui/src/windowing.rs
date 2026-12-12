@@ -113,7 +113,7 @@ pub trait Compositable: Send + Sync {
     /// `None` is a window the session has let go.
     fn size_px(&self) -> Option<(u32, u32)>;
 
-    /// Ask this window to draw at `size` pixels instead of its current one.
+    /// Ask this window to draw at `size` **logical** units instead of its current one.
     ///
     /// The client decides whether to follow: its next commit is the answer.
     fn set_size(&self, size: (u32, u32));

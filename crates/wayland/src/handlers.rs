@@ -9,6 +9,7 @@
 mod compositor;
 mod decoration;
 mod dmabuf;
+mod fractional_scale;
 mod inputs;
 mod seat;
 mod xdg_shell;
@@ -100,6 +101,12 @@ forward!(WlBuffer: ShmBufferUserData => ShmState);
 // read at commit. The imports themselves are dispatched by smithay's own
 // delegate, because their bookkeeping is the protocol's, not ours.
 smithay::delegate_dmabuf!(State);
+
+// wp_fractional_scale_v1: the scale the pane is drawn at, carried as the fraction it is.
+smithay::delegate_fractional_scale!(State);
+
+// wp_viewporter: the destination a client applies to the buffer it draws at that fraction.
+smithay::delegate_viewporter!(State);
 
 // The seat and its input resources. `SeatState` is smithay's input-side
 // holder, which is what implements these dispatches (the `wayland::seat` one

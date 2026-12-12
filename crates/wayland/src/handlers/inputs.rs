@@ -232,7 +232,7 @@ impl State {
 
     #[cfg_attr(feature = "tracy", tracing::instrument(skip_all))]
     fn move_pointer(&mut self, focus: &WlSurface, x: f64, y: f64) -> Result<(), CompError> {
-        let (w, h) = self.server_size;
+        let (w, h) = crate::mode_size(self.server_size, self.options.dpi);
         let x = x.clamp(0.0, w.max(2) as f64 - 1.0);
         let y = y.clamp(0.0, h.max(2) as f64 - 1.0);
         let scale = self.input_scale(focus)?;

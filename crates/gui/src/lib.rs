@@ -92,6 +92,13 @@ pub struct Gui {
     /// still the pane's size, so it is both larger *and* sharper — the picture is not stretched.
     #[arg(long, default_value_t = 1.25)]
     pub scale: f64,
+    /// The refresh rate the session's output advertises, in frames per second.
+    ///
+    /// A mode carries a size and a rate; this is the rate, and only a client that reads the
+    /// output's mode (a fullscreen program choosing a frame clock, a diagnostics tool) sees it.
+    /// The stream itself is paced by the pane.
+    #[arg(long, default_value_t = 60)]
+    pub rr: u32,
     /// The diagnostic switches, which belong to the client.
     #[command(flatten)]
     pub debug: DebugOptions,
@@ -301,7 +308,12 @@ impl Gui {
 
         // The output size is the terminal's own, read once: it is the size the session
         // is created at, and the pane's own report is what resizes it from then on.
-        let size = output_size()?;
+        //
+        // The terminal reports pixels; a session is measured in the logical units its programs
+        // lay out in, so the one division by the scale happens here, where the terminal's
+        // answer arrives. Everything below the session speaks that number, and the mode the
+        // output advertises is it multiplied back.
+        let size = shared_utils::resize::logical(output_size()?, self.scale);
 
         // The terminal is asked for its mouse and keyboard events before the
         // session starts, so nothing typed while it connects is lost.
@@ -338,6 +350,7 @@ impl Gui {
                 resolution: size,
                 default_window_size: (size.0 / 2, size.1 / 2),
                 dpi: self.scale,
+                refresh_hz: self.rr,
                 use_x11: false,
                 // The answer the terminal gave this side before the session started: it is what
                 // decides whether a key let go of has to be inferred from its silence.
@@ -469,16 +482,28 @@ impl Gui {
 /// reported pixels directly would be `0x0` in that case, and a zero-sized output is not a
 /// small window: it is no surface at all, so a program started into it never commits a
 /// buffer and never says why.
+///
+/// The dock's rows are subtracted here rather than later, because they are the one part of the
+/// terminal the session never draws into: the pane is the rows above the dock, and a session
+/// created at the terminal's full height is three rows taller than the box every frame is
+/// placed in.
 #[cfg_attr(feature = "tracy", tracing::instrument(skip_all))]
 fn output_size() -> std::io::Result<(u32, u32)> {
     let ws = rustix::termios::tcgetwinsize(std::io::stdin()).map_err(std::io::Error::from)?;
-    let (cols, rows) = (u32::from(ws.ws_col).max(1), u32::from(ws.ws_row).max(1));
+    let (cols, total_rows) = (u32::from(ws.ws_col).max(1), u32::from(ws.ws_row).max(1));
+    let dock = u32::from(widget::DOCK_HEIGHT);
+    let rows = total_rows.saturating_sub(dock).max(1);
     let output = match (u32::from(ws.ws_xpixel), u32::from(ws.ws_ypixel)) {
         (0, _) | (_, 0) => (cols, rows),
-        pixels => pixels,
+        (xpixel, ypixel) => {
+            let cell = ypixel / total_rows;
+            (xpixel, ypixel.saturating_sub(dock * cell).max(1))
+        }
     };
     log::info!(
-        "the terminal is {cols}x{rows} cells, {output:?} pixels, so the session starts at {output:?}"
+        "the terminal is {cols}x{total_rows} cells, ({}x{}) pixels, the dock takes {dock} of them, so the session starts at {output:?}",
+        ws.ws_xpixel,
+        ws.ws_ypixel,
     );
     Ok(output)
 }

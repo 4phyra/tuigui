@@ -4,13 +4,37 @@
 use smithay::backend::allocator::Buffer;
 use smithay::reexports::wayland_server::Resource;
 use smithay::reexports::wayland_server::protocol::wl_surface::WlSurface;
+use smithay::utils::{Logical, Size};
 use smithay::wayland::compositor::{
     BufferAssignment, CompositorHandler, CompositorState, SurfaceAttributes,
 };
+use smithay::wayland::viewporter::ViewportCachedState;
 
 use crate::state::State;
 use crate::utils::{dmabuf_of, map_rgba};
 use crate::window::{Committed, Pixels};
+
+/// The size a committed picture is placed at: the logical extent its viewport destination names,
+/// in the pane's own pixels.
+///
+/// A client that draws at a fractional scale renders into a buffer of its own choosing -- larger
+/// than the destination, because that is what the destination is for -- and names the logical
+/// extent separately. The buffer's own width is an allocation, and taking it for the window's
+/// size is a picture that changes width whenever the allocator pads differently.
+#[cfg_attr(feature = "tracy", tracing::instrument(skip_all))]
+fn placed_size(
+    buffer: (i32, i32),
+    destination: Option<Size<i32, Logical>>,
+    dpi: f64,
+) -> (u32, u32) {
+    match destination {
+        Some(d) => {
+            let side = |units: i32| ((f64::from(units) * dpi).round() as u32).max(1);
+            (side(d.w), side(d.h))
+        }
+        None => (buffer.0.max(1) as u32, buffer.1.max(1) as u32),
+    }
+}
 
 impl CompositorHandler for State
 {
@@ -43,7 +67,7 @@ impl CompositorHandler for State
         if let Some(root) = client.get_data::<crate::client::RootClient>() {
             let tree = root.root_window.read().unwrap().clone();
             match tree.and_then(|tree| crate::window::Window::commit_target(&tree, surface)) {
-                Some(win) => commit_into(&win, surface),
+                Some(win) => commit_into(&win, surface, self.options.dpi),
                 None => hold(self, surface),
             }
         } else if let Some(sub) = client.get_data::<crate::client::SubClient>() {
@@ -66,7 +90,7 @@ impl CompositorHandler for State
                 false => sub.root_window.read().unwrap().clone(),
             };
             match tree.and_then(|tree| crate::window::Window::commit_target(&tree, surface)) {
-                Some(win) => commit_into(&win, surface),
+                Some(win) => commit_into(&win, surface, self.options.dpi),
                 // A client may commit between being configured and being admitted:
                 // `xdg-shell` sends the configure while the window is still being built,
                 // and this commit arrives before the window exists. Holding it is what
@@ -97,7 +121,7 @@ impl CompositorHandler for State
                     .as_ref()
                     .and_then(|root| root.root_window.read().unwrap().clone())
                 {
-                    commit_into(&win, surface);
+                    commit_into(&win, surface, self.options.dpi);
                 }
             }
         }
@@ -123,6 +147,7 @@ fn hold(state: &mut State, surface: &WlSurface) {
     // Its buffer is still released: a buffer held is a client that never draws again, and for a
     // subsurface that is every decoration the program paints.
     let parented = smithay::wayland::compositor::get_parent(surface).is_some();
+    let dpi = state.options.dpi;
     let mut commit: Option<Committed> = None;
     smithay::wayland::compositor::with_states(surface, |states| {
         let mut attrs = states.cached_state.get::<SurfaceAttributes>();
@@ -145,11 +170,15 @@ fn hold(state: &mut State, surface: &WlSurface) {
             // Taken out of the surface's state, so a later commit cannot release the buffer
             // this frame holds: it goes back to the client when the encoder is done with it.
             attrs.current().buffer = None;
+            let viewport = *states
+                .cached_state
+                .get::<ViewportCachedState>()
+                .current();
             commit = Some(Committed {
                 pixels: Pixels::Dmabuf {
                     dmabuf,
                 },
-                size: (size.w as u32, size.h as u32),
+                size: placed_size((size.w, size.h), viewport.size(), dpi),
                 buffer: Some(buffer),
             });
             return;
@@ -176,7 +205,7 @@ fn hold(state: &mut State, surface: &WlSurface) {
 }
 
 #[cfg_attr(feature = "tracy", tracing::instrument(name = "wayland.commit_into", skip_all, fields(surface = ?surface.id())))]
-fn commit_into(win: &crate::window::Window, surface: &WlSurface) {
+fn commit_into(win: &crate::window::Window, surface: &WlSurface, dpi: f64) {
     let mut frame = None;
     smithay::wayland::compositor::with_states(surface, |states| {
         let mut attrs = states.cached_state.get::<SurfaceAttributes>();
@@ -202,11 +231,15 @@ fn commit_into(win: &crate::window::Window, surface: &WlSurface) {
                 return;
             }
             attrs.current().buffer = None;
+            let viewport = *states
+                .cached_state
+                .get::<ViewportCachedState>()
+                .current();
             frame = Some(Committed {
                 pixels: Pixels::Dmabuf {
                     dmabuf,
                 },
-                size: (size.w as u32, size.h as u32),
+                size: placed_size((size.w, size.h), viewport.size(), dpi),
                 buffer: Some(attached),
             });
             return;

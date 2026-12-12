@@ -11,7 +11,7 @@ use pixelforge::{
 use smithay::backend::allocator::Buffer as _;
 
 use super::shared::{
-    aligned, as_planes, conversion, encode_error, nv12, unsupported, video_codec, Imported,
+    as_planes, conversion, encode_error, even_extent, nv12, unsupported, video_codec, Imported,
 };
 use crate::{CodecId, Dmabuf, Error};
 
@@ -71,7 +71,7 @@ impl Engine {
         }
     }
 
-    /// The upload image for pictures copied on the CPU, at the coded size.
+    /// The upload image for pictures copied on the CPU, at the frame's own size.
     fn uploader(
         &self,
         context: &VideoContext,
@@ -127,7 +127,9 @@ impl PFEncoder {
     /// `from_texture` asks for the GPU colour conversion, which a capture read
     /// as a B,G,R,A texture needs and an uploaded NV12 picture does not.
     fn open(&self, from_texture: bool) -> Result<Engine, Error> {
-        let (width, height) = (aligned(self.width), aligned(self.height));
+        // The extent is the even one both codecs can code: an odd row or column has no chroma
+        // in 4:2:0 and is dropped.
+        let (width, height) = (even_extent(self.width), even_extent(self.height));
         let source = Source::Rgb(RgbSource::new(RgbFormat::BGRA, ColorSpec::Srgb));
         match video_codec(self.codec) {
             None => {
@@ -178,7 +180,8 @@ impl PFEncoder {
         if planes {
             if self.planes.is_none() {
                 let engine = self.open(false)?;
-                let uploader = engine.uploader(&self.context, width, height)?;
+                let uploader =
+                    engine.uploader(&self.context, even_extent(width), even_extent(height))?;
                 self.planes = Some((engine, uploader));
             }
             self.planes
@@ -208,7 +211,7 @@ impl PFEncoder {
         let (width, height) = (self.width, self.height);
         if self.planes.is_none() {
             let engine = self.open(false)?;
-            let uploader = engine.uploader(&self.context, width, height)?;
+            let uploader = engine.uploader(&self.context, even_extent(width), even_extent(height))?;
             self.planes = Some((engine, uploader));
         }
         match self.planes.as_mut() {
