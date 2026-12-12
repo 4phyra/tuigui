@@ -107,9 +107,13 @@ where
     }
 }
 
-/// `size` rounded up to the even dimension 4:2:0 needs.
-pub(crate) fn aligned(size: u32) -> u32 {
-    size + size % 2
+/// The even extent a 4:2:0 codec can code: `size` with a trailing odd row or column dropped.
+///
+/// 4:2:0 codes pairs of samples, so an odd extent has no chroma for its last row or column.
+/// The drop is one pixel; there is no alternative for an imported dma-buf, which cannot be
+/// written into to pad the edge.
+pub(crate) fn even_extent(size: u32) -> u32 {
+    size & !1
 }
 
 /// B,G,R,A pixels as one tightly packed NV12 buffer at the codec's size.
@@ -123,20 +127,15 @@ pub(crate) fn nv12(
     range: YuvRange,
     matrix: YuvStandardMatrix,
 ) -> Result<Vec<u8>, Error> {
-    let (coded_width, coded_height) = (aligned(width), aligned(height));
-    let padded;
-    let source = if (coded_width, coded_height) == (width, height) {
-        bgra
-    } else {
-        padded = pad_bgra(bgra, width, height, coded_width, coded_height);
-        &padded[..]
-    };
+    let (even_width, even_height) = (even_extent(width), even_extent(height));
     let mut image =
-        YuvBiPlanarImageMut::alloc(coded_width, coded_height, YuvChromaSubsampling::Yuv420);
+        YuvBiPlanarImageMut::alloc(even_width, even_height, YuvChromaSubsampling::Yuv420);
+    // The source keeps the frame's own stride: the converter reads the even part of the
+    // picture and leaves the dropped edge unread.
     bgra_to_yuv_nv12(
         &mut image,
-        source,
-        coded_width * 4,
+        bgra,
+        width * 4,
         range,
         matrix,
         YuvConversionMode::Balanced,
@@ -147,22 +146,6 @@ pub(crate) fn nv12(
     out.extend_from_slice(planes.y_plane);
     out.extend_from_slice(planes.uv_plane);
     Ok(out)
-}
-
-/// `bgra` padded to the coded even size by repeating the last column and row.
-fn pad_bgra(bgra: &[u8], width: u32, height: u32, coded_width: u32, coded_height: u32) -> Vec<u8> {
-    let (w, h) = (width as usize, height as usize);
-    let (cw, ch) = (coded_width as usize, coded_height as usize);
-    let mut out = vec![0u8; cw * ch * 4];
-    for y in 0..ch {
-        let source = &bgra[y.min(h - 1) * w * 4..][..w * 4];
-        let row = &mut out[y * cw * 4..][..cw * 4];
-        row[..w * 4].copy_from_slice(source);
-        for x in w..cw {
-            row[x * 4..][..4].copy_from_slice(&source[(w - 1) * 4..][..4]);
-        }
-    }
-    out
 }
 
 /// A capture's dmabuf in the one-buffer shape Vulkan imports by.

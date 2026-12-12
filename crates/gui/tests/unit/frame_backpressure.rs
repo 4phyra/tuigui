@@ -176,6 +176,7 @@ async fn a_session_over_a_slow_link_loses_nothing() {
             resolution: (320, 200),
             default_window_size: (160, 100),
             dpi: 1.0,
+            refresh_hz: 60,
             use_x11: false,
             key_releases_reported: false,
         },

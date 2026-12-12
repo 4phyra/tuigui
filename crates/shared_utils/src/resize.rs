@@ -17,6 +17,17 @@ pub fn size() -> std::io::Result<rustix::termios::Winsize> {
     Ok(ws)
 }
 
+/// `size` in physical pixels as the logical units a configure carries at `scale`.
+///
+/// The pane is measured in pixels and a program lays its interface out in logical units; this is
+/// the one conversion between them, and both sides of a session round it the same way so they
+/// cannot disagree about the size they mean.
+#[cfg_attr(feature = "tracy", tracing::instrument(skip_all))]
+pub fn logical(size: (u32, u32), scale: f64) -> (u32, u32) {
+    let side = |px: u32| ((f64::from(px) / scale).round() as u32).max(1);
+    (side(size.0), side(size.1))
+}
+
 /// Wait until this terminal is resized, and answer with its new size.
 ///
 /// A future, not a subscription: the caller awaits it where it already awaits everything else, and

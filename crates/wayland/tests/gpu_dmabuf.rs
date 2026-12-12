@@ -32,6 +32,7 @@ fn a_gl_client_reaches_the_encoder_as_a_dmabuf() {
         resolution: (640, 480),
         default_window_size: (640, 480),
         dpi: 1.0,
+        refresh_hz: 60,
         use_x11: false,
         key_releases_reported: false,
     })

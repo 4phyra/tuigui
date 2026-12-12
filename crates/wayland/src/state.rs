@@ -11,6 +11,7 @@ use smithay::reexports::wayland_server::DisplayHandle;
 use smithay::utils::Serial;
 use smithay::wayland::compositor::CompositorState;
 use smithay::wayland::dmabuf::{DmabufFeedbackBuilder, DmabufGlobal, DmabufState};
+use smithay::wayland::fractional_scale::FractionalScaleManagerState;
 use smithay::wayland::output::OutputManagerState;
 use smithay::wayland::selection::data_device::DataDeviceState;
 use smithay::wayland::shm::ShmState;
@@ -53,6 +54,16 @@ pub struct Globals {
     /// `zxdg_output_manager_v1` global, and dropping it withdraws that global.
     #[allow(dead_code)]
     pub output_state: OutputManagerState,
+    /// The `wp_fractional_scale_v1` global: the one channel that carries a scale like 1.25
+    /// without rounding it up to 2, which is what a client would otherwise draw at.
+    #[allow(dead_code)]
+    pub fractional_scale_state: FractionalScaleManagerState,
+    /// The `wp_viewporter` global: the destination a client sets on a fractionally scaled
+    /// buffer, which is how the buffer it commits is mapped back onto the logical size it
+    /// was configured with. Toolkits that only take the fractional path when both globals
+    /// are present (GTK) need this one too.
+    #[allow(dead_code)]
+    pub viewporter_state: smithay::wayland::viewporter::ViewporterState,
     /// The running X11 window manager, once XWayland is ready.
     pub x11_wm: Option<X11Wm>,
 }
@@ -158,6 +169,8 @@ impl State {
                 xwayland_shell_state: XWaylandShellState::new::<Self>(dh),
                 seat_state,
                 output_state: OutputManagerState::new_with_xdg_output::<Self>(dh),
+                fractional_scale_state: FractionalScaleManagerState::new::<Self>(dh),
+                viewporter_state: smithay::wayland::viewporter::ViewporterState::new::<Self>(dh),
                 x11_wm: None,
             },
             output,

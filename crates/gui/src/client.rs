@@ -65,6 +65,7 @@ pub async fn run(
     program: std::process::Command,
     transport: tokio::sync::oneshot::Receiver<Box<dyn Transport>>,
 ) -> Result<(), Error> {
+    let dpi = options.dpi;
     let mut windowing = PlatformWindowing::new(options)?;
     windowing.spawn(program)?;
     // The program's own words, for the screen that prints them. Taken once: a pipe has one reader.
@@ -105,6 +106,7 @@ pub async fn run(
         let Some((placed, servant)) = serve_window(
             recv_root.await?,
             codec,
+            dpi,
             debug,
             serve_connection,
             rebroadcaster_recvr,
@@ -174,6 +176,7 @@ pub async fn run(
 async fn serve_window(
     window: Box<dyn Compositable>,
     codec: codecs::CodecId,
+    dpi: f64,
     debug: crate::DebugOptions,
     connection: Connection,
     mut rebroadcaster: tokio::sync::broadcast::Receiver<wire::message::Message>,
@@ -289,10 +292,12 @@ async fn serve_window(
                 },
                 // The compositor asked for a size. The program decides whether it follows: its
                 // next commit is the answer, and a window that refused still draws at its own.
+                // The box is the pane's pixels and a configure carries logical units, so the one
+                // division by the session's scale is here.
                 size = recv_set_size.recv_async() => {
                     let Ok(size) = size else { break Ok(()) };
                     box_cells = compositor::widgets::cells(size, winsize()?);
-                    window.set_size(size);
+                    window.set_size(shared_utils::resize::logical(size, dpi));
                     // The box the picture goes in is the frame's other half: a window dragged or
                     // resized has moved without drawing, and this is what tells the pane so.
                     send_frame(
@@ -322,7 +327,7 @@ async fn serve_window(
                 child = window.recv_new_child() => {
                     let Some(child) = child else { break Ok(()) };
                     let Some((placed, servant)) =
-                        serve_window(child, codec, debug.clone(), connection.clone(), rebroadcaster.resubscribe())
+                        serve_window(child, codec, dpi, debug.clone(), connection.clone(), rebroadcaster.resubscribe())
                             .await?
                     else {
                         continue;
@@ -335,7 +340,7 @@ async fn serve_window(
                 popup = window.recv_new_popup() => {
                     let Some(popup) = popup else { break Ok(()) };
                     let Some((placed, servant)) =
-                        serve_window(popup, codec, debug.clone(), connection.clone(), rebroadcaster.resubscribe())
+                        serve_window(popup, codec, dpi, debug.clone(), connection.clone(), rebroadcaster.resubscribe())
                             .await?
                     else {
                         continue;

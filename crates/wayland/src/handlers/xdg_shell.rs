@@ -256,29 +256,28 @@ impl XdgShellHandler for State
 /// The admission common to both client kinds: configure, activate, and build
 /// the window that will hold the surface.
 ///
-/// `physical_size` is the size this side proposes, which is its own decision and never the
-/// client's: an xdg toplevel has no way to state one. A root window is proposed the output's
-/// resolution because it fills the pane; every other window is proposed `default_window_size`
-/// and is free to commit at whatever size it likes instead. What the configure carries is the
-/// **logical** size, so the program lays its interface out `logical_scale` times larger than the
-/// physical box.
+/// `size` is the size this side proposes, in **logical** units, which is what a configure
+/// carries. It is this side's decision and never the client's: an xdg toplevel has no way to
+/// state one. A root window is proposed the output's resolution because it fills the pane; every
+/// other window is proposed `default_window_size` and is free to commit at whatever size it
+/// likes instead.
 #[cfg_attr(feature = "tracy", tracing::instrument(skip_all))]
 fn admit(
     surface: &ToplevelSurface,
-    physical_size: (u32, u32),
+    size: (u32, u32),
     logical_scale: f64,
     serial: Serial,
 ) -> Window {
     let win = Window::new(
         UnifiedSurface::Toplevel(surface.clone()),
-        physical_size,
+        size,
         logical_scale,
     );
-    let logical = |px: u32| ((f64::from(px) / logical_scale).round() as i32).max(1);
-    let (width, height) = (logical(physical_size.0), logical(physical_size.1));
+    let (width, height) = (size.0 as i32, size.1 as i32);
     surface.with_pending_state(|pending| {
         pending.size = Some((width, height).into());
         pending.states.set(xdg_toplevel::State::Activated);
+        pending.states.set(xdg_toplevel::State::Fullscreen);
     });
     surface.send_configure();
     *win.last_configure_serial.lock().unwrap() = Some(u32::from(serial) as u64);

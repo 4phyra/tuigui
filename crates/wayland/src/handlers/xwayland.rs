@@ -98,7 +98,7 @@ impl XwmHandler for State
         _reorder: Option<Reorder>,
     ) {
         // The client asks to resize/move itself; we keep it full-output.
-        let (w, h) = self.server_size;
+        let (w, h) = crate::mode_size(self.server_size, self.options.dpi);
         let full = Rectangle::<i32, Logical>::from_size((w as i32, h as i32).into());
         let _ = window.configure(full);
     }
