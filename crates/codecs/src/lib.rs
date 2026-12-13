@@ -24,6 +24,7 @@
 
 pub mod jpeg;
 mod pixelforge;
+pub mod png;
 
 /// The codec a session streams with, and the frame a capture hands it: both live in
 /// `wire`, because the two halves of a session share them.

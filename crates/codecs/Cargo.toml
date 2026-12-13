@@ -34,21 +34,22 @@ thiserror = { workspace = true }
 # The frame a capture hands a codec, and the codec id a session announces: shared with the
 # server and the client, so neither has to spell a capture's forms itself.
 wire = { workspace = true }
+# The PNG encoder's picture: the buffer types and one encode, with every other format
+# switched off at the workspace level.
+png = { workspace = true }
 # The codec id a session announces travels in a message archive, so it must be
 # archivable itself.
 rkyv = { workspace = true }
 # A captured dmabuf's format, named the way DRM names it: the fourcc and the
 # modifier are the kernel's vocabulary, not ours to re-spell.
 drm-fourcc = "2"
-# `mmap`, for the JPEG path's read of a linear dmabuf: JPEG is CPU by nature,
-# and mapping a plane is the cheapest way to hand it pixels.
-rustix = { workspace = true, features = ["mm"] }
+# `dup` and `fstat` for the fd the video encoder imports and the size it is.
+rustix = { workspace = true }
 # The captured picture's buffer: smithay's own `Dmabuf`, so the compositor and a
-# codec share one spelling of an fd, an offset and a stride.
+# codec share one spelling of an fd, an offset and a stride. `renderer_gl` is the
+# GLES renderer: it imports that buffer and copies it out as packed rows, which is
+# how a tiled or multi-plane picture becomes pixels without this crate knowing how.
 smithay = { workspace = true }
-# The colour conversions around the codec: B,G,R,A in, NV12 to the codec, and
-# back out. Amazon's DCV primitives: one call per direction, strides included,
-# and the full-range BT.601 the encoder's stream signals.
 # The colour conversions around the codec: B,G,R,A in, NV12 to the codec, and
 # back out. The planes its `alloc` makes are the codec's layout, strides
 # included.
