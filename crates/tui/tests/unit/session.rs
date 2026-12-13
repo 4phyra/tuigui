@@ -64,11 +64,11 @@ impl Write for Terminal {
 fn codec_frame(width: u32, height: u32) -> Vec<u8> {
     let mut encoder = codecs::jpeg::Encoder::new().expect("an encoder");
     let bgra = vec![20u8, 20, 20, 255].repeat((width * height) as usize);
-    let frame = wire::Frame::Pixels {
+    let frame = wire::Frame::Pixels(wire::Pixels {
         pixels: bgra,
         width,
         height,
-    };
+    });
     let stream = codecs::Encoder::encode(&mut encoder, &frame, false).expect("encode a frame");
     assert!(
         !stream.is_empty(),

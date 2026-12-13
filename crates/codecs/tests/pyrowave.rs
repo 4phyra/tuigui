@@ -29,11 +29,11 @@ fn a_picture_round_trips() {
     }
     let mut encoder = CODEC.to_encoder(SIZE).expect("an encoder");
     let bgra = [0u8, 0, 255, 255].repeat(128 * 128);
-    let frame = wire::Frame::Pixels {
+    let frame = wire::Frame::Pixels(wire::Pixels {
         pixels: bgra,
         width: 128,
         height: 128,
-    };
+    });
     let stream = encoder.encode(&frame, false).expect("encode");
     assert!(!stream.is_empty(), "every frame is a whole picture");
 
@@ -58,11 +58,11 @@ fn the_last_frame_is_the_answer_to_a_quiet_stream() {
     }
     let mut encoder = CODEC.to_encoder(SIZE).expect("an encoder");
     let bgra = [0u8, 0, 255, 255].repeat(128 * 128);
-    let frame = wire::Frame::Pixels {
+    let frame = wire::Frame::Pixels(wire::Pixels {
         pixels: bgra,
         width: 128,
         height: 128,
-    };
+    });
     let stream = encoder.encode(&frame, false).expect("encode");
     let mut decoder = CODEC.to_decoder().expect("a decoder");
     let first = decoder
@@ -84,10 +84,12 @@ fn a_frame_needs_no_history() {
     }
     let mut encoder = CODEC.to_encoder(SIZE).expect("an encoder");
     let mut decoder = CODEC.to_decoder().expect("a decoder");
-    let frame = |shade: u8| wire::Frame::Pixels {
-        pixels: [shade, 0, 255 - shade, 255].repeat(128 * 128),
-        width: 128,
-        height: 128,
+    let frame = |shade: u8| {
+        wire::Frame::Pixels(wire::Pixels {
+            pixels: [shade, 0, 255 - shade, 255].repeat(128 * 128),
+            width: 128,
+            height: 128,
+        })
     };
     let _ = encoder.encode(&frame(0x20), false).expect("encode");
     let second = encoder.encode(&frame(0x80), false).expect("encode");

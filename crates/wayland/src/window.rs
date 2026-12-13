@@ -278,7 +278,7 @@ impl Window {
         let size = frame.size;
         let buffer = frame.buffer;
         let frame = match frame.pixels {
-            Pixels::Inline { pixels } => wire::Frame::Pixels {
+            Pixels::Inline { pixels } => wire::Frame::Pixels(wire::Pixels {
                 pixels,
                 width: size.0,
                 height: size.1,
@@ -286,7 +286,7 @@ impl Window {
             Pixels::Dmabuf { dmabuf } => wire::Frame::Dmabuf {
                 dmabuf,
                 dst_size: size,
-            },
+            }),
         };
         if let Some(buffer) = buffer {
             buffer.release();

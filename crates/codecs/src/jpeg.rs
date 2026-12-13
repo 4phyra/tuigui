@@ -46,16 +46,13 @@ impl crate::Encoder for Encoder {
         tracing::instrument(name = "codec.encode", skip_all)
     )]
     fn encode(&mut self, frame: &wire::Frame, _force_keyframe: bool) -> Result<Vec<u8>, Error> {
-        match frame {
-            wire::Frame::Pixels {
-                pixels,
-                width,
-                height,
-            } => self.encode_pixels(pixels, *width, *height),
-            // A JPEG is CPU work by nature: the linear plane is mapped and copied, and the
-            // ordinary encode does the rest.
-            wire::Frame::Dmabuf { dmabuf, .. } => self.encode_dmabuf(dmabuf),
-        }
+        let wire::Pixels {
+            pixels,
+            width,
+            height,
+        } = wire::Pixels::try_from(frame.clone())
+            .map_err(|e| Error::UnsupportedDmabuf(e.to_string()))?;
+        self.encode_pixels(&pixels, width, height)
     }
 }
 

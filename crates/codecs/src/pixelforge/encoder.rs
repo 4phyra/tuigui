@@ -304,11 +304,9 @@ impl crate::Encoder for PFEncoder {
     )]
     fn encode(&mut self, frame: &wire::Frame, force_keyframe: bool) -> Result<Vec<u8>, Error> {
         match frame {
-            wire::Frame::Pixels {
-                pixels,
-                width,
-                height,
-            } => self.encode_pixels(pixels, *width, *height, force_keyframe),
+            wire::Frame::Pixels(pixels) => {
+                self.encode_pixels(&pixels.pixels, pixels.width, pixels.height, force_keyframe)
+            }
             wire::Frame::Dmabuf { dmabuf, dst_size } => {
                 self.encode_dmabuf(dmabuf, *dst_size, force_keyframe)
             }

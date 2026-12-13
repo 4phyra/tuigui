@@ -9,6 +9,13 @@
 
 pub use smithay::backend::allocator::dmabuf::Dmabuf;
 
+#[cfg(target_os = "linux")]
+use smithay::backend::egl::native::EGLSurfacelessDisplay;
+#[cfg(target_os = "linux")]
+use smithay::backend::egl::{EGLContext, EGLDisplay};
+#[cfg(target_os = "linux")]
+use smithay::backend::renderer::gles::GlesRenderer;
+
 /// The codec a session streams with, named so both halves can agree.
 ///
 /// Carried by [`crate::message::Message::InitStreaming`], which is the client telling the
@@ -40,14 +47,22 @@ pub enum CodecId {
     Jpeg,
 }
 
+/// A picture already on the CPU: B, G, R, A at the size the client drew.
+#[derive(Clone, Debug)]
+pub struct Pixels {
+    /// The bytes, one B, G, R, A pixel after another.
+    pub pixels: Vec<u8>,
+    /// The picture's width in pixels.
+    pub width: u32,
+    /// The picture's height in pixels.
+    pub height: u32,
+}
+
 /// One captured picture, ready for a codec.
+#[derive(Clone, Debug)]
 pub enum Frame {
-    /// B, G, R, A at the size the client drew, already on the CPU.
-    Pixels {
-        pixels: Vec<u8>,
-        width: u32,
-        height: u32,
-    },
+    /// A picture the session copied out of the client's buffer.
+    Pixels(Pixels),
     /// The client's GPU buffer, described as the kernel names it.
     ///
     /// Nothing is held here beyond the buffer's own references: the permit to draw again
@@ -58,6 +73,9 @@ pub enum Frame {
     /// pixels -- its viewport destination. An allocation may be larger than that (a client
     /// pads, a swapchain rounds up), and the picture is the declared size, not the
     /// allocation: a padded buffer is drawn into the size it was declared for.
+    ///
+    /// Linux-only, because a dmabuf is: the session that produces one is that platform's.
+    #[cfg(target_os = "linux")]
     Dmabuf {
         dmabuf: Dmabuf,
         dst_size: (u32, u32),
@@ -69,8 +87,59 @@ impl Frame {
     /// smaller than the allocation it came from.
     pub fn size(&self) -> (u32, u32) {
         match self {
-            Self::Pixels { width, height, .. } => (*width, *height),
+            Self::Pixels(pixels) => (pixels.width, pixels.height),
+            #[cfg(target_os = "linux")]
             Self::Dmabuf { dst_size, .. } => *dst_size,
+        }
+    }
+}
+
+impl TryFrom<Frame> for Pixels {
+    type Error = std::io::Error;
+
+    /// `frame` as bytes: a picture already on the CPU is itself, and a GPU buffer is read out
+    /// through GL at its own size.
+    ///
+    /// The client's buffer is in whatever layout its driver chose; GL is what already knows how
+    /// to import every modifier and convert every format, so this asks it rather than deciding
+    /// here how a buffer lies. The renderer lives for the length of one read: an EGL context
+    /// belongs to the thread that made it, and a read happens on the caller's thread.
+    fn try_from(frame: Frame) -> Result<Self, std::io::Error> {
+        use smithay::backend::renderer::{ExportMem as _, ImportDma as _};
+        use smithay::utils::{Buffer as BufferCoords, Rectangle, Size};
+
+        match frame {
+            Frame::Pixels(pixels) => Ok(pixels),
+            #[cfg(target_os = "linux")]
+            Frame::Dmabuf { dmabuf, dst_size } => {
+                let (width, height) = dst_size;
+                let refused = |source: &dyn std::fmt::Display| {
+                    std::io::Error::other(format!("the frame's dmabuf could not be read: {source}"))
+                };
+                // SAFETY: a surfaceless display has no native handle to keep alive, and the
+                // display, the context and the renderer are made and used on this one thread.
+                let display =
+                    unsafe { EGLDisplay::new(EGLSurfacelessDisplay) }.map_err(|e| refused(&e))?;
+                let context = EGLContext::new(&display).map_err(|e| refused(&e))?;
+                let mut gl = unsafe { GlesRenderer::new(context) }.map_err(|e| refused(&e))?;
+                let texture = gl.import_dmabuf(&dmabuf, None).map_err(|e| refused(&e))?;
+                let region = Rectangle::from_size(Size::<i32, BufferCoords>::from((
+                    width as i32,
+                    height as i32,
+                )));
+                let mapping = gl
+                    .copy_texture(
+                        &texture,
+                        region,
+                        smithay::backend::allocator::Fourcc::Argb8888,
+                    )
+                    .map_err(|e| refused(&e))?;
+                Ok(Pixels {
+                    pixels: gl.map_texture(&mapping).map_err(|e| refused(&e))?.to_vec(),
+                    width,
+                    height,
+                })
+            }
         }
     }
 }
