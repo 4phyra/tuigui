@@ -9,10 +9,9 @@
 //! What crosses the wire is one picture per frame, and what arrives back is
 //! exactly that picture.
 
-use drm_fourcc::{DrmFourcc, DrmModifier};
 use turbojpeg::{decompress, PixelFormat};
 
-use crate::{Dmabuf, Error, Frame};
+use crate::{Error, Frame};
 
 /// JPEG quality for a captured window.
 ///
@@ -85,97 +84,6 @@ impl Encoder {
                 height,
                 source: Box::new(e),
             })
-    }
-
-    /// A JPEG is a still picture, so there is no GPU to hand the frame to: the
-    /// linear plane is mapped and copied into a dense B,G,R,A picture, and the
-    /// ordinary encode does the work. This is the codec's nature, not a
-    /// fallback from a path that exists.
-    #[cfg_attr(
-        feature = "tracy",
-        tracing::instrument(name = "codec.encode_dmabuf", skip_all)
-    )]
-    fn encode_dmabuf(&mut self, frame: &Dmabuf) -> Result<Vec<u8>, Error> {
-        use smithay::backend::allocator::Buffer as _;
-        let size = frame.size();
-        let (width, height) = (size.w as u32, size.h as u32);
-        let format = frame.format();
-        if width == 0 || height == 0 {
-            return Err(Error::UnsupportedDmabuf(format!(
-                "{} at {width}x{height} is a picture with no pixels",
-                format.code
-            )));
-        }
-        if !matches!(format.code, DrmFourcc::Argb8888 | DrmFourcc::Xrgb8888) {
-            return Err(Error::UnsupportedDmabuf(format!(
-                "{} is not a B,G,R,A dmabuf",
-                format.code
-            )));
-        }
-        if format.modifier != DrmModifier::Linear {
-            return Err(Error::UnsupportedDmabuf(format!(
-                "a {:?} dmabuf cannot be read on the CPU",
-                format.modifier
-            )));
-        }
-        let planes = frame.num_planes();
-        if planes != 1 {
-            return Err(Error::UnsupportedDmabuf(format!(
-                "{} has {planes} planes, and a B,G,R,A picture is one",
-                format.code
-            )));
-        }
-        let unmeasured = || Error::UnsupportedDmabuf("a plane without geometry".into());
-        let fd = frame.handles().next().ok_or_else(unmeasured)?;
-        let offset = frame.offsets().next().ok_or_else(unmeasured)?;
-        let stride = frame.strides().next().ok_or_else(unmeasured)?;
-        let row = width as usize * 4;
-        if (stride as usize) < row {
-            return Err(Error::UnsupportedDmabuf(format!(
-                "a stride of {stride} does not hold a {width} pixel row"
-            )));
-        }
-        let end = (stride as usize)
-            .checked_mul(height as usize)
-            .and_then(|bytes| bytes.checked_add(offset as usize))
-            .ok_or_else(|| Error::UnsupportedDmabuf("the plane's size overflows".into()))?;
-        // SAFETY: the fd is this description's, the mapping is read-only, and
-        // the slice below covers exactly the bytes the plane's geometry names.
-        let map = unsafe {
-            rustix::mm::mmap(
-                std::ptr::null_mut(),
-                end,
-                rustix::mm::ProtFlags::READ,
-                rustix::mm::MapFlags::SHARED,
-                fd,
-                0,
-            )
-        }
-        .map_err(|e| Error::Encode {
-            width,
-            height,
-            source: Box::new(e),
-        })?;
-        let mut bgra = vec![0u8; row * height as usize];
-        for row_no in 0..height as usize {
-            let from = offset as usize + row_no * stride as usize;
-            // SAFETY: `from + row` is within `end`, the mapping's length, and
-            // `bgra` has exactly `row` bytes for this row.
-            unsafe {
-                std::ptr::copy_nonoverlapping(
-                    (map as *const u8).add(from),
-                    bgra[row_no * row..].as_mut_ptr(),
-                    row,
-                );
-            }
-        }
-        // SAFETY: the mapping is this call's, and nothing borrows it any more.
-        unsafe { rustix::mm::munmap(map, end) }.map_err(|e| Error::Encode {
-            width,
-            height,
-            source: Box::new(e),
-        })?;
-        self.encode_pixels(&bgra, width, height)
     }
 }
 

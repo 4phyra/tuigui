@@ -13,7 +13,9 @@ use smithay::backend::allocator::Buffer as _;
 use super::shared::{
     as_planes, conversion, encode_error, even_extent, nv12, unsupported, video_codec, Imported,
 };
-use crate::{CodecId, Dmabuf, Error};
+#[cfg(target_os = "linux")]
+use crate::Dmabuf;
+use crate::{CodecId, Error};
 
 /// Frames per second both streams run at.
 const FRAMERATE: u32 = 90;
@@ -258,6 +260,7 @@ impl PFEncoder {
     /// declared window, and the encoder's RGB source samples the whole texture into the
     /// extent it is built at, so this is what turns 2048 pixels of allocation into the 1661
     /// pixels of window they stand for.
+    #[cfg(target_os = "linux")]
     fn encode_dmabuf(
         &mut self,
         dmabuf: &Dmabuf,
@@ -307,6 +310,7 @@ impl crate::Encoder for PFEncoder {
             wire::Frame::Pixels(pixels) => {
                 self.encode_pixels(&pixels.pixels, pixels.width, pixels.height, force_keyframe)
             }
+            #[cfg(target_os = "linux")]
             wire::Frame::Dmabuf { dmabuf, dst_size } => {
                 self.encode_dmabuf(dmabuf, *dst_size, force_keyframe)
             }
