@@ -31,9 +31,6 @@ pub type PlatformWindowing = wayland::WaylandServer;
 /// ([`crate::client`]) should not have to know which backend answered the question.
 pub use self::wayland::Options;
 
-#[cfg(target_os = "linux")]
-pub mod event_map;
-
 /// The window session as a whole: what a program runs in.
 ///
 /// A server owns one session: it starts the program, steps it forward, and offers the window the
@@ -92,14 +89,17 @@ pub trait Compositable: Send + Sync {
     ///
     /// A window the session has let go takes the event with it: the end is reported by
     /// [`Compositable::wait_exit`], and a late key is not a failure to raise.
-    fn key_input(&self, event: termina::event::KeyEvent);
+    ///
+    /// UI Events' own event, which is what the seat speaks: the terminal's keys are translated
+    /// once, where the terminal is read, and an agent that already has one needs no second
+    /// spelling.
+    fn key_input(&self, event: ui_events::keyboard::KeyboardEvent);
 
     /// Queue one pointer event for delivery to this window.
     ///
-    /// The report is the pane's, in whichever unit the terminal was asked for, and `winsize` is
-    /// what the window's own grid is measured in: the conversion to the pixels the seat takes is
-    /// this side's, done against the size the caller read.
-    fn pointer_input(&self, event: termina::event::MouseEvent, winsize: rustix::termios::Winsize);
+    /// Already placed: the compositor turned the pane's report into the window's own pixels, so
+    /// this side only forwards it to the seat.
+    fn pointer_input(&self, event: ui_events::pointer::PointerEvent);
 
     /// Take the window's next picture, ready to be encoded.
     ///
@@ -107,7 +107,6 @@ pub trait Compositable: Send + Sync {
     /// the client's next commit instead of answering "nothing yet", which is what makes the
     /// caller's frame clock the client's own. `None` is a window the session has let go.
     async fn capture(&self) -> Option<wire::Frame>;
-
     /// How big this window is, in pixels: what its program last committed.
     ///
     /// `None` is a window the session has let go.

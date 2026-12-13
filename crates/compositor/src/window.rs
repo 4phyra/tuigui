@@ -10,6 +10,17 @@
 use std::sync::atomic::AtomicU32;
 use std::sync::{Arc, Mutex};
 
+/// What a window is told: the pane's input, in W3C UI Events' own vocabulary.
+///
+/// The terminal's vocabulary dies here. A key arrives as the key it means and a press as a place
+/// in the window's own pixels, so the far side queues them without knowing a cell from a pixel.
+#[derive(Clone, Debug)]
+pub enum Input {
+    /// One key, down or up.
+    Key(ui_events::keyboard::KeyboardEvent),
+    /// One pointer event, already placed.
+    Pointer(ui_events::pointer::PointerEvent),
+}
 /// One window the compositor may place.
 pub struct CompositableWindow {
     /// Where a size ask goes, in pixels.
@@ -22,8 +33,8 @@ pub struct CompositableWindow {
     pub is_popup: bool,
     /// Where it asked to sit inside the window that opened it, in that window's pixels.
     pub offset_px: Option<(i32, i32)>,
-    /// Where this window's input goes, in the pane's own event vocabulary.
-    pub input: flume::Sender<termina::Event>,
+    /// Where this window's input goes, in UI Events' own vocabulary.
+    pub input: flume::Sender<Input>,
     /// The windows this one's program opens from now on, and the menus it places inside it.
     ///
     /// The compositor waits on both, so a window that opens another is placed the moment the

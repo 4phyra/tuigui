@@ -2,8 +2,6 @@
 //! them. All the work lives in the `gui` library; this is only the command-line
 //! wrapper, so the same client can also be started in-process by `tuigui`.
 
-use clap::Parser as _;
-
 use gui::Gui;
 
 // Eight: a frame's encode and its transmit are a few milliseconds each with a wait between them,
@@ -13,17 +11,17 @@ use gui::Gui;
 #[tokio::main(worker_threads = 8)]
 #[cfg_attr(feature = "tracy", tracing::instrument(skip_all))]
 async fn main() {
-    // Printed here rather than returned from `main`. A returned error is drawn by the runtime
-    // with `Error: ` in front of it, which puts a second frame around a report that miette has
-    // already drawn: the inner `×` and `╰─▶` end up nested inside the outer one and the picture
-    // stops being readable. `{:?}` on a `Report` is the drawn form, and it is the whole output.
-    if let Err(e) = Gui::parse()
-        .run(tokio::io::stdin(), std::io::stdout())
-        .await
-    {
-        // A newline first, because the report starts with miette's own `×` and no leading space:
-        // without one it lands on the row the session was drawing on, and the header of the
-        // diagram runs into whatever the pane left there.
+    let gui = Gui::parse();
+    // An agent call, a session and the skill text are the same shape: a result, a drawn report,
+    // an exit code. So there is one place that answers a failure, and none of them has a
+    // failure path of its own.
+    if let Err(e) = gui.run(tokio::io::stdin(), std::io::stdout()).await {
+        // Printed here rather than returned from `main`. A returned error is drawn by the
+        // runtime with `Error: ` in front of it, which puts a second frame around a report that
+        // miette has already drawn: the inner `×` and `╰─▶` end up nested inside the outer one
+        // and the picture stops being readable. `{:?}` on a `Report` is the drawn form, and it
+        // is the whole output. A newline first, because the report starts with miette's own `×`:
+        // without one it lands on the row the session was drawing on.
         println!();
         println!("{:?}", miette::Report::new(e));
         std::process::exit(1);

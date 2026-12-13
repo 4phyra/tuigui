@@ -90,6 +90,28 @@ pub enum InternalError {
     /// the session ended while a window was still waiting to hear from it.
     #[error("the session's news ended: {0}")]
     News(#[from] tokio::sync::broadcast::error::RecvError),
+
+    /// A connection arrived from a process this user does not own.
+    ///
+    /// The socket is in the abstract namespace and has no file permissions, so who may dial it
+    /// is asked of the kernel — `SO_PEERCRED` — and this is the kernel's answer.
+    #[error("the agent channel refused a connection from another user")]
+    AgentForeignUser,
+
+    /// The agent's dial timed out: nothing answered the pane's own socket.
+    #[error("the agent could not reach the pane in time: is the GUI running?")]
+    AgentDial(#[from] tokio::time::error::Elapsed),
+
+    /// The agent's link failed: the socket, or the call itself.
+    #[error("the agent channel failed")]
+    AgentLink(#[from] tarpc::client::RpcError),
+
+    /// The pane refused the agent's call, and this is its own word for why.
+    ///
+    /// The channel's errors are strings by design — they cross the socket as text, because the
+    /// process that made them is not the process that reports them.
+    #[error("the agent was refused: {0}")]
+    AgentRefused(String),
 }
 
 #[cfg(test)]
@@ -162,6 +184,9 @@ from_internal! {
     std::io::Error => Io,
     codecs::Error => Codec,
     tokio::sync::broadcast::error::RecvError => News,
+    tokio::time::error::Elapsed => AgentDial,
+    tarpc::client::RpcError => AgentLink,
+    String => AgentRefused,
 }
 
 impl From<InternalError> for Error {

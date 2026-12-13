@@ -17,10 +17,11 @@ use ratatui::widgets::Widget;
 use crate::widgets::decorated_window::{DecoratedWindow, WindowState};
 use crate::widgets::frame::Frame;
 
+pub mod event_map;
 pub mod widgets;
 pub mod window;
 
-pub use window::CompositableWindow;
+pub use window::{CompositableWindow, Input};
 
 /// The work one window change wants: place a window or a popup, or nothing at all.
 ///
@@ -333,8 +334,11 @@ impl Compositor {
                     return Ok(false);
                 };
                 // A window whose program is over is a window about to be dropped: a send that fails
-                // is that rather than a failure of the pane's.
-                let _ = window.window.input.send(termina::Event::Key(key));
+                // is that rather than a failure of the pane's. The key crosses as UI Events means
+                // it, translated here where the terminal's own vocabulary ends.
+                let _ = window.window.input.send(crate::window::Input::Key(
+                    crate::event_map::key(&key),
+                ));
                 Ok(false)
             }
             termina::Event::Mouse(mouse) => {

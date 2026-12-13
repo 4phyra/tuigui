@@ -146,6 +146,20 @@ tracing-tracy = { version = "=0.11.4", default-features = false, features = [
 # bytes, and the pty the command runs on has to be told the new size. `fs` for the pty's master:
 # a plain `File` read would park a thread on it, and the reactor is what makes it a future.
 tokio = { version = "1", features = ["rt-multi-thread", "io-util", "net", "process", "sync", "time", "macros", "signal", "fs"] }
+# The agent control channel: a running `gui!` client serves a few calls over a local
+# socket so an agent can see the window and drive it. `tokio1` gives the client stub
+# a runtime; `serde-transport` is the framed transport both ends meet on, and
+# `serde-transport-bincode` is the one format it is built with.
+tarpc = { version = "0.38", features = ["tokio1", "serde-transport", "serde-transport-bincode"] }
+# The socket the channel is on: the abstract namespace on Linux, a named pipe on
+# Windows, a per-user path on macOS. One name instead of one path per platform.
+interprocess = { version = "2", features = ["tokio"] }
+# The serde codec under tarpc's transport. Bincode because the frames carry PNG bytes
+# already and a second compression step would only make them bigger.
+tokio-serde = { version = "0.9", features = ["bincode"] }
+# The RPC's own shapes: the request and response enums tarpc derives beside the types
+# they carry.
+serde = { version = "1", features = ["derive"] }
 # Retry, for the one message that must arrive: the report that something else failed. Chosen
 # over `tokio-retry` because its handler sees each error, so an error that is plainly
 # permanent can be passed on instead of retried.

@@ -81,7 +81,7 @@ struct GoneWindow;
 
 #[async_trait::async_trait]
 impl Compositable for GoneWindow {
-    fn key_input(&self, _event: termina::event::KeyEvent) {}
+    fn key_input(&self, _event: ui_events::keyboard::KeyboardEvent) {}
 
     fn pointer_input(
         &self,
@@ -153,7 +153,7 @@ struct DyingWindow;
 
 #[async_trait::async_trait]
 impl Compositable for DyingWindow {
-    fn key_input(&self, _event: termina::event::KeyEvent) {}
+    fn key_input(&self, _event: ui_events::keyboard::KeyboardEvent) {}
 
     fn pointer_input(
         &self,
@@ -163,6 +163,10 @@ impl Compositable for DyingWindow {
     }
 
     async fn capture(&self) -> Option<wire::Frame> {
+        None
+    }
+
+    fn read_last_captured(&self) -> Option<wire::Frame> {
         None
     }
 
@@ -249,7 +253,7 @@ struct AliveWindow;
 
 #[async_trait::async_trait]
 impl Compositable for AliveWindow {
-    fn key_input(&self, _event: termina::event::KeyEvent) {}
+    fn key_input(&self, _event: ui_events::keyboard::KeyboardEvent) {}
 
     fn pointer_input(
         &self,
@@ -260,6 +264,10 @@ impl Compositable for AliveWindow {
 
     async fn capture(&self) -> Option<wire::Frame> {
         std::future::pending().await
+    }
+
+    fn read_last_captured(&self) -> Option<wire::Frame> {
+        None
     }
 
     fn size_px(&self) -> Option<(u32, u32)> {

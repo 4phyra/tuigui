@@ -65,6 +65,8 @@ pub async fn run(
     program: std::process::Command,
     transport: tokio::sync::oneshot::Receiver<Box<dyn Transport>>,
 ) -> Result<(), Error> {
+    // The scale the session advertises, kept: an agent's picture is measured in the program's own
+    // pixels, and the pane's in output ones.
     let dpi = options.dpi;
     let mut windowing = PlatformWindowing::new(options)?;
     windowing.spawn(program)?;
@@ -103,8 +105,12 @@ pub async fn run(
     let mut serve = std::pin::pin!(async move {
         // The root window is every session: one that came and went before this side heard of
         // it leaves nothing to serve, and that is the program being over, not a failure.
+        // TEMPORARY: the root is published from here, at the one moment it exists, because the
+        // session has no object that owns its windows yet. V2: the session keeps the registry and
+        // the channel; nothing is published from a call site. Rewrite, do not extend.
         let Some((placed, servant)) = serve_window(
             recv_root.await?,
+            Some(std::sync::Arc::new(std::sync::RwLock::new(None))),
             codec,
             dpi,
             debug,
@@ -175,6 +181,11 @@ pub async fn run(
 #[cfg_attr(feature = "tracy", tracing::instrument(skip_all))]
 async fn serve_window(
     window: Box<dyn Compositable>,
+    // The root's cell, and the marker that this *is* the root: `Some` on the session's first
+    // window only. The frame a capture takes is copied in here for an agent to read, so an agent
+    // never takes the servo's frame and never needs the window. TEMPORARY until the session owns
+    // both; see `run` above.
+    agent: Option<Arc<std::sync::RwLock<Option<wire::Frame>>>>,
     codec: codecs::CodecId,
     dpi: f64,
     debug: crate::DebugOptions,
@@ -195,6 +206,12 @@ async fn serve_window(
         flume::unbounded(),
         flume::unbounded(),
     );
+    // The agent's reach into this session is this queue and the cell below: an event it sends
+    // arrives exactly where a key from the terminal arrives, and a frame it reads is the copy the
+    // loop beside takes.
+    if let Some(last) = &agent {
+        crate::agent::publish_root(input.clone(), Arc::clone(last), dpi);
+    }
     let rank = Arc::new(AtomicU32::new(0));
     // The signature this window's cells carry: the id names the image on the far side and is what
     // the pane scans for, so it is minted once here and travels with every frame.
@@ -310,15 +327,12 @@ async fn serve_window(
                     )
                     .await?;
                 }
-                // The compositor sent input: a key with its modifiers, or a press at a pixel.
+                // The compositor sent input: UI Events, already translated and already placed.
                 event = recv_input.recv_async() => {
                     let Ok(event) = event else { break Ok(()) };
                     match event {
-                        termina::Event::Key(key) => window.key_input(key),
-                        // Forwarded as it came: the pixel it is in is the window's arithmetic,
-                        // so the side that owns the window converts, against the size read here.
-                        termina::Event::Mouse(mouse) => window.pointer_input(mouse, winsize()?),
-                        _ => {}
+                        compositor::Input::Key(key) => window.key_input(key),
+                        compositor::Input::Pointer(pointer) => window.pointer_input(pointer),
                     }
                 }
                 // The program opened another window. It is placed here rather than by the
@@ -327,7 +341,7 @@ async fn serve_window(
                 child = window.recv_new_child() => {
                     let Some(child) = child else { break Ok(()) };
                     let Some((placed, servant)) =
-                        serve_window(child, codec, dpi, debug.clone(), connection.clone(), rebroadcaster.resubscribe())
+                        serve_window(child, None, codec, dpi, debug.clone(), connection.clone(), rebroadcaster.resubscribe())
                             .await?
                     else {
                         continue;
@@ -340,7 +354,7 @@ async fn serve_window(
                 popup = window.recv_new_popup() => {
                     let Some(popup) = popup else { break Ok(()) };
                     let Some((placed, servant)) =
-                        serve_window(popup, codec, dpi, debug.clone(), connection.clone(), rebroadcaster.resubscribe())
+                        serve_window(popup, None, codec, dpi, debug.clone(), connection.clone(), rebroadcaster.resubscribe())
                             .await?
                     else {
                         continue;
@@ -369,7 +383,14 @@ async fn serve_window(
                 // waits on once it has been spent — so a pointer still moves during it.
                 captured = async {
                     tokio::time::sleep_until(next).await;
-                    window.capture().await
+                    let frame = window.capture().await;
+                    // The copy an agent reads, made here where the take is: `None` is the window
+                    // the session let go, and there is nothing to keep.
+                    if let (Some(last), Some(frame)) = (&agent, &frame) {
+                        *last.write().unwrap_or_else(|poisoned| poisoned.into_inner()) =
+                            Some(frame.clone());
+                    }
+                    frame
                 } => {
                     let started = tokio::time::Instant::now();
                     // `None` is the window the session has let go, which is this loop's end.

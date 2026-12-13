@@ -92,7 +92,7 @@ struct TestWindow {
 
 #[async_trait::async_trait]
 impl Compositable for TestWindow {
-    fn key_input(&self, _event: termina::event::KeyEvent) {}
+    fn key_input(&self, _event: ui_events::keyboard::KeyboardEvent) {}
 
     fn pointer_input(
         &self,
