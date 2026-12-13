@@ -109,11 +109,11 @@ fn assert_said(said: &[String], line: &str) {
 
 /// The four quadrant colours are where the client drew them.
 fn quadrants(frame: &wire::Frame) {
-    let wire::Frame::Pixels {
+    let wire::Frame::Pixels(wire::Pixels {
         pixels,
         width,
         height,
-    } = frame
+    }) = frame
     else {
         panic!("the probe commits shared memory, so the capture is pixels");
     };

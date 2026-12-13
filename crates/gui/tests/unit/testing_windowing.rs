@@ -119,11 +119,11 @@ impl Compositable for TestWindow {
             pixel[3] = 0xff;
         }
         FRAMES_SENT.fetch_add(1, Ordering::Relaxed);
-        Some(wire::Frame::Pixels {
+        Some(wire::Frame::Pixels(wire::Pixels {
             pixels,
             width: WIDTH,
             height: HEIGHT,
-        })
+        }))
     }
 
     fn size_px(&self) -> Option<(u32, u32)> {
