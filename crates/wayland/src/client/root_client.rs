@@ -96,6 +96,12 @@ impl ClientData for RootClient {
 /// (or was already reaped, which the final `wait` on drop ignores).
 #[cfg_attr(feature = "tracy", tracing::instrument(skip_all))]
 fn running(child: &Child) -> bool {
-    let code = unsafe { libc::waitpid(child.id() as libc::pid_t, std::ptr::null_mut(), libc::WNOHANG) };
+    let code = unsafe {
+        libc::waitpid(
+            child.id() as libc::pid_t,
+            std::ptr::null_mut(),
+            libc::WNOHANG,
+        )
+    };
     code == 0
 }

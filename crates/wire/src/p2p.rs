@@ -376,7 +376,6 @@ impl Transport for P2p {
     }
 }
 
-
 #[cfg(test)]
 #[path = "../tests/unit/p2p.rs"]
 mod tests;

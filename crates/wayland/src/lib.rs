@@ -39,8 +39,8 @@ use std::path::{Path, PathBuf};
 use std::sync::{Arc, Weak};
 use std::time::{Duration, Instant};
 
-use smithay::reexports::wayland_server::backend::GlobalId;
 use smithay::reexports::calloop::EventLoop;
+use smithay::reexports::wayland_server::backend::GlobalId;
 use smithay::reexports::wayland_server::{Display, ListeningSocket};
 
 use crate::state::State;
@@ -173,8 +173,7 @@ impl WaylandServer {
         let state = State::new(&dh, output, options)?;
 
         // The loop that sources ride on; XWayland's source joins when asked.
-        let event_loop =
-            EventLoop::try_new().map_err(|e| CompError::Server(e.to_string()))?;
+        let event_loop = EventLoop::try_new().map_err(|e| CompError::Server(e.to_string()))?;
         if options.use_x11 {
             tracing::warn!("x11: XWayland is not wired up in this build; ignoring --x11");
         }
@@ -234,9 +233,7 @@ impl WaylandServer {
     /// Bind the session's private socket, picking a free name under the
     /// runtime dir. Returns the socket and the path it was bound at.
     #[cfg_attr(feature = "tracy", tracing::instrument(skip_all))]
-    fn new_socket(
-        runtime_dir: &Path,
-    ) -> Result<(ListeningSocket, PathBuf), CompError> {
+    fn new_socket(runtime_dir: &Path) -> Result<(ListeningSocket, PathBuf), CompError> {
         let mut name = format!("wayland-{}", std::process::id());
         let mut socket_path = runtime_dir.join(&name);
         let mut attempts = 0u32;
@@ -326,7 +323,13 @@ impl WaylandServer {
     /// the strong share from which weak handles are minted.
     #[cfg_attr(feature = "tracy", tracing::instrument(skip_all))]
     pub fn root_tree(&self) -> Option<Arc<Window>> {
-        self.state.root_client.as_ref()?.root_window.read().unwrap().clone()
+        self.state
+            .root_client
+            .as_ref()?
+            .root_window
+            .read()
+            .unwrap()
+            .clone()
     }
 
     /// Whether the session's program is still running.
@@ -424,7 +427,10 @@ impl WaylandServer {
     /// Nothing is waited for. The child has not connected yet, so it has no
     /// window: the caller learns about both by advancing the server and asking
     /// `root_tree` again, which is what makes the loop the caller's to own.
-    #[cfg_attr(feature = "tracy", tracing::instrument(name = "wayland.spawn", skip_all))]
+    #[cfg_attr(
+        feature = "tracy",
+        tracing::instrument(name = "wayland.spawn", skip_all)
+    )]
     pub fn spawn(
         &mut self,
         command: std::process::Command,
@@ -488,7 +494,10 @@ impl WaylandServer {
     ///
     /// The server only moves forward when this is called, so the caller's loop
     /// is the session's heartbeat.
-    #[cfg_attr(feature = "tracy", tracing::instrument(name = "wayland.step", skip(self)))]
+    #[cfg_attr(
+        feature = "tracy",
+        tracing::instrument(name = "wayland.step", skip(self))
+    )]
     pub fn step(&mut self, _timeout: Duration) {
         let WaylandServer {
             state,
@@ -568,7 +577,9 @@ impl WaylandServer {
             size: (w as i32, h as i32).into(),
             refresh: (self.state.options.refresh_hz * 1000) as i32,
         };
-        self.state.output.change_current_state(Some(mode), None, None, None);
+        self.state
+            .output
+            .change_current_state(Some(mode), None, None, None);
         self.state.output.set_preferred(mode);
         self.state.server_size = size;
         log::info!("resized the session to {}x{}", size.0, size.1);

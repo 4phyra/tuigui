@@ -70,7 +70,9 @@ impl From<tokio::time::error::Elapsed> for Error {
     #[track_caller]
     #[cfg_attr(feature = "tracy", tracing::instrument(skip_all))]
     fn from(_: tokio::time::error::Elapsed) -> Self {
-        Self::at(ErrorInner::TransmitTimeout(crate::video_stream::TRANSMIT_TIMEOUT))
+        Self::at(ErrorInner::TransmitTimeout(
+            crate::video_stream::TRANSMIT_TIMEOUT,
+        ))
     }
 }
 

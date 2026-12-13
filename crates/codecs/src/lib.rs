@@ -104,12 +104,10 @@ impl CodecExt for CodecId {
         match self {
             // Self::Av1 => Err(Error::Unsupported(self)),
             //   https://github.com/hgaiser/pixelforge/issues/70
-            Self::H264 | Self::H265 | Self::PyroWave => {
-                Ok(Box::new(pixelforge::PFDecoder::new(
-                    self,
-                    pixelforge::decoder_context(self)?,
-                )?))
-            }
+            Self::H264 | Self::H265 | Self::PyroWave => Ok(Box::new(pixelforge::PFDecoder::new(
+                self,
+                pixelforge::decoder_context(self)?,
+            )?)),
             Self::Jpeg => Ok(Box::new(jpeg::Decoder::new()?)),
         }
     }

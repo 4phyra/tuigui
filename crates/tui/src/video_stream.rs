@@ -141,10 +141,7 @@ impl<F: Format> VideoStream<F> {
     /// dropped here it is a window that stays blank until its program draws again. Stored as
     /// [`VideoStream::Hidden`], it is placed by the reconcile that next finds the cells.
     #[cfg_attr(feature = "tracy", tracing::instrument(skip_all))]
-    pub async fn hide(
-        &mut self,
-        ready: Option<(ImageRequest<F>, FramePosition)>,
-    ) -> Result<()> {
+    pub async fn hide(&mut self, ready: Option<(ImageRequest<F>, FramePosition)>) -> Result<()> {
         let taken = std::mem::replace(self, VideoStream::Nothing);
         *self = match taken {
             VideoStream::Shown(pending, placed) => {
@@ -196,19 +193,17 @@ impl<F: Format> VideoStream<F> {
     #[cfg_attr(feature = "tracy", tracing::instrument(skip_all))]
     async fn take_shown(&mut self) -> Result<Option<(DynImage<F>, FramePosition)>> {
         match std::mem::replace(self, VideoStream::Nothing) {
-            VideoStream::Shown(pending, frame) => {
-                match pending.timeout(TRANSMIT_TIMEOUT).await {
-                    Ok(Ok(image)) => Ok(Some((image, frame))),
-                    Ok(Err(e)) => Err(e.into()),
-                    Err(_) => {
-                        tracing::debug!(
-                            "a picture's transmit was not acknowledged in {TRANSMIT_TIMEOUT:?}; \
+            VideoStream::Shown(pending, frame) => match pending.timeout(TRANSMIT_TIMEOUT).await {
+                Ok(Ok(image)) => Ok(Some((image, frame))),
+                Ok(Err(e)) => Err(e.into()),
+                Err(_) => {
+                    tracing::debug!(
+                        "a picture's transmit was not acknowledged in {TRANSMIT_TIMEOUT:?}; \
                              carrying on without it"
-                        );
-                        Ok(None)
-                    }
+                    );
+                    Ok(None)
                 }
-            }
+            },
             other => {
                 *self = other;
                 Ok(None)
@@ -237,19 +232,17 @@ impl<F: Format> VideoStream<F> {
     pub async fn show(&mut self, image_id: u32, at: Position) -> Result<()> {
         let placed = match std::mem::replace(self, VideoStream::Nothing) {
             VideoStream::Nothing => None,
-            VideoStream::Shown(pending, frame) => {
-                match pending.timeout(TRANSMIT_TIMEOUT).await {
-                    Ok(Ok(image)) => Some((image.retransplace(placement_request(at, frame))?, frame)),
-                    Ok(Err(e)) => return Err(e.into()),
-                    Err(_) => {
-                        tracing::debug!(
-                            "a picture's transmit was not acknowledged in {TRANSMIT_TIMEOUT:?}; \
+            VideoStream::Shown(pending, frame) => match pending.timeout(TRANSMIT_TIMEOUT).await {
+                Ok(Ok(image)) => Some((image.retransplace(placement_request(at, frame))?, frame)),
+                Ok(Err(e)) => return Err(e.into()),
+                Err(_) => {
+                    tracing::debug!(
+                        "a picture's transmit was not acknowledged in {TRANSMIT_TIMEOUT:?}; \
                              not put back"
-                        );
-                        None
-                    }
+                    );
+                    None
                 }
-            }
+            },
             VideoStream::Hidden(request, frame) => Some((
                 request
                     .temp_remove_this_api_maybe_resend_shm()?

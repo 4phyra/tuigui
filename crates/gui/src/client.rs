@@ -22,8 +22,8 @@ use std::io;
 use std::sync::atomic::{AtomicU32, Ordering};
 use std::sync::{Arc, Mutex};
 
-use compositor::CompositableWindow;
 use codecs::CodecExt as _;
+use compositor::CompositableWindow;
 use wire::message::Message;
 use wire::transport::{Connection, Transport};
 

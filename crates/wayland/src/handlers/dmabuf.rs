@@ -17,7 +17,12 @@ impl DmabufHandler for State {
     }
 
     #[cfg_attr(feature = "tracy", tracing::instrument(skip_all))]
-    fn dmabuf_imported(&mut self, _global: &DmabufGlobal, dmabuf: Dmabuf, notifier: ImportNotifier) {
+    fn dmabuf_imported(
+        &mut self,
+        _global: &DmabufGlobal,
+        dmabuf: Dmabuf,
+        notifier: ImportNotifier,
+    ) {
         use smithay::backend::allocator::Buffer;
         let size = dmabuf.size();
         let described = format!(

@@ -93,12 +93,7 @@ struct Row {
 }
 
 /// The row a terminal report must produce.
-fn row(
-    input: termina::event::KeyEvent,
-    code: Code,
-    key: Key,
-    modifiers: KeyModifiers,
-) -> Row {
+fn row(input: termina::event::KeyEvent, code: Code, key: Key, modifiers: KeyModifiers) -> Row {
     Row {
         input,
         code,
@@ -279,7 +274,11 @@ fn named() -> Vec<Row> {
         (KeyCode::CapsLock, Code::CapsLock, NamedKey::CapsLock),
         (KeyCode::ScrollLock, Code::ScrollLock, NamedKey::ScrollLock),
         (KeyCode::NumLock, Code::NumLock, NamedKey::NumLock),
-        (KeyCode::PrintScreen, Code::PrintScreen, NamedKey::PrintScreen),
+        (
+            KeyCode::PrintScreen,
+            Code::PrintScreen,
+            NamedKey::PrintScreen,
+        ),
         (KeyCode::Pause, Code::Pause, NamedKey::Pause),
         // The menu key is the one the `Menu` key on a PC-105 keyboard is: the
         // application/context-menu key beside the right Super, not a menu bar key.

@@ -41,7 +41,10 @@ impl State {
     /// Called by `step`, so inputs land at a well-defined point in the protocol
     /// stream. The walk is the client tree's own: the root dispatches its window
     /// tree, then every helper it started.
-    #[cfg_attr(feature = "tracy", tracing::instrument(name = "wayland.dispatch_inputs", skip_all))]
+    #[cfg_attr(
+        feature = "tracy",
+        tracing::instrument(name = "wayland.dispatch_inputs", skip_all)
+    )]
     pub(crate) fn dispatch_inputs(&mut self) {
         // Cloned out of the field so the borrow of `self` ends before the walk needs it
         // mutably: the record is behind an `Arc`, so this is a share of one count.
@@ -65,7 +68,10 @@ impl State {
     /// chord outlives it the moment a release stops naming it — a user lets go of
     /// Shift before the letter, the letter's release arrives with an empty mask, and
     /// every key after that would be uppercase.
-    #[cfg_attr(feature = "tracy", tracing::instrument(name = "wayland.dispatch_key", skip_all))]
+    #[cfg_attr(
+        feature = "tracy",
+        tracing::instrument(name = "wayland.dispatch_key", skip_all)
+    )]
     pub(crate) fn dispatch_key_input(
         &mut self,
         focus: &WlSurface,
@@ -119,7 +125,11 @@ impl State {
                 // order the modifiers went down, because that is the order a hand lets go
                 // of them.
                 self.press_keycode(focus, code, KeyState::Up)?;
-                for modifier in down.iter().rev().filter(|modifier| !held.contains(modifier)) {
+                for modifier in down
+                    .iter()
+                    .rev()
+                    .filter(|modifier| !held.contains(modifier))
+                {
                     self.press_keycode(focus, *modifier, KeyState::Up)?;
                 }
             }
@@ -139,7 +149,10 @@ impl State {
     /// Only the focused surface releases, because the pressed keys are the seat's and the
     /// seat has one recipient: every other window in the walk has an empty queue, and
     /// would let go of the key the focused one just pressed.
-    #[cfg_attr(feature = "tracy", tracing::instrument(name = "wayland.release_unrenewed", skip_all))]
+    #[cfg_attr(
+        feature = "tracy",
+        tracing::instrument(name = "wayland.release_unrenewed", skip_all)
+    )]
     pub(crate) fn release_unrenewed(&mut self, focus: &WlSurface, queue: &[KeyboardEvent]) {
         let Some(keyboard) = self.seat.get_keyboard() else {
             return;
@@ -150,9 +163,9 @@ impl State {
         for keycode in keyboard.pressed_keys() {
             // Wayland keycodes carry X11's offset of 8, which `press_keycode` adds.
             let evdev = u32::from(keycode.raw()).saturating_sub(8);
-            let renewed = queue.iter().any(|event| {
-                event.state == KeyState::Down && key_evdev(event.code) == Some(evdev)
-            });
+            let renewed = queue
+                .iter()
+                .any(|event| event.state == KeyState::Down && key_evdev(event.code) == Some(evdev));
             if renewed {
                 continue;
             }
@@ -163,14 +176,19 @@ impl State {
     }
 
     /// Deliver one pointer event to `focus`.
-    #[cfg_attr(feature = "tracy", tracing::instrument(name = "wayland.dispatch_mouse", skip_all))]
+    #[cfg_attr(
+        feature = "tracy",
+        tracing::instrument(name = "wayland.dispatch_mouse", skip_all)
+    )]
     pub(crate) fn dispatch_mouse_input(
         &mut self,
         focus: &WlSurface,
         event: &PointerEvent,
     ) -> Result<(), CompError> {
         match event {
-            PointerEvent::Move(update) => self.move_pointer(focus, update.current.position.x, update.current.position.y),
+            PointerEvent::Move(update) => {
+                self.move_pointer(focus, update.current.position.x, update.current.position.y)
+            }
             // A button is pressed where the pointer is, so the position travels with it:
             // a click that did not move the pointer first would otherwise land wherever
             // the last move left it, which for a window nobody has hovered is the corner.

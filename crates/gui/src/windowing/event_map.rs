@@ -15,7 +15,6 @@
 //! price of translating a character-oriented source into a position-oriented
 //! vocabulary, and it is paid once here rather than once per backend.
 
-use ui_events::ScrollDelta;
 use ui_events::keyboard::{
     Code, Key, KeyState, KeyboardEvent, Location, Modifiers as KeyModifiers, NamedKey,
 };
@@ -23,6 +22,7 @@ use ui_events::pointer::{
     PointerButton, PointerButtonEvent, PointerEvent, PointerId, PointerInfo, PointerScrollEvent,
     PointerState, PointerType, PointerUpdate,
 };
+use ui_events::ScrollDelta;
 
 /// The pointer's identity, as every event from a terminal carries it.
 ///
@@ -325,7 +325,9 @@ const GLYPHS: &[(char, Code, bool)] = &[
 /// seat has nothing to look up.
 #[cfg_attr(feature = "tracy", tracing::instrument(skip_all))]
 fn char_key(c: char) -> Option<(Code, bool)> {
-    let (_, code, shifted) = *GLYPHS.iter().find(|(glyph, _, _)| *glyph == c.to_ascii_lowercase())?;
+    let (_, code, shifted) = *GLYPHS
+        .iter()
+        .find(|(glyph, _, _)| *glyph == c.to_ascii_lowercase())?;
     Some((code, shifted || c.is_ascii_uppercase()))
 }
 

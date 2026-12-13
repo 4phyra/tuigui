@@ -22,19 +22,22 @@ fn streaming_with_words(words: &str) -> Stage {
     let (_, new_popups) = flume::unbounded();
     Stage {
         page: Page::Stream {
-            compositor: Compositor::new(CompositableWindow {
-                set_size,
-                size: std::sync::Arc::new(std::sync::Mutex::new((8, 8))),
-                title: std::sync::Arc::new(std::sync::Mutex::new(String::new())),
-                is_popup: false,
-                offset_px: None,
-                input,
-                new_children,
-                new_popups,
-                close,
-                rank: std::sync::Arc::new(std::sync::atomic::AtomicU32::new(0)),
-                render: Box::new(|_, _, _| {}),
-            }, Options::default()),
+            compositor: Compositor::new(
+                CompositableWindow {
+                    set_size,
+                    size: std::sync::Arc::new(std::sync::Mutex::new((8, 8))),
+                    title: std::sync::Arc::new(std::sync::Mutex::new(String::new())),
+                    is_popup: false,
+                    offset_px: None,
+                    input,
+                    new_children,
+                    new_popups,
+                    close,
+                    rank: std::sync::Arc::new(std::sync::atomic::AtomicU32::new(0)),
+                    render: Box::new(|_, _, _| {}),
+                },
+                Options::default(),
+            ),
             stdout,
         },
     }

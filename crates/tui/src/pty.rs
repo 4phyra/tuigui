@@ -43,7 +43,8 @@ pub struct Pty {
     rows: u32,
 }
 
-impl Pty {    /// Start `command` on a fresh pty of this terminal's size.
+impl Pty {
+    /// Start `command` on a fresh pty of this terminal's size.
     ///
     /// Everything the caller needs comes back out of here: the direction of the master the
     /// output is read from, and the child itself. The **input** direction stays in here,
@@ -172,9 +173,7 @@ fn exec(cmd: &[String], slave: &std::fs::File) -> io::Result<Child> {
     // Not the pty: everything written there is forwarded to the real terminal and drawn into the
     // pane, so a diagnostic would scroll the interface it is about. A file keeps it readable
     // without putting it on the picture.
-    c.stderr(Stdio::from(std::fs::File::create(
-        "/tmp/tuigui-child.log",
-    )?));
+    c.stderr(Stdio::from(std::fs::File::create("/tmp/tuigui-child.log")?));
     unsafe {
         c.pre_exec(|| {
             // New session, then adopt the pts as the controlling terminal so job control and

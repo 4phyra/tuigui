@@ -75,16 +75,23 @@ impl MainWidget {
     /// asks the terminal where the cursor is, and crossterm reads that answer off stdin itself. A
     /// reader holding stdin would take the reply.
     #[cfg_attr(feature = "tracy", tracing::instrument(skip_all))]
-    pub fn new(session: Session, debug: std::sync::Arc<crate::DebugOptions>) -> std::io::Result<Self> {
+    pub fn new(
+        session: Session,
+        debug: std::sync::Arc<crate::DebugOptions>,
+    ) -> std::io::Result<Self> {
         Ok(Self {
             session,
             primary: Terminal::with_options(
-                crate::tracking::Tracking::new(ratatui::backend::CrosstermBackend::new(std::io::stdout()))?,
+                crate::tracking::Tracking::new(ratatui::backend::CrosstermBackend::new(
+                    std::io::stdout(),
+                ))?,
                 ratatui::TerminalOptions {
                     viewport: ratatui::Viewport::Inline(DOCK_HEIGHT),
                 },
             )?,
-            secondary: Terminal::new(crate::tracking::Tracking::new(ratatui::backend::CrosstermBackend::new(std::io::stdout()))?)?,
+            secondary: Terminal::new(crate::tracking::Tracking::new(
+                ratatui::backend::CrosstermBackend::new(std::io::stdout()),
+            )?)?,
             was_alternate: false,
             area: Rect::ZERO,
             last: std::time::Instant::now(),
@@ -237,7 +244,6 @@ impl MainWidget {
             _ => {}
         }
 
-
         // The program's words while the window was up were held, and this is where they are
         // released: the screen they were written on is the one that is up again, and the client's
         // own printing is the only thing that may move it.
@@ -253,18 +259,17 @@ impl MainWidget {
         // `backend.get_cursor_position()`. That reply comes over stdin, where this process's own
         // reader is waiting, so it is lost and the call fails after two seconds. The location is
         // attached here because this is the call that asked.
-        terminal
-            .draw(|frame| {
-                let area = frame.area();
-                frame.render_stateful_widget(
-                    &mut self.session,
-                    area,
-                    &mut SessionProps {
-                        delta,
-                        program_stdout: &mut self.program_stdout,
-                    },
-                );
-            })?;
+        terminal.draw(|frame| {
+            let area = frame.area();
+            frame.render_stateful_widget(
+                &mut self.session,
+                area,
+                &mut SessionProps {
+                    delta,
+                    program_stdout: &mut self.program_stdout,
+                },
+            );
+        })?;
         // Trace, not info: this is one line per draw, and a pane that is animating draws
         // hundreds of times a second — at info it filled a 4 GB log file in minutes, on the
         // thread that also has to feed the pane.
@@ -280,7 +285,12 @@ impl MainWidget {
             true => self.secondary.size()?.into(),
             false => {
                 let area = self.primary.size()?;
-                Rect::new(0, area.height.saturating_sub(DOCK_HEIGHT), area.width, DOCK_HEIGHT)
+                Rect::new(
+                    0,
+                    area.height.saturating_sub(DOCK_HEIGHT),
+                    area.width,
+                    DOCK_HEIGHT,
+                )
             }
         };
 
@@ -310,13 +320,11 @@ impl MainWidget {
         // place by reading the cursor, and the answer comes over stdin where this process's own
         // reader is waiting. `at` puts this line in the report instead of leaving the terminal's
         // sentence to speak for itself.
-        self.primary
-            .insert_before(lines.len() as u16, |buf| {
-                for (row, line) in lines.iter().enumerate() {
-                    buf.set_string(0, row as u16, line, ratatui::style::Style::new());
-                }
-            })
-            ?;
+        self.primary.insert_before(lines.len() as u16, |buf| {
+            for (row, line) in lines.iter().enumerate() {
+                buf.set_string(0, row as u16, line, ratatui::style::Style::new());
+            }
+        })?;
         // Emptied, not freed: a program that prints every frame allocates this buffer once for the
         // whole run rather than once per frame.
         self.program_stdout.clear();

@@ -146,9 +146,7 @@ impl PFEncoder {
                 let mut config = EncodeConfig::new(codec, width, height)
                     .with_chroma_format(ChromaFormat::Yuv420)
                     .with_bit_depth(BitDepth::Eight)
-                    .with_rate_control(RateControl::Cbr {
-                        bitrate: VIDEO_BPS,
-                    })
+                    .with_rate_control(RateControl::Cbr { bitrate: VIDEO_BPS })
                     .with_frame_rate(FRAMERATE, 1)
                     .with_gop_size(GOP)
                     .with_b_frames(0)
@@ -192,7 +190,9 @@ impl PFEncoder {
             if self.texture.is_none() {
                 self.texture = Some(self.open(true)?);
             }
-            self.texture.as_mut().ok_or_else(|| not_built(width, height))
+            self.texture
+                .as_mut()
+                .ok_or_else(|| not_built(width, height))
         }
     }
 
@@ -211,7 +211,8 @@ impl PFEncoder {
         let (width, height) = (self.width, self.height);
         if self.planes.is_none() {
             let engine = self.open(false)?;
-            let uploader = engine.uploader(&self.context, even_extent(width), even_extent(height))?;
+            let uploader =
+                engine.uploader(&self.context, even_extent(width), even_extent(height))?;
             self.planes = Some((engine, uploader));
         }
         match self.planes.as_mut() {

@@ -33,7 +33,10 @@ impl Tracking {
     #[cfg_attr(feature = "tracy", tracing::instrument(skip_all))]
     pub fn new(backend: CrosstermBackend<io::Stdout>) -> io::Result<Self> {
         let (x, y) = ratatui::crossterm::cursor::position()?;
-        Ok(Self { inner: backend, cursor: Position { x, y } })
+        Ok(Self {
+            inner: backend,
+            cursor: Position { x, y },
+        })
     }
 }
 
@@ -122,12 +125,20 @@ impl Backend for Tracking {
     }
 
     #[cfg_attr(feature = "tracy", tracing::instrument(skip_all))]
-    fn scroll_region_up(&mut self, region: core::ops::Range<u16>, line_count: u16) -> Result<(), Self::Error> {
+    fn scroll_region_up(
+        &mut self,
+        region: core::ops::Range<u16>,
+        line_count: u16,
+    ) -> Result<(), Self::Error> {
         self.inner.scroll_region_up(region, line_count)
     }
 
     #[cfg_attr(feature = "tracy", tracing::instrument(skip_all))]
-    fn scroll_region_down(&mut self, region: core::ops::Range<u16>, line_count: u16) -> Result<(), Self::Error> {
+    fn scroll_region_down(
+        &mut self,
+        region: core::ops::Range<u16>,
+        line_count: u16,
+    ) -> Result<(), Self::Error> {
         self.inner.scroll_region_down(region, line_count)
     }
 }

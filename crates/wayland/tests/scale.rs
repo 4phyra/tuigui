@@ -158,7 +158,11 @@ fn a_client_with_only_the_integer_scale_draws_at_the_floor() {
     assert_said(&lines, "PROBE scale 1");
     assert_said(&lines, "PROBE buffer 320x200");
     assert_eq!(frame.size(), (320, 200), "the picture is what it drew");
-    assert_eq!(window, (320, 200), "and the window is the buffer it committed");
+    assert_eq!(
+        window,
+        (320, 200),
+        "and the window is the buffer it committed"
+    );
     quadrants(&frame);
 }
 

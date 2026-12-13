@@ -84,9 +84,14 @@ impl Throttled {
         let amount = amount as f64;
         loop {
             let wait = {
-                let mut bucket = self.inner.bucket.lock().expect("the bucket is only locked here");
+                let mut bucket = self
+                    .inner
+                    .bucket
+                    .lock()
+                    .expect("the bucket is only locked here");
                 let now = Instant::now();
-                bucket.tokens = (bucket.tokens + now.duration_since(bucket.updated).as_secs_f64() * bucket.rate)
+                bucket.tokens = (bucket.tokens
+                    + now.duration_since(bucket.updated).as_secs_f64() * bucket.rate)
                     .min(bucket.capacity);
                 bucket.updated = now;
                 if bucket.tokens >= amount.min(bucket.capacity) {
@@ -110,7 +115,9 @@ impl Transport for Throttled {
     }
 
     async fn new() -> std::io::Result<Self> {
-        Err(std::io::Error::other("a throttled link is made with Throttle::pair, not discovered"))
+        Err(std::io::Error::other(
+            "a throttled link is made with Throttle::pair, not discovered",
+        ))
     }
 
     fn address(&self) -> String {
@@ -136,11 +143,9 @@ impl Transport for Throttled {
             _ => 16,
         };
         self.acquire(cost).await;
-        self.inner
-            .tx
-            .send(message.clone())
-            .await
-            .map_err(|_| std::io::Error::new(std::io::ErrorKind::BrokenPipe, "the reading half is gone"))
+        self.inner.tx.send(message.clone()).await.map_err(|_| {
+            std::io::Error::new(std::io::ErrorKind::BrokenPipe, "the reading half is gone")
+        })
     }
 
     async fn recv(&self) -> std::io::Result<Option<Message>> {
@@ -198,7 +203,10 @@ async fn a_session_over_a_slow_link_loses_nothing() {
             .await
             .expect("the session stalls and never comes back");
         match message {
-            Ok(Some(Message::Frame { bytes: Some(payload), .. })) => {
+            Ok(Some(Message::Frame {
+                bytes: Some(payload),
+                ..
+            })) => {
                 frames += 1;
                 bytes += payload.len() as u64;
             }
@@ -236,5 +244,9 @@ async fn a_session_over_a_slow_link_loses_nothing() {
         testing::frames_sent(),
         "every frame the client handed to the link arrived"
     );
-    assert_eq!(bytes, crate::stats::uploaded(), "every byte the client sent arrived");
+    assert_eq!(
+        bytes,
+        crate::stats::uploaded(),
+        "every byte the client sent arrived"
+    );
 }

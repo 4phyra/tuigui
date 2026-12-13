@@ -212,10 +212,9 @@ impl Tui {
         let (barcodes, announcements) = tokio::sync::mpsc::channel(ANNOUNCEMENTS);
 
         let forwarding = proxy::run(
-            futures_util::StreamExt::map(
-                tokio_util::io::ReaderStream::new(master),
-                |chunk| chunk.map(|bytes| bytes.to_vec()),
-            ),
+            futures_util::StreamExt::map(tokio_util::io::ReaderStream::new(master), |chunk| {
+                chunk.map(|bytes| bytes.to_vec())
+            }),
             anchors.clone(),
             barcodes,
             debug.clone(),
@@ -247,7 +246,6 @@ impl Tui {
             served = serving => served,
         }
     }
-
 }
 
 /// How many announcements can be waiting a dial.

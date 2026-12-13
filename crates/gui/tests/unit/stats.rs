@@ -28,5 +28,8 @@ fn a_partial_window_keeps_the_last_reading() {
     stats.bytes += 60 * 1024;
     stats.per_sec_at(start + Duration::from_secs(1));
     // Half a window later there is not enough new evidence to say anything.
-    assert_eq!(stats.per_sec_at(start + Duration::from_millis(1500)), 61440.0);
+    assert_eq!(
+        stats.per_sec_at(start + Duration::from_millis(1500)),
+        61440.0
+    );
 }

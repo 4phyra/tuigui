@@ -44,12 +44,16 @@ impl PFDecoder {
 
     /// One decoded picture, as R,G,B at the size the stream carries.
     fn pixels(&mut self, surface: &DecodedFrame, len: usize) -> Result<Frame, Error> {
-        let downloaded = self.downloader.download(surface).map_err(|e| Error::Decode {
-            len,
-            source: Box::new(e),
-        })?;
+        let downloaded = self
+            .downloader
+            .download(surface)
+            .map_err(|e| Error::Decode {
+                len,
+                source: Box::new(e),
+            })?;
         let (width, height) = (downloaded.width, downloaded.height);
-        if (downloaded.chroma_format, downloaded.bit_depth) != (ChromaFormat::Yuv420, BitDepth::Eight)
+        if (downloaded.chroma_format, downloaded.bit_depth)
+            != (ChromaFormat::Yuv420, BitDepth::Eight)
         {
             return Err(Error::Decode {
                 len,
@@ -93,11 +97,8 @@ impl crate::Decoder for PFDecoder {
         if !stream.is_empty() {
             // A buffer that carries no complete coded frame, or one that
             // cannot be decoded without a keyframe, is not an error.
-            decoded = self
-                .inner
-                .decode(stream, self.pts)
-                .map_err(Error::boxed)?
-                == DecodeStatus::Decoded;
+            decoded =
+                self.inner.decode(stream, self.pts).map_err(Error::boxed)? == DecodeStatus::Decoded;
             self.pts += 1;
         }
         let mut picture = None;
@@ -107,7 +108,9 @@ impl crate::Decoder for PFDecoder {
         // The decode is asynchronous: this call's frame may still be on the
         // GPU, and waiting is what makes the answer "this packet's picture".
         if decoded && picture.is_none() {
-            if let Some(frame) = pollster::block_on(self.inner.next_frame()).map_err(Error::boxed)? {
+            if let Some(frame) =
+                pollster::block_on(self.inner.next_frame()).map_err(Error::boxed)?
+            {
                 picture = Some(self.pixels(&frame, stream.len())?);
             }
         }
@@ -120,4 +123,3 @@ impl crate::Decoder for PFDecoder {
         }
     }
 }
-

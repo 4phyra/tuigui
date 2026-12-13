@@ -7,7 +7,10 @@ use smithay::reexports::wayland_server::protocol::wl_surface::WlSurface;
 /// Fire all pending frame callbacks on a window's surface tree, and its
 /// subsurfaces' — the "you may draw the next frame" signal a client waits on
 /// after registering one with `wl_surface.frame`.
-#[cfg_attr(feature = "tracy", tracing::instrument(name = "wayland.frame_callbacks", skip_all))]
+#[cfg_attr(
+    feature = "tracy",
+    tracing::instrument(name = "wayland.frame_callbacks", skip_all)
+)]
 pub(crate) fn fire_frame_callbacks(surface: &WlSurface) {
     smithay::wayland::compositor::with_surface_tree_downward(
         surface,
@@ -60,7 +63,6 @@ pub(crate) fn proc_parent(pid: u32) -> Option<u32> {
         .map(sysinfo::Pid::as_u32)
 }
 
-
 /// The dmabuf a committed `wl_buffer` was imported from, if it is one.
 ///
 /// `None` is a buffer of another kind — an shm one, or one this session never
@@ -86,7 +88,10 @@ pub(crate) fn dmabuf_of(
 ///
 /// The size comes back because the pixels are cropped to their opaque bounds, so a caller
 /// cannot assume the buffer's dimensions.
-#[cfg_attr(feature = "tracy", tracing::instrument(name = "wayland.map_rgba", skip(buffer, out)))]
+#[cfg_attr(
+    feature = "tracy",
+    tracing::instrument(name = "wayland.map_rgba", skip(buffer, out))
+)]
 pub(crate) fn map_rgba(
     buffer: &smithay::reexports::wayland_server::protocol::wl_buffer::WlBuffer,
     out: &mut Vec<u8>,
@@ -148,7 +153,10 @@ pub(crate) fn map_rgba(
 /// written densely at `size.0 * 4` per row.
 ///
 /// No resampling: the caller passes the size it cropped to, and the pixels are those pixels.
-#[cfg_attr(feature = "tracy", tracing::instrument(name = "wayland.copy_bgra", skip(src, dst)))]
+#[cfg_attr(
+    feature = "tracy",
+    tracing::instrument(name = "wayland.copy_bgra", skip(src, dst))
+)]
 fn copy_bgra(src: &[u8], src_stride: usize, size: (usize, usize), dst: &mut [u8]) {
     let (w, h) = size;
     if w == 0 || h == 0 {
@@ -178,8 +186,7 @@ fn wl_bpp(f: smithay::reexports::wayland_server::protocol::wl_shm::Format) -> us
 /// at the definition site, not where it is invoked.
 macro_rules! forward_global {
     ($interface:ty: $udata:ty => $helper:ty) => {
-        impl
-            smithay::reexports::wayland_server::GlobalDispatch<$interface, $udata>
+        impl smithay::reexports::wayland_server::GlobalDispatch<$interface, $udata>
             for crate::state::State
         {
             fn bind(
@@ -204,8 +211,7 @@ macro_rules! forward_global {
 /// bookkeeping. Same rule: every name is fully qualified.
 macro_rules! forward {
     ($interface:ty: $udata:ty => $helper:ty) => {
-        impl
-            smithay::reexports::wayland_server::Dispatch<$interface, $udata>
+        impl smithay::reexports::wayland_server::Dispatch<$interface, $udata>
             for crate::state::State
         {
             fn request(

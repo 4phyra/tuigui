@@ -130,16 +130,7 @@ pub enum Channel {
 /// alternatives and never together, and a set of flags would have states that
 /// mean nothing. An enum makes those unrepresentable and lets clap reject
 /// them rather than this code having to.
-#[derive(
-    Debug,
-    Clone,
-    Copy,
-    PartialEq,
-    Eq,
-    Default,
-    clap::ValueEnum,
-    strum::Display,
-)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default, clap::ValueEnum, strum::Display)]
 #[strum(serialize_all = "lowercase")]
 pub enum CodecChoice {
     /// One GPU-coded picture per frame: no history, no keyframe to wait for.
@@ -298,12 +289,7 @@ impl Gui {
         // The dock binds the link this pane announces, and hands it straight back: accepting on it
         // is the run path's, and a transport has one owner.
         let (transport, recv_transport) = tokio::sync::oneshot::channel();
-        let session = Session::new(
-            self.channel,
-            self.command.join(" "),
-            transport,
-        )
-        .await?;
+        let session = Session::new(self.channel, self.command.join(" "), transport).await?;
         let mut main_widget = widget::MainWidget::new(session, self.debug.clone().into())?;
 
         // The output size is the terminal's own, read once: it is the size the session
@@ -545,8 +531,7 @@ fn probe_terminal() -> std::io::Result<()> {
             }
         };
         output.results.iter().any(|result| {
-            result.name == name
-                && matches!(result.status, scoutty::probe::ProbeStatus::Supported)
+            result.name == name && matches!(result.status, scoutty::probe::ProbeStatus::Supported)
         })
     };
     let pixels = supported(&scoutty::probes::modes::probes(), "mouse-sgr-pixels");

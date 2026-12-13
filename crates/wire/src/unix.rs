@@ -119,7 +119,9 @@ impl UnixSocket {
                 Some(dir) => std::path::Path::new(&dir).join(name),
                 // No runtime dir — a container, a test runner — so a directory of this process's
                 // own, which keeps a name here from reaching another user's session.
-                None => std::env::temp_dir().join(format!("tuigui-{}", std::process::id())).join(name),
+                None => std::env::temp_dir()
+                    .join(format!("tuigui-{}", std::process::id()))
+                    .join(name),
             }
         })
     }

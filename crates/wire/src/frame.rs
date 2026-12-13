@@ -15,7 +15,14 @@ pub use smithay::backend::allocator::dmabuf::Dmabuf;
 /// server which decoder to build. It lives here with the frame the codec takes, so neither
 /// side has to name the codec crate to talk about a session.
 #[derive(
-    Debug, Clone, Copy, PartialEq, Eq, rkyv::Archive, rkyv::Serialize, rkyv::Deserialize,
+    Debug,
+    Clone,
+    Copy,
+    PartialEq,
+    Eq,
+    rkyv::Archive,
+    rkyv::Serialize,
+    rkyv::Deserialize,
     strum::Display,
 )]
 pub enum CodecId {

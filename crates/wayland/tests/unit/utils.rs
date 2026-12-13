@@ -51,5 +51,8 @@ fn an_empty_side_writes_nothing() {
     let src = tagged(4, 4, 4 * 4);
     let mut dst = vec![0xffu8; 4 * 4 * 4];
     copy_bgra(&src, 4 * 4, (0, 4), &mut dst);
-    assert!(dst.iter().all(|&b| b == 0xff), "an empty target was written");
+    assert!(
+        dst.iter().all(|&b| b == 0xff),
+        "an empty target was written"
+    );
 }

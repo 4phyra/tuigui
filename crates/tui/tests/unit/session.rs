@@ -2,7 +2,7 @@ use super::*;
 use std::io::Write;
 use std::sync::{Arc, Mutex};
 
-use wire::transport::{Transport, Connection};
+use wire::transport::{Connection, Transport};
 use wire::unix::UnixSocket;
 
 /// The window the tests paint into: its surface is its identity, and that is what a
@@ -69,8 +69,7 @@ fn codec_frame(width: u32, height: u32) -> Vec<u8> {
         width,
         height,
     };
-    let stream = codecs::Encoder::encode(&mut encoder, &frame, false)
-        .expect("encode a frame");
+    let stream = codecs::Encoder::encode(&mut encoder, &frame, false).expect("encode a frame");
     assert!(
         !stream.is_empty(),
         "the first frame of a stream carries its picture"
@@ -84,7 +83,9 @@ fn codec_frame(width: u32, height: u32) -> Vec<u8> {
 /// thing a session is attached to. Both halves come back, because a session answers what it is
 /// told — a peer dropped here would make every answer a broken pipe rather than the message.
 async fn connection<T: Transport + 'static>() -> (Connection, Connection) {
-    let host = T::new().await.expect("a transport hosts at its own address");
+    let host = T::new()
+        .await
+        .expect("a transport hosts at its own address");
     let magic = host.to_magic();
     let (name, address) = magic
         .split_once(wire::transport::ANNOUNCE_SEPARATOR)
@@ -151,11 +152,7 @@ async fn every_frame_reuses_one_id_and_places_itself_again() {
     let (mut session, _peer) = {
         let (accepted, peer) = connection::<UnixSocket>().await;
         (
-            Session::<easytgp::Shm>::new(
-                accepted,
-                Arc::new(DebugOptions::default()),
-                controller,
-            ),
+            Session::<easytgp::Shm>::new(accepted, Arc::new(DebugOptions::default()), controller),
             peer,
         )
     };
@@ -210,7 +207,10 @@ async fn every_frame_reuses_one_id_and_places_itself_again() {
     // The picture is placed where the cursor was moved to, which is the window's own top-left
     // cell: the scan reports (3, 5), and the cursor move is what puts it there. Not `x`/`y` —
     // those crop the source, which is why the position is a cursor move and not a key.
-    assert!(first.contains("\u{1b}[6;4H"), "the cursor is moved: {first:?}");
+    assert!(
+        first.contains("\u{1b}[6;4H"),
+        "the cursor is moved: {first:?}"
+    );
     // Under the text *and* under the cells' own backgrounds, which the protocol puts strictly
     // below `INT32_MIN / 2` — a window's box is full of background colour, so a picture at or
     // above that boundary would be covered by the cells it exists to sit behind. Rank 0 is the
@@ -291,11 +291,7 @@ async fn a_frame_with_no_new_pixels_sends_its_picture_again() {
     let (mut session, _peer) = {
         let (accepted, peer) = connection::<UnixSocket>().await;
         (
-            Session::<easytgp::Shm>::new(
-                accepted,
-                Arc::new(DebugOptions::default()),
-                controller,
-            ),
+            Session::<easytgp::Shm>::new(accepted, Arc::new(DebugOptions::default()), controller),
             peer,
         )
     };
@@ -391,11 +387,7 @@ async fn a_frame_keeps_its_picture_and_a_closed_window_removes_it() {
     let (mut session, _peer) = {
         let (accepted, peer) = connection::<UnixSocket>().await;
         (
-            Session::<easytgp::Shm>::new(
-                accepted,
-                Arc::new(DebugOptions::default()),
-                controller,
-            ),
+            Session::<easytgp::Shm>::new(accepted, Arc::new(DebugOptions::default()), controller),
             peer,
         )
     };
@@ -451,8 +443,7 @@ async fn a_frame_keeps_its_picture_and_a_closed_window_removes_it() {
     // wait with a deadline rather than assuming it ran already.
     let deadline = tokio::time::Instant::now() + std::time::Duration::from_secs(2);
     loop {
-        let closed =
-            String::from_utf8(written.lock().unwrap().clone()).expect("escapes are text");
+        let closed = String::from_utf8(written.lock().unwrap().clone()).expect("escapes are text");
         if closed.contains(&delete) {
             break;
         }
@@ -487,18 +478,13 @@ async fn a_frame_waiting_for_its_cells_is_placed_when_they_appear() {
     let (mut session, _peer) = {
         let (accepted, peer) = connection::<UnixSocket>().await;
         (
-            Session::<easytgp::Shm>::new(
-                accepted,
-                Arc::new(DebugOptions::default()),
-                controller,
-            ),
+            Session::<easytgp::Shm>::new(accepted, Arc::new(DebugOptions::default()), controller),
             peer,
         )
     };
     // The surface is registered, but the scan has not found its cells yet.
     let not_yet = std::sync::Arc::new(arc_swap::ArcSwap::from_pointee(HashMap::from([(
-        SURFACE,
-        None,
+        SURFACE, None,
     )])));
 
     session

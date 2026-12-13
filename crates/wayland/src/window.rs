@@ -15,12 +15,10 @@ use std::sync::{Arc, Mutex, RwLock, Weak};
 use derive_getters::Getters;
 use derive_setters::Setters;
 use smithay::backend::allocator::dmabuf::Dmabuf;
+use smithay::reexports::wayland_protocols::xdg::shell::server::xdg_toplevel;
 use smithay::reexports::wayland_server::protocol::wl_buffer::WlBuffer;
 use smithay::reexports::wayland_server::protocol::wl_surface::WlSurface;
-use smithay::reexports::wayland_protocols::xdg::shell::server::xdg_toplevel;
-use smithay::wayland::shell::xdg::{
-    PopupSurface, ToplevelSurface, XdgToplevelSurfaceData,
-};
+use smithay::wayland::shell::xdg::{PopupSurface, ToplevelSurface, XdgToplevelSurfaceData};
 use tokio::sync::{broadcast, watch};
 use ui_events::keyboard::KeyboardEvent;
 use ui_events::pointer::PointerEvent;
@@ -179,11 +177,7 @@ impl Window {
     /// adopted at is the physical mode that logical extent covers, which is the number its
     /// program's first buffer is compared against.
     #[cfg_attr(feature = "tracy", tracing::instrument(skip_all))]
-    pub(crate) fn new(
-        surface: UnifiedSurface,
-        size: (u32, u32),
-        logical_scale: f64,
-    ) -> Self {
+    pub(crate) fn new(surface: UnifiedSurface, size: (u32, u32), logical_scale: f64) -> Self {
         Window {
             surface,
             frame: watch::channel(None).0,
@@ -254,7 +248,10 @@ impl Window {
     /// Async, and it is the picture that ends it: with nothing committed this waits for the
     /// client's next frame rather than answering "nothing" — which is what makes the caller's
     /// frame clock the client's own, instead of a tick that asks and is told "nothing" again.
-    #[cfg_attr(feature = "tracy", tracing::instrument(name = "wayland.capture", skip_all))]
+    #[cfg_attr(
+        feature = "tracy",
+        tracing::instrument(name = "wayland.capture", skip_all)
+    )]
     pub async fn capture(&self) -> Option<wire::Frame> {
         // Subscribed before the take, so a commit that lands between the two is a change this
         // receiver sees rather than one nobody was listening for.

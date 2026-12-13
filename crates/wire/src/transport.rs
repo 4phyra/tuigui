@@ -104,9 +104,12 @@ impl Encoder<Message> for MessageCodec {
 
     #[cfg_attr(feature = "tracy", tracing::instrument(name = "msg.encode", skip_all))]
     fn encode(&mut self, message: Message, dst: &mut BytesMut) -> io::Result<()> {
-        let body = message
-            .to_bytes()
-            .map_err(|e| io::Error::new(io::ErrorKind::InvalidData, format!("a message would not serialize: {e}")))?;
+        let body = message.to_bytes().map_err(|e| {
+            io::Error::new(
+                io::ErrorKind::InvalidData,
+                format!("a message would not serialize: {e}"),
+            )
+        })?;
         dst.reserve(4 + body.len());
         // TODO: make this bulletproof against the body's alignment. Four bytes of length puts the
         // archive at 4 mod 8 in a buffer whose own alignment is the allocator's, so a message
@@ -317,4 +320,3 @@ pub trait Transport: Send + Sync {
 pub fn in_process(capacity: usize) -> (impl Stream, impl Stream) {
     tokio::io::duplex(capacity)
 }
-

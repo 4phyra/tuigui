@@ -54,8 +54,13 @@ impl TestingWindowing {
     /// Hand over the one window the scripted session offers.
     pub fn take_root(
         &mut self,
-    ) -> std::io::Result<impl std::future::Future<Output = std::io::Result<Box<dyn Compositable>>>> {
-        Ok(async move { Ok(Box::new(TestWindow { frame_no: AtomicU64::new(0) }) as Box<dyn Compositable>) })
+    ) -> std::io::Result<impl std::future::Future<Output = std::io::Result<Box<dyn Compositable>>>>
+    {
+        Ok(async move {
+            Ok(Box::new(TestWindow {
+                frame_no: AtomicU64::new(0),
+            }) as Box<dyn Compositable>)
+        })
     }
 }
 
@@ -89,7 +94,11 @@ struct TestWindow {
 impl Compositable for TestWindow {
     fn key_input(&self, _event: termina::event::KeyEvent) {}
 
-    fn pointer_input(&self, _event: termina::event::MouseEvent, _winsize: rustix::termios::Winsize) {
+    fn pointer_input(
+        &self,
+        _event: termina::event::MouseEvent,
+        _winsize: rustix::termios::Winsize,
+    ) {
     }
 
     /// Draw a picture every time the client asks for one. The pixels change every call, so
@@ -101,7 +110,9 @@ impl Compositable for TestWindow {
         const HEIGHT: u32 = 64;
         let mut pixels = vec![0u8; (WIDTH * HEIGHT * 4) as usize];
         for (index, pixel) in pixels.chunks_exact_mut(4).enumerate() {
-            let v = (index as u32).wrapping_mul(2654435761).wrapping_add(n as u32);
+            let v = (index as u32)
+                .wrapping_mul(2654435761)
+                .wrapping_add(n as u32);
             pixel[0] = (v & 0xff) as u8;
             pixel[1] = ((v >> 8) & 0xff) as u8;
             pixel[2] = ((v >> 16) & 0xff) as u8;
