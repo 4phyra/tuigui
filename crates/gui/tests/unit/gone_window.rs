@@ -83,7 +83,12 @@ struct GoneWindow;
 impl Compositable for GoneWindow {
     fn key_input(&self, _event: termina::event::KeyEvent) {}
 
-    fn pointer_input(&self, _event: termina::event::MouseEvent, _winsize: rustix::termios::Winsize) {}
+    fn pointer_input(
+        &self,
+        _event: termina::event::MouseEvent,
+        _winsize: rustix::termios::Winsize,
+    ) {
+    }
 
     async fn capture(&self) -> Option<wire::Frame> {
         None
@@ -150,7 +155,12 @@ struct DyingWindow;
 impl Compositable for DyingWindow {
     fn key_input(&self, _event: termina::event::KeyEvent) {}
 
-    fn pointer_input(&self, _event: termina::event::MouseEvent, _winsize: rustix::termios::Winsize) {}
+    fn pointer_input(
+        &self,
+        _event: termina::event::MouseEvent,
+        _winsize: rustix::termios::Winsize,
+    ) {
+    }
 
     async fn capture(&self) -> Option<wire::Frame> {
         None
@@ -219,11 +229,14 @@ async fn a_window_that_dies_as_it_is_served_ends_with_close_window() {
         panic!("a window that is there when served is served");
     };
 
-    servant.await.expect("the servant ends with the window, not with a failure");
+    servant
+        .await
+        .expect("the servant ends with the window, not with a failure");
 
     let mut closed = false;
     while let Ok(Some(message)) = server_end.recv().await {
-        if matches!(message, Message::CloseWindow { surface: closed_surface } if closed_surface == surface) {
+        if matches!(message, Message::CloseWindow { surface: closed_surface } if closed_surface == surface)
+        {
             closed = true;
             break;
         }
@@ -238,7 +251,12 @@ struct AliveWindow;
 impl Compositable for AliveWindow {
     fn key_input(&self, _event: termina::event::KeyEvent) {}
 
-    fn pointer_input(&self, _event: termina::event::MouseEvent, _winsize: rustix::termios::Winsize) {}
+    fn pointer_input(
+        &self,
+        _event: termina::event::MouseEvent,
+        _winsize: rustix::termios::Winsize,
+    ) {
+    }
 
     async fn capture(&self) -> Option<wire::Frame> {
         std::future::pending().await
@@ -322,11 +340,14 @@ async fn a_dropped_close_request_ends_the_window_not_the_session() {
         window.render,
     );
 
-    servant.await.expect("the window is over; the session is not");
+    servant
+        .await
+        .expect("the window is over; the session is not");
 
     let mut closed = false;
     while let Ok(Some(message)) = server_end.recv().await {
-        if matches!(message, Message::CloseWindow { surface: closed_surface } if closed_surface == surface) {
+        if matches!(message, Message::CloseWindow { surface: closed_surface } if closed_surface == surface)
+        {
             closed = true;
             break;
         }

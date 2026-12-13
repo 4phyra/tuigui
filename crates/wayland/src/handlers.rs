@@ -136,41 +136,30 @@ forward!(XwaylandShellV1: () => XWaylandShellState);
 forward!(XwaylandSurfaceV1: XWaylandSurfaceUserData => XWaylandShellState);
 
 // The trivial handler hooks: registration, not policy.
-impl BufferHandler for State
-{
+impl BufferHandler for State {
     #[cfg_attr(feature = "tracy", tracing::instrument(skip_all))]
     fn buffer_destroyed(&mut self, _buffer: &WlBuffer) {}
 }
 
-impl ShmHandler for State
-{
+impl ShmHandler for State {
     #[cfg_attr(feature = "tracy", tracing::instrument(skip_all))]
     fn shm_state(&self) -> &ShmState {
         &self.globals.shm_state
     }
 }
 
-
-impl OutputHandler for State
-{
-}
+impl OutputHandler for State {}
 
 // `wl_data_device_manager` (clipboard + drag-and-drop). The handler is what
 // makes GTK apps (nautilus, etc.) actually open our Wayland display: GTK's
 // `_gdk_wayland_display_open` bails with "not using Wayland display" unless a
 // data device manager global (plus an xdg/zxdg shell) is present.
-impl SelectionHandler for State
-{
+impl SelectionHandler for State {
     type SelectionUserData = ();
 }
-impl ClientDndGrabHandler for State
-{
-}
-impl ServerDndGrabHandler for State
-{
-}
-impl DataDeviceHandler for State
-{
+impl ClientDndGrabHandler for State {}
+impl ServerDndGrabHandler for State {}
+impl DataDeviceHandler for State {
     #[cfg_attr(feature = "tracy", tracing::instrument(skip_all))]
     fn data_device_state(&self) -> &DataDeviceState {
         &self.globals.data_device_state

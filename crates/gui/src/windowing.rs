@@ -161,4 +161,3 @@ pub trait Compositable: Send + Sync {
     /// lost the race, not the mechanism.
     async fn wait_exit(&self);
 }
-

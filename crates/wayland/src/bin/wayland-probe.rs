@@ -78,10 +78,7 @@ impl Mode {
     }
 
     fn uses_fractional(self) -> bool {
-        matches!(
-            self,
-            Mode::Fractional | Mode::FractionalBare | Mode::Padded
-        )
+        matches!(self, Mode::Fractional | Mode::FractionalBare | Mode::Padded)
     }
 }
 
@@ -158,7 +155,12 @@ impl Dispatch<wl_registry::WlRegistry, GlobalListContents> for Probe {
         _: &Connection,
         _: &QueueHandle<Self>,
     ) {
-        if let wl_registry::Event::Global { name, interface, version } = event {
+        if let wl_registry::Event::Global {
+            name,
+            interface,
+            version,
+        } = event
+        {
             eprintln!("PROBE GLOBAL {name}: {interface} v{version}");
         }
     }
@@ -208,7 +210,12 @@ impl Dispatch<wl_output::WlOutput, ()> for Probe {
             // The physical size the output advertises. A session whose mode stopped matching
             // the logical size it configures would still give a client a sane configure, and
             // this is the number that shows it.
-            wl_output::Event::Mode { width, height, refresh, .. } => {
+            wl_output::Event::Mode {
+                width,
+                height,
+                refresh,
+                ..
+            } => {
                 println!("PROBE mode {width}x{height}@{refresh}");
             }
             _ => {}
@@ -292,8 +299,8 @@ fn draw_shm(
 ) {
     let stride = (width * 4) as i32;
     let len = stride as usize * height as usize;
-    let memfd = rustix::fs::memfd_create("wayland-probe", rustix::fs::MemfdFlags::CLOEXEC)
-        .expect("memfd");
+    let memfd =
+        rustix::fs::memfd_create("wayland-probe", rustix::fs::MemfdFlags::CLOEXEC).expect("memfd");
     rustix::fs::ftruncate(&memfd, len as u64).expect("ftruncate");
     let mut mmap = unsafe {
         memmap2::MmapOptions::new()

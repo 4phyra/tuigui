@@ -38,9 +38,7 @@ use rkyv::rancor;
 /// One struct rather than loose fields because it travels: inside `Message::Frame`, and inside
 /// a picture's recollection of the frame it was last placed under, which is what lets a picture
 /// be put back without a frame from the program.
-#[derive(
-    Debug, Clone, Copy, PartialEq, Eq, rkyv::Archive, rkyv::Serialize, rkyv::Deserialize,
-)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, rkyv::Archive, rkyv::Serialize, rkyv::Deserialize)]
 pub struct FramePosition {
     /// Stacking rank: 0 is behind everything, larger is closer to the user.
     pub z: u32,

@@ -9,9 +9,7 @@
 
 use std::os::fd::AsRawFd;
 
-use pixelforge::{
-    Codec, DmaBuf, DmaBufPlane, PixelForgeError, VideoContext, VideoContextBuilder,
-};
+use pixelforge::{Codec, DmaBuf, DmaBufPlane, PixelForgeError, VideoContext, VideoContextBuilder};
 use smithay::backend::allocator::Buffer as _;
 use yuv::{
     bgra_to_yuv_nv12, YuvBiPlanarImageMut, YuvChromaSubsampling, YuvConversionMode, YuvRange,
@@ -87,7 +85,11 @@ pub(crate) fn decoder_context(codec: CodecId) -> Result<VideoContext, Error> {
 }
 
 /// The designed failure: this machine has no path for the codec.
-pub(crate) fn hardware_unavailable(direction: &'static str, tried: &str, error: PixelForgeError) -> Error {
+pub(crate) fn hardware_unavailable(
+    direction: &'static str,
+    tried: &str,
+    error: PixelForgeError,
+) -> Error {
     Error::HardwareUnavailable {
         direction,
         tried: tried.into(),
@@ -166,10 +168,8 @@ impl TryFrom<&Dmabuf> for Imported {
         let mut fd = None;
         let mut identity = None;
         let mut planes = Vec::with_capacity(dmabuf.num_planes());
-        for ((handle, offset), stride) in dmabuf
-            .handles()
-            .zip(dmabuf.offsets())
-            .zip(dmabuf.strides())
+        for ((handle, offset), stride) in
+            dmabuf.handles().zip(dmabuf.offsets()).zip(dmabuf.strides())
         {
             let this = device_and_inode(handle.as_raw_fd())
                 .map_err(|e| unsupported(dmabuf, &format!("cannot stat a plane: {e}")))?;

@@ -175,7 +175,10 @@ impl WindowingServer for WaylandServer {
         self.stdout.take()
     }
 
-    #[cfg_attr(feature = "tracy", tracing::instrument(name = "compositor.advance", skip_all))]
+    #[cfg_attr(
+        feature = "tracy",
+        tracing::instrument(name = "compositor.advance", skip_all)
+    )]
     fn advance(&mut self, timeout: std::time::Duration) {
         self.inner.step(timeout);
     }
@@ -200,11 +203,7 @@ impl Compositable for WaylandWindow {
     }
 
     #[cfg_attr(feature = "tracy", tracing::instrument(skip_all))]
-    fn pointer_input(
-        &self,
-        event: termina::event::MouseEvent,
-        winsize: rustix::termios::Winsize,
-    ) {
+    fn pointer_input(&self, event: termina::event::MouseEvent, winsize: rustix::termios::Winsize) {
         let Some(window) = self.inner.upgrade() else {
             return;
         };
@@ -227,7 +226,10 @@ impl Compositable for WaylandWindow {
     /// It waits for the client's next commit when nothing has been drawn since the last take,
     /// which is what makes this the frame clock: the caller's `select!` wakes when a picture
     /// exists, not on a tick. `None` is a window the session has let go.
-    #[cfg_attr(feature = "tracy", tracing::instrument(name = "window.capture", skip_all))]
+    #[cfg_attr(
+        feature = "tracy",
+        tracing::instrument(name = "window.capture", skip_all)
+    )]
     async fn capture(&self) -> Option<wire::Frame> {
         // A dead handle is the window being over, which is the trait's `None`.
         self.inner.upgrade()?.capture().await
@@ -245,7 +247,10 @@ impl Compositable for WaylandWindow {
     /// Asked unconditionally: whether this is a size the window was already asked for is the
     /// caller's record, not this one's — the window knows what its program last committed at,
     /// which is the answer to the ask rather than the ask itself.
-    #[cfg_attr(feature = "tracy", tracing::instrument(name = "window.set_size", skip_all))]
+    #[cfg_attr(
+        feature = "tracy",
+        tracing::instrument(name = "window.set_size", skip_all)
+    )]
     fn set_size(&self, size: (u32, u32)) {
         if let Some(window) = self.inner.upgrade() {
             window.set_size(size);
@@ -255,27 +260,29 @@ impl Compositable for WaylandWindow {
     /// Whether this window is a popup, which its own program sized.
     #[cfg_attr(feature = "tracy", tracing::instrument(skip_all))]
     fn is_popup(&self) -> bool {
-        self.inner
-            .upgrade()
-            .is_some_and(|window| window.is_popup())
+        self.inner.upgrade().is_some_and(|window| window.is_popup())
     }
 
     /// The next window this one's program opens, or `None` once that program is over.
-    #[cfg_attr(feature = "tracy", tracing::instrument(name = "window.children", skip_all))]
+    #[cfg_attr(
+        feature = "tracy",
+        tracing::instrument(name = "window.children", skip_all)
+    )]
     async fn recv_new_child(&self) -> Option<Box<dyn Compositable>> {
         // A channel that closed is the session letting go of the window it belongs to, which is
         // its program being over: there is nothing more to open, and nothing wrong to report.
         let window = self.new_children.lock().await.recv().await.ok()?;
-        WaylandWindow::new(window)
-            .map(|window| Box::new(window) as Box<dyn Compositable>)
+        WaylandWindow::new(window).map(|window| Box::new(window) as Box<dyn Compositable>)
     }
 
     /// The next menu this one's program places inside it, or `None` once it is over.
-    #[cfg_attr(feature = "tracy", tracing::instrument(name = "window.popups", skip_all))]
+    #[cfg_attr(
+        feature = "tracy",
+        tracing::instrument(name = "window.popups", skip_all)
+    )]
     async fn recv_new_popup(&self) -> Option<Box<dyn Compositable>> {
         let window = self.new_popups.lock().await.recv().await.ok()?;
-        WaylandWindow::new(window)
-            .map(|window| Box::new(window) as Box<dyn Compositable>)
+        WaylandWindow::new(window).map(|window| Box::new(window) as Box<dyn Compositable>)
     }
 
     /// Where this window's program asked to sit inside the window that opened it.
@@ -307,4 +314,3 @@ impl Compositable for WaylandWindow {
         Exit(self.inner.clone()).await
     }
 }
-

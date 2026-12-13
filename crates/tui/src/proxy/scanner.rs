@@ -16,9 +16,9 @@ use std::collections::HashMap;
 
 use cellcode::{Cell as CodeCell, Rgb};
 use wire::message::SurfaceId;
-use wire::transport::{ANNOUNCE_SEPARATOR, Transport};
-use wire::unix::UnixSocket;
 use wire::p2p::P2p;
+use wire::transport::{Transport, ANNOUNCE_SEPARATOR};
+use wire::unix::UnixSocket;
 
 /// A window's top-left cell, in cells from the top left of the screen.
 pub type Position = (u16, u16);

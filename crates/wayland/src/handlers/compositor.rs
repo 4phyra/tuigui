@@ -1,9 +1,8 @@
 //! `wl_compositor` handler: buffer commits become owned pixels.
 
-
 use smithay::backend::allocator::Buffer;
-use smithay::reexports::wayland_server::Resource;
 use smithay::reexports::wayland_server::protocol::wl_surface::WlSurface;
+use smithay::reexports::wayland_server::Resource;
 use smithay::utils::{Logical, Size};
 use smithay::wayland::compositor::{
     BufferAssignment, CompositorHandler, CompositorState, SurfaceAttributes,
@@ -36,8 +35,7 @@ fn placed_size(
     }
 }
 
-impl CompositorHandler for State
-{
+impl CompositorHandler for State {
     #[cfg_attr(feature = "tracy", tracing::instrument(skip_all))]
     fn compositor_state(&mut self) -> &mut CompositorState {
         &mut self.globals.compositor_state
@@ -162,7 +160,12 @@ fn hold(state: &mut State, surface: &WlSurface) {
         if let Some(dmabuf) = dmabuf_of(&buffer) {
             let size = dmabuf.size();
             if size.w <= 0 || size.h <= 0 || dmabuf.y_inverted() {
-                log::warn!("a committed dmabuf is {}x{} and inverted: {}, which is no picture", size.w, size.h, dmabuf.y_inverted());
+                log::warn!(
+                    "a committed dmabuf is {}x{} and inverted: {}, which is no picture",
+                    size.w,
+                    size.h,
+                    dmabuf.y_inverted()
+                );
                 attrs.current().buffer = None;
                 buffer.release();
                 return;
@@ -170,14 +173,9 @@ fn hold(state: &mut State, surface: &WlSurface) {
             // Taken out of the surface's state, so a later commit cannot release the buffer
             // this frame holds: it goes back to the client when the encoder is done with it.
             attrs.current().buffer = None;
-            let viewport = *states
-                .cached_state
-                .get::<ViewportCachedState>()
-                .current();
+            let viewport = *states.cached_state.get::<ViewportCachedState>().current();
             commit = Some(Committed {
-                pixels: Pixels::Dmabuf {
-                    dmabuf,
-                },
+                pixels: Pixels::Dmabuf { dmabuf },
                 size: placed_size((size.w, size.h), viewport.size(), dpi),
                 buffer: Some(buffer),
             });
@@ -225,21 +223,21 @@ fn commit_into(win: &crate::window::Window, surface: &WlSurface, dpi: f64) {
         if let Some(dmabuf) = dmabuf_of(&attached) {
             let size = dmabuf.size();
             if size.w <= 0 || size.h <= 0 || dmabuf.y_inverted() {
-                log::warn!("a committed dmabuf is {}x{} and inverted: {}, which is no picture", size.w, size.h, dmabuf.y_inverted());
+                log::warn!(
+                    "a committed dmabuf is {}x{} and inverted: {}, which is no picture",
+                    size.w,
+                    size.h,
+                    dmabuf.y_inverted()
+                );
                 attrs.current().buffer = None;
                 attached.release();
                 return;
             }
             attrs.current().buffer = None;
-            let viewport = *states
-                .cached_state
-                .get::<ViewportCachedState>()
-                .current();
+            let viewport = *states.cached_state.get::<ViewportCachedState>().current();
             let placed = placed_size((size.w, size.h), viewport.size(), dpi);
             frame = Some(Committed {
-                pixels: Pixels::Dmabuf {
-                    dmabuf,
-                },
+                pixels: Pixels::Dmabuf { dmabuf },
                 size: placed,
                 buffer: Some(attached),
             });

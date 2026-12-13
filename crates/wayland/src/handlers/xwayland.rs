@@ -14,12 +14,11 @@ use smithay::reexports::wayland_server::protocol::wl_surface::WlSurface;
 use smithay::utils::{Logical, Rectangle};
 use smithay::wayland::selection::SelectionTarget;
 use smithay::wayland::xwayland_shell::{XWaylandShellHandler, XWaylandShellState};
-use smithay::xwayland::xwm::{ResizeEdge, Reorder, X11Surface, X11Wm, XwmHandler, XwmId};
+use smithay::xwayland::xwm::{Reorder, ResizeEdge, X11Surface, X11Wm, XwmHandler, XwmId};
 
 use crate::state::State;
 
-impl XwmHandler for State
-{
+impl XwmHandler for State {
     #[cfg_attr(feature = "tracy", tracing::instrument(skip_all))]
     fn xwm_state(&mut self, _xwm: XwmId) -> &mut X11Wm {
         self.globals
@@ -143,8 +142,7 @@ impl XwmHandler for State
     }
 }
 
-impl XWaylandShellHandler for State
-{
+impl XWaylandShellHandler for State {
     #[cfg_attr(feature = "tracy", tracing::instrument(skip_all))]
     fn xwayland_shell_state(&mut self) -> &mut XWaylandShellState {
         &mut self.globals.xwayland_shell_state
@@ -158,8 +156,7 @@ impl XWaylandShellHandler for State
     }
 }
 
-impl State
-{
+impl State {
     /// Admit an X11 client's surface into the root client's window tree.
     ///
     /// Dead in this build: XWayland is never spawned (`WaylandServer::new`

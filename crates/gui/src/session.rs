@@ -61,9 +61,9 @@ impl Session {
         };
         let advert = bound.to_magic();
         let dock = dock::Dock::new(advert, program)?;
-        transport
-            .send(bound)
-            .map_err(|_| std::io::Error::other("the run path is gone: nothing to carry the link"))?;
+        transport.send(bound).map_err(|_| {
+            std::io::Error::other("the run path is gone: nothing to carry the link")
+        })?;
         Ok(Self {
             stage: stage::StageResult(Ok(Stage::new())),
             dock,

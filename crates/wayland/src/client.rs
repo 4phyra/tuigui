@@ -54,14 +54,14 @@ impl State {
     /// the trust chain — and is attached to that parent's sub-clients. A
     /// connection whose parent is unknown is warned about and dropped: there is
     /// nothing to attach it to.
-    #[cfg_attr(feature = "tracy", tracing::instrument(name = "wayland.accept_client", skip_all))]
+    #[cfg_attr(
+        feature = "tracy",
+        tracing::instrument(name = "wayland.accept_client", skip_all)
+    )]
     pub(crate) fn accept_client(&mut self, stream: UnixStream) -> Result<(), CompError> {
-        let root = self
-            .root_client
-            .clone()
-            .ok_or_else(|| {
-                CompError::Server("a connection arrived before the root was spawned".into())
-            })?;
+        let root = self.root_client.clone().ok_or_else(|| {
+            CompError::Server("a connection arrived before the root was spawned".into())
+        })?;
         if !root.connected.load(Ordering::SeqCst) {
             // The same `Arc` goes into the slot, so Smithay owns the record from here and
             // the session's field is only a second share of one count.
@@ -132,10 +132,7 @@ impl State {
         // Every process we started is under the root, whether its parent is us or
         // something we started: a session is one program and what that program spawned.
         let sub = Arc::new(SubClient::new(pid));
-        root.sub_clients
-            .write()
-            .unwrap()
-            .push(Arc::downgrade(&sub));
+        root.sub_clients.write().unwrap().push(Arc::downgrade(&sub));
         self.display_handle
             .insert_client(stream, sub)
             .map_err(|e| CompError::Server(format!("insert_client: {e}")))?;

@@ -119,7 +119,10 @@ pub struct State {
     ///
     /// Held by surface, drained by the admission that creates the window. Bounded by the
     /// number of surfaces mid-admission, which is one per client at a time.
-    pub pending_commits: std::collections::HashMap<smithay::reexports::wayland_server::protocol::wl_surface::WlSurface, crate::window::Committed>,
+    pub pending_commits: std::collections::HashMap<
+        smithay::reexports::wayland_server::protocol::wl_surface::WlSurface,
+        crate::window::Committed,
+    >,
 }
 
 impl State {
@@ -136,12 +139,14 @@ impl State {
         let mut dmabuf_state = DmabufState::new();
         // The advertised set is exactly what the encoder imports: linear RGBA (imported as a
         // VAAPI surface, converted by the GPU) and NV12 (mapped straight in).
-        let dmabuf_global = Some(dmabuf_state.create_global_with_default_feedback::<Self>(
-            dh,
-            &DmabufFeedbackBuilder::new(render_node()?, dmabuf_formats())
-                .build()
-                .map_err(|e| CompError::Server(format!("linux-dmabuf feedback: {e}")))?,
-        ));
+        let dmabuf_global = Some(
+            dmabuf_state.create_global_with_default_feedback::<Self>(
+                dh,
+                &DmabufFeedbackBuilder::new(render_node()?, dmabuf_formats())
+                    .build()
+                    .map_err(|e| CompError::Server(format!("linux-dmabuf feedback: {e}")))?,
+            ),
+        );
         let state = State {
             globals: Globals {
                 compositor_state: CompositorState::new::<Self>(dh),
@@ -193,7 +198,9 @@ impl State {
     #[cfg_attr(feature = "tracy", tracing::instrument(skip_all))]
     pub(crate) fn attach_root_client(&mut self, child: Child) -> Result<(), CompError> {
         if self.root_client.is_some() {
-            return Err(CompError::Spawn("the session already has a root client".into()));
+            return Err(CompError::Spawn(
+                "the session already has a root client".into(),
+            ));
         }
         self.root_client = Some(Arc::new(RootClient::new(child)));
         Ok(())
@@ -214,8 +221,10 @@ impl State {
 /// then failing every import.
 #[cfg_attr(feature = "tracy", tracing::instrument(skip_all))]
 fn dmabuf_formats() -> [Format; 3] {
-    [Fourcc::Argb8888, Fourcc::Xrgb8888, Fourcc::Nv12]
-        .map(|code| Format { code, modifier: Modifier::Linear })
+    [Fourcc::Argb8888, Fourcc::Xrgb8888, Fourcc::Nv12].map(|code| Format {
+        code,
+        modifier: Modifier::Linear,
+    })
 }
 
 fn render_node() -> Result<libc::dev_t, CompError> {

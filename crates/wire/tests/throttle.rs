@@ -18,7 +18,7 @@ use std::time::{Duration, Instant};
 
 use tokio::sync::mpsc;
 
-use wire::message::{Message, SurfaceId, FramePosition};
+use wire::message::{FramePosition, Message, SurfaceId};
 use wire::transport::{Connection, Transport};
 
 /// A link that drains at `rate` bytes per second, with at most `burst` bytes of slack.
@@ -58,7 +58,6 @@ impl TokenBucket {
             updated: Instant::now(),
         }
     }
-
 }
 
 impl Throttled {
@@ -90,10 +89,7 @@ impl Throttled {
     /// of slack. Ends are independent: what one side writes is what the other reads, at the
     /// writer's pace.
     fn pair(rate: u64, burst: u64) -> (Self, Self) {
-        let make = || (
-            mpsc::channel(8),
-            TokenBucket::new(rate, burst),
-        );
+        let make = || (mpsc::channel(8), TokenBucket::new(rate, burst));
         let ((tx_a, rx_a), bucket_a) = make();
         let ((tx_b, rx_b), bucket_b) = make();
         (
@@ -119,7 +115,9 @@ impl Throttled {
 fn frame_cost(frame: &Message) -> u64 {
     match frame {
         Message::Frame { bytes, .. } => {
-            16 + bytes.as_ref().map_or(0, |b| u64::try_from(b.len()).unwrap_or(u64::MAX))
+            16 + bytes
+                .as_ref()
+                .map_or(0, |b| u64::try_from(b.len()).unwrap_or(u64::MAX))
         }
         _ => 16,
     }
@@ -166,10 +164,9 @@ impl Transport for Throttled {
         // The wait happens before anything is queued, which is the whole point: the caller
         // cannot get ahead of the link no matter how fast it calls this.
         self.acquire(cost).await;
-        self.tx
-            .send(message.clone())
-            .await
-            .map_err(|_| std::io::Error::new(std::io::ErrorKind::BrokenPipe, "the reading half is gone"))
+        self.tx.send(message.clone()).await.map_err(|_| {
+            std::io::Error::new(std::io::ErrorKind::BrokenPipe, "the reading half is gone")
+        })
     }
 
     async fn recv(&self) -> std::io::Result<Option<Message>> {
@@ -237,8 +234,14 @@ async fn every_frame_arrives_in_order() {
     producer.await.expect("the producer task does not panic");
     let got = consumer.await.expect("the consumer task does not panic");
 
-    assert_eq!(got, expected, "every frame arrives, in the order it was sent");
-    let sent_bytes: usize = expected.iter().map(|f| payload(f).map_or(0, <[_]>::len)).sum();
+    assert_eq!(
+        got, expected,
+        "every frame arrives, in the order it was sent"
+    );
+    let sent_bytes: usize = expected
+        .iter()
+        .map(|f| payload(f).map_or(0, <[_]>::len))
+        .sum();
     let got_bytes: usize = got.iter().map(|f| payload(f).map_or(0, <[_]>::len)).sum();
     assert_eq!(sent_bytes, got_bytes, "every payload byte arrives");
 }
@@ -270,7 +273,10 @@ async fn the_link_paces_the_producer() {
 
     let started = Instant::now();
     for i in 0..FRAMES {
-        sender.send(&frame(i, PAYLOAD)).await.expect("the link stays up");
+        sender
+            .send(&frame(i, PAYLOAD))
+            .await
+            .expect("the link stays up");
     }
     let elapsed = started.elapsed();
     drop(sender);
@@ -284,7 +290,11 @@ async fn the_link_paces_the_producer() {
     );
 
     let got = consumer.await.expect("the consumer task does not panic");
-    assert_eq!(got.len(), FRAMES as usize, "nothing is lost even when the producer outruns the link");
+    assert_eq!(
+        got.len(),
+        FRAMES as usize,
+        "nothing is lost even when the producer outruns the link"
+    );
 }
 
 /// Two producers sharing one link — the shape of two windows served on one connection —
@@ -302,7 +312,10 @@ async fn two_producers_keep_their_own_order() {
             for i in 0..24u32 {
                 let mut message = frame(i, 8 * 1024);
                 if let Message::Frame {
-                    position: FramePosition { z: ref mut slot, .. },
+                    position:
+                        FramePosition {
+                            z: ref mut slot, ..
+                        },
                     ..
                 } = message
                 {
@@ -333,15 +346,18 @@ async fn two_producers_keep_their_own_order() {
             .iter()
             .filter_map(|message| match message {
                 Message::Frame {
-                    position,
-                    bytes,
-                    ..
-                } if position.z == z => bytes.as_ref().map(|b| u32::from_le_bytes([b[0], b[1], b[2], b[3]])),
+                    position, bytes, ..
+                } if position.z == z => bytes
+                    .as_ref()
+                    .map(|b| u32::from_le_bytes([b[0], b[1], b[2], b[3]])),
                 _ => None,
             })
             .collect();
         let mut expected: Vec<u32> = (0..24).collect();
         expected.sort_unstable();
-        assert_eq!(indices, expected, "producer {z}'s frames arrive in the order it sent them");
+        assert_eq!(
+            indices, expected,
+            "producer {z}'s frames arrive in the order it sent them"
+        );
     }
 }

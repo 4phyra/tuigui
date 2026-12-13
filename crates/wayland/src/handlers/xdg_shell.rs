@@ -2,24 +2,28 @@
 
 use std::sync::Arc;
 
-use smithay::reexports::wayland_server::Resource;
 use smithay::reexports::wayland_server::protocol::wl_seat::WlSeat;
+use smithay::reexports::wayland_server::Resource;
 use smithay::utils::Serial;
-use smithay::wayland::shell::xdg::{PopupSurface, PositionerState, ToplevelSurface, XdgShellHandler};
+use smithay::wayland::shell::xdg::{
+    PopupSurface, PositionerState, ToplevelSurface, XdgShellHandler,
+};
 use wayland_protocols::xdg::shell::server::xdg_toplevel;
 
 use crate::client::{RootClient, SubClient};
 use crate::state::State;
 use crate::window::{UnifiedSurface, Window};
 
-impl XdgShellHandler for State
-{
+impl XdgShellHandler for State {
     #[cfg_attr(feature = "tracy", tracing::instrument(skip_all))]
     fn xdg_shell_state(&mut self) -> &mut smithay::wayland::shell::xdg::XdgShellState {
         &mut self.globals.xdg_shell_state
     }
 
-    #[cfg_attr(feature = "tracy", tracing::instrument(name = "wayland.new_toplevel", skip_all))]
+    #[cfg_attr(
+        feature = "tracy",
+        tracing::instrument(name = "wayland.new_toplevel", skip_all)
+    )]
     fn new_toplevel(&mut self, surface: ToplevelSurface) {
         tracing::debug!("compositor: new toplevel requested");
         let client = surface
@@ -63,9 +67,14 @@ impl XdgShellHandler for State
         surface.send_close();
     }
 
-    #[cfg_attr(feature = "tracy", tracing::instrument(name = "wayland.toplevel_destroyed", skip_all))]
+    #[cfg_attr(
+        feature = "tracy",
+        tracing::instrument(name = "wayland.toplevel_destroyed", skip_all)
+    )]
     fn toplevel_destroyed(&mut self, surface: ToplevelSurface) {
-        let Some(client) = surface.wl_surface().client() else { return };
+        let Some(client) = surface.wl_surface().client() else {
+            return;
+        };
         // The session's root window may belong to any of the root program's connections — the
         // one that draws it is not necessarily the one that took the root's slot — so it is
         // found by surface rather than by which client data the connection carries.
@@ -94,9 +103,8 @@ impl XdgShellHandler for State
         } else if let Some(sub) = client.get_data::<SubClient>() {
             let was_root = {
                 let tree = sub.root_window.read().unwrap();
-                tree.as_ref().is_some_and(|tree| {
-                    tree.surface.wl_surface() == surface.wl_surface()
-                })
+                tree.as_ref()
+                    .is_some_and(|tree| tree.surface.wl_surface() == surface.wl_surface())
             };
             if !was_root {
                 if let Some(tree) = sub.root_window.read().unwrap().as_ref() {
@@ -168,13 +176,13 @@ impl XdgShellHandler for State
             return;
         };
 
-
         // Sized by its positioner, which is the one place a client states a size: a menu is as
         // big as its program said it would be, and that is the size it is drawn at until it
         // commits something. A positioner states everything in the parent's **logical** units,
         // and the compositor places and measures in physical pixels, so both the size and the
         // offset are multiplied by the session's scale on the way in.
-        let physical = |logical: i32| ((f64::from(logical) * self.options.dpi).round() as u32).max(1);
+        let physical =
+            |logical: i32| ((f64::from(logical) * self.options.dpi).round() as u32).max(1);
         let win = Window::new(
             UnifiedSurface::Popup(surface.clone()),
             (physical(geometry.size.w), physical(geometry.size.h)),
@@ -184,9 +192,8 @@ impl XdgShellHandler for State
         // Where it sits inside the parent, in the parent's own **physical** pixels. Clamped at
         // zero: a negative offset is legal — a menu may hang off the left edge — but nothing draws
         // outside the picture it is composited into.
-        let scaled = |logical: i32| {
-            ((f64::from(logical.max(0)) * self.options.dpi).round() as i32).max(0)
-        };
+        let scaled =
+            |logical: i32| ((f64::from(logical.max(0)) * self.options.dpi).round() as i32).max(0);
         win.offset = Some((scaled(geometry.loc.x), scaled(geometry.loc.y)));
         let win = Arc::new(win);
 
@@ -218,7 +225,10 @@ impl XdgShellHandler for State
     /// is still a child of whatever opened it, and a window with no surface keeps its place in
     /// the tree and keeps being read. Removing it here rather than relying on a weak handle
     /// expiring is what makes it go: the tree is what holds it alive.
-    #[cfg_attr(feature = "tracy", tracing::instrument(name = "wayland.popup_destroyed", skip_all))]
+    #[cfg_attr(
+        feature = "tracy",
+        tracing::instrument(name = "wayland.popup_destroyed", skip_all)
+    )]
     fn popup_destroyed(&mut self, surface: PopupSurface) {
         let Some(client) = surface.wl_surface().client() else {
             return;
@@ -289,8 +299,7 @@ fn admit(
 /// The first toplevel is the client's root window and fills the output; later
 /// ones are children, which are proposed the session's default window size.
 #[cfg_attr(feature = "tracy", tracing::instrument(skip_all))]
-fn admit_into_root_client(state: &mut State, surface: ToplevelSurface)
-{
+fn admit_into_root_client(state: &mut State, surface: ToplevelSurface) {
     let serial = state.next_serial();
     let root = state.root_client.as_ref().expect("root data seen");
 
@@ -352,8 +361,7 @@ fn apply_pending(held: Option<crate::window::Committed>, tree: &Arc<Window>) {
 
 /// Admit a toplevel into a sub-client's window tree.
 #[cfg_attr(feature = "tracy", tracing::instrument(skip_all))]
-fn admit_into_sub(state: &mut State, surface: ToplevelSurface)
-{
+fn admit_into_sub(state: &mut State, surface: ToplevelSurface) {
     // A sub-client's windows never fill the output: one window does, and it
     // is the root client's. They are proposed the default size, and a program
     // that wants another commits at it.

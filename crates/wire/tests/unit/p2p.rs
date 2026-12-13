@@ -11,9 +11,7 @@ mod pending_read;
 /// ticket that did not survive that is a session nothing can dial.
 #[tokio::test]
 async fn an_announcement_names_the_endpoint_it_came_from() {
-    let host = <P2p as Transport>::new()
-        .await
-        .expect("an endpoint binds");
+    let host = <P2p as Transport>::new().await.expect("an endpoint binds");
     let magic = host.to_magic();
     let (name, address) = magic
         .split_once(crate::transport::ANNOUNCE_SEPARATOR)
@@ -41,8 +39,10 @@ async fn the_handshake_completes_from_both_sides() {
 
 #[tokio::test]
 async fn a_pending_read_does_not_block_a_send() {
-    pending_read::a_pending_read_does_not_block_a_send(<P2p as Transport>::new().await.expect("listen"))
-        .await;
+    pending_read::a_pending_read_does_not_block_a_send(
+        <P2p as Transport>::new().await.expect("listen"),
+    )
+    .await;
 }
 
 /// A name that is not ours is not an error, it is somebody else's announcement.
