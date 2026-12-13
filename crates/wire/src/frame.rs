@@ -3,18 +3,11 @@
 //! Shared rather than left to the capture backend: the session produces it, the gui's
 //! encoder consumes it, and a third party that speaks a codec of its own only has to
 //! understand these two shapes. A dmabuf is smithay's own [`Dmabuf`] — the type its
-//! linux-dmabuf handler already stores and its renderers already import — so a codec
-//! never depends on the session's protocol plumbing, and no second spelling of an fd, an
-//! offset and a stride exists to drift from the one smithay built.
+//! linux-dmabuf handler already stores — so a codec never depends on the session's protocol
+//! plumbing, and no second spelling of an fd, an offset and a stride exists to drift from the
+//! one smithay built.
 
 pub use smithay::backend::allocator::dmabuf::Dmabuf;
-
-#[cfg(target_os = "linux")]
-use smithay::backend::egl::native::EGLSurfacelessDisplay;
-#[cfg(target_os = "linux")]
-use smithay::backend::egl::{EGLContext, EGLDisplay};
-#[cfg(target_os = "linux")]
-use smithay::backend::renderer::gles::GlesRenderer;
 
 /// The codec a session streams with, named so both halves can agree.
 ///
@@ -97,16 +90,10 @@ impl Frame {
 impl TryFrom<Frame> for Pixels {
     type Error = std::io::Error;
 
-    /// `frame` as bytes: a picture already on the CPU is itself, and a GPU buffer is read out
-    /// through GL at its own size.
-    ///
-    /// The client's buffer is in whatever layout its driver chose; GL is what already knows how
-    /// to import every modifier and convert every format, so this asks it rather than deciding
-    /// here how a buffer lies. The renderer lives for the length of one read: an EGL context
-    /// belongs to the thread that made it, and a read happens on the caller's thread.
+    /// `frame` as bytes: a picture already on the CPU is itself, and a GPU buffer is mapped and
+    /// read at the size the client declared.
     fn try_from(frame: Frame) -> Result<Self, std::io::Error> {
-        use smithay::backend::renderer::{ExportMem as _, ImportDma as _};
-        use smithay::utils::{Buffer as BufferCoords, Rectangle, Size};
+        use smithay::backend::allocator::{Buffer as _, Fourcc};
 
         match frame {
             Frame::Pixels(pixels) => Ok(pixels),
@@ -116,26 +103,108 @@ impl TryFrom<Frame> for Pixels {
                 let refused = |source: &dyn std::fmt::Display| {
                     std::io::Error::other(format!("the frame's dmabuf could not be read: {source}"))
                 };
-                // SAFETY: a surfaceless display has no native handle to keep alive, and the
-                // display, the context and the renderer are made and used on this one thread.
-                let display =
-                    unsafe { EGLDisplay::new(EGLSurfacelessDisplay) }.map_err(|e| refused(&e))?;
-                let context = EGLContext::new(&display).map_err(|e| refused(&e))?;
-                let mut gl = unsafe { GlesRenderer::new(context) }.map_err(|e| refused(&e))?;
-                let texture = gl.import_dmabuf(&dmabuf, None).map_err(|e| refused(&e))?;
-                let region = Rectangle::from_size(Size::<i32, BufferCoords>::from((
-                    width as i32,
-                    height as i32,
-                )));
-                let mapping = gl
-                    .copy_texture(
-                        &texture,
-                        region,
-                        smithay::backend::allocator::Fourcc::Argb8888,
-                    )
-                    .map_err(|e| refused(&e))?;
+                let code = dmabuf.format().code;
+                let offsets: Vec<u32> = dmabuf.offsets().collect();
+                let strides: Vec<u32> = dmabuf.strides().collect();
+                let fds: Vec<std::os::fd::BorrowedFd<'_>> = dmabuf.handles().collect();
+                // One mapping per plane, through the crate that brackets a CPU read of a dmabuf
+                // with the sync ioctls it needs.
+                let plane = |index: usize| -> Result<_, std::io::Error> {
+                    let fd = *fds
+                        .get(index)
+                        .ok_or_else(|| refused(&"a plane without a buffer"))?;
+                    let offset = *offsets
+                        .get(index)
+                        .ok_or_else(|| refused(&"a plane without an offset"))?;
+                    let stride = *strides
+                        .get(index)
+                        .ok_or_else(|| refused(&"a plane without a stride"))?;
+                    let own = rustix::io::dup(fd).map_err(|e| refused(&e))?;
+                    let mapped = dma_buf::DmaBuf::from(own)
+                        .memory_map()
+                        .map_err(|e| refused(&e))?;
+                    Ok((mapped, offset, stride))
+                };
+
+                let pixels = match code {
+                    Fourcc::Argb8888 | Fourcc::Xrgb8888 => {
+                        let (mapped, offset, stride) = plane(0)?;
+                        let mut rows: Vec<u8> = mapped
+                            .read(
+                                |bytes, _: Option<()>| {
+                                    let plane = bytes
+                                        .get(offset as usize..)
+                                        .filter(|plane| {
+                                            plane.len() >= stride as usize * height as usize
+                                        })
+                                        .ok_or("a plane shorter than its rows")?;
+                                    Ok(plane
+                                        .chunks(stride as usize)
+                                        .take(height as usize)
+                                        .flat_map(|row| &row[..width as usize * 4])
+                                        .copied()
+                                        .collect())
+                                },
+                                None,
+                            )
+                            .map_err(|e| refused(&e))?;
+                        // An X, not an A: the byte is nobody's, and a PNG would read it as alpha.
+                        if code == Fourcc::Xrgb8888 {
+                            rows.chunks_exact_mut(4).for_each(|pixel| pixel[3] = 0xFF);
+                        }
+                        rows
+                    }
+                    Fourcc::Nv12 => {
+                        let (luma, luma_offset, luma_stride) = plane(0)?;
+                        let (chroma, chroma_offset, chroma_stride) = plane(1)?;
+                        luma.read(
+                            |y, _: Option<()>| {
+                                chroma
+                                    .read(
+                                        |uv, _: Option<()>| {
+                                            let mut bgra =
+                                                vec![0u8; width as usize * height as usize * 4];
+                                            let image = yuv::YuvBiPlanarImage {
+                                                y_plane: y
+                                                    .get(luma_offset as usize..)
+                                                    .ok_or("a luma past its plane")?,
+                                                y_stride: luma_stride,
+                                                uv_plane: uv
+                                                    .get(chroma_offset as usize..)
+                                                    .ok_or("a chroma past its plane")?,
+                                                uv_stride: chroma_stride,
+                                                width,
+                                                height,
+                                            };
+                                            yuv::yuv_nv12_to_bgra(
+                                                &image,
+                                                &mut bgra,
+                                                width * 4,
+                                                yuv::YuvRange::Limited,
+                                                yuv::YuvStandardMatrix::Bt601,
+                                                yuv::YuvConversionMode::Balanced,
+                                            )
+                                            .map_err(
+                                                |e| Box::new(e) as Box<dyn std::error::Error>,
+                                            )?;
+                                            Ok(bgra)
+                                        },
+                                        None,
+                                    )
+                                    .map_err(|e| Box::new(e) as Box<dyn std::error::Error>)
+                            },
+                            None,
+                        )
+                        .map_err(|e| refused(&e))?
+                    }
+                    other => {
+                        return Err(refused(&format!(
+                            "{other} is not a format this session advertises"
+                        )));
+                    }
+                };
                 Ok(Pixels {
-                    pixels: gl.map_texture(&mapping).map_err(|e| refused(&e))?.to_vec(),
+                    pixels,
                     width,
                     height,
                 })

@@ -25,6 +25,7 @@ use codecs::CodecId;
 use futures::StreamExt as _;
 use widget::Session;
 
+pub mod agent;
 pub mod client;
 mod error;
 mod session;
@@ -64,19 +65,62 @@ const BANNER: &str = r#"
       ▄▌
 "#;
 
-/// A program to stream into this pane.
-#[derive(Debug, Clone, clap::Parser)]
-#[command(
-    name = "gui",
-    about = "Draw a program's output into the pane `tui` is serving"
-)]
-pub struct Gui {
+mod args_parser;
+
+/// A `gui` command line: the one thing it names.
+#[derive(Debug)]
+pub enum Gui {
+    /// Draw a program's output into the pane `tui` is serving.
+    Run(Program),
+    /// Drive a running pane from outside it: capture, click, move, type, key.
+    Agent(agent::AgentCli),
+    /// Print the Agent Skill that documents the control channel, and exit.
+    Skill,
+}
+
+impl Gui {
+    /// Do what this command line asks.
+    ///
+    /// One entry point, because a session, an agent call and the skill text are the same shape
+    /// from here: something that runs and may fail. A caller that printed three reports would be
+    /// three places for one failure to be worded differently.
+    ///
+    /// `stdin` and `stdout` belong to the session alone: an agent call talks to a socket and the
+    /// skill is static text, and neither reads the terminal it was started from.
+    #[cfg_attr(feature = "tracy", tracing::instrument(skip_all))]
+    pub async fn run(
+        self,
+        stdin: impl tokio::io::AsyncRead + Send + Unpin + 'static,
+        stdout: impl Write + Send + Sync + 'static,
+    ) -> Result<(), Error> {
+        match self {
+            Gui::Run(program) => program.run(stdin, stdout).await,
+            Gui::Agent(call) => agent::run(call).await,
+            Gui::Skill => {
+                print!("{}", agent::SKILL);
+                Ok(())
+            }
+        }
+    }
+}
+
+/// A program to stream into this pane: the words of its command line, and how to draw it.
+///
+/// The plain form's arguments, and only its own: with `--agent` or `--skill` the line is
+/// something else, and both flags conflict with this group rather than accepting its arguments
+/// into a session that will never start.
+#[derive(Debug, Clone, clap::Args)]
+pub struct Program {
     /// The program to run and draw, with its own arguments.
     ///
     /// The first word is the program; every word after it belongs to the program — its
     /// subcommand, its files, its flags, and its own `--`. Hyphen-taking so its flags
     /// are not read as this command's, trailing so none of them is.
-    #[arg(required = true, trailing_var_arg = true, allow_hyphen_values = true)]
+    #[arg(
+        required_unless_present_any = ["agent", "skill"],
+        trailing_var_arg = true,
+        allow_hyphen_values = true
+    )]
     pub command: Vec<String>,
     /// The channel this session is reachable over.
     #[arg(long, value_enum, default_value_t = Channel::P2p)]
@@ -232,7 +276,7 @@ pub struct DebugOptions {
     pub pointer: bool,
 }
 
-impl Gui {
+impl Program {
     /// Run the session until it ends.
     ///
     /// `stdin` and `stdout` are taken as arguments rather than read from the process: they
@@ -250,6 +294,13 @@ impl Gui {
         // from it.
         let log_path = install_logger();
         shared_utils::report::install_report_handler();
+        // The pane is reachable by an agent for as long as it exists: the listener is part of a
+        // session, not a switch, and a failure to bind it must not take the session down with it.
+        // The socket vanishing with the process is the other half of that — an agent that cannot
+        // connect is told the GUI is not running, which is true.
+        if let Err(error) = agent::start() {
+            log::error!("the agent channel is not listening: {error}");
+        }
         // Unconditional in a build that carries the profiler: a switch would have to be set
         // before the interesting session started, and the session worth profiling is the one
         // that is not already being profiled. Without the feature this is not compiled at all,

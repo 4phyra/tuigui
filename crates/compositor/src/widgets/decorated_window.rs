@@ -194,11 +194,20 @@ impl DecoratedWindow {
                 mouse.row.saturating_sub(area.y),
             )
         };
-        let _ = self.window.input.send(termina::Event::Mouse(MouseEvent {
+        // The pointer crosses as UI Events means it: the cell is turned into this window's pixel
+        // here, which is the last place that knows both units.
+        let mouse = MouseEvent {
             column,
             row,
             ..mouse
-        }));
+        };
+        let mouse = crate::event_map::to_pixels(mouse, winsize);
+        if let Some(pointer) = crate::event_map::pointer(
+            &mouse,
+            (f64::from(mouse.column), f64::from(mouse.row)),
+        ) {
+            let _ = self.window.input.send(crate::window::Input::Pointer(pointer));
+        }
         Ok(None)
     }
 }

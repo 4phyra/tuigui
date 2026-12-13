@@ -195,28 +195,21 @@ impl WindowingServer for WaylandServer {
 #[async_trait::async_trait]
 impl Compositable for WaylandWindow {
     #[cfg_attr(feature = "tracy", tracing::instrument(skip_all))]
-    fn key_input(&self, event: termina::event::KeyEvent) {
+    fn key_input(&self, event: ui_events::keyboard::KeyboardEvent) {
         let Some(window) = self.inner.upgrade() else {
             return;
         };
-        window.queue_key(crate::windowing::event_map::key(&event));
+        window.queue_key(event);
     }
 
     #[cfg_attr(feature = "tracy", tracing::instrument(skip_all))]
-    fn pointer_input(&self, event: termina::event::MouseEvent, winsize: rustix::termios::Winsize) {
+    fn pointer_input(&self, event: ui_events::pointer::PointerEvent) {
         let Some(window) = self.inner.upgrade() else {
             return;
         };
-        // The pane counts the pointer in cells and the seat counts it in pixels of the window, so
-        // the conversion belongs here: this is the side that knows what a cell is made of.
-        let event = crate::windowing::event_map::to_pixels(event, winsize);
-        if let Some(event) = crate::windowing::event_map::pointer(
-            &event,
-            (f64::from(event.column), f64::from(event.row)),
-        ) {
-            window.queue_pointer(event);
-        }
+        window.queue_pointer(event);
     }
+
     /// Take the picture the window drew.
     ///
     /// The session hands back the frame itself — pixels or the client's GPU buffer — so this

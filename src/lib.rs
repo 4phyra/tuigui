@@ -50,7 +50,7 @@ pub struct TuiGui {
     ///
     /// The client's switch, carried here because the client is a separate process whose options
     /// arrive as a command line: this is the only way to say it for a session started by this
-    /// command. See [`gui::Gui::scale`] for what the number means.
+    /// command. See [`gui::Session::scale`] for what the number means.
     #[arg(long, default_value_t = 1.25)]
     pub scale: f64,
     /// The client's switches, passed on to the client this command starts.

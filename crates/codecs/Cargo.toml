@@ -46,9 +46,7 @@ drm-fourcc = "2"
 # `dup` and `fstat` for the fd the video encoder imports and the size it is.
 rustix = { workspace = true }
 # The captured picture's buffer: smithay's own `Dmabuf`, so the compositor and a
-# codec share one spelling of an fd, an offset and a stride. `renderer_gl` is the
-# GLES renderer: it imports that buffer and copies it out as packed rows, which is
-# how a tiled or multi-plane picture becomes pixels without this crate knowing how.
+# codec share one spelling of an fd, an offset and a stride.
 smithay = { workspace = true }
 # The colour conversions around the codec: B,G,R,A in, NV12 to the codec, and
 # back out. The planes its `alloc` makes are the codec's layout, strides

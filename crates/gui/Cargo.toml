@@ -34,6 +34,9 @@ scoutty = { workspace = true }
 # What an event becomes for a window: W3C UI Events as data, which is the shape the
 # wayland seat takes.
 ui-events = { workspace = true }
+# The same types, with the string-side half: a text or a key name parsed into the events an
+# agent asked for. `webdriver` is what carries `send_keys`.
+keyboard-types = { version = "0.8", features = ["webdriver"] }
 # The codec the client encodes with, behind the trait a codec can be swapped
 # behind. Which codec it is, is announced on the wire, not assumed here.
 codecs = { workspace = true }
@@ -45,7 +48,15 @@ strum = { version = "0.28", features = ["derive"] }
 tokio = { workspace = true }
 # `ReaderStream`: this terminal's bytes as a stream, so the draw loop waits on a key and on the
 # program in one `select!` rather than reading stdin on a thread of its own.
-tokio-util = { version = "0.7", default-features = false, features = ["io"] }
+tokio-util = { version = "0.7", default-features = false, features = ["io", "codec", "time"] }
+# The agent control channel: the client half in `agent`, the listener in
+# `agent_server`. One socket name, one RPC service, so an agent drives this pane
+# without a second protocol.
+tarpc = { workspace = true }
+interprocess = { workspace = true }
+tokio-serde = { workspace = true }
+# The RPC's shapes.
+serde = { workspace = true }
 # Where the program's output waits while its window is on screen: the thread
 # reading the pipe produces, the frame that prints consumes.
 ringbuf = { workspace = true }
@@ -126,6 +137,12 @@ test-windowing = []
 cellcode = { workspace = true }
 termlens = { version = "0.11", default-features = false }
 wire = { workspace = true }
+# The Agent Skills specification's own parser, so `skill.md` is checked by the
+# standard rather than by this side's idea of one.
+agent-skills = "0.4"
+# Decoding a capture's PNG back in the agent tests: the encoder is `codecs`', and
+# this side only reads what it produced.
+png = { workspace = true }
 
 [[bin]]
 name = "gui"
