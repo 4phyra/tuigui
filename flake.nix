@@ -129,8 +129,23 @@
           };
 
           # Dependencies compile in their own derivation, keyed on the lock and
-          # the toolchain, so a source change reuses them.
-          tuiguiDeps = craneLib.buildDepsOnly tuiguiArgs;
+          # the toolchain, so a source change reuses them. The dummy manifest
+          # drops `[patch.crates-io]` here: crane reorders its tables, and the
+          # postPatch below assumes that section is last in the real manifest.
+          tuiguiDeps = craneLib.buildDepsOnly (
+            tuiguiArgs
+            // {
+              dummySrc = craneLib.mkDummySrc {
+                src = tuiguiSrc;
+                cargoLock = ./Cargo.lock.nix;
+                cleanCargoTomlFilter =
+                  path:
+                  craneLib.filters.cargoTomlDefault path
+                  && !(pkgs.lib.lists.hasPrefix [ "patch" ] path)
+                  && !(pkgs.lib.lists.hasPrefix [ "replace" ] path);
+              };
+            }
+          );
 
           # The two halves this flake installs: the server and the client. The
           # `tuigui` wrapper is not among them, so they are named.
