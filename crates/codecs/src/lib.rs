@@ -30,6 +30,14 @@ pub mod png;
 /// `wire`, because the two halves of a session share them.
 pub use wire::{CodecId, Dmabuf};
 
+/// Let Intel's Mesa ANV driver expose its Vulkan Video queues.
+///
+/// ANV hides the video extensions unless `ANV_DEBUG` opts into them. Other
+/// drivers ignore the variable.
+pub fn enable_intel_vulkan_video() {
+    std::env::set_var("ANV_DEBUG", "video-decode,video-encode");
+}
+
 /// Encode one captured picture into a stream the wire can carry.
 ///
 /// `Send` because an encoder outlives the thread that built it: it is made where

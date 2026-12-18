@@ -293,6 +293,9 @@ impl Program {
         // Before anything can fail, so the first failure is in the log rather than missing
         // from it.
         let log_path = install_logger();
+        // Before the first Vulkan context: Intel's ANV driver only advertises
+        // video queues when its debug variable opts into them.
+        codecs::enable_intel_vulkan_video();
         shared_utils::report::install_report_handler();
         // The pane is reachable by an agent for as long as it exists: the listener is part of a
         // session, not a switch, and a failure to bind it must not take the session down with it.

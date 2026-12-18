@@ -153,6 +153,9 @@ impl Tui {
         // place left. Installed unconditionally, because the failures this exists for are
         // the ones nobody asked to reproduce.
         install_logger();
+        // Before the first Vulkan context: Intel's ANV driver only advertises
+        // video queues when its debug variable opts into them.
+        codecs::enable_intel_vulkan_video();
         // The report this process draws is the one the client prints: a failure crosses the
         // link already rendered, so without this the server's half of the report is ascii and
         // the client's half is unicode — two shapes inside one message.
