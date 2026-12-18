@@ -114,6 +114,10 @@
               # links against: pixman renderer + xkbcommon keymaps
               pixman
               libxkbcommon
+              # The codecs dlopen libvulkan (ash/wgpu's loaded entry point);
+              # being a buildInput puts the loader's lib dir in the binary's
+              # RUNPATH, so the dlopen resolves without a wrapper.
+              vulkan-loader
               # X11 apps run through this, since it is what the compositor
               # spawns to serve them; without it a session is Wayland-only.
               xwayland
