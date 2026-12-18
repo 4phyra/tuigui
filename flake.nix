@@ -102,8 +102,7 @@
               pixman
               libxkbcommon
               # The codecs dlopen libvulkan (ash/wgpu's loaded entry point);
-              # being a buildInput puts the loader's lib dir in the binary's
-              # RUNPATH, so the dlopen resolves without a wrapper.
+              # its lib dir reaches the binary's RUNPATH via postFixup below.
               vulkan-loader
               # X11 apps run through this, since it is what the compositor
               # spawns to serve them; without it a session is Wayland-only.
@@ -140,6 +139,16 @@
             // {
               cargoArtifacts = tuiguiDeps;
               cargoBuildExtraArgs = "--package tui --package gui";
+              # Nix's link wrapper only puts libraries that were linked (-l)
+              # in RUNPATH; libvulkan is dlopen'd, so it gets none and needs
+              # this. wayland/xkbcommon are dlopen'd by the winit backend too.
+              postFixup = ''
+                for bin in $out/bin/*; do
+                  ${pkgs.patchelf}/bin/patchelf --add-rpath \
+                    "${pkgs.lib.makeLibraryPath [ pkgs.vulkan-loader pkgs.wayland pkgs.libxkbcommon ]}" \
+                    "$bin"
+                done
+              '';
             }
           );
 
