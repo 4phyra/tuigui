@@ -7,6 +7,7 @@
     # rustc: ~1.2 GB devshell closure instead of ~2 GB.
     rust-overlay.url = "github:oxalica/rust-overlay/84fb3c79e477d5e7ec4eff9c24dbc5d5c99b0fd1";
     rust-overlay.inputs.nixpkgs.follows = "nixpkgs";
+    crane.url = "github:ipetkov/crane";
     # blaze: the incremental build engine, added as an input now so the pin and its
     # lock are reviewed once. Not placed in the dev shell yet: as of v0.20261105.4
     # upstream's `packages.default` does not build (its `dist` derivation still calls
@@ -22,6 +23,7 @@
       nixpkgs,
       rust-overlay,
       blaze,
+      crane,
     }:
     let
       systems = [
@@ -42,44 +44,38 @@
         let
           pkgs = pkgsFor system;
           # Same binary toolchain as the dev shell (upstream dist tarballs,
-          # rustc+cargo+rust-std in one prefix) wired into buildRustPackage
-          # via makeRustPlatform, instead of nixpkgs' from-source rustc.
+          # rustc+cargo+rust-std in one prefix), instead of nixpkgs' from-source
+          # rustc.
           toolchain = pkgs.rust-bin.stable.latest.minimal;
           rustPlatform = pkgs.makeRustPlatform {
             cargo = toolchain;
             rustc = toolchain;
           };
+          craneLib = (crane.mkLib pkgs).overrideToolchain toolchain;
 
-          # buildRustPackage splits the build into a `cargoDeps` derivation
-          # hashed only on Cargo.lock plus the app derivation itself, so
-          # dependency objects stay in the store across rebuilds that only
-          # touch src/.
-          #
-          # The workspace built once, for the two halves this flake installs:
-          # the server and the client. The `tuigui` wrapper is not among them,
-          # which is why `cargoBuildFlags` names the two packages.
-          tuiguiBin = rustPlatform.buildRustPackage {
+          tuiguiSrc = pkgs.lib.cleanSourceWith {
+            src = ./.;
+            filter =
+              path: type:
+              !pkgs.lib.hasInfix ".crush" path && path != toString ./result && path != toString ./target;
+          };
+
+          # Shared by the dependency build and the package build: the lock
+          # without the `ring` patch, and a tree without it: the pinned commit
+          # is a git checkout, and ring's git source has no `pregenerated/`
+          # directory — the published tarball ships it, and a sandbox cannot
+          # regenerate it. Everything else is the same resolution, so the build
+          # differs from a local one in that crate only.
+          tuiguiArgs = {
             pname = "tuigui";
             version = "0.1.0";
-            src = pkgs.lib.cleanSourceWith {
-              src = ./.;
-              filter =
-                path: type:
-                !pkgs.lib.hasInfix ".crush" path && path != toString ./result && path != toString ./target;
-            };
-
-            # The lock without the `ring` patch, and a tree without it: the pinned commit is a
-            # git checkout, and ring's git source has no `pregenerated/` directory — the
-            # published tarball ships it, and a sandbox cannot regenerate it. Everything else
-            # is the same resolution, so the build differs from a local one in that crate only.
-            cargoLock.lockFile = ./Cargo.lock.nix;
+            src = tuiguiSrc;
+            cargoLock = ./Cargo.lock.nix;
             postPatch = ''
-              # The `[patch.crates-io]` section is last in the manifest, and the lock beside it
-              # is the one resolved without it.
+              # The `[patch.crates-io]` section is last in the manifest, and the
+              # lock beside it is the one resolved without it.
               sed -i '/^\[patch\.crates-io\]/,$d' Cargo.toml
-              cp Cargo.lock.nix Cargo.lock
             '';
-            auditable = false;
 
             # The suite streams real terminals: it looks for `foot` and `kitty` on
             # PATH and fails, by design, when they are absent. Those live in the
@@ -87,15 +83,6 @@
             # draw on, so the tests are the shell's job (`just test`), not this
             # derivation's.
             doCheck = false;
-
-            # `cargo build` at the workspace root builds only the root package's
-            # binary. The two halves are separate members, so they are named.
-            cargoBuildFlags = [
-              "--package"
-              "tui"
-              "--package"
-              "gui"
-            ];
 
             nativeBuildInputs = with pkgs; [
               pkg-config
@@ -141,6 +128,20 @@
               platforms = platforms.linux;
             };
           };
+
+          # Dependencies compile in their own derivation, keyed on the lock and
+          # the toolchain, so a source change reuses them.
+          tuiguiDeps = craneLib.buildDepsOnly tuiguiArgs;
+
+          # The two halves this flake installs: the server and the client. The
+          # `tuigui` wrapper is not among them, so they are named.
+          tuiguiBin = craneLib.buildPackage (
+            tuiguiArgs
+            // {
+              cargoArtifacts = tuiguiDeps;
+              cargoBuildExtraArgs = "--package tui --package gui";
+            }
+          );
 
           # `tui!` and `gui!`: the two halves as commands. The bang is part of
           # the installed file name — installed, not linked, so `$out/bin` holds
