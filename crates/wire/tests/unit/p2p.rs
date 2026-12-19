@@ -78,6 +78,35 @@ async fn a_p2p_link_estimates_its_bandwidth() {
         tokio::time::sleep(std::time::Duration::from_millis(10)).await;
     };
     assert!(estimate > 0, "a p2p link estimates its bandwidth: {estimate} bits/s");
+
+    // Both ends are configured with the estimator, not only the listener.
+    for _ in 0..32 {
+        let payload = "x".repeat(32 * 1024);
+        dialed
+            .send(&Message::Ping(payload.clone()))
+            .await
+            .expect("send");
+        assert_eq!(
+            accepted.recv().await.expect("recv"),
+            Some(Message::Ping(payload))
+        );
+    }
+    let deadline = std::time::Instant::now() + std::time::Duration::from_secs(5);
+    let estimate = loop {
+        let estimate = dialed.bandwidth_estimate();
+        if estimate != crate::transport::FALLBACK_BANDWIDTH_BPS {
+            break estimate;
+        }
+        assert!(
+            std::time::Instant::now() < deadline,
+            "the dialing link still reports the fallback after 5s"
+        );
+        tokio::time::sleep(std::time::Duration::from_millis(10)).await;
+    };
+    assert!(
+        estimate > 0,
+        "a dialing p2p link estimates its bandwidth: {estimate} bits/s"
+    );
 }
 
 /// A name that is not ours is not an error, it is somebody else's announcement.

@@ -106,6 +106,8 @@ struct P2pLink {
     connection: iroh::endpoint::Connection,
     /// Whether the missing-estimate warning has been said for this link.
     warned: AtomicBool,
+    /// Whether the relayed-path warning has been said for this link.
+    relay_warned: AtomicBool,
 }
 
 impl P2pLink {
@@ -123,6 +125,7 @@ impl P2pLink {
             written: AtomicU64::new(0),
             connection,
             warned: AtomicBool::new(false),
+            relay_warned: AtomicBool::new(false),
         }
     }
 
@@ -153,6 +156,14 @@ fn framed_len(message: &Message) -> u64 {
     payload + 128
 }
 
+/// BBR3 probes the path and reports the bandwidth it measures; the default
+/// controller has no estimate to offer.
+fn transport_config() -> QuicTransportConfig {
+    QuicTransportConfig::builder()
+        .congestion_controller_factory(Arc::new(Bbr3Config::default()))
+        .build()
+}
+
 impl P2p {
     /// Bind an endpoint a peer can reach, and be ready to be dialed.
     ///
@@ -167,13 +178,8 @@ impl P2p {
     /// business and not this file's.
     #[cfg_attr(feature = "tracy", tracing::instrument(skip_all))]
     pub async fn host() -> io::Result<Self> {
-        // BBR3 probes the path and reports the bandwidth it measures; the default
-        // controller has no estimate to offer.
-        let transport = QuicTransportConfig::builder()
-            .congestion_controller_factory(Arc::new(Bbr3Config::default()))
-            .build();
         let endpoint = Endpoint::builder(presets::N0)
-            .transport_config(transport)
+            .transport_config(transport_config())
             .alpns(vec![ALPN.to_vec()])
             .bind()
             .await
@@ -201,6 +207,7 @@ impl P2p {
         if endpoint.is_none() {
             *endpoint = Some(
                 Endpoint::builder(presets::N0)
+                    .transport_config(transport_config())
                     .alpns(vec![ALPN.to_vec()])
                     .bind()
                     .await
@@ -355,12 +362,17 @@ impl Link for P2pLink {
     }
 
     fn bandwidth_estimate(&self) -> u64 {
-        let estimate = self
-            .connection
-            .paths()
-            .iter()
-            .find(|path| path.is_selected())
-            .and_then(|path| path.stats().bandwidth_estimate);
+        let paths = self.connection.paths();
+        let selected = paths.iter().find(|path| path.is_selected());
+        if let Some(path) = selected.as_ref() {
+            if path.is_relay() && !self.relay_warned.swap(true, Ordering::Relaxed) {
+                tracing::warn!(
+                    "the p2p link is relayed: hole punching has not produced a direct path, \
+                     and relay traffic is throttled"
+                );
+            }
+        }
+        let estimate = selected.and_then(|path| path.stats().bandwidth_estimate);
         if estimate.is_none() && !self.warned.swap(true, Ordering::Relaxed) {
             tracing::warn!(
                 "the p2p link has no bandwidth estimate yet; using {} bits/s",
