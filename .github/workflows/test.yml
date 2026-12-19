@@ -17,7 +17,7 @@ concurrency:
   cancel-in-progress: true
 
 permissions:
-  contents: write
+  contents: read
 
 jobs:
   test:
@@ -46,17 +46,6 @@ jobs:
           primary-key: nix-${{ runner.os }}-${{ hashFiles('**/*.nix', '**/flake.lock') }}
           restore-prefixes-first-match: nix-${{ runner.os }}-
           gc-max-store-size-linux: 4G
-
-      - name: Check Cargo.nix matches Cargo.lock
-        run: |
-          nix develop . -c just crate2nix
-          if ! git diff --quiet -- Cargo.nix; then
-            git config user.name "github-actions[bot]"
-            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-            git add Cargo.nix
-            git commit -m "chore: regenerate Cargo.nix"
-            git push
-          fi
 
       - name: Run the tests
         run: nix develop . -c just test
