@@ -111,14 +111,6 @@
               # has the SIMD kernels, so it is linked via pkg-config rather than
               # compiled from source: no cmake or nasm needed.
               libjpeg_turbo
-              # The FFmpeg linked into the client and server: static libraries,
-              # built without any AVC software codec.
-              (import ./ffmpeg.nix pkgs)
-              # ...and the CLI on PATH, because `ffmpeg-sidecar` spawns it to
-              # decode the `--video` clip; that is a separate process's codec,
-              # not ours. Its `.bin` output keeps its shared libraries' pkg-config
-              # out of this build.
-              pkgs.ffmpeg.bin
             ];
 
             meta = with pkgs.lib; {
