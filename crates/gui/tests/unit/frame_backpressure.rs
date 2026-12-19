@@ -11,13 +11,14 @@
 //! situation under test: the frames that do leave must arrive, and the count of frames that
 //! left must equal the count that arrived.
 
+use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
 
 use tokio::sync::mpsc;
 
 use wire::message::Message;
-use wire::transport::{Connection, Transport};
+use wire::transport::{Connection, Link, Transport};
 
 use crate::windowing::testing;
 
@@ -35,6 +36,7 @@ struct ThrottledInner {
     bucket: Mutex<TokenBucket>,
     tx: mpsc::Sender<Message>,
     rx: tokio::sync::Mutex<mpsc::Receiver<Message>>,
+    accepted: AtomicBool,
 }
 
 struct TokenBucket {
@@ -68,6 +70,7 @@ impl Throttled {
                     bucket: Mutex::new(bucket_a),
                     tx: tx_a,
                     rx: tokio::sync::Mutex::new(rx_b),
+                    accepted: AtomicBool::new(false),
                 }),
             },
             Self {
@@ -75,6 +78,7 @@ impl Throttled {
                     bucket: Mutex::new(bucket_b),
                     tx: tx_b,
                     rx: tokio::sync::Mutex::new(rx_a),
+                    accepted: AtomicBool::new(false),
                 }),
             },
         )
@@ -134,9 +138,15 @@ impl Transport for Throttled {
     }
 
     async fn accept(&self) -> std::io::Result<Connection> {
+        if self.inner.accepted.swap(true, Ordering::SeqCst) {
+            return std::future::pending().await;
+        }
         Ok(Connection::new(self.clone()))
     }
+}
 
+#[async_trait::async_trait]
+impl Link for Throttled {
     async fn send(&self, message: &Message) -> std::io::Result<()> {
         let cost = match message {
             Message::Frame { bytes, .. } => 16 + bytes.as_ref().map_or(0, |b| b.len() as u64),

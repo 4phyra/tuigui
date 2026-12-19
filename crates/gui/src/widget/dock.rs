@@ -25,6 +25,9 @@ pub struct Dock {
     /// Which stage of being reachable the dock is in. Its own, rather than passed about: a
     /// dock that did not remember being dialed would dial again every frame.
     pub state: DockState,
+    /// The announcement as cells: the transport's own `to_magic`, cut into braille and held for
+    /// the life of the socket. Drawn in every state so a later `tui` can still find it.
+    barcode: Vec<cellcode::Cell>,
     /// The program this pane was started for, as the command line gave it.
     ///
     /// Shown in the row once there is a link: what the pane is running is the one thing worth
@@ -49,15 +52,7 @@ pub struct Dock {
 /// the advert the other side scans for, and it is what waits to be dialed.
 pub enum DockState {
     /// Bound and announced, waiting for the other side to dial.
-    Pairing {
-        /// The announcement as cells: the transport's own `to_magic`, cut into braille and held
-        /// for the life of the socket.
-        ///
-        /// Held rather than encoded per frame because a record is a fixed thing, and drawing it
-        /// fresh each frame would make a standing announcement flicker — the one thing a mark on a
-        /// screen must not do.
-        barcode: Vec<cellcode::Cell>,
-    },
+    Pairing,
     /// The program is running and its window is being streamed.
     Streaming,
 }
@@ -87,7 +82,8 @@ impl Dock {
         cellcode::encode(&advert, |cell| barcode.push(cell))
             .map_err(|e| std::io::Error::other(format!("the announcement does not fit: {e}")))?;
         Ok(Self {
-            state: DockState::Pairing { barcode },
+            state: DockState::Pairing,
+            barcode,
             program,
             tabs: tuigui_components::Tabs::new(
                 vec![
@@ -168,12 +164,26 @@ impl<'a> StatefulWidget for &'a mut Dock {
             ..inner
         };
 
+        // The barcode stays on the row in every state, right-aligned so a reattaching `tui`
+        // still finds the same run of cells while the program streams.
+        let barcode_width = (self.barcode.len() as u16).min(row.width);
+        let barcode = Rect {
+            x: row.right().saturating_sub(barcode_width),
+            width: barcode_width,
+            ..row
+        };
+        let content = Rect {
+            width: row.width.saturating_sub(barcode_width.saturating_add(1)),
+            ..row
+        };
         match &self.state {
-            DockState::Pairing { barcode, .. } => {
-                render_waiting(inner, row, barcode, buf, self.status(props.stage))
+            DockState::Pairing => {
+                ratatui::widgets::Paragraph::new(self.status(props.stage))
+                    .render(content, buf);
             }
-            DockState::Streaming => render_program(row, buf, self.status(props.stage)),
+            DockState::Streaming => render_program(content, buf, self.status(props.stage)),
         }
+        render_barcode(barcode, &self.barcode, buf);
 
         // The light, always: on the dock's own top border, because what it says — this pane is
         // waiting, paired, or streaming — is true in every state. Only the word beside it and the
@@ -181,7 +191,7 @@ impl<'a> StatefulWidget for &'a mut Dock {
         // the session streams, the mark also carries the rates the pane is putting frames out at,
         // windowed to the last second: how many, and how many bytes with them.
         let (said, colour, suffix) = match &self.state {
-            DockState::Pairing { .. } => ("pairing", (0xFF, 0x69, 0xB4), None),
+            DockState::Pairing => ("pairing", (0xFF, 0x69, 0xB4), None),
             DockState::Streaming => {
                 // One sample for the rate and the bytes. The rate is the pane's own count — the
                 // pictures it says it placed, which is what a user can see — rather than what the
@@ -208,7 +218,7 @@ impl Dock {
     ///
     /// A failure says what went wrong rather than what step it was in, because the failure is the
     /// more useful fact. While waiting there is nothing to say: the record is what the row carries,
-    /// and it is drawn by [`render_waiting`].
+    /// and it is drawn by [`render_barcode`].
     /// Whether something here is still moving, so the next frame is already owed.
     ///
     /// A tab strip walks its band over a few frames, and a frame nobody asked for is a band frozen
@@ -227,7 +237,7 @@ impl Dock {
             // The command is what this pane is for, so it is what the row says once the other side
             // has been reached — before that the row is the record's.
             Ok(_) => match self.state {
-                DockState::Pairing { .. } => "",
+                DockState::Pairing => "",
                 DockState::Streaming => &self.program,
             },
         }
@@ -304,23 +314,13 @@ impl Dock {
     }
 }
 
-/// The dock waiting to be dialed: the barcode, and whatever the state has to say.
+/// The barcode, as it was decided when the socket was bound: the same cells every frame,
+/// because an announcement is a standing mark rather than a picture.
 #[cfg_attr(feature = "tracy", tracing::instrument(skip_all))]
-fn render_waiting(
-    inner: Rect,
-    row: Rect,
-    barcode: &[cellcode::Cell],
-    buf: &mut Buffer,
-    status: &str,
-) {
-    // The barcode, as it was decided when the socket was bound: the same cells every frame,
-    // because an announcement is a standing mark rather than a picture.
-    let drawn = (ratatui::text::Line::from(status).width() as u16).min(row.width);
-    ratatui::widgets::Paragraph::new(status).render(row, buf);
-
-    let mut x = row.x + drawn + 1;
-    for cell in barcode {
-        if let Some(target) = buf.cell_mut((x, inner.y)) {
+fn render_barcode(area: Rect, barcode: &[cellcode::Cell], buf: &mut Buffer) {
+    let mut x = area.x;
+    for cell in barcode.iter().take(area.width as usize) {
+        if let Some(target) = buf.cell_mut((x, area.y)) {
             target
                 .set_char(cell.symbol)
                 .set_fg(Color::Rgb(cell.fg.0, cell.fg.1, cell.fg.2));

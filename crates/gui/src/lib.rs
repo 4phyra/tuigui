@@ -28,6 +28,7 @@ use widget::Session;
 pub mod agent;
 pub mod client;
 mod error;
+mod multiplexed_connection;
 mod session;
 mod stats;
 mod tracking;

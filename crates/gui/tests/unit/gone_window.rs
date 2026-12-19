@@ -9,7 +9,8 @@
 use super::*;
 use crate::windowing::Compositable;
 use wire::message::Message;
-use wire::transport::{Connection, Transport};
+use crate::multiplexed_connection::MultiplexedConnection;
+use wire::transport::{Connection, Link, Transport};
 use wire::CodecId;
 
 /// A link with nothing at the other end.
@@ -63,7 +64,10 @@ impl Transport for Wire {
     async fn accept(&self) -> std::io::Result<Connection> {
         Ok(Connection::new(self.clone()))
     }
+}
 
+#[async_trait::async_trait]
+impl Link for Wire {
     async fn send(&self, message: &Message) -> std::io::Result<()> {
         self.out
             .send_async(message.clone())
@@ -132,9 +136,11 @@ async fn a_window_that_died_before_it_was_served_is_not_a_failure() {
 
     let served = serve_window(
         Box::new(GoneWindow),
+        None,
         CodecId::Jpeg,
+        1.0,
         crate::DebugOptions::default(),
-        connection,
+        MultiplexedConnection::test_one(connection),
         rebroadcaster,
     )
     .await;
@@ -214,9 +220,11 @@ async fn a_window_that_dies_as_it_is_served_ends_with_close_window() {
     // has been told the surface is registered, so the answer is given while it waits.
     let serve = serve_window(
         Box::new(DyingWindow),
+        None,
         CodecId::Jpeg,
+        1.0,
         crate::DebugOptions::default(),
-        connection,
+        MultiplexedConnection::test_one(connection),
         rebroadcaster,
     );
     let answer = async {
@@ -313,9 +321,11 @@ async fn a_dropped_close_request_ends_the_window_not_the_session() {
     // As above: the announcement is answered while `serve_window` waits for it.
     let serve = serve_window(
         Box::new(AliveWindow),
+        None,
         CodecId::Jpeg,
+        1.0,
         crate::DebugOptions::default(),
-        connection,
+        MultiplexedConnection::test_one(connection),
         rebroadcaster,
     );
     let answer = async {

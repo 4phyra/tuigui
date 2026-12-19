@@ -19,7 +19,7 @@ use std::time::{Duration, Instant};
 use tokio::sync::mpsc;
 
 use wire::message::{FramePosition, Message, SurfaceId};
-use wire::transport::{Connection, Transport};
+use wire::transport::{Connection, Link, Transport};
 
 /// A link that drains at `rate` bytes per second, with at most `burst` bytes of slack.
 ///
@@ -158,7 +158,10 @@ impl Transport for Throttled {
             "a throttled link has nothing to accept; pair its two ends directly",
         ))
     }
+}
 
+#[async_trait::async_trait]
+impl Link for Throttled {
     async fn send(&self, message: &Message) -> std::io::Result<()> {
         let cost = frame_cost(message);
         // The wait happens before anything is queued, which is the whole point: the caller

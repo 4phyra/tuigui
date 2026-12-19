@@ -25,8 +25,9 @@ use std::sync::{Arc, Mutex};
 use codecs::CodecExt as _;
 use compositor::CompositableWindow;
 use wire::message::Message;
-use wire::transport::{Connection, Transport};
+use wire::transport::Transport;
 
+use crate::multiplexed_connection::MultiplexedConnection;
 use crate::windowing::{Compositable, PlatformWindowing, WindowingServer};
 use crate::Error;
 
@@ -90,13 +91,12 @@ pub async fn run(
     } else {
         transport.accept().await?
     };
+    let conn = MultiplexedConnection::new(connection, transport);
 
     // What the far side says, handed to every servant waiting on it.
     let (rebroadcaster, rebroadcaster_recvr) = tokio::sync::broadcast::channel(64);
 
-    // The pinned future below takes what it uses, so the reader it needs is cloned first: the loop
-    // still owns its own.
-    let serve_connection = connection.clone();
+    let serve_conn = conn.clone();
 
     // The window the program draws, and then every window it opens: one future, because the root is
     // simply the first window this session serves. It waits for the root itself rather than the
@@ -114,7 +114,7 @@ pub async fn run(
             codec,
             dpi,
             debug,
-            serve_connection,
+            serve_conn,
             rebroadcaster_recvr,
         )
         .await?
@@ -147,7 +147,7 @@ pub async fn run(
             // saying something failed. That one is the session's ending, and the servants are what
             // it is about: handing it on would be asking them to fail one by one. It is returned
             // instead, so the draw loop can cross back to the screen it is read on.
-            msg = connection.recv() => match msg? {
+            msg = conn.recv() => match msg? {
                 Some(Message::Error(said)) => return Err(Error::Reported(said)),
                 Some(msg) => drop(rebroadcaster.send(msg)),
                 None => (),
@@ -189,7 +189,7 @@ async fn serve_window(
     codec: codecs::CodecId,
     dpi: f64,
     debug: crate::DebugOptions,
-    connection: Connection,
+    conn: MultiplexedConnection,
     mut rebroadcaster: tokio::sync::broadcast::Receiver<wire::message::Message>,
 ) -> io::Result<Option<(CompositableWindow, Proxy)>> {
     // The channels this window's placement is wired to: one per thing the compositor asks of it.
@@ -245,12 +245,11 @@ async fn serve_window(
     // Announced before anything is drawn: the far side places a picture on the cells carrying
     // its surface, and a frame for a surface it has never been told about is refused rather
     // than drawn. Said here because this is the first moment the link exists.
-    connection
-        .send(&wire::message::Message::OpenWindow {
-            surface: anchor,
-            codec,
-        })
-        .await?;
+    conn.send(&wire::message::Message::OpenWindow {
+        surface: anchor,
+        codec,
+    })
+    .await?;
     // And the answer is waited for before a cell is drawn. The far side blanks the cells carrying
     // a surface it knows about, and it learns of one by reading this announcement — a different
     // stream from the pty those cells come out of, so nothing else orders the two.
@@ -282,8 +281,26 @@ async fn serve_window(
         let mut next = tokio::time::Instant::now();
         // This window's frame counter: the pane asserts each frame is one more than the last.
         let mut seq = 0u16;
+        // One receiver kept for the whole loop: a fresh one each select turn would miss a reset
+        // that fired while another arm was running.
+        let mut reset = conn.reset();
         let served = loop {
             tokio::select! {
+                biased;
+                // A new peer became the active link; reset this window's stream on it.
+                changed = reset.changed() => {
+                    if changed.is_err() {
+                        return Err(io::Error::other("the connection manager is closed").into());
+                    }
+                    seq = 0;
+                    encoder = None;
+                    pace = None;
+                    conn.send(&wire::message::Message::OpenWindow {
+                        surface: anchor,
+                        codec,
+                    })
+                    .await?;
+                },
                 // The window is over. Breaking with `Ok` is what reaches the `CloseWindow` send
                 // after the loop, which is how the pane drops the cells.
                 _ = window.wait_exit() => break Ok(()),
@@ -317,8 +334,11 @@ async fn serve_window(
                     window.set_size(shared_utils::resize::logical(size, dpi));
                     // The box the picture goes in is the frame's other half: a window dragged or
                     // resized has moved without drawing, and this is what tells the pane so.
+                    if reset.has_changed().unwrap_or(true) {
+                        continue;
+                    }
                     send_frame(
-                        &connection,
+                        &conn,
                         anchor,
                         &mut seq,
                         rank.load(Ordering::Relaxed),
@@ -341,7 +361,7 @@ async fn serve_window(
                 child = window.recv_new_child() => {
                     let Some(child) = child else { break Ok(()) };
                     let Some((placed, servant)) =
-                        serve_window(child, None, codec, dpi, debug.clone(), connection.clone(), rebroadcaster.resubscribe())
+                        serve_window(child, None, codec, dpi, debug.clone(), conn.clone(), rebroadcaster.resubscribe())
                             .await?
                     else {
                         continue;
@@ -354,7 +374,7 @@ async fn serve_window(
                 popup = window.recv_new_popup() => {
                     let Some(popup) = popup else { break Ok(()) };
                     let Some((placed, servant)) =
-                        serve_window(popup, None, codec, dpi, debug.clone(), connection.clone(), rebroadcaster.resubscribe())
+                        serve_window(popup, None, codec, dpi, debug.clone(), conn.clone(), rebroadcaster.resubscribe())
                             .await?
                     else {
                         continue;
@@ -397,8 +417,11 @@ async fn serve_window(
                     let Some(frame) = captured else { break Ok(()) };
                     let bytes = encode(codec, &mut encoder, &frame)?;
                     let picture = bytes.is_some();
+                    if reset.has_changed().unwrap_or(true) {
+                        continue;
+                    }
                     send_frame(
-                        &connection,
+                        &conn,
                         anchor,
                         &mut seq,
                         rank.load(Ordering::Relaxed),
@@ -417,8 +440,7 @@ async fn serve_window(
 
         // The window is over, so the far side is told to forget it: its last picture would
         // otherwise stay where it was for the rest of the session.
-        connection
-            .send(&wire::message::Message::CloseWindow { surface: anchor })
+        conn.send(&wire::message::Message::CloseWindow { surface: anchor })
             .await?;
         served
     });
@@ -453,7 +475,7 @@ fn encode(
 /// caller at the moment of sending, so a raise costs no message of its own.
 #[cfg_attr(feature = "tracy", tracing::instrument(skip(connection, bytes)))]
 async fn send_frame(
-    connection: &Connection,
+    conn: &MultiplexedConnection,
     surface: wire::message::SurfaceId,
     seq: &mut u16,
     rank: u32,
@@ -471,7 +493,7 @@ async fn send_frame(
         },
         bytes,
     };
-    connection.send(&message).await?;
+    conn.send(&message).await?;
     *seq = seq.wrapping_add(1);
     // A frame mark is a picture that actually went on the wire: an encode the codec held back
     // leaves a gap here, which is exactly what a missing send looks like on the timeline.

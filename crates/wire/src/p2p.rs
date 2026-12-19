@@ -41,7 +41,7 @@ use tokio::sync::Mutex;
 use tokio_util::codec::{FramedRead, FramedWrite};
 
 use crate::message::Message;
-use crate::transport::{framed_read, framed_write, Connection, MessageCodec, Transport};
+use crate::transport::{framed_read, framed_write, Connection, Link, MessageCodec, Transport};
 
 /// Stable key for this transport, as it appears in an announcement.
 pub const NAME: &str = "p2p";
@@ -56,8 +56,8 @@ const ALPN: &[u8] = b"tuigui/1";
 
 /// A session over QUIC, at an address a public key names.
 ///
-/// Cloneable, and the clone is the same session: the endpoint and the link are behind
-/// `Arc`s, so a [`Connection`] can hold one handle while the caller keeps another.
+/// Cloneable, and the clone is the same endpoint: accepting or dialing again yields a new
+/// independent link while the listening endpoint and its announcement stay the same.
 ///
 /// Two of the fields are filled later rather than at construction, and both for the same
 /// reason: the work they stand for is `async` and this type is built by a synchronous
@@ -81,19 +81,17 @@ pub struct P2p {
     /// Held, not borrowed: it owns the socket the link runs on, so it has to outlive every
     /// connection made through it. A tokio mutex because it is bound under an await.
     endpoint: Arc<Mutex<Option<Endpoint>>>,
-    /// The link, once there is one.
-    ///
-    /// Swapped in once by [`P2p::adopt`] and read by every send and receive, so a read or a write
-    /// waits for nothing but its own direction.
-    link: Arc<arc_swap::ArcSwapOption<Link>>,
 }
 
-/// The connected half: the two directions of one bidirectional QUIC stream.
+/// One connected peer: the two directions of one bidirectional QUIC stream.
 ///
 /// No split is needed here, unlike a unix socket: QUIC hands out the two directions separately,
 /// so a read and a write are already different objects. A lock each, so that holding one for a
 /// wait — which a read does — never holds off the other.
-struct Link {
+struct P2pLink {
+    address: String,
+    /// Keeps the endpoint driver alive for as long as this link's streams are open.
+    _endpoint: Endpoint,
     read: Mutex<FramedRead<iroh::endpoint::RecvStream, MessageCodec>>,
     write: Mutex<FramedWrite<iroh::endpoint::SendStream, MessageCodec>>,
     /// Bytes this side has written into the stream.
@@ -107,7 +105,23 @@ struct Link {
     connection: iroh::endpoint::Connection,
 }
 
-impl Link {
+impl P2pLink {
+    fn new(
+        endpoint: Endpoint,
+        connection: iroh::endpoint::Connection,
+        (send, recv): (iroh::endpoint::SendStream, iroh::endpoint::RecvStream),
+        address: String,
+    ) -> Self {
+        Self {
+            address,
+            _endpoint: endpoint,
+            read: Mutex::new(framed_read(recv)),
+            write: Mutex::new(framed_write(send)),
+            written: AtomicU64::new(0),
+            connection,
+        }
+    }
+
     /// Bytes written here that this process has not yet handed to the OS.
     ///
     /// `udp_tx.bytes` counts datagrams handed to the socket, so it grows as the queue drains.
@@ -160,7 +174,6 @@ impl P2p {
             // Bound already, which is the whole point of this constructor: what `to_magic`
             // reads and what `accept` waits on are the same endpoint.
             endpoint: Arc::new(Mutex::new(Some(endpoint))),
-            link: Arc::new(arc_swap::ArcSwapOption::empty()),
         })
     }
 
@@ -188,23 +201,6 @@ impl P2p {
             .as_ref()
             .map(Endpoint::clone)
             .ok_or_else(|| io::Error::other("an endpoint was just bound"))
-    }
-
-    /// Adopt a stream pair as this transport's link.
-    ///
-    /// Shared by dialing and accepting, which differ only in who opened the stream.
-    #[cfg_attr(feature = "tracy", tracing::instrument(skip_all))]
-    async fn adopt(
-        &self,
-        connection: iroh::endpoint::Connection,
-        (send, recv): (iroh::endpoint::SendStream, iroh::endpoint::RecvStream),
-    ) {
-        self.link.store(Some(Arc::new(Link {
-            read: Mutex::new(framed_read(recv)),
-            write: Mutex::new(framed_write(send)),
-            written: AtomicU64::new(0),
-            connection,
-        })));
     }
 
     /// What this transport calls itself, for the greeting.
@@ -259,7 +255,6 @@ impl Transport for P2p {
             peer: Some(addr.clone()),
             announce: addr,
             endpoint: Arc::new(Mutex::new(None)),
-            link: Arc::new(arc_swap::ArcSwapOption::empty()),
         })
     }
 
@@ -288,11 +283,12 @@ impl Transport for P2p {
             .open_bi()
             .await
             .map_err(|e| io::Error::other(format!("could not open a stream: {e}")))?;
-        self.adopt(conn.clone(), stream).await;
+        let link = P2pLink::new(endpoint, conn, stream, self.address());
+        let connection = Connection::new(link);
 
-        self.send(&Message::Ping(label)).await?;
-        match self.recv().await? {
-            Some(Message::Pong) => Ok(Connection::new(self.clone())),
+        connection.send(&Message::Ping(label)).await?;
+        match connection.recv().await? {
+            Some(Message::Pong) => Ok(connection),
             Some(other) => Err(io::Error::other(format!(
                 "a peer answered the greeting with {other:?}"
             ))),
@@ -319,14 +315,15 @@ impl Transport for P2p {
             .accept_bi()
             .await
             .map_err(|e| io::Error::other(format!("could not accept a stream: {e}")))?;
-        self.adopt(conn.clone(), stream).await;
+        let link = P2pLink::new(endpoint, conn, stream, self.address());
+        let connection = Connection::new(link);
 
-        match self.recv().await? {
-            // The greeting. Answering it is what completes the handshake, and until it
-            // is answered the other end is still waiting.
+        match connection.recv().await? {
+            // The greeting. Answering it is what completes the handshake, and until it is
+            // answered the other end is still waiting.
             Some(Message::Ping(_)) => {
-                self.send(&Message::Pong).await?;
-                Ok(Connection::new(self.clone()))
+                connection.send(&Message::Pong).await?;
+                Ok(connection)
             }
             Some(other) => Err(io::Error::other(format!(
                 "a peer's first message was {other:?}, not a greeting"
@@ -335,44 +332,47 @@ impl Transport for P2p {
         }
     }
 
+}
+
+#[async_trait::async_trait]
+impl Link for P2pLink {
+    fn name(&self) -> &'static str {
+        NAME
+    }
+
+    fn address(&self) -> String {
+        self.address.clone()
+    }
+
     #[cfg_attr(feature = "tracy", tracing::instrument(name = "msg.send", skip_all))]
     async fn send(&self, message: &Message) -> io::Result<()> {
-        let link = self
-            .link
-            .load_full()
-            .ok_or_else(|| io::Error::other("this transport has no link yet"))?;
         // Held under a frame's worth of unsent bytes: a frame joins the queue only once the
         // one before it has left this process. The wait is local — `udp_tx` counts datagrams
         // handed to the socket — so it costs no round trip, unlike waiting for an
         // acknowledgement, and the link's own buffer is what sets the pace.
         let framed = framed_len(message);
-        while link.queued() >= framed {
+        while self.queued() >= framed {
             tokio::time::sleep(std::time::Duration::from_millis(1)).await;
         }
-        let sent = link.write.lock().await.send(message.clone()).await;
+        let sent = self.write.lock().await.send(message.clone()).await;
         if sent.is_ok() {
-            link.written.fetch_add(framed, Ordering::Relaxed);
+            self.written.fetch_add(framed, Ordering::Relaxed);
         }
         sent
     }
 
     /// Read one message, waiting for a whole one.
     ///
-    /// Waiting is the point: a peer has to send a message, so a read that answered the
-    /// instant it was asked would be asking before the peer had a chance to write.
+    /// Waiting is the point: a peer has to send a message, so a read that answers the
+    /// instant it is asked is asking before the peer has had a chance to write.
     /// `None` means the peer finished the stream, which is the normal end of a session.
     #[cfg_attr(feature = "tracy", tracing::instrument(name = "msg.recv", skip_all))]
     async fn recv(&self) -> io::Result<Option<Message>> {
-        let link = self
-            .link
-            .load_full()
-            .ok_or_else(|| io::Error::other("this transport has no link yet"))?;
-        let heard = match link.read.lock().await.next().await {
+        match self.read.lock().await.next().await {
             Some(Ok(message)) => Ok(Some(message)),
             Some(Err(e)) => Err(e),
             None => Ok(None),
-        };
-        heard
+        }
     }
 }
 

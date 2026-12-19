@@ -28,16 +28,15 @@ use tokio::sync::Mutex;
 use tokio_util::codec::{FramedRead, FramedWrite};
 
 use crate::message::Message;
-use crate::transport::{framed_read, framed_write, Connection, MessageCodec, Transport};
+use crate::transport::{framed_read, framed_write, Connection, Link, MessageCodec, Transport};
 
 /// Stable key for this transport, as it appears in an announcement.
 pub const NAME: &str = "unix";
 
 /// A unix socket at a known path.
 ///
-/// Cloneable, and the clone is the same socket: the listener and the link are behind `Arc`s,
-/// so a [`Connection`] can hold one handle while the caller keeps another for the next
-/// accept.
+/// Cloneable, and the clone is the same listener: the accept loop holds one handle while another
+/// announces the address, and each accepted stream gets its own link.
 #[derive(Clone)]
 pub struct UnixSocket {
     path: PathBuf,
@@ -48,14 +47,9 @@ pub struct UnixSocket {
     /// be cloned itself: `tokio`'s `UnixListener` has no `try_clone`, unlike its std
     /// counterpart.
     listener: Arc<Mutex<Option<Arc<tokio::net::UnixListener>>>>,
-    /// The link, once there is one.
-    ///
-    /// Swapped in once by [`UnixSocket::adopt`] and read by every send and receive, so a read or a
-    /// write waits for nothing but its own direction: the two halves have their own locks.
-    link: Arc<arc_swap::ArcSwapOption<Link>>,
 }
 
-/// The connected half: the stream, split so a read never holds up a write.
+/// One connected peer: the stream, split so a read never holds up a write.
 ///
 /// The two halves are one socket behind two `Arc`s, and each carries its own
 /// half of the codec: a read that returns fewer bytes than a message holds is
@@ -64,9 +58,21 @@ pub struct UnixSocket {
 /// A lock per direction, which is the point rather than a detail: a session reads and writes at
 /// the same time, and one lock for both means a read waiting for the peer holds off the very
 /// write the peer is waiting for.
-struct Link {
+struct UnixLink {
+    path: PathBuf,
     read: Mutex<FramedRead<ReadHalf<tokio::net::UnixStream>, MessageCodec>>,
     write: Mutex<FramedWrite<tokio::io::WriteHalf<tokio::net::UnixStream>, MessageCodec>>,
+}
+
+impl UnixLink {
+    fn new(path: PathBuf, stream: tokio::net::UnixStream) -> Self {
+        let (read, write) = tokio::io::split(stream);
+        Self {
+            path,
+            read: Mutex::new(framed_read(read)),
+            write: Mutex::new(framed_write(write)),
+        }
+    }
 }
 
 impl UnixSocket {
@@ -79,7 +85,6 @@ impl UnixSocket {
         let socket = Self {
             path: path.into(),
             listener: Arc::new(Mutex::new(None)),
-            link: Arc::new(arc_swap::ArcSwapOption::empty()),
         };
         socket.bind().await?;
         Ok(socket)
@@ -94,7 +99,6 @@ impl UnixSocket {
         Self {
             path: path.into(),
             listener: Arc::new(Mutex::new(None)),
-            link: Arc::new(arc_swap::ArcSwapOption::empty()),
         }
     }
 
@@ -178,16 +182,30 @@ impl UnixSocket {
         Ok(())
     }
 
-    /// Adopt a stream as this socket's link.
-    ///
-    /// Shared by dialing and accepting, which differ only in where the stream came from.
-    #[cfg_attr(feature = "tracy", tracing::instrument(skip_all))]
-    async fn adopt(&self, stream: tokio::net::UnixStream) {
-        let (read, write) = tokio::io::split(stream);
-        self.link.store(Some(Arc::new(Link {
-            read: Mutex::new(framed_read(read)),
-            write: Mutex::new(framed_write(write)),
-        })));
+}
+
+#[async_trait::async_trait]
+impl Link for UnixLink {
+    fn name(&self) -> &'static str {
+        NAME
+    }
+
+    fn address(&self) -> String {
+        self.path.to_string_lossy().into_owned()
+    }
+
+    #[cfg_attr(feature = "tracy", tracing::instrument(name = "msg.send", skip_all))]
+    async fn send(&self, message: &Message) -> io::Result<()> {
+        self.write.lock().await.send(message.clone()).await
+    }
+
+    #[cfg_attr(feature = "tracy", tracing::instrument(name = "msg.recv", skip_all))]
+    async fn recv(&self) -> io::Result<Option<Message>> {
+        match self.read.lock().await.next().await {
+            Some(Ok(message)) => Ok(Some(message)),
+            Some(Err(e)) => Err(e),
+            None => Ok(None),
+        }
     }
 }
 
@@ -239,11 +257,13 @@ impl Transport for UnixSocket {
     #[cfg_attr(feature = "tracy", tracing::instrument(name = "msg.connect", skip_all))]
     async fn connect(&self) -> io::Result<Connection> {
         let stream = tokio::net::UnixStream::connect(&self.path).await?;
-        self.adopt(stream).await;
+        let connection = Connection::new(UnixLink::new(self.path.clone(), stream));
 
-        self.send(&Message::Ping(self.label())).await?;
-        match self.recv().await? {
-            Some(Message::Pong) => Ok(Connection::new(self.clone())),
+        connection
+            .send(&Message::Ping(self.label()))
+            .await?;
+        match connection.recv().await? {
+            Some(Message::Pong) => Ok(connection),
             Some(other) => Err(io::Error::other(format!(
                 "a peer answered the greeting with {other:?}"
             ))),
@@ -266,14 +286,14 @@ impl Transport for UnixSocket {
                 .clone()
         };
         let (stream, _) = listener.accept().await?;
-        self.adopt(stream).await;
+        let connection = Connection::new(UnixLink::new(self.path.clone(), stream));
 
-        match self.recv().await? {
+        match connection.recv().await? {
             // The greeting. Answering it is what completes the handshake, and until it is
             // answered the other end is still waiting.
             Some(Message::Ping(_)) => {
-                self.send(&Message::Pong).await?;
-                Ok(Connection::new(self.clone()))
+                connection.send(&Message::Pong).await?;
+                Ok(connection)
             }
             Some(other) => Err(io::Error::other(format!(
                 "a peer's first message was {other:?}, not a greeting"
@@ -282,39 +302,6 @@ impl Transport for UnixSocket {
         }
     }
 
-    #[cfg_attr(feature = "tracy", tracing::instrument(name = "msg.send", skip_all))]
-    async fn send(&self, message: &Message) -> io::Result<()> {
-        let link = self
-            .link
-            .load_full()
-            .ok_or_else(|| io::Error::other("this socket has no link yet"))?;
-        let sent = link.write.lock().await.send(message.clone()).await;
-        sent
-    }
-
-    /// Read one message, waiting for a whole one.
-    ///
-    /// A read that returns the instant it is asked would ask before the peer has had a chance
-    /// to write, and every handshake would fail on a peer that was merely not instant. So this
-    /// waits, and `None` means the peer closed rather than "nothing yet" — an `Err` here is
-    /// a peer that closed *mid-message*, which the codec reports rather than calling clean.
-    ///
-    /// The read's own lock is held across the await, which is what keeps two readers from
-    /// interleaving on one stream. It is not the write's lock: a session reads and writes at the
-    /// same time, and one lock for both is a link that deadlocks itself.
-    #[cfg_attr(feature = "tracy", tracing::instrument(name = "msg.recv", skip_all))]
-    async fn recv(&self) -> io::Result<Option<Message>> {
-        let link = self
-            .link
-            .load_full()
-            .ok_or_else(|| io::Error::other("this socket has no link yet"))?;
-        let heard = match link.read.lock().await.next().await {
-            Some(Ok(message)) => Ok(Some(message)),
-            Some(Err(e)) => Err(e),
-            None => Ok(None),
-        };
-        heard
-    }
 }
 
 impl UnixSocket {

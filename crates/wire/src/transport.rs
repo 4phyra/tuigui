@@ -163,43 +163,52 @@ pub fn framed_write<S: AsyncWrite>(stream: S) -> FramedWrite<S, MessageCodec> {
     FramedWrite::new(stream, MessageCodec)
 }
 
-/// A link to one peer: the transport carrying it, and who is at the other end.
+/// One established link: the stream and the identity that produced it.
 ///
-/// A struct rather than an enum with states. The states existed because dialing is a step
-/// that can fail on its own; that step belongs to [`Transport::connect`], which includes
-/// the handshake, so what a caller gets back is a link that is *established* — there is no
-/// half-dialed link to pass around and nothing for a state machine to describe.
-///
-/// Sending and receiving go through the transport, which holds the codec and any
-/// routing: a socket writes a length prefix, a transport carrying several peers decides
-/// which one a message is for. Nothing here decides either.
+/// A transport is the listener or dialer; a link is what one connection carries. The split is
+/// what lets one endpoint hold several connections at once: each has its own codec state and its
+/// own locks, not a slot on the transport that the next accept overwrites.
+#[async_trait::async_trait]
+pub trait Link: Send + Sync {
+    /// The transport's name, for diagnostics.
+    fn name(&self) -> &'static str {
+        "link"
+    }
+
+    /// The address this link reaches, for diagnostics.
+    fn address(&self) -> String {
+        String::new()
+    }
+
+    /// Send one message.
+    async fn send(&self, message: &Message) -> io::Result<()>;
+
+    /// Read one message, waiting for a whole one.
+    async fn recv(&self) -> io::Result<Option<Message>>;
+}
+
+/// A handle to one established link.
 ///
 /// Cloning is sharing: the handle is refcounted because one link is read by one side and
 /// written by another — a session reading what its peer says while a frame is still being
 /// written down it — and those two are one channel, not two of them.
 #[derive(Clone)]
 pub struct Connection {
-    transport: std::sync::Arc<dyn Transport>,
+    link: std::sync::Arc<dyn Link>,
 }
 
 impl Connection {
     #[cfg_attr(feature = "tracy", tracing::instrument(skip_all))]
-    pub fn new(transport: impl Transport + 'static) -> Self {
+    pub fn new(link: impl Link + 'static) -> Self {
         Self {
-            transport: std::sync::Arc::new(transport),
+            link: std::sync::Arc::new(link),
         }
-    }
-
-    /// The transport carrying this link.
-    #[cfg_attr(feature = "tracy", tracing::instrument(skip_all))]
-    pub fn transport(&self) -> &dyn Transport {
-        &*self.transport
     }
 
     /// Send one message.
     #[cfg_attr(feature = "tracy", tracing::instrument(skip_all))]
     pub async fn send(&self, message: &Message) -> io::Result<()> {
-        self.transport.send(message).await
+        self.link.send(message).await
     }
 
     /// Read one message, waiting for a whole one.
@@ -207,7 +216,7 @@ impl Connection {
     /// `None` means the peer closed between messages, which is the normal end of one.
     #[cfg_attr(feature = "tracy", tracing::instrument(skip_all))]
     pub async fn recv(&self) -> io::Result<Option<Message>> {
-        self.transport.recv().await
+        self.link.recv().await
     }
 }
 
@@ -216,18 +225,16 @@ impl std::fmt::Debug for Connection {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         // The transport and where it goes, never the bytes.
         f.debug_struct("Connection")
-            .field("transport", &self.transport.name())
-            .field("address", &self.transport.address())
+            .field("transport", &self.link.name())
+            .field("address", &self.link.address())
             .finish()
     }
 }
 
-/// A transport: one channel, and everything a caller does over it.
+/// A transport: how a channel is bound, dialed and accepted.
 ///
-/// A transport that carries more than one peer — an ssh connection multiplexing several
-/// clients — puts the routing inside itself. That is why sending and receiving are methods
-/// here rather than on the link: they have to consult the routing, and the routing is the
-/// transport's.
+/// The callers talk to the [`Connection`] returned by `connect` or `accept`; a transport itself
+/// may be reused, because the listening endpoint outlives any one peer.
 #[async_trait::async_trait]
 pub trait Transport: Send + Sync {
     /// Stable key. Matched against an announcement, and how a caller selects this
@@ -285,31 +292,9 @@ pub trait Transport: Send + Sync {
     ///
     /// The other end of [`Transport::connect`], and its mirror: this waits for the greeting,
     /// answers it with a [`Message::Pong`], and returns only a link that has been established.
-    /// A caller gets a peer that has proven itself or the reason there is none.
-    ///
-    /// The answering is here for the same reason the greening is there: a channel whose
-    /// greeting was never answered is a channel the other end is still waiting on, and the
-    /// half that holds the link is the half that must not leave it hanging.
+    /// A caller gets a peer that has proven itself or the reason there is none. Repeatable: a
+    /// listening transport keeps listening after one peer has been accepted.
     async fn accept(&self) -> io::Result<Connection>;
-
-    /// Send one message.
-    ///
-    /// One message per call, so the peer always has a whole one to read.
-    ///
-    /// The message gets its own lifetime rather than sharing `&self`'s: the returned future
-    /// borrows both, and one `'_` for two inputs is the ambiguity that makes an implementor's
-    /// `async move` fail to name what it returns.
-    async fn send(&self, message: &Message) -> io::Result<()>;
-
-    /// Read one message, waiting for a whole one.
-    ///
-    /// **Blocking**, and that is the point rather than an oversight: a peer has to *send* a
-    /// message, so a read that returns the instant it is asked asks before the peer has had a
-    /// chance to write. There is no delay to poll around — a message either arrives or the
-    /// peer is gone — so this waits, and a caller that cannot wait is the one that is wrong.
-    ///
-    /// `Ok(None)` means the peer closed between messages, which is the normal end of one.
-    async fn recv(&self) -> io::Result<Option<Message>>;
 }
 
 /// An in-process pair of streams, for a session with both halves in one program.
