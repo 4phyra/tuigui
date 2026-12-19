@@ -183,10 +183,9 @@ ringbuf = "0.6"
 # channel has to be dialable from the side that did not start it.
 #
 # `default-features = false` drops `portmapper` (UPnP/NAT-PMP, a second set of
-# sockets and a daemon to talk to) and keeps `tls-ring`, which is the QUIC
-# handshake itself. Relay and hole punching are what this is here for; nothing
-# else is.
-iroh = { version = "1", default-features = false, features = ["tls-ring"] }
+# sockets and a daemon to talk to) and keeps the TLS backend (`tls-aws-lc-rs`).
+# Relay and hole punching are what this is here for; nothing else is.
+iroh = { version = "1", default-features = false, features = ["tls-aws-lc-rs"] }
 # The string an endpoint's address becomes. A ticket is how an `EndpointAddr`
 # crosses a channel that carries text: base32 after a kind prefix, which is
 # exactly the shape an announcement already has.
@@ -260,16 +259,3 @@ termlens = { version = "0.11", default-features = false, features = ["insta"] }
 # The pane's own character: the cursor the test counts is the one the
 # compositor draws.
 compositor = { workspace = true }
-
-# `ring` 0.17.14 asks cargo to watch every `CARGO_*` variable it reads, which a build script may
-# not do: cargo compares those against the invoking process, so a build started from a program
-# that exports `CARGO_MANIFEST_DIR` and one from a plain shell never agree, and ring's C is
-# recompiled on each alternation — half a minute of it, with everything above it as well.
-#
-# Fixed upstream but unpublished (ring #2454, PRs #2496/#2507), and that fix cannot be taken
-# here: the git source has no `pregenerated/` directory, which the published tarball ships and
-# a sandboxed build cannot regenerate. So the published crate stays, and the variable is kept
-# away from the builds instead — the devshell unsets it.
-
-[patch.crates-io]
-ring = { git = "https://github.com/briansmith/ring", rev = "b287c58f1dc2764e98c7c48583c2726ded52e6c7" }

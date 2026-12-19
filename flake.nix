@@ -7,7 +7,6 @@
     # rustc: ~1.2 GB devshell closure instead of ~2 GB.
     rust-overlay.url = "github:oxalica/rust-overlay/84fb3c79e477d5e7ec4eff9c24dbc5d5c99b0fd1";
     rust-overlay.inputs.nixpkgs.follows = "nixpkgs";
-    crane.url = "github:ipetkov/crane";
     # blaze: the incremental build engine, added as an input now so the pin and its
     # lock are reviewed once. Not placed in the dev shell yet: as of v0.20261105.4
     # upstream's `packages.default` does not build (its `dist` derivation still calls
@@ -23,7 +22,6 @@
       nixpkgs,
       rust-overlay,
       blaze,
-      crane,
     }:
     let
       systems = [
@@ -51,113 +49,64 @@
             cargo = toolchain;
             rustc = toolchain;
           };
-          craneLib = (crane.mkLib pkgs).overrideToolchain toolchain;
 
-          tuiguiSrc = pkgs.lib.cleanSourceWith {
-            src = ./.;
-            filter =
-              path: type:
-              !pkgs.lib.hasInfix ".crush" path && path != toString ./result && path != toString ./target;
+          # crate2nix builds each crate with `buildRustCrate` instead of Cargo, so
+          # every crate gets the native tools and system libraries its build
+          # scripts or links might need.
+          systemInputs = with pkgs; [
+            wayland
+            wayland-protocols
+            wayland-scanner
+            pixman
+            libxkbcommon
+            vulkan-loader
+            xwayland
+            libjpeg_turbo
+          ];
+          nativeTools = with pkgs; [
+            pkg-config
+            cmake
+            perl
+            nasm
+          ];
+
+          cargoNix = import ./Cargo.nix {
+            inherit pkgs;
+            buildRustCrateForPkgs =
+              p: attrs:
+              (p.buildRustCrate.override {
+                rustc = toolchain;
+                cargo = toolchain;
+              })
+                (
+                  attrs
+                  // {
+                    nativeBuildInputs = (attrs.nativeBuildInputs or [ ]) ++ nativeTools;
+                    buildInputs = (attrs.buildInputs or [ ]) ++ systemInputs;
+                  }
+                );
           };
-
-          # Shared by the dependency build and the package build: the lock
-          # without the `ring` patch, and a tree without it: the pinned commit
-          # is a git checkout, and ring's git source has no `pregenerated/`
-          # directory — the published tarball ships it, and a sandbox cannot
-          # regenerate it. Everything else is the same resolution, so the build
-          # differs from a local one in that crate only.
-          tuiguiArgs = {
-            pname = "tuigui";
-            version = "0.1.0";
-            src = tuiguiSrc;
-            cargoLock = ./Cargo.lock.nix;
-            postPatch = ''
-              # The `[patch.crates-io]` section is last in the manifest, and the
-              # lock beside it is the one resolved without it.
-              sed -i '/^\[patch\.crates-io\]/,$d' Cargo.toml
-            '';
-
-            # The suite streams real terminals: it looks for `foot` and `kitty` on
-            # PATH and fails, by design, when they are absent. Those live in the
-            # dev shell, and a sandboxed build has neither them nor a terminal to
-            # draw on, so the tests are the shell's job (`just test`), not this
-            # derivation's.
-            doCheck = false;
-
-            nativeBuildInputs = with pkgs; [
-              pkg-config
-              wayland-scanner
-              # bindgen (ffmpeg-sys-next) dlopens libclang at build time
-              libclang
-            ];
-            # bindgen needs to be told where libclang lives and where the C
-            # library headers are; neither is in a system search path on NixOS.
-            LIBCLANG_PATH = "${pkgs.libclang.lib}/lib";
-            BINDGEN_EXTRA_CLANG_ARGS = "-isystem ${pkgs.glibc.dev}/include";
-            buildInputs = with pkgs; [
-              wayland
-              wayland-protocols
-              # system libs the compositor crate (in-process smithay head)
-              # links against: pixman renderer + xkbcommon keymaps
-              pixman
-              libxkbcommon
-              # The codecs dlopen libvulkan (ash/wgpu's loaded entry point);
-              # its lib dir reaches the binary's RUNPATH via postFixup below.
-              vulkan-loader
-              # X11 apps run through this, since it is what the compositor
-              # spawns to serve them; without it a session is Wayland-only.
-              xwayland
-              # SIMD JPEG encoding for the streaming client. Nix's build already
-              # has the SIMD kernels, so it is linked via pkg-config rather than
-              # compiled from source: no cmake or nasm needed.
-              libjpeg_turbo
-            ];
-
-            meta = with pkgs.lib; {
-              description = "GUI apps in the terminal with pixel-accurate TGP streaming";
-              license = licenses.eupl12;
-              platforms = platforms.linux;
-            };
-          };
-
-          # Dependencies compile in their own derivation, keyed on the lock and
-          # the toolchain, so a source change reuses them. The dummy manifest
-          # drops `[patch.crates-io]` here: crane reorders its tables, and the
-          # postPatch below assumes that section is last in the real manifest.
-          tuiguiDeps = craneLib.buildDepsOnly (
-            tuiguiArgs
-            // {
-              dummySrc = craneLib.mkDummySrc {
-                src = tuiguiSrc;
-                cargoLock = ./Cargo.lock.nix;
-                cleanCargoTomlFilter =
-                  path:
-                  craneLib.filters.cargoTomlDefault path
-                  && !(pkgs.lib.lists.hasPrefix [ "patch" ] path)
-                  && !(pkgs.lib.lists.hasPrefix [ "replace" ] path);
-              };
-            }
-          );
 
           # The two halves this flake installs: the server and the client. The
           # `tuigui` wrapper is not among them, so they are named.
-          tuiguiBin = craneLib.buildPackage (
-            tuiguiArgs
-            // {
-              cargoArtifacts = tuiguiDeps;
-              cargoBuildExtraArgs = "--package tui --package gui";
-              # Nix's link wrapper only puts libraries that were linked (-l)
-              # in RUNPATH; libvulkan is dlopen'd, so it gets none and needs
-              # this. wayland/xkbcommon are dlopen'd by the winit backend too.
-              postFixup = ''
-                for bin in $out/bin/*; do
-                  ${pkgs.patchelf}/bin/patchelf --add-rpath \
-                    "${pkgs.lib.makeLibraryPath [ pkgs.vulkan-loader pkgs.wayland pkgs.libxkbcommon ]}" \
-                    "$bin"
-                done
-              '';
-            }
-          );
+          tuiBin = (cargoNix.workspaceMembers.tui.build).overrideAttrs (_: {
+            postFixup = ''
+              for bin in $out/bin/*; do
+                ${pkgs.patchelf}/bin/patchelf --add-rpath \
+                  "${pkgs.lib.makeLibraryPath [ pkgs.vulkan-loader pkgs.wayland pkgs.libxkbcommon ]}" \
+                  "$bin"
+              done
+            '';
+          });
+          guiBin = (cargoNix.workspaceMembers.gui.build).overrideAttrs (_: {
+            postFixup = ''
+              for bin in $out/bin/*; do
+                ${pkgs.patchelf}/bin/patchelf --add-rpath \
+                  "${pkgs.lib.makeLibraryPath [ pkgs.vulkan-loader pkgs.wayland pkgs.libxkbcommon ]}" \
+                  "$bin"
+              done
+            '';
+          });
 
           # `tui!` and `gui!`: the two halves as commands. The bang is part of
           # the installed file name — installed, not linked, so `$out/bin` holds
@@ -171,7 +120,7 @@
               mainProgram = "tui!";
             };
           } ''
-            install -Dm755 ${tuiguiBin}/bin/tui $out/bin/tui!
+            install -Dm755 ${tuiBin}/bin/tui $out/bin/tui!
           '';
 
           guiPkg = pkgs.runCommand "gui" {
@@ -182,7 +131,7 @@
               mainProgram = "gui!";
             };
           } ''
-            install -Dm755 ${tuiguiBin}/bin/gui $out/bin/gui!
+            install -Dm755 ${guiBin}/bin/gui $out/bin/gui!
           '';
 
           # What an install gets: both halves, and nothing else. No wrapper and
@@ -190,8 +139,8 @@
           # flake itself refuses rather than picking one of them; `#tui` and
           # `#gui` are the ways in.
           defaultPkg = pkgs.runCommand "tuigui" { } ''
-            install -Dm755 ${tuiguiBin}/bin/tui $out/bin/tui!
-            install -Dm755 ${tuiguiBin}/bin/gui $out/bin/gui!
+            install -Dm755 ${tuiBin}/bin/tui $out/bin/tui!
+            install -Dm755 ${guiBin}/bin/gui $out/bin/gui!
           '';
         in
         {
@@ -354,6 +303,8 @@
               # three binaries is a fixed set of invocations, and a shell script
               # would be the same thing with no documentation.
               pkgs.just
+              # Regenerates Cargo.nix from Cargo.lock for the per-crate build.
+              pkgs.crate2nix
               # The test runner: one process per test, so a pty child or a raw-mode change
               # cannot leak into a sibling, and per-test timings whose slow ones are named
               # rather than buried in the output. Here and not `cargo install`, which would

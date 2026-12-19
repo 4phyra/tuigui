@@ -56,6 +56,10 @@ traced-tuigui *args:
 
 lines:
     tokei -e tests -e examples -e spec -e docs
+
+# Regenerate Cargo.nix from Cargo.lock for the per-crate Nix build.
+crate2nix:
+    @crate2nix generate
 # Build and run the capybara demo, with no program, no codec and no link behind it.
 #
 # The compositor drawing itself: what it exercises is the stacking, the chrome, the dragging
