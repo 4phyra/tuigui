@@ -37,6 +37,11 @@ pub enum Error {
         source_code: miette::NamedSource<String>,
     },
 
+    /// `gui!` was started by another `gui!`.
+    #[error("gui! cannot be started inside another gui!")]
+    #[diagnostic(help("run gui! from a shell, or inside tui!"))]
+    Nested,
+
     /// The server failed, and these are the layers it reported, outermost first.
     ///
     /// Its own variant because the failure is not this side's: it happened in the process that

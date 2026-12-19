@@ -285,6 +285,9 @@ impl Program {
         stdin: impl tokio::io::AsyncRead + Send + Unpin + 'static,
         stdout: impl Write + Send + Sync + 'static,
     ) -> Result<(), Error> {
+        if shared_utils::nested::is_set(shared_utils::nested::INSIDE_GUI) {
+            return Err(Error::Nested);
+        }
         // Before anything can fail, so the first failure is in the log rather than missing
         // from it.
         let log_path = install_logger();
@@ -378,6 +381,7 @@ impl Program {
         // call needs.
         let mut program = std::process::Command::new(&self.command[0]);
         program.args(&self.command[1..]);
+        program.env(shared_utils::nested::INSIDE_GUI, "1");
         let (root_initializer, root) = tokio::sync::oneshot::channel();
         let mut client = std::pin::pin!(crate::client::run(
             root_initializer,
