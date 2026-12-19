@@ -30,6 +30,13 @@ fn jpeg_encode_then_decode_round_trip() {
     }
 }
 
+/// A codec with no rate control still accepts the link's bitrate.
+#[test]
+fn a_bitrate_is_accepted_by_a_codec_without_rate_control() {
+    let mut encoder = codecs::jpeg::Encoder::new().expect("an encoder");
+    encoder.set_bitrate(1_000_000).expect("a bitrate is accepted");
+}
+
 /// A JPEG picture is its own keyframe: a repaint of a stream that said nothing
 /// new still has the picture.
 #[test]

@@ -45,6 +45,8 @@ smithay = { workspace = true }
 iroh = { workspace = true }
 # An endpoint's address as the text an announcement can carry.
 iroh-tickets = { workspace = true }
+# The congestion controller whose bandwidth estimate the encoder follows.
+noq-proto = { workspace = true }
 # The codec library works in `BytesMut`s, and `SinkExt::send`/`StreamExt::next`
 # are what drive the two halves of a framed link.
 bytes = "1"

@@ -24960,6 +24960,11 @@ rec {
             packageId = "iroh-tickets";
           }
           {
+            name = "noq-proto";
+            packageId = "noq-proto";
+            usesDefaultFeatures = false;
+          }
+          {
             name = "rkyv";
             packageId = "rkyv";
             features = [ "alloc" "bytecheck" ];

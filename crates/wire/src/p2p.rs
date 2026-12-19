@@ -30,13 +30,14 @@
 //! which is a plain printable string, so the scan finds it the same way it finds a path.
 
 use std::io;
-use std::sync::atomic::{AtomicU64, Ordering};
+use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
 use std::sync::Arc;
 
 use futures_util::{SinkExt as _, StreamExt as _};
-use iroh::endpoint::presets;
+use iroh::endpoint::{presets, QuicTransportConfig};
 use iroh::{Endpoint, EndpointAddr};
 use iroh_tickets::endpoint::EndpointTicket;
+use noq_proto::congestion::Bbr3Config;
 use tokio::sync::Mutex;
 use tokio_util::codec::{FramedRead, FramedWrite};
 
@@ -103,6 +104,8 @@ struct P2pLink {
     /// The connection, because its counters are the only place the outgoing side is visible:
     /// a stream write says nothing about whether the bytes were ever sent.
     connection: iroh::endpoint::Connection,
+    /// Whether the missing-estimate warning has been said for this link.
+    warned: AtomicBool,
 }
 
 impl P2pLink {
@@ -119,6 +122,7 @@ impl P2pLink {
             write: Mutex::new(framed_write(send)),
             written: AtomicU64::new(0),
             connection,
+            warned: AtomicBool::new(false),
         }
     }
 
@@ -163,7 +167,13 @@ impl P2p {
     /// business and not this file's.
     #[cfg_attr(feature = "tracy", tracing::instrument(skip_all))]
     pub async fn host() -> io::Result<Self> {
+        // BBR3 probes the path and reports the bandwidth it measures; the default
+        // controller has no estimate to offer.
+        let transport = QuicTransportConfig::builder()
+            .congestion_controller_factory(Arc::new(Bbr3Config::default()))
+            .build();
         let endpoint = Endpoint::builder(presets::N0)
+            .transport_config(transport)
             .alpns(vec![ALPN.to_vec()])
             .bind()
             .await
@@ -342,6 +352,22 @@ impl Link for P2pLink {
 
     fn address(&self) -> String {
         self.address.clone()
+    }
+
+    fn bandwidth_estimate(&self) -> u64 {
+        let estimate = self
+            .connection
+            .paths()
+            .iter()
+            .find(|path| path.is_selected())
+            .and_then(|path| path.stats().bandwidth_estimate);
+        if estimate.is_none() && !self.warned.swap(true, Ordering::Relaxed) {
+            tracing::warn!(
+                "the p2p link has no bandwidth estimate yet; using {} bits/s",
+                crate::transport::FALLBACK_BANDWIDTH_BPS
+            );
+        }
+        estimate.unwrap_or(crate::transport::FALLBACK_BANDWIDTH_BPS)
     }
 
     #[cfg_attr(feature = "tracy", tracing::instrument(name = "msg.send", skip_all))]

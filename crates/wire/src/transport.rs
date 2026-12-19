@@ -180,12 +180,18 @@ pub trait Link: Send + Sync {
         String::new()
     }
 
+    /// The link's estimated capacity in bits per second.
+    fn bandwidth_estimate(&self) -> u64;
+
     /// Send one message.
     async fn send(&self, message: &Message) -> io::Result<()>;
 
     /// Read one message, waiting for a whole one.
     async fn recv(&self) -> io::Result<Option<Message>>;
 }
+
+/// The capacity a link reports when it cannot estimate its own: 500 kb/s.
+pub const FALLBACK_BANDWIDTH_BPS: u64 = 500_000;
 
 /// A handle to one established link.
 ///
@@ -203,6 +209,12 @@ impl Connection {
         Self {
             link: std::sync::Arc::new(link),
         }
+    }
+
+    /// The link's estimated capacity in bits per second.
+    #[cfg_attr(feature = "tracy", tracing::instrument(skip_all))]
+    pub fn bandwidth_estimate(&self) -> u64 {
+        self.link.bandwidth_estimate()
     }
 
     /// Send one message.

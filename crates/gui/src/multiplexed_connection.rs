@@ -80,6 +80,14 @@ impl MultiplexedConnection {
             .clone()
     }
 
+    /// The active link's estimated capacity in bits per second.
+    pub fn bandwidth_estimate(&self) -> u64 {
+        match self.current() {
+            Some(conn) => conn.bandwidth_estimate(),
+            None => wire::transport::FALLBACK_BANDWIDTH_BPS,
+        }
+    }
+
     /// A receiver that fires whenever a new link is installed.
     #[cfg_attr(feature = "tracy", tracing::instrument(skip_all))]
     pub fn reset(&self) -> watch::Receiver<()> {

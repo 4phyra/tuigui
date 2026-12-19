@@ -281,9 +281,18 @@ async fn serve_window(
         // One receiver kept for the whole loop: a fresh one each select turn would miss a reset
         // that fired while another arm was running.
         let mut reset = conn.reset();
+        // How often the link's estimate is handed to the encoder; the estimate itself
+        // moves on the congestion controller's own schedule, slower than a frame.
+        let mut bandwidth = tokio::time::interval(std::time::Duration::from_secs(1));
         let served = loop {
             tokio::select! {
                 biased;
+                // The link's capacity changed: the encoder follows it from the next picture.
+                _ = bandwidth.tick() => {
+                    if let Some(encoder) = encoder.as_mut() {
+                        encoder.set_bitrate(conn.bandwidth_estimate())?;
+                    }
+                },
                 // A new peer became the active link; reset this window's stream on it.
                 changed = reset.changed() => {
                     if changed.is_err() {

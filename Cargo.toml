@@ -192,6 +192,9 @@ iroh = { version = "1", default-features = false, features = ["tls-aws-lc-rs"] }
 # crosses a channel that carries text: base32 after a kind prefix, which is
 # exactly the shape an announcement already has.
 iroh-tickets = "1"
+# BBR3's config, which iroh does not re-export: the congestion controller whose
+# bandwidth estimate the encoder follows.
+noq-proto = { version = "1.4.0", default-features = false }
 
 # internal
 easytgp = { path = "crates/easytgp" }

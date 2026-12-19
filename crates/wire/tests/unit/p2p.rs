@@ -45,6 +45,41 @@ async fn a_pending_read_does_not_block_a_send() {
     .await;
 }
 
+/// The QUIC link estimates its bandwidth instead of falling back to a constant.
+#[tokio::test]
+async fn a_p2p_link_estimates_its_bandwidth() {
+    let (accepted, dialed) =
+        pending_read::linked(<P2p as Transport>::new().await.expect("listen")).await;
+    // Enough acknowledged bytes for the controller to take a delivery-rate sample.
+    for _ in 0..32 {
+        let payload = "x".repeat(32 * 1024);
+        accepted
+            .send(&Message::Ping(payload.clone()))
+            .await
+            .expect("send");
+        assert_eq!(
+            dialed.recv().await.expect("recv"),
+            Some(Message::Ping(payload))
+        );
+    }
+
+    let deadline = std::time::Instant::now() + std::time::Duration::from_secs(5);
+    let estimate = loop {
+        // The controller estimates the capacity this end sends into: the accepted side sent
+        // the traffic above, so that is the end with a delivery-rate sample.
+        let estimate = accepted.bandwidth_estimate();
+        if estimate != crate::transport::FALLBACK_BANDWIDTH_BPS {
+            break estimate;
+        }
+        assert!(
+            std::time::Instant::now() < deadline,
+            "the p2p link still reports the default after 5s, not its own estimate"
+        );
+        tokio::time::sleep(std::time::Duration::from_millis(10)).await;
+    };
+    assert!(estimate > 0, "a p2p link estimates its bandwidth: {estimate} bits/s");
+}
+
 /// A name that is not ours is not an error, it is somebody else's announcement.
 #[test]
 fn another_transport_is_not_parsed_as_this_one() {

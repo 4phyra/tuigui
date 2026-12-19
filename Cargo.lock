@@ -6928,6 +6928,7 @@ dependencies = [
  "futures-util",
  "iroh",
  "iroh-tickets",
+ "noq-proto",
  "rkyv",
  "rustix 1.1.5",
  "serde",

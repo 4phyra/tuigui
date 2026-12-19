@@ -68,6 +68,10 @@ impl Transport for Wire {
 
 #[async_trait::async_trait]
 impl Link for Wire {
+    fn bandwidth_estimate(&self) -> u64 {
+        wire::transport::FALLBACK_BANDWIDTH_BPS
+    }
+
     async fn send(&self, message: &Message) -> std::io::Result<()> {
         self.out
             .send_async(message.clone())

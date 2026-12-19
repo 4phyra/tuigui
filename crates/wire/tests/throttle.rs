@@ -162,6 +162,10 @@ impl Transport for Throttled {
 
 #[async_trait::async_trait]
 impl Link for Throttled {
+    fn bandwidth_estimate(&self) -> u64 {
+        wire::transport::FALLBACK_BANDWIDTH_BPS
+    }
+
     async fn send(&self, message: &Message) -> std::io::Result<()> {
         let cost = frame_cost(message);
         // The wait happens before anything is queued, which is the whole point: the caller

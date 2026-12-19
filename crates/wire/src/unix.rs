@@ -184,6 +184,9 @@ impl UnixSocket {
 
 }
 
+/// A local socket has more bandwidth than any picture needs.
+const LOCAL_BANDWIDTH_BPS: u64 = 100_000_000;
+
 #[async_trait::async_trait]
 impl Link for UnixLink {
     fn name(&self) -> &'static str {
@@ -192,6 +195,10 @@ impl Link for UnixLink {
 
     fn address(&self) -> String {
         self.path.to_string_lossy().into_owned()
+    }
+
+    fn bandwidth_estimate(&self) -> u64 {
+        LOCAL_BANDWIDTH_BPS
     }
 
     #[cfg_attr(feature = "tracy", tracing::instrument(name = "msg.send", skip_all))]

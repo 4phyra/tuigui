@@ -14,3 +14,15 @@ async fn a_pending_read_does_not_block_a_send() {
     pending_read::a_pending_read_does_not_block_a_send(UnixSocket::new().await.expect("listen"))
         .await;
 }
+
+/// A local socket has more bandwidth than any picture needs.
+#[tokio::test]
+async fn a_local_link_reports_a_default_bandwidth() {
+    let (ours, _theirs) = tokio::net::UnixStream::pair().expect("a socket pair");
+    let link = UnixLink::new(std::path::PathBuf::from("test"), ours);
+    assert_eq!(
+        link.bandwidth_estimate(),
+        100_000_000,
+        "a local link reports 100 Mb/s"
+    );
+}

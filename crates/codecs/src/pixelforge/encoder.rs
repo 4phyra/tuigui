@@ -23,6 +23,10 @@ const FRAMERATE: u32 = 90;
 const GOP: u32 = 30;
 /// Target for the video codecs: 8 Mb/s.
 const VIDEO_BPS: u32 = 2 * 1000 * 1024 * 8;
+/// The highest target the video encoder is built for. The stream header states a
+/// level chosen for the peak, so the encoder is made with this peak and lowered
+/// right away: raising the target later has room to go up to here.
+const VIDEO_MAX_BPS: u32 = 100 * 1000 * 1000;
 /// PyroWave target: 40 Mb/s, ten times what the video codec gets. PyroWave
 /// spends bits instead of looking ahead: at 4 Mb/s a full-screen picture was
 /// visibly poor, and 20 Mb/s still left it soft.
@@ -64,6 +68,26 @@ impl Engine {
         }
     }
 
+    /// Change the target bitrate from the next picture on.
+    fn set_bitrate(&mut self, bits_per_second: u64) -> Result<(), Error> {
+        let refused = |e| Error::RateControl {
+            bits_per_second,
+            source: Box::new(e),
+        };
+        match self {
+            Self::Video(encoder) => {
+                let bitrate = bits_per_second.min(u64::from(VIDEO_MAX_BPS)) as u32;
+                encoder
+                    .set_rate_control(RateControl::Cbr { bitrate })
+                    .map_err(refused)
+            }
+            Self::Shaders(encoder) => {
+                let bytes = (bits_per_second as f64 / 8.0 / f64::from(FRAMERATE)) as usize;
+                encoder.set_max_frame_bytes(bytes).map_err(refused)
+            }
+        }
+    }
+
     /// Ask for the next picture to be a keyframe, where the codec has them.
     fn request_keyframe(&mut self) {
         match self {
@@ -100,6 +124,8 @@ pub(crate) struct PFEncoder {
     context: VideoContext,
     width: u32,
     height: u32,
+    /// The target bitrate, in bits per second.
+    bitrate: u64,
     /// The encoder for a capture the compositor wrote, its shaders converting.
     texture: Option<Engine>,
     /// The encoder for a picture copied on the CPU, and its upload image.
@@ -109,11 +135,17 @@ pub(crate) struct PFEncoder {
 impl PFEncoder {
     /// Build the encoder for a stream of `width` x `height`.
     pub(crate) fn new(codec: CodecId, context: VideoContext, width: u32, height: u32) -> Self {
+        let bitrate = if video_codec(codec).is_none() {
+            PYROWAVE_BPS
+        } else {
+            u64::from(VIDEO_BPS)
+        };
         Self {
             codec,
             context,
             width,
             height,
+            bitrate,
             texture: None,
             planes: None,
         }
@@ -136,7 +168,7 @@ impl PFEncoder {
         match video_codec(self.codec) {
             None => {
                 let mut config = PyroWaveConfig::new(width, height, PyroWaveChroma::Yuv420)
-                    .with_bit_rate(PYROWAVE_BPS, f64::from(FRAMERATE));
+                    .with_bit_rate(self.bitrate, f64::from(FRAMERATE));
                 if from_texture {
                     config = config.with_source(source);
                 }
@@ -148,7 +180,9 @@ impl PFEncoder {
                 let mut config = EncodeConfig::new(codec, width, height)
                     .with_chroma_format(ChromaFormat::Yuv420)
                     .with_bit_depth(BitDepth::Eight)
-                    .with_rate_control(RateControl::Cbr { bitrate: VIDEO_BPS })
+                    .with_rate_control(RateControl::Cbr {
+                        bitrate: VIDEO_MAX_BPS,
+                    })
                     .with_frame_rate(FRAMERATE, 1)
                     .with_gop_size(GOP)
                     .with_b_frames(0)
@@ -160,9 +194,10 @@ impl PFEncoder {
                 if from_texture {
                     config = config.with_source(source);
                 }
-                Encoder::new(self.context.clone(), config)
-                    .map(Engine::Video)
-                    .map_err(Error::boxed)
+                let encoder = Encoder::new(self.context.clone(), config).map_err(Error::boxed)?;
+                let mut engine = Engine::Video(encoder);
+                engine.set_bitrate(self.bitrate)?;
+                Ok(engine)
             }
         }
     }
@@ -201,8 +236,21 @@ impl PFEncoder {
     /// A stream describes pictures of one size; a resized window is a new one.
     fn resized(&mut self, width: u32, height: u32) {
         if (width, height) != (self.width, self.height) {
+            let bitrate = self.bitrate;
             *self = Self::new(self.codec, self.context.clone(), width, height);
+            self.bitrate = bitrate;
         }
+    }
+
+    /// Follow a new target bitrate on whichever engines exist already.
+    fn set_engine_bitrate(&mut self, bits_per_second: u64) -> Result<(), Error> {
+        if let Some(engine) = self.texture.as_mut() {
+            engine.set_bitrate(bits_per_second)?;
+        }
+        if let Some((engine, _)) = self.planes.as_mut() {
+            engine.set_bitrate(bits_per_second)?;
+        }
+        Ok(())
     }
 
     /// The encoder a copied picture goes into, and its upload image.
@@ -315,5 +363,10 @@ impl crate::Encoder for PFEncoder {
                 self.encode_dmabuf(dmabuf, *dst_size, force_keyframe)
             }
         }
+    }
+
+    fn set_bitrate(&mut self, bits_per_second: u64) -> Result<(), Error> {
+        self.bitrate = bits_per_second;
+        self.set_engine_bitrate(bits_per_second)
     }
 }

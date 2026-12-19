@@ -52,6 +52,15 @@ pub trait Encoder: Send {
     /// `force_keyframe` asks the next frame to be one the decoder can start from, which is
     /// the only answer to a decoder that lost its state.
     fn encode(&mut self, frame: &wire::Frame, force_keyframe: bool) -> Result<Vec<u8>, Error>;
+
+    /// Set the encoder's target bitrate, in bits per second.
+    ///
+    /// Called when the link's estimated capacity changes: the pictures encoded
+    /// from now on follow the new target, without a keyframe. A codec with no
+    /// bitrate control of its own ignores this.
+    fn set_bitrate(&mut self, _bits_per_second: u64) -> Result<(), Error> {
+        Ok(())
+    }
 }
 
 /// Decode what an [`Encoder`] produced, back into pixels, one frame at a time.
@@ -219,6 +228,14 @@ pub enum Error {
     /// The codec itself could not be built.
     #[error("the codec could not be built: {0}")]
     Build(Box<dyn std::error::Error + Send + Sync>),
+
+    /// The encoder refused a new bitrate.
+    #[error("setting the encoder's bitrate to {bits_per_second} bits/s: {source}")]
+    RateControl {
+        bits_per_second: u64,
+        #[source]
+        source: Box<dyn std::error::Error + Send + Sync>,
+    },
 
     /// A codec this build does not carry was asked for.
     #[error("the {0:?} codec is not implemented")]
