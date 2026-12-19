@@ -61,6 +61,8 @@ pub struct MainWidget {
     /// Sized to the ring that fills it, so a frame that drains a full ring does not grow it, and
     /// emptied rather than freed between frames so a chatty program allocates it once.
     program_stdout: Vec<u8>,
+    /// The toast overlay for `log` records.
+    notifications: crate::notifications::Notifications,
     /// The switches that change how this pane draws.
     ///
     /// Shared with the client, which is a `'static` future holding the same switches: one copy,
@@ -96,6 +98,7 @@ impl MainWidget {
             area: Rect::ZERO,
             last: std::time::Instant::now(),
             program_stdout: Vec::with_capacity(RING_BUF_CAPACITY),
+            notifications: crate::notifications::Notifications::new(),
             debug,
         })
     }
@@ -119,7 +122,7 @@ impl MainWidget {
     /// Whether something on the pane is still moving, so the next frame is already owed.
     #[cfg_attr(feature = "tracy", tracing::instrument(skip_all))]
     pub fn is_animating(&self) -> bool {
-        self.session.is_animating()
+        self.session.is_animating() || self.notifications.is_animating()
     }
 
     /// Do a turn of the pane: a window changed, and the root is told the pane's size.
@@ -179,10 +182,9 @@ impl MainWidget {
         // waits for its indicator tick, and the frame that follows would otherwise be handed the
         // whole quiet quarter of a second — several steps of a move at once, which is a jump at the
         // start followed by a crawl.
-        let delta = std::mem::replace(&mut self.last, std::time::Instant::now())
-            .elapsed()
-            .as_secs_f32()
-            .min(crate::FRAME.as_secs_f32());
+        let elapsed = std::mem::replace(&mut self.last, std::time::Instant::now()).elapsed();
+        let delta = elapsed.as_secs_f32().min(crate::FRAME.as_secs_f32());
+        self.notifications.tick(crate::FRAME);
 
         // The screen is the session's to name and the terminals are this side's, so the crossing
         // happens here: two modes, set once and never toggled per frame, because both belong to
@@ -269,6 +271,7 @@ impl MainWidget {
                     program_stdout: &mut self.program_stdout,
                 },
             );
+            self.notifications.render(frame, area);
         })?;
         // Trace, not info: this is one line per draw, and a pane that is animating draws
         // hundreds of times a second — at info it filled a 4 GB log file in minutes, on the

@@ -67,6 +67,8 @@ ffmpeg-sidecar = { version = "2", default-features = false }
 # which this process's input reader thread owns, so it times out and the viewport is left unpainted.
 # With the feature it scrolls the rows above the viewport instead and never asks.
 ratatui = { version = "0.30", features = ["scrolling-regions"] }
+# Animated overlay toasts drawn over the pane from the gui's log records.
+ratatui-notifications = "0.1"
 # The terminal engine: parses a child's bytes into a grid and keeps the state a
 # byte-level rewritter would have to track by hand.
 vt100 = "0.18"

@@ -104,6 +104,7 @@ tracing = { workspace = true }
 # is the same code either way and a `tracy` build sees what actually runs.
 tracing-tracy = { workspace = true, optional = true }
 tracing-subscriber = { workspace = true, optional = true }
+ratatui-notifications = { workspace = true }
 
 [features]
 default = []

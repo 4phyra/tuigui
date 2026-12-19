@@ -29,6 +29,7 @@ pub mod agent;
 pub mod client;
 mod error;
 mod multiplexed_connection;
+mod notifications;
 mod session;
 mod stats;
 mod tracking;
@@ -269,6 +270,9 @@ pub struct DebugOptions {
     /// program in it.
     #[arg(long = "dbg-pointer", hide = true)]
     pub pointer: bool,
+    /// Emit a test warning once a second, for checking the toast overlay.
+    #[arg(long = "dbg-toast", hide = true)]
+    pub toast: bool,
 }
 
 impl Program {
@@ -291,6 +295,14 @@ impl Program {
         // Before anything can fail, so the first failure is in the log rather than missing
         // from it.
         let log_path = install_logger();
+        if self.debug.toast {
+            tokio::spawn(async {
+                loop {
+                    tokio::time::sleep(std::time::Duration::from_secs(1)).await;
+                    log::warn!("test warning");
+                }
+            });
+        }
         // Before the first Vulkan context: Intel's ANV driver only advertises
         // video queues when its debug variable opts into them.
         codecs::enable_intel_vulkan_video();
@@ -677,16 +689,13 @@ fn install_logger() -> std::path::PathBuf {
     // that failed.
     let path = std::path::PathBuf::from("/tmp/tuigui-gui.log");
 
-    let file = std::fs::OpenOptions::new()
-        .create(true)
-        .append(true)
-        .open(&path)
-        .expect("the log is written to /tmp, which is always there");
-    static CAPTURER: std::sync::OnceLock<Capturer> = std::sync::OnceLock::new();
-    let capturer = CAPTURER.get_or_init(|| Capturer {
-        file: std::sync::Mutex::new(file),
+    static SUBSCRIBER: std::sync::OnceLock<notifications::Subscriber> =
+        std::sync::OnceLock::new();
+    let subscriber = SUBSCRIBER.get_or_init(|| {
+        notifications::Subscriber::new(&path)
+            .expect("the log is written to /tmp, which is always there")
     });
-    log::set_logger(capturer).expect("the log is installed once, before anything logs");
+    log::set_logger(subscriber).expect("the log is installed once, before anything logs");
     // A panic is the one failure that would otherwise leave nothing behind: its message goes to
     // stderr, which under the pty is the pane the client is drawing on, so it is wiped by the next
     // frame or lost with the terminal. The hook puts the same text in the same file as everything
@@ -801,36 +810,4 @@ fn install_tracing() -> std::io::Result<()> {
     Ok(())
 }
 
-/// The one logger: every record is appended to the log file, and kept for the screen.
-///
-/// Appended and never truncated, so a session's lines are not lost by the next session and
-/// a client that was killed outright still left its log behind.
-struct Capturer {
-    file: std::sync::Mutex<std::fs::File>,
-}
 
-impl log::Log for Capturer {
-    // Nothing here is instrumented: `tracing` forwards to `log` (the workspace enables its
-    // `log` feature), so a span created inside the logger is logged by the logger —
-    // unbounded recursion that overflows the stack at startup.
-    fn enabled(&self, _: &log::Metadata) -> bool {
-        // Everything. This is one pane's log, and a filter that dropped levels would drop
-        // the lines nobody thought to raise.
-        true
-    }
-
-    fn log(&self, record: &log::Record) {
-        if let Ok(mut file) = self.file.lock() {
-            // A failure to write is dropped: a diagnostic must not be able to stop what it
-            // is describing, and the only place to report it is this file.
-            let _ = writeln!(
-                file,
-                "{}: {}",
-                record.level().as_str().to_lowercase(),
-                record.args()
-            );
-        }
-    }
-
-    fn flush(&self) {}
-}

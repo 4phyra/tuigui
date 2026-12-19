@@ -496,7 +496,7 @@ impl WaylandServer {
     /// is the session's heartbeat.
     #[cfg_attr(
         feature = "tracy",
-        tracing::instrument(name = "wayland.step", skip(self))
+        tracing::instrument(name = "wayland.step", level = "trace", skip(self))
     )]
     pub fn step(&mut self, _timeout: Duration) {
         let WaylandServer {
@@ -510,7 +510,7 @@ impl WaylandServer {
         // New clients on our private socket. The socket is polled here rather
         // than as a loop source, so `step` owns every part of the turn.
         {
-            let _accept = tracing::info_span!("wayland.step.accept").entered();
+            let _accept = tracing::trace_span!("wayland.step.accept").entered();
             while let Ok(Some(stream)) = socket.accept() {
                 if let Err(e) = state.accept_client(stream) {
                     log::warn!("a connection was not admitted: {e}");
@@ -521,12 +521,12 @@ impl WaylandServer {
         // Queued inputs dispatch here, against the window each queue came
         // from, so they land at a well-defined point in the protocol stream.
         {
-            let _inputs = tracing::info_span!("wayland.step.inputs").entered();
+            let _inputs = tracing::trace_span!("wayland.step.inputs").entered();
             state.dispatch_inputs();
         }
 
         {
-            let _dispatch = tracing::info_span!("wayland.step.event_loop").entered();
+            let _dispatch = tracing::trace_span!("wayland.step.event_loop").entered();
             // A ceiling on how fast the caller's loop can turn. Not zero: a free-running loop
             // wakes for every mouse motion the terminal reports — any-event tracking sends one
             // per pixel — and pays a full step for each, so the pane stops redrawing while the
@@ -540,13 +540,13 @@ impl WaylandServer {
             }
         }
         {
-            let _clients = tracing::info_span!("wayland.step.clients").entered();
+            let _clients = tracing::trace_span!("wayland.step.clients").entered();
             if let Err(e) = display.dispatch_clients(state) {
                 log::warn!("the display did not dispatch: {e}");
             }
         }
         {
-            let _flush = tracing::info_span!("wayland.step.flush").entered();
+            let _flush = tracing::trace_span!("wayland.step.flush").entered();
             if let Err(e) = display.flush_clients() {
                 log::warn!("the display did not flush: {e}");
             }

@@ -600,8 +600,10 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "1aa79e62e7697b8e29b513a68abacf485adcd1fe8284a4316c5ae868e6633327"
 dependencies = [
  "iana-time-zone",
+ "js-sys",
  "num-traits",
  "serde",
+ "wasm-bindgen",
  "windows-link 0.2.1",
 ]
 
@@ -1925,6 +1927,7 @@ dependencies = [
  "miette",
  "png",
  "ratatui",
+ "ratatui-notifications",
  "ringbuf",
  "rustix 1.1.5",
  "scoutty",
@@ -4379,6 +4382,19 @@ checksum = "ed7dc68daa7498a43e4d68e0eb078427e10c38fbcfbb1e42d955f1fa2140d814"
 dependencies = [
  "ratatui-core",
  "ratatui-widgets",
+]
+
+[[package]]
+name = "ratatui-notifications"
+version = "0.1.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "6c4609db8ce75b7b451ac301c6c104753602a4f13e9c66149f143a906ef17a0e"
+dependencies = [
+ "chrono",
+ "crossterm",
+ "log",
+ "ratatui",
+ "thiserror 2.0.21",
 ]
 
 [[package]]

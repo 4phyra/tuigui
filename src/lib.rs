@@ -93,6 +93,9 @@ impl TuiGui {
         if self.gui.pointer {
             args.push("--dbg-pointer".into());
         }
+        if self.gui.toast {
+            args.push("--dbg-toast".into());
+        }
         args
     }
 

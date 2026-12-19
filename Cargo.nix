@@ -1769,6 +1769,12 @@ rec {
             features = [ "fallback" ];
           }
           {
+            name = "js-sys";
+            packageId = "js-sys";
+            optional = true;
+            target = { target, features }: (("wasm32" == target."arch" or null) && (!(("emscripten" == target."os" or null) || ("wasi" == target."os" or null))));
+          }
+          {
             name = "num-traits";
             packageId = "num-traits";
             usesDefaultFeatures = false;
@@ -1778,6 +1784,12 @@ rec {
             packageId = "serde";
             optional = true;
             usesDefaultFeatures = false;
+          }
+          {
+            name = "wasm-bindgen";
+            packageId = "wasm-bindgen";
+            optional = true;
+            target = { target, features }: (("wasm32" == target."arch" or null) && (!(("emscripten" == target."os" or null) || ("wasi" == target."os" or null))));
           }
           {
             name = "windows-link";
@@ -1808,7 +1820,7 @@ rec {
           "winapi" = [ "windows-link" ];
           "windows-link" = [ "dep:windows-link" ];
         };
-        resolvedDefaultFeatures = [ "alloc" "clock" "iana-time-zone" "now" "serde" "std" "winapi" "windows-link" ];
+        resolvedDefaultFeatures = [ "alloc" "clock" "default" "iana-time-zone" "js-sys" "now" "oldtime" "serde" "std" "wasm-bindgen" "wasmbind" "winapi" "windows-link" ];
       };
       "cipher" = rec {
         crateName = "cipher";
@@ -6024,6 +6036,10 @@ rec {
             name = "ratatui";
             packageId = "ratatui";
             features = [ "scrolling-regions" "unstable-widget-ref" ];
+          }
+          {
+            name = "ratatui-notifications";
+            packageId = "ratatui-notifications";
           }
           {
             name = "ringbuf";
@@ -14097,6 +14113,37 @@ rec {
         ];
 
       };
+      "ratatui-notifications" = rec {
+        crateName = "ratatui-notifications";
+        version = "0.1.0";
+        edition = "2021";
+        sha256 = "03ksy5p90fhlkwa6d71yy6j04dkm0k0wc0f3392pnnz7ikdhjikc";
+        libName = "ratatui_notifications";
+        dependencies = [
+          {
+            name = "chrono";
+            packageId = "chrono";
+          }
+          {
+            name = "crossterm";
+            packageId = "crossterm";
+          }
+          {
+            name = "log";
+            packageId = "log";
+          }
+          {
+            name = "ratatui";
+            packageId = "ratatui";
+            features = [ "crossterm" ];
+          }
+          {
+            name = "thiserror";
+            packageId = "thiserror 2.0.21";
+          }
+        ];
+
+      };
       "ratatui-termina" = rec {
         crateName = "ratatui-termina";
         version = "0.1.0";
@@ -19667,6 +19714,11 @@ rec {
           {
             name = "insta";
             packageId = "insta";
+          }
+          {
+            name = "termlens";
+            packageId = "termlens";
+            usesDefaultFeatures = false;
           }
         ];
         features = {
