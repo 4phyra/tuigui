@@ -281,6 +281,9 @@ async fn serve_window(
         let mut next = tokio::time::Instant::now();
         // This window's frame counter: the pane asserts each frame is one more than the last.
         let mut seq = 0u16;
+        // The last picture the window drew, kept so a new link can be shown it without the
+        // program having to draw again.
+        let mut last_frame: Option<wire::Frame> = None;
         // One receiver kept for the whole loop: a fresh one each select turn would miss a reset
         // that fired while another arm was running.
         let mut reset = conn.reset();
@@ -300,6 +303,18 @@ async fn serve_window(
                         codec,
                     })
                     .await?;
+                    if let Some(frame) = &last_frame {
+                        let bytes = encode(codec, &mut encoder, frame)?;
+                        send_frame(
+                            &conn,
+                            anchor,
+                            &mut seq,
+                            rank.load(Ordering::Relaxed),
+                            box_cells,
+                            bytes,
+                        )
+                        .await?;
+                    }
                 },
                 // The window is over. Breaking with `Ok` is what reaches the `CloseWindow` send
                 // after the loop, which is how the pane drops the cells.
@@ -415,6 +430,7 @@ async fn serve_window(
                     let started = tokio::time::Instant::now();
                     // `None` is the window the session has let go, which is this loop's end.
                     let Some(frame) = captured else { break Ok(()) };
+                    last_frame = Some(frame.clone());
                     let bytes = encode(codec, &mut encoder, &frame)?;
                     let picture = bytes.is_some();
                     if reset.has_changed().unwrap_or(true) {

@@ -18,20 +18,19 @@ use wire::transport::{Connection, Transport};
 const SIZE: (u16, u16) = (80, 24);
 const WAIT: Duration = Duration::from_secs(20);
 
-fn runtime_dir() -> PathBuf {
-    let dir = std::env::temp_dir().join(format!("tuigui-reconnect-{}", std::process::id()));
+fn runtime_dir(tag: &str) -> PathBuf {
+    let dir = std::env::temp_dir().join(format!(
+        "tuigui-reconnect-{tag}-{}",
+        std::process::id()
+    ));
     let _ = std::fs::remove_dir_all(&dir);
     std::fs::create_dir_all(&dir).expect("a runtime dir to bind under");
     dir
 }
 
-fn runnable(runtime: &Path) -> PathBuf {
+fn runnable(runtime: &Path, command: &str) -> PathBuf {
     let path = runtime.join("run");
-    std::fs::write(
-        &path,
-        "#!/bin/sh\nexec foot -- sh -c 'while true; do echo tick; sleep 0.1; done'\n",
-    )
-    .expect("a runnable script");
+    std::fs::write(&path, command).expect("a runnable script");
     let mut permissions = std::fs::metadata(&path)
         .expect("the script that was just written")
         .permissions();
@@ -80,8 +79,8 @@ async fn next(connection: &Connection) -> Message {
         .expect("the peer does not close")
 }
 
-/// Dials `address`, answers the window announcement, and waits for that window's frame.
-async fn reconnect_and_stream(address: &Path) {
+/// Dials `address` and answers the window announcement.
+async fn dial_and_register(address: &Path) -> (Connection, SurfaceId) {
     let connection = dial(address).await;
     let surface = loop {
         match next(&connection).await {
@@ -94,6 +93,11 @@ async fn reconnect_and_stream(address: &Path) {
         .send(&Message::WindowCreated { surface })
         .await
         .expect("the announcement is answered");
+    (connection, surface)
+}
+
+/// Waits for the window's frame, failing explicitly if the deadline passes.
+async fn wait_for_frame(connection: &Connection, surface: SurfaceId) {
     let got_frame = |message: Message, surface: SurfaceId| {
         matches!(
             message,
@@ -104,8 +108,14 @@ async fn reconnect_and_stream(address: &Path) {
             } if got == surface
         )
     };
+    let deadline = tokio::time::Instant::now() + WAIT;
     loop {
-        let message = next(&connection).await;
+        let message = match tokio::time::timeout_at(deadline, connection.recv()).await {
+            Ok(Ok(Some(message))) => message,
+            other => panic!(
+                "awaited a frame for {surface:?} within {WAIT:?}, got {other:?}"
+            ),
+        };
         if got_frame(message.clone(), surface) {
             break;
         }
@@ -115,11 +125,20 @@ async fn reconnect_and_stream(address: &Path) {
     }
 }
 
+/// Dials `address`, answers the window announcement, and waits for that window's frame.
+async fn reconnect_and_stream(address: &Path) {
+    let (connection, surface) = dial_and_register(address).await;
+    wait_for_frame(&connection, surface).await;
+}
+
 #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
 async fn reopening_the_server_reconnects_the_client() {
     require_foot();
-    let runtime = runtime_dir();
-    let program = runnable(&runtime);
+    let runtime = runtime_dir("streaming");
+    let program = runnable(
+        &runtime,
+        "#!/bin/sh\nexec foot -- sh -c 'while true; do echo tick; sleep 0.1; done'\n",
+    );
 
     let _session = Terminal::builder()
         .size(SIZE.0, SIZE.1)
@@ -134,4 +153,43 @@ async fn reopening_the_server_reconnects_the_client() {
     reconnect_and_stream(&address).await;
     // Dropping the first connection is the first `tui` exiting.
     reconnect_and_stream(&address).await;
+}
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn a_static_program_reaches_a_reopened_tui() {
+    require_foot();
+    let runtime = runtime_dir("static");
+    let program = runnable(
+        &runtime,
+        "#!/bin/sh\nexec foot -o cursor.blink=no -- sh -c 'echo tick; sleep 60'\n",
+    );
+
+    let _session = Terminal::builder()
+        .size(SIZE.0, SIZE.1)
+        .env("XDG_RUNTIME_DIR", &runtime)
+        .timeout(Duration::from_secs(60))
+        .args(["--channel", "unix", "--codec", "jpeg"])
+        .arg(&program)
+        .spawn(env!("CARGO_BIN_EXE_gui"))
+        .expect("the gui starts in its pty");
+
+    let address = runtime.join("tuigui.sock");
+    let (first, surface) = dial_and_register(&address).await;
+    wait_for_frame(&first, surface).await;
+    // Let any startup commits drain until the window has been quiet for a while: the premise
+    // is that the program inside sends no new frame once settled.
+    let quiet = Duration::from_millis(500);
+    let settled = tokio::time::Instant::now() + Duration::from_secs(5);
+    loop {
+        match tokio::time::timeout_at(settled, tokio::time::timeout(quiet, first.recv())).await {
+            Ok(Err(_)) => break,
+            Ok(Ok(_)) => {}
+            Err(_) => panic!("the program never stopped drawing within 5s"),
+        }
+    }
+    // Dropping the first connection is the first `tui` exiting; the program inside has drawn
+    // once and commits nothing more.
+    drop(first);
+    let (second, surface) = dial_and_register(&address).await;
+    wait_for_frame(&second, surface).await;
 }
