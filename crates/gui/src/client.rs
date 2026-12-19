@@ -290,7 +290,12 @@ async fn serve_window(
                 // The link's capacity changed: the encoder follows it from the next picture.
                 _ = bandwidth.tick() => {
                     if let Some(encoder) = encoder.as_mut() {
-                        encoder.set_bitrate(conn.bandwidth_estimate())?;
+                        // Probe a tenth above the estimate so the link can measure more than
+                        // the encoder is currently using, and hold a floor under the decay.
+                        let estimate = conn
+                            .bandwidth_estimate()
+                            .max(wire::transport::FALLBACK_BANDWIDTH_BPS);
+                        encoder.set_bitrate(estimate + estimate / 10)?;
                     }
                 },
                 // A new peer became the active link; reset this window's stream on it.
