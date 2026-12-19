@@ -5905,6 +5905,7 @@ dependencies = [
  "miette",
  "rustix 1.1.5",
  "shared_utils",
+ "termlens",
  "thiserror 2.0.21",
  "tokio",
  "tokio-util",

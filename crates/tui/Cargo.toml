@@ -83,6 +83,9 @@ tracy = [
 # The drawn report is a snapshot: what is reviewed is its shape — the arrow, the label's
 # hang, the colours — which no assertion about its text can hold still.
 insta = "1"
+# The terminal the server draws into: a pty and the grid its bytes produce, so the test asserts
+# on the placement that actually reached the screen.
+termlens = { version = "0.11", default-features = false }
 
 [[bin]]
 name = "tui"
