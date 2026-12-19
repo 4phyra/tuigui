@@ -37,7 +37,7 @@ jobs:
 
       - name: Check Cargo.nix matches Cargo.lock
         run: |
-          nix develop . -c just crate2nix
+          nix run .#crate2nix -- generate
           if ! git diff --quiet -- Cargo.nix; then
             git config user.name "github-actions[bot]"
             git config user.email "41898282+github-actions[bot]@users.noreply.github.com"

@@ -144,6 +144,9 @@
           '';
         in
         {
+          # Run `nix run .#crate2nix -- generate` without pulling in the dev shell.
+          crate2nix = pkgs.crate2nix;
+
           # termlens' command line, which the snapshot review calls: `termlens
           # diff` paints the cells that changed between two saved screens, and
           # `termlens render --ansi` is one of them whole. nixpkgs has no package
