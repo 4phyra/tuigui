@@ -57,7 +57,6 @@ fn moving_over_every_cell_leaves_one_cursor() -> termlens::Result<()> {
         // The session's plumbing, not the codec: JPEG keeps this test on every
         // machine, hardware AV1 or not.
         .arg("--jpeg")
-        .arg("--dbg-anchor-greenscreen")
         // The pointer the pane draws is off unless asked for, and this test hovers one into
         // the picture: without the switch there is no glyph to look for.
         .arg("--dbg-pointer")

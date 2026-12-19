@@ -14,11 +14,10 @@
 //!
 //! # How a phantom is seen
 //!
-//! The session is started with `--dbg-anchor-greenscreen`, which gives every
-//! surface the one background a program here never draws: green. The anchor
-//! glyph and foreground stay random, so the picture under them cannot be read
-//! through the cells — but the background can, and a green cell on this terminal
-//! is an anchor nobody blanked.
+//! Every surface's background is the reserved anchor colour, a pink no program
+//! here draws. The anchor glyph and foreground stay random, so the picture under
+//! them cannot be read through the cells — but the background can, and a pink cell
+//! on this terminal is an anchor nobody blanked.
 //!
 //! The test also waits for *two* distinct kitty image ids before it looks. A
 //! picture is drawn behind the cells, so an inner picture that was placed but
@@ -37,8 +36,8 @@ use termlens::{Color, Graphics, Terminal};
 /// The pane the whole session is measured in.
 const SIZE: (u16, u16) = (80, 24);
 
-/// The green the client gives every surface under `--dbg-anchor-greenscreen`.
-const ANCHOR: Color = Color::Rgb(0, 255, 0);
+/// The background reserved for every surface's anchor cells.
+const ANCHOR: Color = Color::Rgb(255, 105, 180);
 
 #[test]
 fn a_window_inside_a_window_leaves_no_phantom_cells() -> termlens::Result<()> {
@@ -72,7 +71,6 @@ fn a_window_inside_a_window_leaves_no_phantom_cells() -> termlens::Result<()> {
         // The session's plumbing, not the codec: JPEG keeps this test on every
         // machine, hardware AV1 or not.
         .arg("--jpeg")
-        .arg("--dbg-anchor-greenscreen")
         .arg(&runnable)
         .spawn(env!("CARGO_BIN_EXE_tuigui"))?;
 
@@ -98,7 +96,7 @@ fn a_window_inside_a_window_leaves_no_phantom_cells() -> termlens::Result<()> {
     // same on every run — but their foreground is not, and a styles block would report a colour
     // that differs each time while saying nothing a reader can judge.
     //
-    // The one style fact this test is about, a green background left on a cell nobody blanked, is
+    // The one style fact this test is about, a pink background left on a cell nobody blanked, is
     // asserted cell by cell just below, where it can be named exactly.
     termlens::insta::assert_snapshot!(
         "a_window_inside_a_window_leaves_no_phantom_cells",

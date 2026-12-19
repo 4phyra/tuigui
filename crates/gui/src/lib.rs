@@ -248,12 +248,6 @@ pub struct DebugOptions {
     /// of these switches is needed at all.
     #[arg(long = "dbg-loop-video", hide = true)]
     pub loop_video: bool,
-    /// Draw every window's anchor cells on a green background.
-    ///
-    /// A signature is a random colour, so a test cannot name the cell it must not see. Green is
-    /// a colour no program here draws: a green cell is an anchor that was not blanked.
-    #[arg(long = "dbg-anchor-greenscreen", hide = true)]
-    pub anchor_greenscreen: bool,
     /// Do not ask the terminal for mouse reports.
     ///
     /// The capture is an escape this side writes, and it is on for as long as the alternate screen

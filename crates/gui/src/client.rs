@@ -215,13 +215,7 @@ async fn serve_window(
     let rank = Arc::new(AtomicU32::new(0));
     // The signature this window's cells carry: the id names the image on the far side and is what
     // the pane scans for, so it is minted once here and travels with every frame.
-    let anchor = {
-        let mut anchor = wire::message::SurfaceId::random();
-        if debug.anchor_greenscreen {
-            anchor.bg = (0, 255, 0);
-        }
-        anchor
-    };
+    let anchor = wire::message::SurfaceId::random();
 
     // A window whose handle is already dead is a window that came and went between the program
     // opening it and this side hearing about it: there is nothing to serve, and nothing wrong.

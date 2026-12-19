@@ -167,11 +167,18 @@ pub enum Message {
     },
 }
 
+/// The background reserved for a window's anchor cells.
+///
+/// The server blanks any cell carrying this colour before it reaches the terminal, and scans
+/// every such cell for a window's position — whether or not that window has been announced yet.
+/// The foreground and symbol still identify the window.
+pub const ANCHOR_BG: (u8, u8, u8) = (255, 105, 180);
+
 /// The signature a window's cells carry: a symbol, a foreground and a background.
 ///
 /// The cell *is* the identity, which is what makes a window findable by looking at
-/// the screen rather than by being told where it is. Random in all three, so it
-/// cannot be mistaken for ordinary content and two windows cannot collide by
+/// the screen rather than by being told where it is. The background is the reserved
+/// [`ANCHOR_BG`]; the foreground and symbol are random, so two windows cannot collide by
 /// accident.
 ///
 /// `Hash` because it is a map key on both sides: the gui looks a window's layout up by
@@ -200,10 +207,10 @@ pub struct SurfaceId {
 impl SurfaceId {
     /// A surface id, made fresh.
     ///
-    /// Random in all three fields so it cannot be mistaken for ordinary content and two
-    /// windows cannot collide by accident. The entropy comes from `RandomState`, which the
-    /// process seeds from the OS, mixed with a counter so two calls in the same nanosecond
-    /// still differ.
+    /// The foreground and symbol are random so a window cannot be mistaken for ordinary content
+    /// and two windows cannot collide by accident; the background is the reserved [`ANCHOR_BG`].
+    /// The entropy comes from `RandomState`, which the process seeds from the OS, mixed with a
+    /// counter so two calls in the same nanosecond still differ.
     #[cfg_attr(feature = "tracy", tracing::instrument(skip_all))]
     pub fn random() -> Self {
         use std::collections::hash_map::RandomState;
@@ -214,22 +221,19 @@ impl SurfaceId {
         let mut hasher = RandomState::new().build_hasher();
         hasher.write_u32(n);
         let a = hasher.finish();
-        let mut hasher = RandomState::new().build_hasher();
-        hasher.write_u64(a);
-        let b = hasher.finish();
 
         // Glyphs that no program draws by accident: block elements and geometric shapes,
         // nowhere near the ASCII a terminal UI is made of.
         const SYMBOLS: &[char] = &[
-            '░', '▒', '▓', '█', '▚', '▞', '◧', '◨', '◩', '◪', '⬒', '⬓', '⬔', '⬕', '▛', '▜',
+            '░', '▒', '▓', '█', '▀', '▁', '▂', '▃', '▄', '▅', '▆', '▇', '▉', '▊', '▋', '▌',
+            '▍', '▎', '▏', '▐', '▔', '▕', '▖', '▗', '▘', '▙', '▚', '▛', '▜', '▝', '▞', '▟',
+            '◧', '◨', '◩', '◪', '⬒', '⬓', '⬔', '⬕', '◆', '◇', '○', '●', '□', '■', '△', '▲',
+            '▽', '▼', '◀', '▶', '◁', '▷',
         ];
-        // Two independent colours, each drawn from its own hash. Deriving one from the
-        // other — `rgb(b)` and `rgb(b >> 8)` — leaves their bytes overlapping, and a
-        // signature whose halves share bytes is one another window's cells can match.
         SurfaceId {
             symbol: SYMBOLS[(a % SYMBOLS.len() as u64) as usize],
             fg: colour(a ^ 0x9e37_79b9_7f4a_7c15),
-            bg: colour(b),
+            bg: ANCHOR_BG,
         }
     }
 

@@ -15,7 +15,7 @@
 use std::collections::HashMap;
 
 use cellcode::{Cell as CodeCell, Rgb};
-use wire::message::SurfaceId;
+use wire::message::{SurfaceId, ANCHOR_BG};
 use wire::p2p::P2p;
 use wire::transport::{Transport, ANNOUNCE_SEPARATOR};
 use wire::unix::UnixSocket;
@@ -94,34 +94,24 @@ impl Scanner {
         best
     }
 
-    /// Where each of `surfaces` first appears, in cells from the top left.
+    /// Where each anchor cell on the screen belongs, in cells from the top left.
     ///
-    /// A window's position is the first cell carrying its signature, so a surface already found is
-    /// not looked for again. `None` for a surface with no cell on screen: it has scrolled away, or
-    /// been covered entirely, or has not drawn yet, and all three mean the same thing to a
-    /// placement — there is nothing to place.
+    /// Any cell carrying the reserved [`ANCHOR_BG`] is an anchor, whether or not its window has
+    /// been announced yet. A window's position is the first cell carrying its signature, so a
+    /// surface already found is not looked for again.
     #[cfg_attr(feature = "tracy", tracing::instrument(skip_all))]
-    pub fn scan_positions(&self, surfaces: &[SurfaceId]) -> HashMap<SurfaceId, Position> {
+    pub fn scan_anchors(&self) -> HashMap<SurfaceId, Position> {
         let screen = self.terminal.screen();
         let (rows, cols) = screen.size();
-        let mut found: HashMap<SurfaceId, Position> = HashMap::with_capacity(surfaces.len());
+        let mut found: HashMap<SurfaceId, Position> = HashMap::new();
 
         for row in 0..rows.get() {
             for col in 0..cols.get() {
                 let Some(cell) = screen.cell(row, col) else {
                     continue;
                 };
-                for surface in surfaces {
-                    if found.contains_key(surface) {
-                        continue;
-                    }
-                    if is_surface(cell, surface) {
-                        found.insert(*surface, (col, row));
-                    }
-                }
-                // Every surface placed, so the rest of the grid is not this question's business.
-                if found.len() == surfaces.len() {
-                    return found;
+                if let Some(surface) = anchor_surface(cell) {
+                    found.entry(surface).or_insert((col, row));
                 }
             }
         }
@@ -185,17 +175,24 @@ fn code_cell(cell: &vt100::Cell) -> Option<CodeCell> {
     cell.bits().map(|_| cell)
 }
 
-/// Whether `cell` carries `surface`'s signature.
+/// The surface whose anchor `cell` carries, if it is an anchor cell.
 ///
 /// True colour only: a palette index names whatever the terminal has in that slot, which is not a
 /// fact a surface carries.
 #[cfg_attr(feature = "tracy", tracing::instrument(skip_all))]
-fn is_surface(cell: &vt100::Cell, surface: &SurfaceId) -> bool {
+fn anchor_surface(cell: &vt100::Cell) -> Option<SurfaceId> {
     let rgb = |colour: vt100::Color| match colour {
         vt100::Color::Rgb(r, g, b) => Some((r, g, b)),
         vt100::Color::Default | vt100::Color::Idx(_) => None,
     };
-    cell.contents().chars().next() == Some(surface.symbol)
-        && rgb(cell.fgcolor()) == Some(surface.fg)
-        && rgb(cell.bgcolor()) == Some(surface.bg)
+    let mut chars = cell.contents().chars();
+    let symbol = chars.next()?;
+    if chars.next().is_some() || rgb(cell.bgcolor()) != Some(ANCHOR_BG) {
+        return None;
+    }
+    Some(SurfaceId {
+        symbol,
+        fg: rgb(cell.fgcolor())?,
+        bg: ANCHOR_BG,
+    })
 }

@@ -88,31 +88,26 @@ pub async fn run(
                     return Ok(());
                 };
 
-                // Read before the rewrite: a window opened by a message handled in between belongs
-                // to the next chunk, and blanking cells this chunk never drew would be blanking the
-                // wrong ones.
-                let known: Vec<SurfaceId> = anchors.load().keys().copied().collect();
-
-                // Empty when the rewrite is off: nothing matches, so the signatures stay visible
-                // over their pictures and anything still wrong is not the rewrite's doing.
+                // The rewrite off means the signatures stay visible over their pictures and
+                // anything still wrong is not the rewrite's doing.
                 filter
-                    .feed(
-                        next.as_slice(),
-                        &mut sink,
-                        if debug.no_strip_anchors { &[] } else { &known },
-                    )
+                    .feed(next.as_slice(), &mut sink, debug.as_ref())
                     .await?;
                 scanner.feed(&next);
 
-                // Where each known window is now, merged into what the server published: this side
-                // knows the cells, the server knows which windows exist. A surface the scan cannot
-                // find keeps no position — it has scrolled away or been covered, and there is
-                // nothing to place.
-                let found = scanner.scan_positions(&known);
+                // Where every anchor on the screen is now, merged into what the server published:
+                // this side knows the cells, the server knows which windows exist. A surface the
+                // scan cannot find keeps no position — it has scrolled away or been covered, and
+                // there is nothing to place. Anchor cells found before their window is announced
+                // are kept, so the announcement finds the position already there.
+                let found = scanner.scan_anchors();
                 anchors.rcu(|current| {
-                    let mut next = HashMap::clone(current);
-                    for surface in &known {
-                        next.insert(*surface, found.get(surface).copied());
+                    let mut next: HashMap<SurfaceId, Option<Position>> = current
+                        .keys()
+                        .map(|surface| (*surface, found.get(surface).copied()))
+                        .collect();
+                    for (surface, at) in &found {
+                        next.entry(*surface).or_insert(Some(*at));
                     }
                     next
                 });

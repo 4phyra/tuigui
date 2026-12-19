@@ -409,7 +409,7 @@ impl<F: Format> Session<F> {
                 // yet, which is the answer for a window that has not painted those cells.
                 anchors.rcu(|current| {
                     let mut next = HashMap::clone(current);
-                    next.insert(surface, None);
+                    next.entry(surface).or_insert(None);
                     next
                 });
                 // The client waits for this before drawing its first cell. The two sides read
