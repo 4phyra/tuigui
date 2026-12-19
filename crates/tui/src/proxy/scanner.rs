@@ -187,7 +187,10 @@ fn anchor_surface(cell: &vt100::Cell) -> Option<SurfaceId> {
     };
     let mut chars = cell.contents().chars();
     let symbol = chars.next()?;
-    if chars.next().is_some() || rgb(cell.bgcolor()) != Some(ANCHOR_BG) {
+    if chars.next().is_some()
+        || rgb(cell.bgcolor()) != Some(ANCHOR_BG)
+        || !SurfaceId::is_anchor_symbol(symbol)
+    {
         return None;
     }
     Some(SurfaceId {

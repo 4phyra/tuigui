@@ -529,11 +529,20 @@ fn winsize() -> io::Result<rustix::termios::Winsize> {
     rustix::termios::tcgetwinsize(std::io::stdin()).map_err(io::Error::from)
 }
 
+/// The three lines shown in a window when the session is not wrapped by `tui`.
+const FALLBACK_LINES: [&str; 3] = [
+    "This app is not visible because tui! is not running this session.",
+    "Run it directly:  tui! gui! <app>",
+    "In a multiplexer:  start it as tui! <muxer>, then run gui! <app> inside it.",
+];
+
 /// How a window draws itself: its box filled with its own surface signature.
 ///
 /// That signature is not decoration. The far side finds where a picture goes by scanning the pane
 /// for these cells, so a window drawn without them is a window nothing can be placed on — the
-/// pictures arrive and are dropped for want of an anchor.
+/// pictures arrive and are dropped for want of an anchor. The message cells carry the same
+/// background, so `tui` strips them too; the mark in the top-left corner is what keeps the
+/// window findable without it.
 #[cfg_attr(feature = "tracy", tracing::instrument(skip_all))]
 fn paint_surface(
     surface: wire::message::SurfaceId,
@@ -544,23 +553,56 @@ fn paint_surface(
 ) + Send
        + Sync {
     move |area, buf, _state| {
-        let style = ratatui::style::Style::new()
+        let bg = ratatui::style::Color::Rgb(
+            surface.bg.0,
+            surface.bg.1,
+            surface.bg.2,
+        );
+        let hint_style = ratatui::style::Style::new()
+            .fg(ratatui::style::Color::Rgb(24, 18, 26))
+            .bg(bg);
+        let marker_style = ratatui::style::Style::new()
             .fg(ratatui::style::Color::Rgb(
                 surface.fg.0,
                 surface.fg.1,
                 surface.fg.2,
             ))
-            .bg(ratatui::style::Color::Rgb(
-                surface.bg.0,
-                surface.bg.1,
-                surface.bg.2,
-            ));
+            .bg(bg);
         for row in area.y..area.bottom() {
             for column in area.x..area.right() {
                 if let Some(cell) = buf.cell_mut((column, row)) {
-                    cell.set_char(surface.symbol).set_style(style);
+                    cell.set_char(' ').set_style(hint_style);
                 }
             }
+        }
+        let margin = |extent: u16| if extent > 2 { 1 } else { 0 };
+        let inner = ratatui::layout::Rect {
+            x: area.x + margin(area.width),
+            y: area.y + margin(area.height),
+            width: area.width - 2 * margin(area.width),
+            height: area.height - 2 * margin(area.height),
+        };
+        let lines = ratatui::layout::Rect {
+            y: inner.y + inner.height.saturating_sub(3) / 2,
+            height: inner.height.min(3),
+            ..inner
+        };
+        ratatui::widgets::Widget::render(
+            ratatui::widgets::Paragraph::new(
+                ratatui::text::Text::from(
+                    FALLBACK_LINES
+                        .into_iter()
+                        .map(ratatui::text::Line::from)
+                        .collect::<Vec<_>>(),
+                ),
+            )
+            .style(hint_style)
+            .alignment(ratatui::layout::Alignment::Center),
+            lines,
+            buf,
+        );
+        if let Some(cell) = buf.cell_mut((area.x, area.y)) {
+            cell.set_char(surface.symbol).set_style(marker_style);
         }
     }
 }

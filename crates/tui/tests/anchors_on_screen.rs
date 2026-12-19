@@ -21,7 +21,7 @@ const WAIT: Duration = Duration::from_secs(10);
 
 /// The signature the client's window cells carry.
 const SURFACE: SurfaceId = SurfaceId {
-    symbol: '❋',
+    symbol: '█',
     fg: (1, 2, 3),
     bg: ANCHOR_BG,
 };

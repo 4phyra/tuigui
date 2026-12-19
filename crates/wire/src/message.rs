@@ -174,6 +174,15 @@ pub enum Message {
 /// The foreground and symbol still identify the window.
 pub const ANCHOR_BG: (u8, u8, u8) = (255, 105, 180);
 
+/// Glyphs that no program draws by accident: block elements and geometric shapes, nowhere near
+/// the ASCII a terminal UI is made of.
+const ANCHOR_SYMBOLS: &[char] = &[
+    '░', '▒', '▓', '█', '▀', '▁', '▂', '▃', '▄', '▅', '▆', '▇', '▉', '▊', '▋', '▌', '▍', '▎',
+    '▏', '▐', '▔', '▕', '▖', '▗', '▘', '▙', '▚', '▛', '▜', '▝', '▞', '▟', '◧', '◨', '◩', '◪',
+    '⬒', '⬓', '⬔', '⬕', '◆', '◇', '○', '●', '□', '■', '△', '▲', '▽', '▼', '◀', '▶', '◁',
+    '▷',
+];
+
 /// The signature a window's cells carry: a symbol, a foreground and a background.
 ///
 /// The cell *is* the identity, which is what makes a window findable by looking at
@@ -222,19 +231,17 @@ impl SurfaceId {
         hasher.write_u32(n);
         let a = hasher.finish();
 
-        // Glyphs that no program draws by accident: block elements and geometric shapes,
-        // nowhere near the ASCII a terminal UI is made of.
-        const SYMBOLS: &[char] = &[
-            '░', '▒', '▓', '█', '▀', '▁', '▂', '▃', '▄', '▅', '▆', '▇', '▉', '▊', '▋', '▌',
-            '▍', '▎', '▏', '▐', '▔', '▕', '▖', '▗', '▘', '▙', '▚', '▛', '▜', '▝', '▞', '▟',
-            '◧', '◨', '◩', '◪', '⬒', '⬓', '⬔', '⬕', '◆', '◇', '○', '●', '□', '■', '△', '▲',
-            '▽', '▼', '◀', '▶', '◁', '▷',
-        ];
         SurfaceId {
-            symbol: SYMBOLS[(a % SYMBOLS.len() as u64) as usize],
+            symbol: ANCHOR_SYMBOLS[(a % ANCHOR_SYMBOLS.len() as u64) as usize],
             fg: colour(a ^ 0x9e37_79b9_7f4a_7c15),
             bg: ANCHOR_BG,
         }
+    }
+
+    /// Whether `symbol` is one of the glyphs reserved for anchor cells.
+    #[cfg_attr(feature = "tracy", tracing::instrument(skip_all))]
+    pub fn is_anchor_symbol(symbol: char) -> bool {
+        ANCHOR_SYMBOLS.contains(&symbol)
     }
 
     /// Whether `cell` is one of this surface's cells.
