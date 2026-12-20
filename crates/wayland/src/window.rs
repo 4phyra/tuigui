@@ -19,6 +19,7 @@ use smithay::reexports::wayland_protocols::xdg::shell::server::xdg_toplevel;
 use smithay::reexports::wayland_server::protocol::wl_buffer::WlBuffer;
 use smithay::reexports::wayland_server::protocol::wl_surface::WlSurface;
 use smithay::wayland::shell::xdg::{PopupSurface, ToplevelSurface, XdgToplevelSurfaceData};
+use smithay::xwayland::X11Surface;
 use tokio::sync::{broadcast, watch};
 use ui_events::keyboard::KeyboardEvent;
 use ui_events::pointer::PointerEvent;
@@ -65,25 +66,29 @@ pub(crate) enum Pixels {
 
 /// The surface a window is made of, and the role that makes it one.
 ///
-/// A `wl_surface` is a canvas with no meaning until a role is attached to it, and two roles
-/// exist here. They answer the same questions differently — a toplevel is sized by us and
-/// placed on the pane, a popup is sized by the client's positioner and lives inside its parent
-/// — which is why this is an enum and not one handle standing in for both.
+/// A `wl_surface` is a canvas with no meaning until a role is attached to it. Toplevels are
+/// sized by us, popups by the client's positioner, and X11 windows by the X11 window manager.
 #[derive(Clone)]
 pub(crate) enum UnifiedSurface {
     Toplevel(ToplevelSurface),
     Popup(PopupSurface),
+    X11(X11Surface),
 }
 
 impl UnifiedSurface {
-    /// The canvas this role draws into. Both roles own one, so this is the one question they
-    /// answer the same way.
+    /// The canvas this role draws into, if it still has one.
     #[cfg_attr(feature = "tracy", tracing::instrument(skip_all))]
-    pub(crate) fn wl_surface(&self) -> &WlSurface {
+    pub(crate) fn wl_surface(&self) -> Option<WlSurface> {
         match self {
-            Self::Toplevel(toplevel) => toplevel.wl_surface(),
-            Self::Popup(popup) => popup.wl_surface(),
+            Self::Toplevel(toplevel) => Some(toplevel.wl_surface().clone()),
+            Self::Popup(popup) => Some(popup.wl_surface().clone()),
+            Self::X11(x11) => x11.wl_surface(),
         }
+    }
+
+    pub(crate) fn is_surface(&self, surface: &WlSurface) -> bool {
+        self.wl_surface()
+            .is_some_and(|candidate| candidate.eq(surface))
     }
 
     /// The toplevel behind this surface, if it is one.
@@ -91,7 +96,7 @@ impl UnifiedSurface {
     pub(crate) fn toplevel(&self) -> Option<&ToplevelSurface> {
         match self {
             Self::Toplevel(toplevel) => Some(toplevel),
-            Self::Popup(_) => None,
+            Self::Popup(_) | Self::X11(_) => None,
         }
     }
 }
@@ -253,6 +258,7 @@ impl Window {
         tracing::instrument(name = "wayland.capture", skip_all)
     )]
     pub async fn capture(&self) -> Option<wire::Frame> {
+        let surface = self.surface.wl_surface()?;
         // Subscribed before the take, so a commit that lands between the two is a change this
         // receiver sees rather than one nobody was listening for.
         let mut committed = self.frame.subscribe();
@@ -291,7 +297,7 @@ impl Window {
         if let Some(buffer) = buffer {
             buffer.release();
         }
-        crate::utils::fire_frame_callbacks(self.surface.wl_surface());
+        crate::utils::fire_frame_callbacks(&surface);
         Some(frame)
     }
 
@@ -301,10 +307,19 @@ impl Window {
     /// size itself: a configure carries logical units, which is the number the whole session is
     /// measured in, and the scale travels separately on the output.
     ///
-    /// Only a toplevel can be asked: a popup's size comes from its positioner, which the client
-    /// owns. Asking one would be proposing a size it has no way to accept.
+    /// A toplevel or X11 window can be asked: a popup's size comes from its positioner, which
+    /// the client owns. Asking one would be proposing a size it has no way to accept.
     #[cfg_attr(feature = "tracy", tracing::instrument(skip_all))]
     pub fn set_size(&self, size: (u32, u32)) {
+        if let UnifiedSurface::X11(x11) = &self.surface {
+            let rectangle = smithay::utils::Rectangle::<i32, smithay::utils::Logical>::from_size(
+                (size.0 as i32, size.1 as i32).into(),
+            );
+            if let Err(error) = x11.configure(rectangle) {
+                log::warn!("x11: could not configure window: {error}");
+            }
+            return;
+        }
         let Some(toplevel) = self.surface.toplevel() else {
             log::info!("compositor: a popup was asked for {size:?}; its positioner owns its size");
             return;
@@ -325,7 +340,11 @@ impl Window {
     /// rather than one with an invented name.
     #[cfg_attr(feature = "tracy", tracing::instrument(skip_all))]
     pub fn title(&self) -> Option<String> {
-        smithay::wayland::compositor::with_states(self.surface.wl_surface(), |states| {
+        if let UnifiedSurface::X11(x11) = &self.surface {
+            return Some(x11.title());
+        }
+        let surface = self.surface.wl_surface()?;
+        smithay::wayland::compositor::with_states(&surface, |states| {
             let attributes = states.data_map.get::<XdgToplevelSurfaceData>()?;
             let attributes = attributes.lock().unwrap();
             attributes
@@ -345,7 +364,7 @@ impl Window {
         matches!(self.surface, UnifiedSurface::Popup(_))
     }
 
-    /// Ask the program to close this window: an xdg close request, which the
+    /// Ask the program to close this window: an xdg or X11 close request, which the
     /// client may ignore. The window outlives this call until it does not.
     #[cfg_attr(feature = "tracy", tracing::instrument(skip_all))]
     pub fn terminate(&self) {
@@ -354,6 +373,11 @@ impl Window {
             // A popup is dismissed, not asked to close: it belongs to its parent's menu, and
             // the client tears it down when it is told the popup is done.
             UnifiedSurface::Popup(popup) => popup.send_popup_done(),
+            UnifiedSurface::X11(x11) => {
+                if let Err(error) = x11.close() {
+                    log::warn!("x11: could not close window: {error}");
+                }
+            }
         }
     }
 
@@ -408,7 +432,10 @@ impl Window {
     #[cfg_attr(feature = "tracy", tracing::instrument(skip_all))]
     fn sub_clients(&self) -> Vec<Arc<crate::client::SubClient>> {
         use smithay::reexports::wayland_server::Resource as _;
-        let Some(client) = self.surface.wl_surface().client() else {
+        let Some(surface) = self.surface.wl_surface() else {
+            return Vec::new();
+        };
+        let Some(client) = surface.client() else {
             return Vec::new();
         };
         // Copied out: the guard `get_data` hands back borrows a handle that
@@ -436,9 +463,12 @@ impl Window {
     /// control press and the `c` press would leave the modifier dangling.
     #[cfg_attr(feature = "tracy", tracing::instrument(skip_all))]
     pub(crate) fn dispatch_inputs(&self, state: &mut State) {
+        let Some(surface) = self.surface.wl_surface() else {
+            return;
+        };
         let keys: Vec<KeyboardEvent> = self.keys.lock().unwrap().drain(..).collect();
         for event in &keys {
-            if let Err(e) = state.dispatch_key_input(self.surface.wl_surface(), event) {
+            if let Err(e) = state.dispatch_key_input(&surface, event) {
                 tracing::debug!("a queued key did not dispatch: {e}");
             }
         }
@@ -446,11 +476,11 @@ impl Window {
         // turn renewed is a key nobody is holding, and letting go here is what stops the
         // program repeating it for the rest of the session.
         if !state.options.key_releases_reported {
-            state.release_unrenewed(self.surface.wl_surface(), &keys);
+            state.release_unrenewed(&surface, &keys);
         }
         let pointers: Vec<PointerEvent> = self.pointers.lock().unwrap().drain(..).collect();
         for event in pointers {
-            if let Err(e) = state.dispatch_mouse_input(self.surface.wl_surface(), &event) {
+            if let Err(e) = state.dispatch_mouse_input(&surface, &event) {
                 tracing::debug!("a queued pointer event did not dispatch: {e}");
             }
         }
@@ -469,7 +499,7 @@ impl Window {
     /// flickers between two buffers.
     #[cfg_attr(feature = "tracy", tracing::instrument(skip_all))]
     pub(crate) fn commit_target(this: &Arc<Self>, surface: &WlSurface) -> Option<Arc<Self>> {
-        if this.surface.wl_surface() == surface {
+        if this.surface.is_surface(surface) {
             return Some(this.clone());
         }
         for child in &*this.children.read().unwrap() {
@@ -486,7 +516,10 @@ impl Window {
     pub(crate) fn remove_surface(&self, surface: &WlSurface) -> bool {
         let mut children = self.children.write().unwrap();
         let before = children.len();
-        children.retain(|child| child.surface.wl_surface() != surface);
+        children.retain(|child| match child.surface.wl_surface() {
+            Some(candidate) => !candidate.eq(surface),
+            None => false,
+        });
         let mut removed = children.len() != before;
         for child in &*children {
             removed |= child.remove_surface(surface);

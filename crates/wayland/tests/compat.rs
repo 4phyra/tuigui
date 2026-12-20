@@ -10,6 +10,7 @@ use std::path::{Path, PathBuf};
 use std::process::Command;
 use std::time::{Duration, Instant};
 
+use codecs::CodecExt as _;
 use wayland::{Options, WaylandServer};
 use wire::Pixels;
 
@@ -17,11 +18,11 @@ use wire::Pixels;
 const DEADLINE: Duration = Duration::from_secs(10);
 
 macro_rules! compat {
-    ($($case:ident => ($program:literal, $args:expr, $x11:expr)),* $(,)?) => {
+    ($($case:ident => ($program:literal, $args:expr)),* $(,)?) => {
         $(
             #[test]
             fn $case() {
-                run(stringify!($case), $program, $args, $x11);
+                run(stringify!($case), $program, $args);
             }
         )*
     };
@@ -30,36 +31,38 @@ macro_rules! compat {
 // The fixed list of programs the session is checked against. `apps.nix` next
 // to this file puts the same packages in the `wayland-compat-test` shell.
 compat! {
-    weston_flower => ("weston-flower", &[], false),
-    weston_smoke => ("weston-smoke", &[], false),
-    weston_presentation_shm => ("weston-presentation-shm", &[], false),
-    weston_terminal => ("weston-terminal", &[], false),
-    weston_subsurfaces => ("weston-subsurfaces", &[], false),
-    weston_scaler => ("weston-scaler", &[], false),
-    weston_fullscreen => ("weston-fullscreen", &[], false),
-    weston_stacking => ("weston-stacking", &[], false),
-    weston_resizor => ("weston-resizor", &[], false),
-    weston_clickdot => ("weston-clickdot", &[], false),
-    weston_editor => ("weston-editor", &[], false),
-    weston_constraints => ("weston-constraints", &[], false),
-    weston_multi_resource => ("weston-multi-resource", &[], false),
-    foot => ("foot", &["sh", "-c", "echo tuigui-compat; sleep 60"], false),
+    weston_flower => ("weston-flower", &[]),
+    weston_smoke => ("weston-smoke", &[]),
+    weston_presentation_shm => ("weston-presentation-shm", &[]),
+    weston_terminal => ("weston-terminal", &[]),
+    weston_subsurfaces => ("weston-subsurfaces", &[]),
+    weston_scaler => ("weston-scaler", &[]),
+    weston_fullscreen => ("weston-fullscreen", &[]),
+    weston_stacking => ("weston-stacking", &[]),
+    weston_resizor => ("weston-resizor", &[]),
+    weston_clickdot => ("weston-clickdot", &[]),
+    weston_editor => ("weston-editor", &[]),
+    weston_constraints => ("weston-constraints", &[]),
+    weston_multi_resource => ("weston-multi-resource", &[]),
+    foot => ("foot", &["sh", "-c", "echo tuigui-compat; sleep 60"]),
     kitty => (
         "kitty",
-        &["--config", "NONE", "sh", "-c", "echo tuigui-compat; sleep 60"],
-        false
+        &["--config", "NONE", "sh", "-c", "echo tuigui-compat; sleep 60"]
     ),
-    xeyes => ("xeyes", &[], true),
-    glxgears => ("glxgears", &[], true),
+    xeyes => ("xeyes", &[]),
+    glxgears => ("glxgears", &[]),
 }
 
-fn run(name: &str, program: &str, args: &[&str], x11: bool) {
+fn run(name: &str, program: &str, args: &[&str]) {
+    run_inner(name, program, args, false);
+}
+
+fn run_inner(name: &str, program: &str, args: &[&str], encode: bool) {
     let mut server = WaylandServer::new(Options {
         resolution: (320, 200),
         default_window_size: (320, 200),
         dpi: 1.0,
         refresh_hz: 60,
-        use_x11: x11,
         key_releases_reported: false,
     })
     .expect("a Wayland session");
@@ -133,7 +136,29 @@ fn run(name: &str, program: &str, args: &[&str], x11: bool) {
             let said: Vec<String> = heard.try_iter().collect();
             panic!("{program}: the session captured no frame; it said {said:?}");
         };
-        let pixels = Pixels::try_from(frame).unwrap_or_else(|e| {
+        if encode {
+            assert!(
+                matches!(&frame, wire::Frame::Dmabuf { .. }),
+                "expected a dmabuf"
+            );
+            let size = frame.size();
+            let mut encoder = codecs::CodecId::H264
+                .to_encoder(size)
+                .expect("a hardware H.264 encoder");
+            let stream = encoder
+                .encode(&frame, false)
+                .unwrap_or_else(|e| panic!("encoding a {size:?} frame failed: {e}"));
+            assert!(!stream.is_empty(), "the first frame carries its picture");
+            let mut decoder = codecs::CodecId::H264
+                .to_decoder()
+                .expect("a hardware H.264 decoder");
+            let picture = decoder
+                .decode(&stream)
+                .expect("decodes")
+                .expect("a picture");
+            assert_eq!((picture.width, picture.height), size);
+        }
+        let pixels = Pixels::try_from(frame.clone()).unwrap_or_else(|e| {
             let said: Vec<String> = heard.try_iter().collect();
             panic!("{program}: the captured frame could not be read: {e}; it said {said:?}");
         });
@@ -144,6 +169,11 @@ fn run(name: &str, program: &str, args: &[&str], x11: bool) {
         // still-loading program draws on its own.
         blank = Some(pixels);
     }
+}
+
+#[test]
+fn xeyes_stream() {
+    run_inner("xeyes_stream", "xeyes", &[], true);
 }
 
 /// How much the picture varies: the largest per-channel standard deviation

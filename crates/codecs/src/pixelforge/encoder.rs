@@ -31,6 +31,7 @@ const VIDEO_MAX_BPS: u32 = 100 * 1000 * 1000;
 /// spends bits instead of looking ahead: at 4 Mb/s a full-screen picture was
 /// visibly poor, and 20 Mb/s still left it soft.
 const PYROWAVE_BPS: u64 = 10 * 1000 * 1024 * 8;
+const MIN_VIDEO_DMABUF_EXTENT: u32 = 128;
 
 /// The encoder a stream holds: one arm per codec, and nothing else differs.
 ///
@@ -318,6 +319,16 @@ impl PFEncoder {
         let (width, height) = dst_size;
         if width == 0 || height == 0 {
             return Err(unsupported(dmabuf, "a picture with no pixels"));
+        }
+        if video_codec(self.codec).is_some()
+            && (width < MIN_VIDEO_DMABUF_EXTENT || height < MIN_VIDEO_DMABUF_EXTENT)
+        {
+            let pixels = wire::Pixels::try_from(wire::Frame::Dmabuf {
+                dmabuf: dmabuf.clone(),
+                dst_size,
+            })
+            .map_err(encode_error(width, height))?;
+            return self.encode_pixels(&pixels.pixels, pixels.width, pixels.height, force_keyframe);
         }
         let buffer = Imported::try_from(dmabuf)?;
         self.resized(width, height);

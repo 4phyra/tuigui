@@ -24,6 +24,7 @@ use std::sync::atomic::Ordering;
 use std::sync::Arc;
 
 use smithay::wayland::compositor::CompositorClientState;
+use smithay::xwayland::XWaylandClientData;
 
 use crate::error::CompError;
 use crate::state::State;
@@ -41,6 +42,9 @@ pub(crate) fn compositor_client_state(
     }
     if let Some(sub) = client.get_data::<SubClient>() {
         return Some(&sub.compositor_state);
+    }
+    if let Some(xwayland) = client.get_data::<XWaylandClientData>() {
+        return Some(&xwayland.compositor_state);
     }
     None
 }

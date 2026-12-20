@@ -104,7 +104,7 @@ impl CompositorHandler for State {
                 .root_client
                 .as_ref()
                 .and_then(|root| root.root_window.read().unwrap().clone())
-                .map(|tree| tree.surface.wl_surface().clone());
+                .and_then(|tree| tree.surface.wl_surface());
             if let Some(admitted) = admitted {
                 let is_win = admitted == *surface;
                 let is_kid = !is_win

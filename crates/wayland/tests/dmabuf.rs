@@ -25,7 +25,6 @@ fn a_dmabuf_commit_gives_the_buffer_back_at_once() {
         default_window_size: (320, 240),
         dpi: 1.0,
         refresh_hz: 60,
-        use_x11: false,
         key_releases_reported: false,
     })
     .expect("a Wayland session");

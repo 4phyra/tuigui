@@ -9,6 +9,7 @@
 //! root client's window tree like an xdg toplevel would be.
 
 use std::os::unix::io::OwnedFd;
+use std::sync::Arc;
 
 use smithay::reexports::wayland_server::protocol::wl_surface::WlSurface;
 use smithay::utils::{Logical, Rectangle};
@@ -17,6 +18,7 @@ use smithay::wayland::xwayland_shell::{XWaylandShellHandler, XWaylandShellState}
 use smithay::xwayland::xwm::{Reorder, ResizeEdge, X11Surface, X11Wm, XwmHandler, XwmId};
 
 use crate::state::State;
+use crate::window::{UnifiedSurface, Window};
 
 impl XwmHandler for State {
     #[cfg_attr(feature = "tracy", tracing::instrument(skip_all))]
@@ -74,7 +76,7 @@ impl XwmHandler for State {
         let was_root = {
             let tree = root.root_window.read().unwrap();
             tree.as_ref()
-                .is_some_and(|tree| *tree.surface.wl_surface() == surface)
+                .is_some_and(|tree| tree.surface.is_surface(&surface))
         };
         if was_root {
             *root.root_window.write().unwrap() = None;
@@ -158,12 +160,47 @@ impl XWaylandShellHandler for State {
 
 impl State {
     /// Admit an X11 client's surface into the root client's window tree.
-    ///
-    /// Dead in this build: XWayland is never spawned (`WaylandServer::new`
-    /// ignores `use_x11`), so no XWM ever runs and nothing calls this. It
-    /// exists only because the `XwmHandler` trait demands the method.
     #[cfg_attr(feature = "tracy", tracing::instrument(skip_all))]
-    pub(crate) fn admit_x11(&mut self, _window: &X11Surface) {
-        tracing::warn!("x11: admission is not wired up in this build; ignoring a window");
+    pub(crate) fn admit_x11(&mut self, window: &X11Surface) {
+        let Some(surface) = window.wl_surface() else {
+            return;
+        };
+        let Some(root) = self.root_client.clone() else {
+            return;
+        };
+        let mut tree = root.root_window.write().unwrap();
+        if tree
+            .as_ref()
+            .is_some_and(|tree| tree.surface.is_surface(&surface))
+        {
+            return;
+        }
+        let size = if tree.is_some() {
+            self.options.default_window_size
+        } else {
+            self.server_size
+        };
+        let win = Arc::new(Window::new(
+            UnifiedSurface::X11(window.clone()),
+            size,
+            self.options.dpi,
+        ));
+        let target = match tree.as_ref() {
+            Some(parent) => {
+                parent.children.write().unwrap().push(win.clone());
+                let _ = parent.new_children.send(Arc::downgrade(&win));
+                parent.clone()
+            }
+            None => {
+                *tree = Some(win.clone());
+                win
+            }
+        };
+        drop(tree);
+        if let Some(committed) = self.pending_commits.remove(&surface) {
+            target.adopt(committed);
+        }
+        self.output.enter(&surface);
+        log::info!("admitted an X11 window into the root client's tree");
     }
 }

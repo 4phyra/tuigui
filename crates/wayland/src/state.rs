@@ -104,9 +104,8 @@ pub struct State {
     /// when the connection ends the slot drops its share, leaving this one.
     pub root_client: Option<Arc<RootClient>>,
     /// X11 display number for the XWayland server, once its WM is up —
-    /// `Some(Ok(":n"))` when advertised, `Some(Err(why))` when XWayland is
-    /// known to be unavailable. Read at `spawn` time to set `DISPLAY` for
-    /// X11-routed clients.
+    /// `Some(Ok(":n"))` when advertised, `Some(Err(why))` when startup fails.
+    /// Read at `spawn` time to set `DISPLAY`.
     pub x11_display: Option<std::result::Result<String, String>>,
     /// Commits that arrived before the surface had a window to draw into.
     ///

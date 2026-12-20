@@ -402,7 +402,6 @@ impl Program {
                 default_window_size: (size.0 / 2, size.1 / 2),
                 dpi: self.scale,
                 refresh_hz: self.rr,
-                use_x11: false,
                 // The answer the terminal gave this side before the session started: it is what
                 // decides whether a key let go of has to be inferred from its silence.
                 key_releases_reported: shared_utils::inputs::reports_releases(),

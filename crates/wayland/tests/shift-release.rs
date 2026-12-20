@@ -81,7 +81,6 @@ fn a_shift_released_before_its_key_does_not_stay_down() {
         default_window_size: (320, 240),
         dpi: 1.0,
         refresh_hz: 60,
-        use_x11: false,
         // The session is told about releases, so nothing infers them.
         key_releases_reported: true,
     })

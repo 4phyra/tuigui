@@ -36,12 +36,14 @@ pub use ui_events::ScrollDelta;
 pub use window::Window;
 
 use std::path::{Path, PathBuf};
+use std::process::Stdio;
 use std::sync::{Arc, Weak};
 use std::time::{Duration, Instant};
 
 use smithay::reexports::calloop::EventLoop;
 use smithay::reexports::wayland_server::backend::GlobalId;
-use smithay::reexports::wayland_server::{Display, ListeningSocket};
+use smithay::reexports::wayland_server::{Display, DisplayHandle, ListeningSocket};
+use smithay::xwayland::{X11Wm, XWayland, XWaylandEvent};
 
 use crate::state::State;
 
@@ -75,10 +77,6 @@ pub struct Options {
     /// program picking a frame clock, a tool report — reads both back. Nothing here paces
     /// itself by it: the stream is paced by the pane (`Message::Pace`), not by the mode.
     pub refresh_hz: u32,
-    /// Spawn an XWayland server so X11-only clients can render through the
-    /// session. When false, only native Wayland clients are supported
-    /// (`DISPLAY` is left unset).
-    pub use_x11: bool,
     /// Whether the terminal reports a key's release as its own event.
     ///
     /// A terminal that was never asked for the keyboard protocol's event types reports a press
@@ -124,8 +122,6 @@ pub struct WaylandServer {
     runtime_dir: PathBuf,
     /// The wl_output global, kept alive for the session's lifetime.
     _output_global: GlobalId,
-    /// Whether to spawn XWayland and route X11-only clients to it (`DISPLAY`).
-    use_x11: bool,
     /// Where the window the program drew is announced, once there is one.
     ///
     /// A channel rather than a lookup, because a program has to connect and commit before it has a
@@ -146,7 +142,7 @@ pub struct WaylandServer {
 
 impl WaylandServer {
     /// Start the headless session: display, private socket, the single output,
-    /// the seat, and (when asked) the XWayland server.
+    /// the seat, and the XWayland server.
     #[cfg_attr(feature = "tracy", tracing::instrument(name = "wayland.new", skip_all))]
     pub fn new(options: Options) -> Result<Self, CompError> {
         // A private runtime dir, isolated from the caller's (Hyprland's): the
@@ -170,17 +166,11 @@ impl WaylandServer {
         let output_global = output.create_global::<State>(&dh);
 
         // The globals, the seat with its keyboard and pointer, and the output.
-        let mut state = State::new(&dh, output, options)?;
+        let state = State::new(&dh, output, options)?;
 
-        // The loop that sources ride on; XWayland's source joins when asked.
-        let event_loop = EventLoop::try_new().map_err(|e| CompError::Server(e.to_string()))?;
-        if options.use_x11 {
-            tracing::warn!("x11: XWayland is not wired up in this build; ignoring --x11");
-            // Recorded as unavailable rather than left `None`: spawn waits on
-            // `None` for XWayland to come up, and an unavailable display lets
-            // the X11 client start without `DISPLAY` and report its own error.
-            state.x11_display = Some(Err("XWayland is not wired up in this build".into()));
-        }
+        let event_loop: EventLoop<'static, State> =
+            EventLoop::try_new().map_err(|e| CompError::Server(e.to_string()))?;
+        Self::start_xwayland(&dh, &event_loop)?;
 
         Ok(WaylandServer {
             state,
@@ -190,10 +180,51 @@ impl WaylandServer {
             socket_name,
             runtime_dir,
             _output_global: output_global,
-            use_x11: options.use_x11,
             root_sender: Some(root_sender),
             root: Some(root),
         })
+    }
+
+    fn start_xwayland(
+        dh: &DisplayHandle,
+        event_loop: &EventLoop<'static, State>,
+    ) -> Result<(), CompError> {
+        let (xwayland, xwayland_client) = XWayland::spawn(
+            dh,
+            None,
+            std::iter::empty::<(String, String)>(),
+            true,
+            Stdio::null(),
+            Stdio::null(),
+            |_| (),
+        )
+        .map_err(|e| CompError::Spawn(format!("XWayland: {e}")))?;
+        let loop_handle = event_loop.handle();
+        let xwayland_loop = loop_handle.clone();
+        loop_handle
+            .insert_source(xwayland, move |event, _, state| match event {
+                XWaylandEvent::Ready {
+                    x11_socket,
+                    display_number,
+                } => match X11Wm::start_wm(
+                    xwayland_loop.clone(),
+                    x11_socket,
+                    xwayland_client.clone(),
+                ) {
+                    Ok(wm) => {
+                        state.globals.x11_wm = Some(wm);
+                        state.x11_display = Some(Ok(format!(":{display_number}")));
+                    }
+                    Err(error) => {
+                        state.x11_display = Some(Err(error.to_string()));
+                    }
+                },
+                XWaylandEvent::Error => {
+                    state.x11_display = Some(Err("XWayland exited during startup".into()));
+                }
+            })
+            .map_err(|e| CompError::Server(e.to_string()))?;
+        Ok(())
     }
 
     /// The wait for the window the program drew, taken once.
@@ -403,7 +434,7 @@ impl WaylandServer {
     /// Point `DISPLAY` at our XWayland, but not before its window manager
     /// holds `WM_S0`: an X11 client that connects earlier dies with "Can't
     /// open display". Stepping drives the XWayland source until the display
-    /// is advertised or XWayland reports itself unavailable.
+    /// is advertised or XWayland reports an error.
     #[cfg_attr(feature = "tracy", tracing::instrument(skip_all))]
     fn route_display(&mut self, command: &mut std::process::Command) -> Result<(), CompError> {
         loop {
@@ -412,9 +443,8 @@ impl WaylandServer {
                     command.env("DISPLAY", d.clone());
                     return Ok(());
                 }
-                Some(Err(_)) => {
-                    command.env_remove("DISPLAY");
-                    return Ok(());
+                Some(Err(error)) => {
+                    return Err(CompError::Server(error.clone()));
                 }
                 None => {
                     self.step(Duration::from_millis(10));
@@ -446,13 +476,9 @@ impl WaylandServer {
         // everything that could reach a host compositor.
         let mut command = Self::new_command(command, &self.socket_name);
 
-        // X11-only clients are routed to our XWayland; step until it is up.
-        if self.use_x11 {
-            self.route_display(&mut command)
-                .map_err(|e| std::io::Error::other(e.to_string()))?;
-        } else {
-            command.env_remove("DISPLAY");
-        }
+        // Both display stacks are always available; step until XWayland is up.
+        self.route_display(&mut command)
+            .map_err(|e| std::io::Error::other(e.to_string()))?;
 
         // What the child is told, said out loud: a program that reports "no display"
         // cannot be asked which value it read, so the value goes in the log next to

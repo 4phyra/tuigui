@@ -8,8 +8,7 @@
   pkgs.weston # weston-flower, weston-smoke, weston-presentation-shm
   pkgs.foot
   pkgs.kitty
-  # X11-only clients: they fail until XWayland is wired up, which is what the
-  # test says while it is not.
+  # X11-only clients, served through the session's XWayland.
   pkgs.xeyes
   pkgs.mesa-demos # glxgears
 ]

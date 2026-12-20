@@ -83,7 +83,7 @@ impl XdgShellHandler for State {
                 .read()
                 .unwrap()
                 .as_ref()
-                .is_some_and(|tree| tree.surface.wl_surface() == surface.wl_surface())
+                .is_some_and(|tree| tree.surface.is_surface(surface.wl_surface()))
         });
         if was_root {
             // The root window is gone: the program is over. The Weak
@@ -104,7 +104,7 @@ impl XdgShellHandler for State {
             let was_root = {
                 let tree = sub.root_window.read().unwrap();
                 tree.as_ref()
-                    .is_some_and(|tree| tree.surface.wl_surface() == surface.wl_surface())
+                    .is_some_and(|tree| tree.surface.is_surface(surface.wl_surface()))
             };
             if !was_root {
                 if let Some(tree) = sub.root_window.read().unwrap().as_ref() {
