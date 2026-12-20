@@ -42,7 +42,7 @@ manual port forwarding or complicated setup. Works on Linux, and soon on macOS.
 - [ ] **Agent-driven apps.** Let your agent launch an app, see its screen, and
   navigate its interface.
 
-<sup>*</sup> Currently tested only with herdr.
+<sup>*</sup> Currently tested with herdr, zellij and tmux.
 
 ## Quickstart
 
