@@ -254,9 +254,7 @@
             self.packages.${system}.capyImages or (pkgs.runCommand "capybara-images" { }
               "mkdir -p $out/train; echo 'no capybara images package; build default first' >&2"
             );
-        in
-        {
-          default = pkgs.mkShell {
+          mkDevShell = extraPackages: pkgs.mkShell {
             # bindgen (ffmpeg-sys-next) dlopens libclang at build time and must
             # be told where the C library headers are; neither is in a system
             # search path on NixOS.
@@ -370,8 +368,15 @@
               pkgs.xdotool
               # profiler GUI the client half streams its spans to
               pkgs.tracy
-            ];
+            ] ++ extraPackages;
           };
+        in
+        {
+          default = mkDevShell [ ];
+          # The stock desktop programs `just test-wayland-compat` runs through
+          # the headless session: the list lives next to the test, and the
+          # test's own generated cases name the same binaries.
+          wayland-compat-test = mkDevShell (import ./crates/wayland/tests/apps.nix { inherit pkgs; });
         }
       );
     };

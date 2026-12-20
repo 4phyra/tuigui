@@ -5140,6 +5140,49 @@ rec {
         };
         resolvedDefaultFeatures = [ "alloc" "std" ];
       };
+      "fovea" = rec {
+        crateName = "fovea";
+        version = "0.6.0";
+        edition = "2024";
+        sha256 = "1jk7hiay4dacnfzf9lmlgkl4dxx47ayg7rj034680wkd49i3w07d";
+        authors = [
+          "karhunen-loeve <karhunen.loeve.mail@gmail.com>"
+        ];
+        dependencies = [
+          {
+            name = "fovea-derive";
+            packageId = "fovea-derive";
+          }
+        ];
+
+      };
+      "fovea-derive" = rec {
+        crateName = "fovea-derive";
+        version = "0.6.0";
+        edition = "2024";
+        sha256 = "1hcmmgvayzy3yp2kpcsx9mhgs5yxc4k4vbgqzy5dwp4pm6l3rmr0";
+        procMacro = true;
+        libName = "fovea_derive";
+        authors = [
+          "karhunen-loeve <karhunen.loeve.mail@gmail.com>"
+        ];
+        dependencies = [
+          {
+            name = "proc-macro2";
+            packageId = "proc-macro2";
+          }
+          {
+            name = "quote";
+            packageId = "quote";
+          }
+          {
+            name = "syn";
+            packageId = "syn 2.0.119";
+            features = [ "full" ];
+          }
+        ];
+
+      };
       "futures" = rec {
         crateName = "futures";
         version = "0.3.34";
@@ -20814,6 +20857,14 @@ rec {
             packageId = "ffmpeg-next";
             usesDefaultFeatures = false;
             features = [ "codec" "format" "filter" "static" ];
+          }
+          {
+            name = "fovea";
+            packageId = "fovea";
+          }
+          {
+            name = "png";
+            packageId = "png";
           }
         ];
         features = {

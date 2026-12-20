@@ -96,6 +96,13 @@ test *args:
 test-frame:
     @cargo nextest run -p gui --features test-windowing -E 'test(frame_backpressure)'
 
+# Run the stock desktop programs through the headless Wayland session.
+#
+# Independent of the rest of the suite: it enters its own shell, which carries
+# the apps listed next to the test in `crates/wayland/tests/apps.nix`.
+test-wayland-compat:
+    @nix develop .#wayland-compat-test -c cargo nextest run -p wayland --test compat --no-fail-fast
+
 # Run the keyboard-map test: every key a terminal can send, checked at the window.
 #
 # The list is long and each key it drops costs its own deadline, so it is kept out of

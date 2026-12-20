@@ -170,12 +170,16 @@ impl WaylandServer {
         let output_global = output.create_global::<State>(&dh);
 
         // The globals, the seat with its keyboard and pointer, and the output.
-        let state = State::new(&dh, output, options)?;
+        let mut state = State::new(&dh, output, options)?;
 
         // The loop that sources ride on; XWayland's source joins when asked.
         let event_loop = EventLoop::try_new().map_err(|e| CompError::Server(e.to_string()))?;
         if options.use_x11 {
             tracing::warn!("x11: XWayland is not wired up in this build; ignoring --x11");
+            // Recorded as unavailable rather than left `None`: spawn waits on
+            // `None` for XWayland to come up, and an unavailable display lets
+            // the X11 client start without `DISPLAY` and report its own error.
+            state.x11_display = Some(Err("XWayland is not wired up in this build".into()));
         }
 
         Ok(WaylandServer {

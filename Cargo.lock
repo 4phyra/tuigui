@@ -1670,6 +1670,26 @@ dependencies = [
 ]
 
 [[package]]
+name = "fovea"
+version = "0.6.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "ed003e62226d72800c1940e6f3bc3aa4f746e87cb4d2e4beb34c35e2558467ca"
+dependencies = [
+ "fovea-derive",
+]
+
+[[package]]
+name = "fovea-derive"
+version = "0.6.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "20d73ca8a9975cde8afff8ad4d2661dd17fd604d5db33bc5f5c37faff6ab95c1"
+dependencies = [
+ "proc-macro2",
+ "quote",
+ "syn 2.0.119",
+]
+
+[[package]]
 name = "futures"
 version = "0.3.34"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -6279,10 +6299,12 @@ dependencies = [
  "derive_setters",
  "ffmpeg-next",
  "flume",
+ "fovea",
  "keycode",
  "libc",
  "log",
  "memmap2",
+ "png",
  "ratatui",
  "rustix 1.1.5",
  "smithay",
