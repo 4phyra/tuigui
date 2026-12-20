@@ -43,14 +43,32 @@ pub fn pixel_reports() -> bool {
 
 /// One cell of the terminal, in pixels: the whole grid divided out.
 ///
+/// Terminals often leave `ws_xpixel`/`ws_ypixel` zero: those fields are a property of the
+/// graphics layer, not the tty. A missing side falls back to a typical cell size
+/// instead of one pixel, which would size the whole session to a few hundred pixels.
+///
 /// A grid of no cells would be a division by zero rather than a size, so the count is at least
 /// one and the cell at least one pixel.
+const DEFAULT_CELL_WIDTH: u32 = 12;
+const DEFAULT_CELL_HEIGHT: u32 = 26;
+
 #[cfg_attr(feature = "tracy", tracing::instrument(skip_all))]
 pub fn cell_size(winsize: Winsize) -> (u32, u32) {
-    (
-        (u32::from(winsize.ws_xpixel) / u32::from(winsize.ws_col).max(1)).max(1),
-        (u32::from(winsize.ws_ypixel) / u32::from(winsize.ws_row).max(1)).max(1),
-    )
+    let cols = u32::from(winsize.ws_col).max(1);
+    let rows = u32::from(winsize.ws_row).max(1);
+    let width = u32::from(winsize.ws_xpixel);
+    let height = u32::from(winsize.ws_ypixel);
+    let cell_width = if width == 0 {
+        DEFAULT_CELL_WIDTH
+    } else {
+        (width / cols).max(1)
+    };
+    let cell_height = if height == 0 {
+        DEFAULT_CELL_HEIGHT
+    } else {
+        (height / rows).max(1)
+    };
+    (cell_width, cell_height)
 }
 
 /// The cell a report names: where the pointer is on the pane's grid.

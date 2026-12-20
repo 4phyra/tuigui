@@ -529,10 +529,10 @@ impl Program {
 ///
 /// The pixel fields of a terminal's window size are documented as unreliable and often zero
 /// — they are a property of the graphics layer, not the tty. A terminal that does not report
-/// them is therefore not an error, and one pixel a cell is assumed instead. Returning the
-/// reported pixels directly would be `0x0` in that case, and a zero-sized output is not a
-/// small window: it is no surface at all, so a program started into it never commits a
-/// buffer and never says why.
+/// them is therefore not an error: a typical cell size is assumed and a warning says so.
+/// Returning the reported pixels directly would be `0x0` in that case, and a zero-sized
+/// output is not a small window: it is no surface at all, so a program started into it never
+/// commits a buffer and never says why.
 ///
 /// The dock's rows are subtracted here rather than later, because they are the one part of the
 /// terminal the session never draws into: the pane is the rows above the dock, and a session
@@ -544,17 +544,17 @@ fn output_size() -> std::io::Result<(u32, u32)> {
     let (cols, total_rows) = (u32::from(ws.ws_col).max(1), u32::from(ws.ws_row).max(1));
     let dock = u32::from(widget::DOCK_HEIGHT);
     let rows = total_rows.saturating_sub(dock).max(1);
-    let output = match (u32::from(ws.ws_xpixel), u32::from(ws.ws_ypixel)) {
-        (0, _) | (_, 0) => (cols, rows),
-        (xpixel, ypixel) => {
-            let cell = ypixel / total_rows;
-            (xpixel, ypixel.saturating_sub(dock * cell).max(1))
-        }
-    };
+    let (xpixel, ypixel) = (u32::from(ws.ws_xpixel), u32::from(ws.ws_ypixel));
+    let (cell_width, cell_height) = shared_utils::inputs::cell_size(ws);
+    if xpixel == 0 || ypixel == 0 {
+        log::warn!(
+            "the terminal reports no pixel size ({xpixel}x{ypixel} for {cols}x{total_rows} cells); assuming {cell_width}x{cell_height} per cell"
+        );
+    }
+    // The cell size (and its fallback) is `cell_size`'s answer alone.
+    let output = (cols * cell_width, rows * cell_height);
     log::info!(
-        "the terminal is {cols}x{total_rows} cells, ({}x{}) pixels, the dock takes {dock} of them, so the session starts at {output:?}",
-        ws.ws_xpixel,
-        ws.ws_ypixel,
+        "the terminal is {cols}x{total_rows} cells, ({xpixel}x{ypixel}) pixels, the dock takes {dock} of them, so the session starts at {output:?}"
     );
     Ok(output)
 }
