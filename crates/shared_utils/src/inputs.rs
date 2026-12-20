@@ -99,9 +99,12 @@ pub fn to_pixels(mouse: MouseEvent, winsize: Winsize) -> MouseEvent {
         return mouse;
     }
     let (cell_width, cell_height) = cell_size(winsize);
+    // TODO: without pixel mouse reports the cell lands one cell up-left; the
+    // pointer has to be moved down-right to hit what is under it. Shift for
+    // now; this needs a proper fix in the cell-to-pixel mapping.
     MouseEvent {
-        column: (u32::from(mouse.column) * cell_width) as u16,
-        row: (u32::from(mouse.row) * cell_height) as u16,
+        column: ((u32::from(mouse.column) + 1) * cell_width) as u16,
+        row: ((u32::from(mouse.row) + 1) * cell_height) as u16,
         ..mouse
     }
 }

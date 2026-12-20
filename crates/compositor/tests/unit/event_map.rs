@@ -62,7 +62,8 @@ fn a_cell_report_becomes_pixels() {
 
     let pixels = to_pixels(pressed, winsize());
 
-    assert_eq!((pixels.column, pixels.row), (20, 40));
+    // One cell down-right while the cell-report offset is being shifted back.
+    assert_eq!((pixels.column, pixels.row), (30, 60));
     assert_eq!(pixels.kind, pressed.kind);
     assert_eq!(pixels.modifiers, pressed.modifiers);
 }
