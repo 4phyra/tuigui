@@ -42,7 +42,7 @@ manual port forwarding or complicated setup. Works on Linux, and soon on macOS.
 - [ ] **Agent-driven apps.** Let your agent launch an app, see its screen, and
   navigate its interface.
 
-<sup>*</sup> Currently tested with herdr, zellij, tmux and [luvus](https://luvus.dev).
+<sup>*</sup> Tested with herdr, zellij, tmux and [luvus](https://luvus.dev). In principle should work in any multiplexer - [open an issue](https://github.com/4phyra/tuigui/issues) if yours doesn't.
 
 ## Quickstart
 
