@@ -12,15 +12,11 @@
 //! cannot follow it is rebuilt from a fresh keyframe rather than from its
 //! own history.
 //!
-//! The video codecs are hardware-only: H.264 runs on the GPU's video engine
-//! through Vulkan Video, and PyroWave runs on its compute shaders. There is
-//! no software video codec compiled in, linked in, or called — tests
+//! The video codecs are hardware-only: AV1, H.264 and H.265 run on the GPU's
+//! video engine through Vulkan Video, and PyroWave runs on its compute shaders.
+//! There is no software video codec compiled in, linked in, or called — tests
 //! included. A machine with no path for the chosen codec fails loudly and
-//! names `--jpeg`; JPEG is the codec that needs nothing but a CPU.
-//!
-//! AV1 is not carried by this build: its Vulkan decode path is refused by
-//! drivers that do not decode into the DPB image itself (AMD's, among
-//! others), so a session that asked for it would fail rather than stream.
+//! names `--codec jpeg`; JPEG is the codec that needs nothing but a CPU.
 
 pub mod jpeg;
 mod pixelforge;
@@ -120,9 +116,7 @@ impl CodecExt for CodecId {
     #[cfg_attr(feature = "tracy", tracing::instrument(skip_all))]
     fn to_decoder(self) -> Result<Box<dyn Decoder>, Error> {
         match self {
-            // Self::Av1 => Err(Error::Unsupported(self)),
-            //   https://github.com/hgaiser/pixelforge/issues/70
-            Self::H264 | Self::H265 | Self::PyroWave => Ok(Box::new(pixelforge::PFDecoder::new(
+            Self::Av1 | Self::H264 | Self::H265 | Self::PyroWave => Ok(Box::new(pixelforge::PFDecoder::new(
                 self,
                 pixelforge::decoder_context(self)?,
             )?)),
@@ -142,9 +136,7 @@ impl CodecExt for CodecId {
     #[cfg_attr(feature = "tracy", tracing::instrument(skip_all))]
     fn to_encoder(self, size: (u32, u32)) -> Result<Box<dyn Encoder>, Error> {
         match self {
-            // Self::Av1 => Err(Error::Unsupported(self)),
-            //   https://github.com/hgaiser/pixelforge/issues/70
-            Self::H264 | Self::H265 | Self::PyroWave => {
+            Self::Av1 | Self::H264 | Self::H265 | Self::PyroWave => {
                 let context = pixelforge::encoder_context(self)?;
                 Ok(Box::new(pixelforge::PFEncoder::new(
                     self, context, size.0, size.1,
@@ -255,7 +247,7 @@ pub enum Error {
     /// the last candidate refused, and the escape hatch.
     #[error(
         "no hardware AV1 {direction} available (tried {tried}): {reason}; \
-         pass --jpeg to stream JPEG instead"
+         pass --codec jpeg to stream JPEG instead"
     )]
     HardwareUnavailable {
         direction: &'static str,

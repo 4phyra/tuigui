@@ -19765,9 +19765,9 @@ rec {
       };
       "pixelforge" = rec {
         crateName = "pixelforge";
-        version = "0.15.0";
+        version = "0.16.0";
         edition = "2024";
-        sha256 = "0zk9b9j2x37amjhs161sc9cpf86nfsf6ykkra68k7hkc9z6kh3j3";
+        sha256 = "0vxrj84izz9k7cqvk2cn8vds8yd988id1ng5g2vp60pak97hp2y1";
         dependencies = [
           {
             name = "futures-channel";

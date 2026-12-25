@@ -172,8 +172,8 @@ pub enum Channel {
     Unix,
 }
 
-/// The codec a session streams with: one choice, because the three are
-/// alternatives and never together, and a set of flags would have states that
+/// The codec a session streams with: one choice, because the alternatives are
+/// never together, and a set of flags would have states that
 /// mean nothing. An enum makes those unrepresentable and lets clap reject
 /// them rather than this code having to.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default, clap::ValueEnum, strum::Display)]
@@ -181,13 +181,12 @@ pub enum Channel {
 pub enum CodecChoice {
     /// One GPU-coded picture per frame: no history, no keyframe to wait for.
     Pyrowave,
-    // Not offered: RADV advertises DPB and output images as distinct for AV1,
-    // which pixelforge cannot decode yet.
-    // https://github.com/hgaiser/pixelforge/issues/70
-    // Av1,
+    /// AV1 on the GPU's video engine: temporally compressed like H.264, and
+    /// without H.264's 4096-pixel frame cap.
+    #[default]
+    Av1,
     /// H.264 on the GPU's video engine: temporally compressed, so a frame
     /// costs less but depends on the ones before it.
-    #[default]
     H264,
     /// H.265/HEVC on the video engine: the same shape as H.264, at the sizes
     /// H.264's 4096-pixel encoder limit cannot reach.
@@ -202,7 +201,7 @@ impl CodecChoice {
     pub fn id(self) -> CodecId {
         match self {
             Self::Pyrowave => CodecId::PyroWave,
-            // Self::Av1 => CodecId::Av1,
+            Self::Av1 => CodecId::Av1,
             Self::H264 => CodecId::H264,
             Self::H265 => CodecId::H265,
             Self::Jpeg => CodecId::Jpeg,

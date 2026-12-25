@@ -12,7 +12,7 @@ description = "The codec pair a session streams with, behind traits a codec can 
 # runs on a machine with no Vulkan driver; opening a codec is where it says so.
 # No software video codec anywhere, tests included. On macOS neither path
 # opens: Vulkan Video does not exist there.
-pixelforge = { version = "0.15", features = ["pyrowave", "dmabuf"] }
+pixelforge = { version = "0.16", features = ["pyrowave", "dmabuf"] }
 # A Vulkan Video encode is asynchronous: `submit` hands back a future that
 # completes when the bitstream is readable, and this crate's callers are
 # synchronous, so the one place that waits parks the thread here.
@@ -22,7 +22,7 @@ pollster = "1"
 # A capture's dma-buf imported as the encoder's own image, with no copy: both
 # codecs read the picture where the compositor's GPU wrote it. dma-buf is
 # Linux's vocabulary; elsewhere no capture produces one.
-pixelforge = { version = "0.15", features = ["dmabuf", "pyrowave"] }
+pixelforge = { version = "0.16", features = ["dmabuf", "pyrowave"] }
 # The JPEG pair: libjpeg-turbo, SIMD, linked via pkg-config against the dev
 # shell's library. Chosen because it was the codec the project streamed with
 # before AV1, and because a JPEG frame is a complete picture, which makes it

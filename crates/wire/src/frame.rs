@@ -26,10 +26,8 @@ pub use smithay::backend::allocator::dmabuf::Dmabuf;
     strum::Display,
 )]
 pub enum CodecId {
-    // Not carried: RADV advertises DPB and output images as distinct for AV1,
-    // and pixelforge's decoder needs them to coincide.
-    // https://github.com/hgaiser/pixelforge/issues/70
-    // Av1,
+    /// AV1, as a low-overhead OBU stream.
+    Av1,
     /// H.264, as an Annex B stream.
     H264,
     /// H.265/HEVC, as an Annex B stream.

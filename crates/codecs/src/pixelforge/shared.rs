@@ -26,8 +26,7 @@ pub(crate) fn video_codec(codec: CodecId) -> Option<Codec> {
     match codec {
         CodecId::H264 => Some(Codec::H264),
         CodecId::H265 => Some(Codec::H265),
-        // CodecId::Av1 => Some(Codec::AV1),
-        //   https://github.com/hgaiser/pixelforge/issues/70
+        CodecId::Av1 => Some(Codec::AV1),
         _ => None,
     }
 }

@@ -70,6 +70,4 @@ fn the_announced_codec_picks_the_implementations() {
     if CodecId::PyroWave.to_decoder().is_ok() {
         assert!(CodecId::PyroWave.to_decoder().is_ok());
     }
-    // AV1 is not carried; the variant is commented out in `CodecId`.
-    // https://github.com/hgaiser/pixelforge/issues/70
 }
