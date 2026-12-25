@@ -350,11 +350,12 @@ impl Compositor {
                 let mut found = None;
                 for (index, group) in self.windows.iter_mut().enumerate().rev() {
                     for inner in (0..group.len()).rev() {
-                        let area = group[inner].state.area;
-                        if group[inner]
-                            .handle_mouse(mouse, pane, area, winsize)?
-                            .is_none()
-                        {
+                        let previous = group[inner].state.area;
+                        let handled = group[inner].handle_mouse(mouse, pane, previous, winsize)?;
+                        if handled.is_none() {
+                            if group[inner].state.area != previous {
+                                let _ = group[inner].window.force_redraw.send(());
+                            }
                             found = Some((index, inner));
                             break;
                         }

@@ -18,6 +18,7 @@ fn streaming_with_words(words: &str) -> Stage {
     let (set_size, _) = flume::unbounded();
     let (input, _) = flume::unbounded();
     let (close, _) = flume::unbounded();
+    let (force_redraw, _) = flume::unbounded();
     let (_, new_children) = flume::unbounded();
     let (_, new_popups) = flume::unbounded();
     Stage {
@@ -33,6 +34,7 @@ fn streaming_with_words(words: &str) -> Stage {
                     new_children,
                     new_popups,
                     close,
+                    force_redraw,
                     rank: std::sync::Arc::new(std::sync::atomic::AtomicU32::new(0)),
                     render: Box::new(|_, _, _| {}),
                 },

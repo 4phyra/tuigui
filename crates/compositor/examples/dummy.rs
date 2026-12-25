@@ -142,6 +142,7 @@ fn spawn_window(size: (u32, u32)) -> CompositableWindow {
     let (children, children_rx) = flume::unbounded();
     let (popups, popups_rx) = flume::unbounded();
     let (close, close_rx) = flume::unbounded();
+    let (force_redraw, force_redraw_rx) = flume::unbounded();
 
     let committed = Arc::new(Mutex::new(size));
     let title = Arc::new(Mutex::new(String::from("capybara")));
@@ -188,6 +189,7 @@ fn spawn_window(size: (u32, u32)) -> CompositableWindow {
         set_size_rx,
         input_rx,
         close_rx,
+        force_redraw_rx,
         children,
         popups,
     ));
@@ -202,6 +204,7 @@ fn spawn_window(size: (u32, u32)) -> CompositableWindow {
         new_children: children_rx,
         new_popups: popups_rx,
         close,
+        force_redraw,
         rank: Arc::new(AtomicU32::new(0)),
         render,
     }
@@ -218,6 +221,7 @@ async fn serve_window(
     set_size: flume::Receiver<(u32, u32)>,
     input: flume::Receiver<termina::Event>,
     close: flume::Receiver<()>,
+    _force_redraw: flume::Receiver<()>,
     children: flume::Sender<CompositableWindow>,
     _popups: flume::Sender<CompositableWindow>,
 ) {

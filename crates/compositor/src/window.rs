@@ -47,6 +47,8 @@ pub struct CompositableWindow {
     /// answers stops existing. One-shot because closing is said once — a second ask for a window
     /// already on its way out has nothing to say to it.
     pub close: flume::Sender<()>,
+    /// Ask the serving side to place the current picture again without new pixels.
+    pub force_redraw: flume::Sender<()>,
     /// Where this window sits in the stack, bottom first.
     ///
     /// The order is the rank and the rank is the order, so this is written wherever the stack is

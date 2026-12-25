@@ -206,6 +206,7 @@ async fn serve_window(
         flume::unbounded(),
         flume::unbounded(),
     );
+    let (force_redraw, recv_force_redraw) = flume::unbounded();
     // The agent's reach into this session is this queue and the cell below: an event it sends
     // arrives exactly where a key from the terminal arrives, and a frame it reads is the copy the
     // loop beside takes.
@@ -232,6 +233,7 @@ async fn serve_window(
         new_children,
         new_popups,
         close,
+        force_redraw,
         rank: rank.clone(),
         render: Box::new(paint_surface(anchor)),
     };
@@ -358,6 +360,19 @@ async fn serve_window(
                     if reset.has_changed().unwrap_or(true) {
                         continue;
                     }
+                    send_frame(
+                        &conn,
+                        anchor,
+                        &mut seq,
+                        rank.load(Ordering::Relaxed),
+                        box_cells,
+                        None,
+                    )
+                    .await?;
+                }
+                // The compositor moved this window: place the last picture without new pixels.
+                redraw = recv_force_redraw.recv_async() => {
+                    let Ok(()) = redraw else { break Ok(()) };
                     send_frame(
                         &conn,
                         anchor,

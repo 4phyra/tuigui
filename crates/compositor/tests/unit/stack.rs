@@ -13,6 +13,7 @@ fn window(committed: (u32, u32)) -> CompositableWindow {
     let (set_size, _) = flume::unbounded();
     let (input, _) = flume::unbounded();
     let (close, _) = flume::unbounded();
+    let (force_redraw, _) = flume::unbounded();
     let (_children, new_children) = flume::unbounded();
     let (_popups, new_popups) = flume::unbounded();
     CompositableWindow {
@@ -25,6 +26,7 @@ fn window(committed: (u32, u32)) -> CompositableWindow {
         new_children,
         new_popups,
         close,
+        force_redraw,
         rank: Arc::new(AtomicU32::new(0)),
         render: Box::new(|_, _, _| {}),
     }
