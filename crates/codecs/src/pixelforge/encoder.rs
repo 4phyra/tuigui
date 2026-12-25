@@ -305,10 +305,10 @@ impl PFEncoder {
     /// Encode a dma-buf the client's GPU wrote, with no copy.
     ///
     /// `dst_size` is the window the client declared the buffer covers. The stream is
-    /// coded at that size, not at the allocation's: a padded buffer is a picture of the
-    /// declared window, and the encoder's RGB source samples the whole texture into the
-    /// extent it is built at, so this is what turns 2048 pixels of allocation into the 1661
-    /// pixels of window they stand for.
+    /// coded at that size when the allocation covers it, and at the allocation's size
+    /// otherwise: pixelforge cannot import a buffer smaller than the encoder. A padded
+    /// buffer is still a picture of the declared window, and the encoder's RGB source
+    /// samples the whole texture into the extent it is built at.
     #[cfg(target_os = "linux")]
     fn encode_dmabuf(
         &mut self,
@@ -316,7 +316,11 @@ impl PFEncoder {
         dst_size: (u32, u32),
         force_keyframe: bool,
     ) -> Result<Vec<u8>, Error> {
-        let (width, height) = dst_size;
+        let allocation = dmabuf.size();
+        let (width, height) = (
+            dst_size.0.min(allocation.w as u32),
+            dst_size.1.min(allocation.h as u32),
+        );
         if width == 0 || height == 0 {
             return Err(unsupported(dmabuf, "a picture with no pixels"));
         }
@@ -325,7 +329,7 @@ impl PFEncoder {
         {
             let pixels = wire::Pixels::try_from(wire::Frame::Dmabuf {
                 dmabuf: dmabuf.clone(),
-                dst_size,
+                dst_size: (width, height),
             })
             .map_err(encode_error(width, height))?;
             return self.encode_pixels(&pixels.pixels, pixels.width, pixels.height, force_keyframe);
