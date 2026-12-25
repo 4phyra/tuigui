@@ -19765,9 +19765,14 @@ rec {
       };
       "pixelforge" = rec {
         crateName = "pixelforge";
-        version = "0.16.0";
+        version = "0.18.1";
         edition = "2024";
-        sha256 = "0vxrj84izz9k7cqvk2cn8vds8yd988id1ng5g2vp60pak97hp2y1";
+        workspace_member = null;
+        src = pkgs.fetchgit {
+          url = "https://github.com/4phyra/pixelforge.git";
+          rev = "39621df265ab6a9157c2f3408cab056e9e025691";
+          sha256 = "1b2243l0flr3fg3bhp7wnajd4cy0b3zc81vzf7lfw2mby03ll72n";
+        };
         dependencies = [
           {
             name = "futures-channel";

@@ -5801,9 +5801,8 @@ dependencies = [
 
 [[package]]
 name = "pixelforge"
-version = "0.16.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "c18b0b4f9aea0273b778e5d9d02242a979a4db469689b9313b33fd1f0992b96f"
+version = "0.18.1"
+source = "git+https://github.com/4phyra/pixelforge.git?tag=tuigui-av1-visible-size-0.18.1#39621df265ab6a9157c2f3408cab056e9e025691"
 dependencies = [
  "futures-channel",
  "futures-core",
