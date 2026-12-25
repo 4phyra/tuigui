@@ -210,7 +210,7 @@ async fn serve_window(
     // arrives exactly where a key from the terminal arrives, and a frame it reads is the copy the
     // loop beside takes.
     if let Some(last) = &agent {
-        crate::agent::publish_root(input.clone(), Arc::clone(last), dpi);
+        crate::agent::publish_root(input.clone(), Arc::clone(last), dpi, close.clone());
     }
     let rank = Arc::new(AtomicU32::new(0));
     // The signature this window's cells carry: the id names the image on the far side and is what

@@ -61,18 +61,26 @@ struct Root {
     last: Arc<std::sync::RwLock<Option<wire::Frame>>>,
     /// How many pane pixels one picture pixel is worth: the scale the session advertised.
     dpi: f64,
+    /// The compositor's request to close this root window.
+    close: flume::Sender<()>,
 }
 /// Publish what the agent acts on. Called once, when the program's first window is placed.
 pub fn publish_root(
     input: flume::Sender<compositor::Input>,
     last: Arc<std::sync::RwLock<Option<wire::Frame>>>,
     dpi: f64,
+    close: flume::Sender<()>,
 ) {
     let mut slot = state()
         .root
         .lock()
         .unwrap_or_else(|poisoned| poisoned.into_inner());
-    *slot = Some(Root { input, last, dpi });
+    *slot = Some(Root {
+        input,
+        last,
+        dpi,
+        close,
+    });
 }
 
 /// The session's agent side: what one call can reach.
@@ -154,6 +162,7 @@ fn root() -> Result<
         flume::Sender<compositor::Input>,
         Arc<std::sync::RwLock<Option<wire::Frame>>>,
         f64,
+        flume::Sender<()>,
     ),
     String,
 > {
@@ -164,14 +173,24 @@ fn root() -> Result<
     let root = root
         .as_ref()
         .ok_or_else(|| "the session has no window to act on".to_string())?;
-    Ok((root.input.clone(), Arc::clone(&root.last), root.dpi))
+    Ok((
+        root.input.clone(),
+        Arc::clone(&root.last),
+        root.dpi,
+        root.close.clone(),
+    ))
 }
 
 impl Agent for Arc<State> {
     async fn call(self, _: Context, action: Action) -> Result<Option<String>, String> {
         match action {
+            Action::Exit => {
+                let (_, _, _, close) = root()?;
+                close.send(()).map_err(|error| error.to_string())?;
+                Ok(None)
+            }
             Action::Capture { out } => {
-                let (_, last, _) = root()?;
+                let (_, last, _, _) = root()?;
                 // A copy of what the session last took: nothing is taken here, so an idle
                 // program answers with the picture already on screen.
                 let frame = last
@@ -192,7 +211,7 @@ impl Agent for Arc<State> {
                 Ok(Some(path.display().to_string()))
             }
             Action::Click { button, at } => {
-                let (input, last, dpi) = root()?;
+                let (input, last, dpi, _) = root()?;
                 let (width, height) = last
                     .read()
                     .unwrap_or_else(|poisoned| poisoned.into_inner())
@@ -231,7 +250,7 @@ impl Agent for Arc<State> {
                 Ok(None)
             }
             Action::Type { text } => {
-                let (input, _, _) = root()?;
+                let (input, _, _, _) = root()?;
                 for c in text.chars() {
                     for kind in [KeyEventKind::Press, KeyEventKind::Release] {
                         let key = KeyEvent {
@@ -251,7 +270,7 @@ impl Agent for Arc<State> {
                 Ok(None)
             }
             Action::Key { key } => {
-                let (input, _, _) = root()?;
+                let (input, _, _, _) = root()?;
                 let mut chars = key.chars();
                 let code = match (chars.next(), chars.next()) {
                     (Some(c), None) => KeyCode::Char(c),

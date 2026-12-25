@@ -59,6 +59,8 @@ pub enum Action {
         /// The key, named the way UI Events names it: `KeyC`, `Escape`, `ArrowUp`, `F5`.
         key: String,
     },
+    /// Ask the root window to close.
+    Exit,
 }
 
 /// A place in the picture, written `X:Y` as percentages: `0:0` is the top left corner and

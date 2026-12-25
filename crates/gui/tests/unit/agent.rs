@@ -34,6 +34,14 @@ fn click_names_a_button_and_may_name_a_place() {
 }
 
 #[test]
+fn exit_is_an_agent_action() {
+    use clap::Parser as _;
+
+    let call = AgentCli::parse_from(["gui-agent", "--proc", "7", "exit"]);
+    assert!(matches!(call.action, Action::Exit));
+}
+
+#[test]
 fn a_place_past_one_hundred_percent_is_refused_by_the_usage_message() {
     use clap::Parser as _;
 

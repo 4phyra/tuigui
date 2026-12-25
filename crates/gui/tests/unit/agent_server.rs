@@ -1,5 +1,17 @@
 use super::*;
 
+#[tokio::test]
+async fn exit_asks_the_root_to_close_on_its_existing_channel() {
+    let (input, _input) = flume::unbounded();
+    let (close, closed) = flume::unbounded();
+    publish_root(input, Arc::new(std::sync::RwLock::new(None)), 1.0, close);
+
+    let answer = state().clone().call(Context::current(), Action::Exit).await;
+
+    assert_eq!(answer, Ok(None));
+    assert_eq!(closed.recv_async().await, Ok(()));
+}
+
 /// The program drew its picture at the session's scale, so a place in the picture is that many
 /// pane pixels further out — a click aimed at the middle of a 1.25 session is not the middle.
 #[test]

@@ -1,6 +1,6 @@
 ---
 name: tuigui-gui-agent
-description: Drive a running tuigui gui! client from outside its pane — capture frames as PNG, click, type, and send keys over local IPC.
+description: Drive a running tuigui gui! client from outside its pane — capture frames as PNG, click, type, send keys, and exit over local IPC.
 ---
 
 # Driving a `gui!` client
@@ -62,6 +62,7 @@ gui! --agent --proc <pid> click right  [X:Y]           # the other button
 gui! --agent --proc <pid> click middle [X:Y]           # the wheel button
 gui! --agent --proc <pid> type  "Hello World"         # text, one key per char
 gui! --agent --proc <pid> key   "Escape"              # one key, named as UI Events names it
+gui! --agent --proc <pid> exit                       # ask the root window to close
 ```
 
 Exit 0 means the pane took the call; errors go to stderr with exit 1. A place is written
