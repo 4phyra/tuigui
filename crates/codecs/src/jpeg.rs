@@ -19,7 +19,7 @@ use crate::{Error, Frame};
 /// way to a grid of terminal cells, where legibility is bought long before fidelity is.
 const QUALITY: i32 = 80;
 
-/// Encode B,G,R,A pixels into a JPEG picture.
+/// Encode R,G,B,A pixels into a JPEG picture.
 pub struct Encoder {
     inner: turbojpeg::Compressor,
 }
@@ -56,28 +56,26 @@ impl crate::Encoder for Encoder {
 }
 
 impl Encoder {
-    /// Encode B,G,R,A pixels this side copied out of an shm buffer.
+    /// Encode R,G,B,A pixels this side copied out of a capture.
     #[cfg_attr(
         feature = "tracy",
         tracing::instrument(name = "codec.encode", skip_all)
     )]
-    fn encode_pixels(&mut self, bgra: &[u8], width: u32, height: u32) -> Result<Vec<u8>, Error> {
+    fn encode_pixels(&mut self, rgba: &[u8], width: u32, height: u32) -> Result<Vec<u8>, Error> {
         assert!(
-            bgra.len() == width as usize * height as usize * 4,
-            "a capture is {}x{}x4 B,G,R,A, and this one is {} bytes",
+            rgba.len() == width as usize * height as usize * 4,
+            "a capture is {}x{}x4 R,G,B,A, and this one is {} bytes",
             width,
             height,
-            bgra.len()
+            rgba.len()
         );
-        // The capture's own layout: B, G, R and a fourth byte the encoder
-        // ignores, so a frame is handed over as it was captured.
         self.inner
             .compress_to_vec(turbojpeg::Image {
-                pixels: bgra,
+                pixels: rgba,
                 width: width as usize,
                 pitch: width as usize * 4,
                 height: height as usize,
-                format: PixelFormat::BGRX,
+                format: PixelFormat::RGBX,
             })
             .map_err(|e| Error::Encode {
                 width,

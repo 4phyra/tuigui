@@ -12,7 +12,7 @@ use std::os::fd::AsRawFd;
 use pixelforge::{Codec, DmaBuf, DmaBufPlane, PixelForgeError, VideoContext, VideoContextBuilder};
 use smithay::backend::allocator::Buffer as _;
 use yuv::{
-    bgra_to_yuv_nv12, YuvBiPlanarImageMut, YuvChromaSubsampling, YuvConversionMode, YuvRange,
+    rgba_to_yuv_nv12, YuvBiPlanarImageMut, YuvChromaSubsampling, YuvConversionMode, YuvRange,
     YuvStandardMatrix,
 };
 
@@ -118,12 +118,12 @@ pub(crate) fn even_extent(size: u32) -> u32 {
     size & !1
 }
 
-/// B,G,R,A pixels as one tightly packed NV12 buffer at the codec's size.
+/// R,G,B,A pixels as one tightly packed NV12 buffer at the codec's size.
 ///
 /// The codecs differ in what their streams signal: H.264 writes full-range
 /// BT.601, PyroWave limited-range BT.709. Everything else is the same call.
 pub(crate) fn nv12(
-    bgra: &[u8],
+    rgba: &[u8],
     width: u32,
     height: u32,
     range: YuvRange,
@@ -134,9 +134,9 @@ pub(crate) fn nv12(
         YuvBiPlanarImageMut::alloc(even_width, even_height, YuvChromaSubsampling::Yuv420);
     // The source keeps the frame's own stride: the converter reads the even part of the
     // picture and leaves the dropped edge unread.
-    bgra_to_yuv_nv12(
+    rgba_to_yuv_nv12(
         &mut image,
-        bgra,
+        rgba,
         width * 4,
         range,
         matrix,

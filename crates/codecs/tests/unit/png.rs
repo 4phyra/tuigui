@@ -2,15 +2,8 @@
 
 use crate::Encoder as _;
 
-/// A 2x2 picture: red, green, blue, white, in the B,G,R,A order a capture delivers.
+/// A 2x2 picture: red, green, blue, white, in the R,G,B,A order a capture delivers.
 const PIXELS: [u8; 16] = [
-    0, 0, 255, 255, // red
-    0, 255, 0, 255, // green
-    255, 0, 0, 255, // blue
-    255, 255, 255, 255, // white
-];
-
-const RGBA: [u8; 16] = [
     255, 0, 0, 255, // red
     0, 255, 0, 255, // green
     0, 0, 255, 255, // blue
@@ -45,5 +38,5 @@ fn pixels_encode_as_an_rgba_png() {
             false,
         )
         .expect("a copied picture is encodable");
-    assert_eq!(decode(&encoded), (RGBA.to_vec(), 2, 2));
+    assert_eq!(decode(&encoded), (PIXELS.to_vec(), 2, 2));
 }

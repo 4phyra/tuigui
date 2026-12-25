@@ -28,9 +28,9 @@ fn a_picture_round_trips() {
         return;
     }
     let mut encoder = CODEC.to_encoder(SIZE).expect("an encoder");
-    let bgra = [0u8, 0, 255, 255].repeat(128 * 128);
+    let rgba = [255u8, 0, 0, 255].repeat(128 * 128);
     let frame = wire::Frame::Pixels(wire::Pixels {
-        pixels: bgra,
+        pixels: rgba,
         width: 128,
         height: 128,
     });
@@ -57,9 +57,9 @@ fn the_last_frame_is_the_answer_to_a_quiet_stream() {
         return;
     }
     let mut encoder = CODEC.to_encoder(SIZE).expect("an encoder");
-    let bgra = [0u8, 0, 255, 255].repeat(128 * 128);
+    let rgba = [255u8, 0, 0, 255].repeat(128 * 128);
     let frame = wire::Frame::Pixels(wire::Pixels {
-        pixels: bgra,
+        pixels: rgba,
         width: 128,
         height: 128,
     });

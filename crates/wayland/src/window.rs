@@ -57,7 +57,7 @@ pub(crate) struct Committed {
 /// frame's, not this enum's: it is one thing whatever the picture turned out to be.
 #[derive(Clone)]
 pub(crate) enum Pixels {
-    /// B, G, R, A at the frame's size, copied out of an shm buffer.
+    /// R, G, B, A at the frame's size, copied out of an shm buffer.
     Inline { pixels: Vec<u8> },
     /// The client's dmabuf: nothing was copied, so the buffer is held until the frame is
     /// encoded.

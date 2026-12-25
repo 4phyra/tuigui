@@ -176,16 +176,24 @@ fn xeyes_stream() {
     run_inner("xeyes_stream", "xeyes", &[], true);
 }
 
+#[test]
+fn bevy_scene_dmabuf_capture() {
+    let Ok(program) = std::env::var("BEVY_SCENE_BIN") else {
+        eprintln!("skipping: BEVY_SCENE_BIN is not set");
+        return;
+    };
+    run("bevy_scene", &program, &[]);
+}
+
 /// How much the picture varies: the largest per-channel standard deviation
 /// over its colour channels (alpha excluded). Zero is one flat colour, which is
 /// what a window that painted nothing looks like.
 fn variation(pixels: &Pixels) -> Option<f64> {
     use fovea::analyze::statistics::{image_statistics, ChannelStatistics};
     use fovea::image::Image;
-    use fovea::pixel::Bgra8;
+    use fovea::pixel::Rgba8;
 
-    // wire's pixels are B,G,R,A, which is fovea's Bgra8 layout.
-    let image = Image::<Bgra8>::from_bytes_copy(
+    let image = Image::<Rgba8>::from_bytes_copy(
         pixels.width as usize,
         pixels.height as usize,
         &pixels.pixels,
@@ -211,15 +219,6 @@ fn fail(name: &str, program: &str, said: &[String], pixels: Option<&Pixels>, why
     panic!("{program}: {why}; it said {said:?}; {where_to_look}");
 }
 
-/// wire's pixels are B,G,R,A; PNG and image want R,G,B,A.
-fn rgba(pixels: &Pixels) -> Vec<u8> {
-    let mut rgba = Vec::with_capacity(pixels.pixels.len());
-    for px in pixels.pixels.chunks_exact(4) {
-        rgba.extend_from_slice(&[px[2], px[1], px[0], px[3]]);
-    }
-    rgba
-}
-
 fn save_png(name: &str, pixels: &Pixels) -> std::io::Result<PathBuf> {
     let dir = std::env::temp_dir().join("tuigui-wayland-compat");
     std::fs::create_dir_all(&dir)?;
@@ -238,7 +237,7 @@ fn write_png(path: &Path, pixels: &Pixels) -> std::io::Result<()> {
     encoder.set_color(png::ColorType::Rgba);
     encoder.set_depth(png::BitDepth::Eight);
     let mut writer = encoder.write_header()?;
-    writer.write_image_data(&rgba(pixels))?;
+    writer.write_image_data(&pixels.pixels)?;
     Ok(())
 }
 

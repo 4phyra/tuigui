@@ -4,7 +4,7 @@
 //! codec for a caller that asks for a frame rather than for a stream.
 //!
 //! Both arms of a capture are taken here — pixels this side already copied, and the
-//! client's linear dmabuf mapped the way the JPEG path maps it — so a caller does not have
+//! client's dmabuf read back through the capture path — so a caller does not have
 //! to know which form its window's client draws in.
 
 use crate::Error;
@@ -17,15 +17,11 @@ impl crate::Encoder for Encoder {
     #[cfg_attr(feature = "tracy", tracing::instrument(skip_all))]
     fn encode(&mut self, frame: &wire::Frame, _force_keyframe: bool) -> Result<Vec<u8>, Error> {
         let wire::Pixels {
-            pixels: mut rgba,
+            pixels: rgba,
             width,
             height,
         } = wire::Pixels::try_from(frame.clone())
             .map_err(|e| Error::UnsupportedDmabuf(e.to_string()))?;
-        // A picture arrives B,G,R,A, and a PNG's rows are R,G,B,A.
-        for pixel in rgba.chunks_exact_mut(4) {
-            pixel.swap(0, 2);
-        }
         let mut png = Vec::new();
         {
             let mut encoder = png::Encoder::new(&mut png, width, height);

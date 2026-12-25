@@ -62,7 +62,8 @@ serde_json = "1"
 # The mapping and the two sync ioctls a CPU read of a dmabuf needs: a driver that caches may
 # otherwise hand back stale rows.
 dma-buf = "0.5"
-# NV12 to B,G,R,A: the colour matrix is the codec's, not ours. Already linked for the video
+wlr-capture = { version = "1.9", default-features = false }
+# NV12 to R,G,B,A: the colour matrix is the codec's, not ours. Already linked for the video
 # decoder, so a capture in NV12 costs nothing new.
 yuv = { package = "yuvutils-rs", version = "0.8" }
 

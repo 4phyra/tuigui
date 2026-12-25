@@ -22,11 +22,19 @@ fn pixel(buf: &[u8], stride: usize, x: usize, y: usize) -> [u8; 4] {
 }
 
 #[test]
-fn the_picture_is_copied_untouched() {
+fn the_picture_is_converted_to_rgba() {
     let src = tagged(6, 4, 6 * 4);
     let mut dst = vec![0u8; 6 * 4 * 4];
-    copy_bgra(&src, 6 * 4, (6, 4), &mut dst);
-    assert_eq!(dst, src);
+    copy_rgba(&src, 6 * 4, (6, 4), &mut dst).expect("convert");
+    for y in 0..4 {
+        for x in 0..6 {
+            let source = pixel(&src, 6 * 4, x, y);
+            assert_eq!(
+                pixel(&dst, 6 * 4, x, y),
+                [source[2], source[1], source[0], source[3]]
+            );
+        }
+    }
 }
 
 /// Rows are read where the stride says they are, so padding between them is
@@ -36,11 +44,15 @@ fn a_padded_stride_is_read_by_row() {
     let (bw, bh, stride) = (5, 3, 5 * 4 + 12);
     let src = tagged(bw, bh, stride);
     let mut dst = vec![0u8; bw * bh * 4];
-    copy_bgra(&src, stride, (bw, bh), &mut dst);
+    copy_rgba(&src, stride, (bw, bh), &mut dst).expect("convert");
 
     for y in 0..bh {
         for x in 0..bw {
-            assert_eq!(pixel(&dst, bw * 4, x, y), pixel(&src, stride, x, y));
+            let source = pixel(&src, stride, x, y);
+            assert_eq!(
+                pixel(&dst, bw * 4, x, y),
+                [source[2], source[1], source[0], source[3]]
+            );
         }
     }
 }
@@ -50,7 +62,7 @@ fn a_padded_stride_is_read_by_row() {
 fn an_empty_side_writes_nothing() {
     let src = tagged(4, 4, 4 * 4);
     let mut dst = vec![0xffu8; 4 * 4 * 4];
-    copy_bgra(&src, 4 * 4, (0, 4), &mut dst);
+    copy_rgba(&src, 4 * 4, (0, 4), &mut dst).expect("empty conversion");
     assert!(
         dst.iter().all(|&b| b == 0xff),
         "an empty target was written"

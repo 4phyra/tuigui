@@ -120,12 +120,12 @@ fn quadrants(frame: &wire::Frame) {
         let o = (row * width + col) as usize * 4;
         &pixels[o..o + 4]
     };
-    // B, G, R, A, which is what the client wrote and what the capture carries.
+    // R, G, B, A, the capture's wire layout.
     let expect = [
-        ((0, 0), [0x00, 0x00, 0xff, 0xff]),
+        ((0, 0), [0xff, 0x00, 0x00, 0xff]),
         ((width - 1, 0), [0x00, 0xff, 0x00, 0xff]),
-        ((0, height - 1), [0xff, 0x00, 0x00, 0xff]),
-        ((width - 1, height - 1), [0x00, 0xff, 0xff, 0xff]),
+        ((0, height - 1), [0x00, 0x00, 0xff, 0xff]),
+        ((width - 1, height - 1), [0xff, 0xff, 0x00, 0xff]),
     ];
     for ((col, row), colour) in expect {
         assert_eq!(

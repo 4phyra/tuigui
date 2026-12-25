@@ -76,9 +76,8 @@ pub(crate) fn dmabuf_of(
 
 /// Convert a committed wl_shm buffer into pixels in `out`, at the buffer's own size.
 ///
-/// The capture surface is ARGB8888 little-endian, i.e. bytes B,G,R,A. A
-/// straight row copy of an Argb8888/Xrgb8888 shm buffer already yields that
-/// layout, so no channel order is changed here.
+/// The capture surface is ARGB8888 little-endian, i.e. bytes B,G,R,A. Convert
+/// that layout to the R,G,B,A layout carried by `wire::Pixels`.
 ///
 /// No scaling. What a client drew is what it drew, and that size is a fact about the picture
 /// rather than something this side chooses: a surface's buffer is sized by the client — a
@@ -97,8 +96,7 @@ pub(crate) fn map_rgba(
     out: &mut Vec<u8>,
 ) -> Result<(u32, u32), crate::CompError> {
     use smithay::wayland::shm;
-    let mut size = (0, 0);
-    shm::with_buffer_contents(buffer, |ptr, len, data| {
+    let pixels = shm::with_buffer_contents(buffer, |ptr, len, data| {
         let bpp = wl_bpp(data.format);
         if bpp != 4 {
             // Unsupported layout. Said out loud, because the consequence is invisible:
@@ -109,13 +107,13 @@ pub(crate) fn map_rgba(
                 "a committed buffer is in {:?}, which this capture cannot read",
                 data.format
             );
-            return;
+            return Ok((0, 0));
         }
         // Every dimension is the client's, so none of them is trusted to be
         // positive or to fit. A buffer that cannot be read whole keeps the
         // previous frame rather than producing a torn one.
         if data.width <= 0 || data.height <= 0 || data.stride <= 0 || data.offset < 0 {
-            return;
+            return Ok((0, 0));
         }
         let (bw, bh) = (data.width as usize, data.height as usize);
         let stride = data.stride as usize;
@@ -126,7 +124,7 @@ pub(crate) fn map_rgba(
             .flatten()
             .is_some_and(|end| end <= len);
         if !fits {
-            return;
+            return Ok((0, 0));
         }
         // The pool is handed to this closure for exactly this, and the bounds
         // are checked above, so the slice covers every byte that is read.
@@ -139,14 +137,14 @@ pub(crate) fn map_rgba(
         // never agree with the picture it is asked to fill.
         out.clear();
         out.resize(bw * bh * 4, 0);
-        copy_bgra(&pool[base..], stride, (bw, bh), out);
-        size = (bw as u32, bh as u32);
+        copy_rgba(&pool[base..], stride, (bw, bh), out)?;
+        Ok((bw as u32, bh as u32))
     })
     .map_err(|e| crate::CompError::Capture(e.to_string()))?;
-    Ok(size)
+    pixels.map_err(|e: yuv::YuvError| crate::CompError::Capture(e.to_string()))
 }
 
-/// Copy one B,G,R,A buffer into another, row by row at the same size.
+/// Copy one B,G,R,A buffer into a dense R,G,B,A buffer at the same size.
 ///
 /// `src` is `size.0 * 4` bytes of picture per row with `src_stride` bytes between rows — a shm
 /// pool may be sparse, so the stride is not assumed to make rows contiguous — and `dst` is
@@ -155,18 +153,26 @@ pub(crate) fn map_rgba(
 /// No resampling: the caller passes the size it cropped to, and the pixels are those pixels.
 #[cfg_attr(
     feature = "tracy",
-    tracing::instrument(name = "wayland.copy_bgra", skip(src, dst))
+    tracing::instrument(name = "wayland.copy_rgba", skip(src, dst))
 )]
-fn copy_bgra(src: &[u8], src_stride: usize, size: (usize, usize), dst: &mut [u8]) {
+fn copy_rgba(
+    src: &[u8],
+    src_stride: usize,
+    size: (usize, usize),
+    dst: &mut [u8],
+) -> Result<(), yuv::YuvError> {
     let (w, h) = size;
     if w == 0 || h == 0 {
-        return;
+        return Ok(());
     }
-    for row in 0..h {
-        let from = row * src_stride;
-        let to = row * w * 4;
-        dst[to..to + w * 4].copy_from_slice(&src[from..from + w * 4]);
-    }
+    yuv::bgra_to_rgba(
+        src,
+        src_stride as u32,
+        dst,
+        (w * 4) as u32,
+        w as u32,
+        h as u32,
+    )
 }
 
 #[cfg_attr(feature = "tracy", tracing::instrument(skip_all))]

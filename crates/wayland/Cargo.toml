@@ -41,6 +41,7 @@ libc = "0.2"
 wayland-client = "0.31"
 rustix = { workspace = true }
 memmap2 = "0.9"
+yuv = { package = "yuvutils-rs", version = "0.8" }
 
 [features]
 # Nothing of its own: the switch exists so `#[cfg_attr(feature = "tracy", ..)]` on this
@@ -53,7 +54,7 @@ tracy = []
 [dev-dependencies]
 codecs = { workspace = true }
 # The compatibility test saves a blank capture as a PNG in its failure path,
-# whether the frame arrived as shm pixels or as a dmabuf mapped to pixels.
+# whether the frame arrived as shm pixels or as a dmabuf read back to pixels.
 png = { workspace = true }
 # Image statistics for the compatibility test's "did it draw something" check:
 # per-channel standard deviation over the captured buffer.

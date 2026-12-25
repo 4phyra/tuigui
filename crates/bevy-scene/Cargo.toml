@@ -1,0 +1,15 @@
+[package]
+name = "bevy-scene"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Minimal Bevy client for dmabuf capture tests"
+
+[dependencies]
+bevy = { version = "0.15.3", default-features = false, features = [
+    "bevy_winit",
+    "bevy_render",
+    "bevy_core_pipeline",
+    "bevy_sprite",
+    "wayland",
+] }

@@ -19,6 +19,7 @@ members = [
     "crates/compositor",
     "crates/tuigui_components",
     "crates/shared_utils",
+    "crates/bevy-scene",
 ]
 
 [workspace.package]

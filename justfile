@@ -116,6 +116,11 @@ test-keys:
 slint-test:
     @CARGO_TARGET_DIR="$PWD/target" cargo run --manifest-path crates/slint-scene/Cargo.toml --features scene --bin slint-scene
 
+test-agent-capture:
+    @export CARGO_TARGET_DIR="${CARGO_TARGET_DIR:-$PWD/target}"; \
+    cargo build -p bevy-scene && \
+    BEVY_SCENE_BIN="$CARGO_TARGET_DIR/debug/bevy-scene" cargo nextest run -p wayland --test compat -E 'test(bevy_scene_dmabuf_capture)' --no-fail-fast
+
 # Look at the screens a run left behind: accept, reject, or skip each one.
 #
 # `snapshot-diff` shows each one: an empty old file is a new screen rendered

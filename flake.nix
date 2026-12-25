@@ -60,6 +60,7 @@
             pixman
             libxkbcommon
             vulkan-loader
+            libglvnd
             xwayland
             libjpeg_turbo
           ];
@@ -93,7 +94,7 @@
             postFixup = ''
               for bin in $out/bin/*; do
                 ${pkgs.patchelf}/bin/patchelf --add-rpath \
-                  "${pkgs.lib.makeLibraryPath [ pkgs.vulkan-loader pkgs.wayland pkgs.libxkbcommon ]}" \
+                  "${pkgs.lib.makeLibraryPath [ pkgs.vulkan-loader pkgs.libglvnd pkgs.wayland pkgs.libxkbcommon ]}" \
                   "$bin"
               done
             '';
@@ -102,7 +103,7 @@
             postFixup = ''
               for bin in $out/bin/*; do
                 ${pkgs.patchelf}/bin/patchelf --add-rpath \
-                  "${pkgs.lib.makeLibraryPath [ pkgs.vulkan-loader pkgs.wayland pkgs.libxkbcommon ]}" \
+                  "${pkgs.lib.makeLibraryPath [ pkgs.vulkan-loader pkgs.libglvnd pkgs.wayland pkgs.libxkbcommon ]}" \
                   "$bin"
               done
             '';
@@ -284,7 +285,7 @@
               # in `packages`: vulkan-loader ships a `vulkan.pc`, and a pkg-config file in the
               # shell changes the fingerprint of every pkg-config unit (turbojpeg-sys among
               # them), rebuilding the TLS stack for a path nothing compiles against.
-              export LD_LIBRARY_PATH="${pkgs.vulkan-loader}/lib:${pkgs.wayland}/lib:${pkgs.libxkbcommon}/lib''${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
+              export LD_LIBRARY_PATH="${pkgs.vulkan-loader}/lib:${pkgs.libglvnd}/lib:${pkgs.wayland}/lib:${pkgs.libxkbcommon}/lib''${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
             '';
             packages = [
               # rustup "minimal" profile (rustc, cargo, rust-std) plus the two
@@ -338,6 +339,7 @@
               # SIMD JPEG encoding: linked against Nix's libjpeg-turbo, so it
               # only needs to be on the linker/pkg-config path.
               pkgs.libjpeg_turbo
+              pkgs.libglvnd
               # demo apps to stream + TGP test terminals
               pkgs.foot
               pkgs.kitty
@@ -347,10 +349,8 @@
               pkgs.wev
               # a program that draws forever, for the memory-leak test
               pkgs.cmatrix
-              # wayland-native demo clients for streaming tests. Note that the
-              # EGL ones (weston-flower, weston-terminal) render through
-              # dma-buf, which the compositor's shm-only capture cannot read, so
-              # they capture black; the shm clients and `foot` do not.
+              # wayland-native demo clients for streaming tests.
+
               pkgs.weston
               # The FFmpeg the codec links: static libraries without any
               # software AVC codec. Also gives the dev shell the headers and .pc

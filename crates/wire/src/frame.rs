@@ -40,10 +40,10 @@ pub enum CodecId {
     Jpeg,
 }
 
-/// A picture already on the CPU: B, G, R, A at the size the client drew.
+/// A picture already on the CPU: R, G, B, A at the size the client drew.
 #[derive(Clone, Debug)]
 pub struct Pixels {
-    /// The bytes, one B, G, R, A pixel after another.
+    /// The bytes, one R, G, B, A pixel after another.
     pub pixels: Vec<u8>,
     /// The picture's width in pixels.
     pub width: u32,
@@ -90,8 +90,8 @@ impl Frame {
 impl TryFrom<Frame> for Pixels {
     type Error = std::io::Error;
 
-    /// `frame` as bytes: a picture already on the CPU is itself, and a GPU buffer is mapped and
-    /// read at the size the client declared.
+    /// `frame` as RGBA bytes: a picture already on the CPU is itself, and a GPU buffer is read
+    /// at the size the client declared.
     fn try_from(frame: Frame) -> Result<Self, std::io::Error> {
         use smithay::backend::allocator::{Buffer as _, Fourcc};
 
@@ -99,62 +99,62 @@ impl TryFrom<Frame> for Pixels {
             Frame::Pixels(pixels) => Ok(pixels),
             #[cfg(target_os = "linux")]
             Frame::Dmabuf { dmabuf, dst_size } => {
-                let (width, height) = dst_size;
                 let refused = |source: &dyn std::fmt::Display| {
                     std::io::Error::other(format!("the frame's dmabuf could not be read: {source}"))
                 };
+                let allocation = dmabuf.size();
+                let allocation_width = u32::try_from(allocation.w).map_err(|e| refused(&e))?;
+                let allocation_height = u32::try_from(allocation.h).map_err(|e| refused(&e))?;
+                let width = dst_size.0.min(allocation_width);
+                let height = dst_size.1.min(allocation_height);
+                if width == 0 || height == 0 {
+                    return Err(refused(&"a picture with no pixels"));
+                }
                 let code = dmabuf.format().code;
-                let offsets: Vec<u32> = dmabuf.offsets().collect();
-                let strides: Vec<u32> = dmabuf.strides().collect();
-                let fds: Vec<std::os::fd::BorrowedFd<'_>> = dmabuf.handles().collect();
-                // One mapping per plane, through the crate that brackets a CPU read of a dmabuf
-                // with the sync ioctls it needs.
-                let plane = |index: usize| -> Result<_, std::io::Error> {
-                    let fd = *fds
-                        .get(index)
-                        .ok_or_else(|| refused(&"a plane without a buffer"))?;
-                    let offset = *offsets
-                        .get(index)
-                        .ok_or_else(|| refused(&"a plane without an offset"))?;
-                    let stride = *strides
-                        .get(index)
-                        .ok_or_else(|| refused(&"a plane without a stride"))?;
-                    let own = rustix::io::dup(fd).map_err(|e| refused(&e))?;
-                    let mapped = dma_buf::DmaBuf::from(own)
-                        .memory_map()
-                        .map_err(|e| refused(&e))?;
-                    Ok((mapped, offset, stride))
-                };
-
                 let pixels = match code {
                     Fourcc::Argb8888 | Fourcc::Xrgb8888 => {
-                        let (mapped, offset, stride) = plane(0)?;
-                        let mut rows: Vec<u8> = mapped
-                            .read(
-                                |bytes, _: Option<()>| {
-                                    let plane = bytes
-                                        .get(offset as usize..)
-                                        .filter(|plane| {
-                                            plane.len() >= stride as usize * height as usize
-                                        })
-                                        .ok_or("a plane shorter than its rows")?;
-                                    Ok(plane
-                                        .chunks(stride as usize)
-                                        .take(height as usize)
-                                        .flat_map(|row| &row[..width as usize * 4])
-                                        .copied()
-                                        .collect())
-                                },
-                                None,
-                            )
-                            .map_err(|e| refused(&e))?;
-                        // An X, not an A: the byte is nobody's, and a PNG would read it as alpha.
-                        if code == Fourcc::Xrgb8888 {
-                            rows.chunks_exact_mut(4).for_each(|pixel| pixel[3] = 0xFF);
-                        }
-                        rows
+                        let planes = dmabuf
+                            .handles()
+                            .zip(dmabuf.offsets())
+                            .zip(dmabuf.strides())
+                            .map(|((fd, offset), stride)| {
+                                rustix::io::dup(fd)
+                                    .map(|fd| wlr_capture::wl::DmabufPlane { fd, offset, stride })
+                                    .map_err(|e| refused(&e))
+                            })
+                            .collect::<Result<Vec<_>, _>>()?;
+                        let frame = wlr_capture::wl::DmabufFrame {
+                            planes,
+                            width,
+                            height,
+                            fourcc: code as u32,
+                            modifier: u64::from(dmabuf.format().modifier),
+                        };
+                        wlr_capture::gl::GpuReadback::new()
+                            .and_then(|mut readback| readback.readback(frame))
+                            .map_err(|e| refused(&e))?
+                            .rgba
                     }
                     Fourcc::Nv12 => {
+                        let offsets: Vec<u32> = dmabuf.offsets().collect();
+                        let strides: Vec<u32> = dmabuf.strides().collect();
+                        let fds: Vec<std::os::fd::BorrowedFd<'_>> = dmabuf.handles().collect();
+                        let plane = |index: usize| -> Result<_, std::io::Error> {
+                            let fd = *fds
+                                .get(index)
+                                .ok_or_else(|| refused(&"a plane without a buffer"))?;
+                            let offset = *offsets
+                                .get(index)
+                                .ok_or_else(|| refused(&"a plane without an offset"))?;
+                            let stride = *strides
+                                .get(index)
+                                .ok_or_else(|| refused(&"a plane without a stride"))?;
+                            let own = rustix::io::dup(fd).map_err(|e| refused(&e))?;
+                            let mapped = dma_buf::DmaBuf::from(own)
+                                .memory_map()
+                                .map_err(|e| refused(&e))?;
+                            Ok((mapped, offset, stride))
+                        };
                         let (luma, luma_offset, luma_stride) = plane(0)?;
                         let (chroma, chroma_offset, chroma_stride) = plane(1)?;
                         luma.read(
@@ -162,7 +162,7 @@ impl TryFrom<Frame> for Pixels {
                                 chroma
                                     .read(
                                         |uv, _: Option<()>| {
-                                            let mut bgra =
+                                            let mut rgba =
                                                 vec![0u8; width as usize * height as usize * 4];
                                             let image = yuv::YuvBiPlanarImage {
                                                 y_plane: y
@@ -176,9 +176,9 @@ impl TryFrom<Frame> for Pixels {
                                                 width,
                                                 height,
                                             };
-                                            yuv::yuv_nv12_to_bgra(
+                                            yuv::yuv_nv12_to_rgba(
                                                 &image,
-                                                &mut bgra,
+                                                &mut rgba,
                                                 width * 4,
                                                 yuv::YuvRange::Limited,
                                                 yuv::YuvStandardMatrix::Bt601,
@@ -187,7 +187,7 @@ impl TryFrom<Frame> for Pixels {
                                             .map_err(
                                                 |e| Box::new(e) as Box<dyn std::error::Error>,
                                             )?;
-                                            Ok(bgra)
+                                            Ok(rgba)
                                         },
                                         None,
                                     )

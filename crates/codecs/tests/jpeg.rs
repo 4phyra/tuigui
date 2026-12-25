@@ -12,7 +12,7 @@ use codecs::{CodecExt as _, CodecId, Decoder, Encoder};
 fn jpeg_encode_then_decode_round_trip() {
     let mut encoder = codecs::jpeg::Encoder::new().expect("an encoder");
     let frame = wire::Frame::Pixels(wire::Pixels {
-        pixels: vec![0u8, 0, 255, 255].repeat(16 * 16),
+        pixels: vec![255u8, 0, 0, 255].repeat(16 * 16),
         width: 16,
         height: 16,
     });
@@ -43,7 +43,7 @@ fn a_bitrate_is_accepted_by_a_codec_without_rate_control() {
 fn the_last_frame_is_the_answer_to_a_quiet_stream() {
     let mut encoder = codecs::jpeg::Encoder::new().expect("an encoder");
     let frame = wire::Frame::Pixels(wire::Pixels {
-        pixels: vec![0u8, 0, 255, 255].repeat(16 * 16),
+        pixels: vec![255u8, 0, 0, 255].repeat(16 * 16),
         width: 16,
         height: 16,
     });

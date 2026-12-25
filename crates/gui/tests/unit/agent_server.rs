@@ -18,12 +18,12 @@ fn a_percentage_is_a_place_in_the_picture_and_the_edges_are_its_last_pixels() {
 }
 
 #[test]
-fn a_bgra_capture_encodes_as_an_rgba_png() {
+fn a_rgba_capture_encodes_as_an_rgba_png() {
     // A 2x2 picture, red green blue white, in the order the session delivers it.
     let pixels = vec![
-        0, 0, 255, 255, // red
+        255, 0, 0, 255, // red
         0, 255, 0, 255, // green
-        255, 0, 0, 255, // blue
+        0, 0, 255, 255, // blue
         255, 255, 255, 255, // white
     ];
     use codecs::Encoder as _;
@@ -35,7 +35,7 @@ fn a_bgra_capture_encodes_as_an_rgba_png() {
     });
     let png = codecs::png::Encoder
         .encode(&frame, false)
-        .expect("a 2x2 BGRA picture is encodable");
+        .expect("a 2x2 RGBA picture is encodable");
     let decoder = png::Decoder::new(std::io::Cursor::new(&png));
     let mut reader = decoder.read_info().expect("the encoded PNG has a header");
     let mut rgba = vec![

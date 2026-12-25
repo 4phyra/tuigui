@@ -272,25 +272,25 @@ impl PFEncoder {
         }
     }
 
-    /// Encode a picture this side copied out of an shm buffer.
+    /// Encode a picture this side copied out of a capture.
     fn encode_pixels(
         &mut self,
-        bgra: &[u8],
+        rgba: &[u8],
         width: u32,
         height: u32,
         force_keyframe: bool,
     ) -> Result<Vec<u8>, Error> {
         assert!(
-            bgra.len() == width as usize * height as usize * 4,
-            "a capture is {}x{} B,G,R,A, and this one is {} bytes",
+            rgba.len() == width as usize * height as usize * 4,
+            "a capture is {}x{} R,G,B,A, and this one is {} bytes",
             width,
             height,
-            bgra.len()
+            rgba.len()
         );
         self.resized(width, height);
         let (range, matrix) = self.conversion();
         let planes =
-            nv12(bgra, width, height, range, matrix).map_err(encode_error(width, height))?;
+            nv12(rgba, width, height, range, matrix).map_err(encode_error(width, height))?;
         let (engine, uploader) = self.planes_encoder()?;
         uploader
             .upload(YuvLayout::Nv12, &planes)
