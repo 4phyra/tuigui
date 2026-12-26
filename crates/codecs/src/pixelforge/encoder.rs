@@ -3,9 +3,9 @@
 use drm_fourcc::DrmFourcc;
 use pixelforge::pyrowave::{PyroWaveChroma, PyroWaveConfig, PyroWaveEncoder};
 use pixelforge::{
-    BitDepth, ChromaFormat, ColorRange, ColorSpec, DmaBuf, DmaBufImage, EncodeConfig, Encoder,
-    Frame as Picture, RateControl, RgbFormat, RgbSource, Source, StreamColor, VideoContext,
-    YuvLayout, YuvUploader,
+    BitDepth, ChromaFormat, Codec, ColorRange, ColorSpec, ConversionPreference, DmaBuf,
+    DmaBufImage, EncodeConfig, Encoder, Frame as Picture, RateControl, RgbFormat, RgbSource,
+    Source, StreamColor, VideoContext, YuvLayout, YuvUploader,
 };
 
 use smithay::backend::allocator::Buffer as _;
@@ -194,6 +194,38 @@ impl PFEncoder {
                     });
                 if from_texture {
                     config = config.with_source(source);
+                    // RADV resets the GPU when AV1 uses CBR together with
+                    // VK_VALVE_video_encode_rgb_conversion. Conversion::Encoder
+                    // selects that hardware path automatically when the driver
+                    // advertises support for it.
+                    //
+                    // Reproduction: 320x320 BGRA at 90 fps, CBR capped at
+                    // 100,000,000 bit/s and lowered to 16,384,000 bit/s.
+                    //
+                    // This is not a DMA-BUF import or buffer-lifetime bug. The
+                    // same reset happens when an ordinary image is copied into
+                    // the encoder's own input image before encoding, and direct
+                    // NV12 encoding with the same CBR settings works. The reset
+                    // surfaces on the first submitted frame as ERROR_DEVICE_LOST
+                    // from vkGetQueryPoolResults and vkWaitSemaphores.
+                    //
+                    // Copying an imported DMA-BUF does not avoid the problem:
+                    // Access::Copy still reads the copied image through hardware
+                    // RGB conversion. Full-range colour is not the trigger either;
+                    // limited-range CBR fails in the same way.
+                    //
+                    // Convert the texture with the compute-shader converter
+                    // instead. That avoids the broken hardware path while keeping
+                    // CBR, full-range colour, and support for allocated and
+                    // imported DMA-BUFs. Restrict the workaround to AV1 texture
+                    // input: YUV uploads do not take this branch, and the other
+                    // codecs do not need this change.
+                    //
+                    // This is independent of pixelforge's non-aligned visible-size
+                    // fix. That fix is still required for correct decoded dimensions.
+                    if codec == Codec::AV1 {
+                        config = config.with_conversion(ConversionPreference::Shader);
+                    }
                 }
                 let encoder = Encoder::new(self.context.clone(), config).map_err(Error::boxed)?;
                 let mut engine = Engine::Video(encoder);
