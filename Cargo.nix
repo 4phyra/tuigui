@@ -34789,6 +34789,11 @@ rec {
             features = [ "wayland_frontend" "renderer_pixman" "desktop" "xwayland" "backend_drm" ];
           }
           {
+            name = "strum";
+            packageId = "strum";
+            features = [ "derive" ];
+          }
+          {
             name = "tokio";
             packageId = "tokio";
             features = [ "io-util" "net" "sync" "rt" "macros" "time" ];

@@ -18,19 +18,6 @@ impl From<Message> for proto::Packet {
     }
 }
 
-impl std::fmt::Display for CodecId {
-    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        let name = match self {
-            Self::Av1 => "Av1",
-            Self::H264 => "H264",
-            Self::H265 => "H265",
-            Self::PyroWave => "PyroWave",
-            Self::Jpeg => "Jpeg",
-        };
-        f.write_str(name)
-    }
-}
-
 /// The background reserved for a window's anchor cells.
 pub const ANCHOR_BG: (u8, u8, u8) = (255, 105, 180);
 

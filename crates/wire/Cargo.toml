@@ -29,6 +29,9 @@ arc-swap = { workspace = true }
 tokio-util = { version = "0.7", default-features = false, features = ["codec"] }
 # Messages are serialized with Protobuf through prost; `message.proto` is compiled at build time.
 prost = { workspace = true }
+# `Display` on the generated codec enum is derived here, so the generated type carries it
+# rather than a handwritten `impl` next to it.
+strum = { version = "0.28", features = ["derive"] }
 # The captured picture's buffer: smithay's own `Dmabuf`, the type its linux-dmabuf
 # handler stores and its renderers import. One spelling of an fd, an offset and a
 # stride, so a codec and the compositor cannot disagree about one.
