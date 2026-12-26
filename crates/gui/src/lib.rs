@@ -145,6 +145,13 @@ pub struct Program {
     /// The stream itself is paced by the pane.
     #[arg(long, default_value_t = 60)]
     pub rr: u32,
+    /// Do not ask the program's windows to run fullscreen.
+    ///
+    /// The compositor normally marks each toplevel fullscreen so a program that lays itself out
+    /// for a screen draws as it would on one. This leaves the windows windowed instead, while the
+    /// pane still sizes them to the available area.
+    #[arg(long)]
+    pub no_fullscreen: bool,
     /// The diagnostic switches, which belong to the client.
     #[command(flatten)]
     pub debug: DebugOptions,
@@ -401,6 +408,7 @@ impl Program {
                 default_window_size: (size.0 / 2, size.1 / 2),
                 dpi: self.scale,
                 refresh_hz: self.rr,
+                fullscreen: !self.no_fullscreen,
                 // The answer the terminal gave this side before the session started: it is what
                 // decides whether a key let go of has to be inferred from its silence.
                 key_releases_reported: shared_utils::inputs::reports_releases(),

@@ -197,6 +197,7 @@ async fn a_session_over_a_slow_link_loses_nothing() {
             dpi: 1.0,
             refresh_hz: 60,
             key_releases_reported: false,
+            fullscreen: true,
         },
         codecs::CodecId::Jpeg,
         crate::DebugOptions::default(),

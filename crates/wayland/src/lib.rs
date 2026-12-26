@@ -84,6 +84,11 @@ pub struct Options {
     /// report it sends the release, and inferring one would lift a key still held. The caller
     /// is the side that owns the terminal and asked, so it is the caller that says.
     pub key_releases_reported: bool,
+    /// Whether the compositor asks each toplevel to run fullscreen.
+    ///
+    /// `gui --no-fullscreen` sets this false. The output still fills the pane and resize configures
+    /// still carry its size; only the fullscreen state is left out of the client's configure.
+    pub fullscreen: bool,
 }
 
 /// How long one [`WaylandServer::step`] turn dispatches for at most.

@@ -96,3 +96,21 @@ impl clap::FromArgMatches for Gui {
 }
 
 impl clap::Parser for Gui {}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn no_fullscreen_is_optional() {
+        let Gui::Run(program) = Gui::parse_from(["gui", "true"]) else {
+            panic!("expected a program");
+        };
+        assert!(!program.no_fullscreen);
+
+        let Gui::Run(program) = Gui::parse_from(["gui", "--no-fullscreen", "true"]) else {
+            panic!("expected a program");
+        };
+        assert!(program.no_fullscreen);
+    }
+}

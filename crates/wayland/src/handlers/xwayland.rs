@@ -184,6 +184,7 @@ impl State {
             UnifiedSurface::X11(window.clone()),
             size,
             self.options.dpi,
+            self.options.fullscreen,
         ));
         let target = match tree.as_ref() {
             Some(parent) => {

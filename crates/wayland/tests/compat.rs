@@ -64,6 +64,7 @@ fn run_inner(name: &str, program: &str, args: &[&str], encode: bool) {
         dpi: 1.0,
         refresh_hz: 60,
         key_releases_reported: false,
+        fullscreen: true,
     })
     .expect("a Wayland session");
 

@@ -187,6 +187,7 @@ impl XdgShellHandler for State {
             UnifiedSurface::Popup(surface.clone()),
             (physical(geometry.size.w), physical(geometry.size.h)),
             self.options.dpi,
+            self.options.fullscreen,
         );
         let mut win = win;
         // Where it sits inside the parent, in the parent's own **physical** pixels. Clamped at
@@ -276,18 +277,22 @@ fn admit(
     surface: &ToplevelSurface,
     size: (u32, u32),
     logical_scale: f64,
+    fullscreen: bool,
     serial: Serial,
 ) -> Window {
     let win = Window::new(
         UnifiedSurface::Toplevel(surface.clone()),
         size,
         logical_scale,
+        fullscreen,
     );
     let (width, height) = (size.0 as i32, size.1 as i32);
     surface.with_pending_state(|pending| {
         pending.size = Some((width, height).into());
         pending.states.set(xdg_toplevel::State::Activated);
-        pending.states.set(xdg_toplevel::State::Fullscreen);
+        if fullscreen {
+            pending.states.set(xdg_toplevel::State::Fullscreen);
+        }
     });
     surface.send_configure();
     *win.last_configure_serial.lock().unwrap() = Some(u32::from(serial) as u64);
@@ -313,7 +318,13 @@ fn admit_into_root_client(state: &mut State, surface: ToplevelSurface) {
     } else {
         state.server_size
     };
-    let win = admit(&surface, size, state.options.dpi, serial);
+    let win = admit(
+        &surface,
+        size,
+        state.options.dpi,
+        state.options.fullscreen,
+        serial,
+    );
 
     let mut tree = root.root_window.write().unwrap();
     let target = match tree.as_ref() {
@@ -372,6 +383,7 @@ fn admit_into_sub(state: &mut State, surface: ToplevelSurface) {
         &surface,
         state.options.default_window_size,
         state.options.dpi,
+        state.options.fullscreen,
         serial,
     ));
 

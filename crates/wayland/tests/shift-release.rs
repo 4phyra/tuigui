@@ -83,6 +83,7 @@ fn a_shift_released_before_its_key_does_not_stay_down() {
         refresh_hz: 60,
         // The session is told about releases, so nothing infers them.
         key_releases_reported: true,
+        fullscreen: true,
     })
     .expect("a Wayland session");
 

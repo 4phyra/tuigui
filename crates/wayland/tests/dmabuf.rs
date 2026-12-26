@@ -26,6 +26,7 @@ fn a_dmabuf_commit_gives_the_buffer_back_at_once() {
         dpi: 1.0,
         refresh_hz: 60,
         key_releases_reported: false,
+        fullscreen: true,
     })
     .expect("a Wayland session");
 

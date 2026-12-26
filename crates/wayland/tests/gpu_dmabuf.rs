@@ -34,6 +34,7 @@ fn a_gl_client_reaches_the_encoder_as_a_dmabuf() {
         dpi: 1.0,
         refresh_hz: 60,
         key_releases_reported: false,
+        fullscreen: true,
     })
     .expect("a Wayland session");
     ffmpeg_next::util::log::set_level(ffmpeg_next::util::log::Level::Debug);

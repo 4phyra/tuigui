@@ -20,6 +20,7 @@ fn probe(mode: &str, dpi: f64, dmabuf: bool) -> (wire::Frame, (u32, u32), Vec<St
         dpi,
         refresh_hz: 60,
         key_releases_reported: false,
+        fullscreen: true,
     })
     .expect("a Wayland session");
 

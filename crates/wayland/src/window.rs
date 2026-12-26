@@ -108,6 +108,9 @@ impl UnifiedSurface {
 pub struct Window {
     /// The surface, and the role that makes it a window.
     pub(crate) surface: UnifiedSurface,
+    /// Whether this window should be asked to run fullscreen when it is configured or resized.
+    #[getter(skip)]
+    pub(crate) fullscreen: bool,
     /// The last committed frame, and whether anyone has read it.
     ///
     /// A `watch` channel because the two questions are "what is new" and "is anything new",
@@ -182,9 +185,15 @@ impl Window {
     /// adopted at is the physical mode that logical extent covers, which is the number its
     /// program's first buffer is compared against.
     #[cfg_attr(feature = "tracy", tracing::instrument(skip_all))]
-    pub(crate) fn new(surface: UnifiedSurface, size: (u32, u32), logical_scale: f64) -> Self {
+    pub(crate) fn new(
+        surface: UnifiedSurface,
+        size: (u32, u32),
+        logical_scale: f64,
+        fullscreen: bool,
+    ) -> Self {
         Window {
             surface,
+            fullscreen,
             frame: watch::channel(None).0,
             last_configure_serial: Mutex::new(None),
             offset: None,
@@ -328,9 +337,11 @@ impl Window {
         log::info!("compositor: asking the program for {width}x{height} logical");
         toplevel.with_pending_state(|pending| {
             pending.size = Some((width, height).into());
-            // The root fills the pane, so it is asked to be fullscreen: a program that lays
-            // itself out for a screen rather than for a window draws as it would on one.
-            pending.states.set(xdg_toplevel::State::Fullscreen);
+            // The root fills the pane, so it is normally asked to be fullscreen: a program that
+            // lays itself out for a screen rather than for a window draws as it would on one.
+            if self.fullscreen {
+                pending.states.set(xdg_toplevel::State::Fullscreen);
+            }
         });
         toplevel.send_configure();
     }
