@@ -307,6 +307,9 @@
               pkgs.just
               # Regenerates Cargo.nix from Cargo.lock for the per-crate build.
               pkgs.crate2nix
+              # `just crate2nix` folds the generated dependencies lists with a small
+              # nu script, so the shell needs nushell on PATH.
+              pkgs.nushell
               # The test runner: one process per test, so a pty child or a raw-mode change
               # cannot leak into a sibling, and per-test timings whose slow ones are named
               # rather than buried in the output. Here and not `cargo install`, which would
@@ -373,6 +376,14 @@
         in
         {
           default = mkDevShell [ ];
+          # Minimal shell for `just crate2nix`: only the tools that recipe needs.
+          just_crate2nix = pkgs.mkShell {
+            packages = [
+              pkgs.just
+              pkgs.crate2nix
+              pkgs.nushell
+            ];
+          };
           # The stock desktop programs `just test-wayland-compat` runs through
           # the headless session: the list lives next to the test, and the
           # test's own generated cases name the same binaries.

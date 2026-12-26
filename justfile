@@ -57,9 +57,16 @@ traced-tuigui *args:
 lines:
     tokei -e tests -e examples -e spec -e docs
 
-# Regenerate Cargo.nix from Cargo.lock for the per-crate Nix build.
+# Regenerate Cargo.nix from Cargo.lock for the per-crate Nix build, then fold the
+# generated dependencies lists. Needs `nu` on PATH (see the just_crate2nix shell).
 crate2nix:
-    @crate2nix generate
+    @crate2nix generate && nu scripts/fold-nix.nu Cargo.nix
+
+# Fold `dependencies = [ ... ];` blocks in a .nix file onto single lines.
+# Uses scripts/fold-nix.nu; folds Cargo.nix when no file is given.
+fold-nix file="Cargo.nix":
+    @nu scripts/fold-nix.nu {{file}}
+
 # Build and run the capybara demo, with no program, no codec and no link behind it.
 #
 # The compositor drawing itself: what it exercises is the stacking, the chrome, the dragging

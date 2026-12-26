@@ -209,18 +209,7 @@ rec {
         authors = [
           "Alex Butler <alexheretic@gmail.com>"
         ];
-        dependencies = [
-          {
-            name = "ab_glyph_rasterizer";
-            packageId = "ab_glyph_rasterizer";
-            usesDefaultFeatures = false;
-          }
-          {
-            name = "owned_ttf_parser";
-            packageId = "owned_ttf_parser";
-            usesDefaultFeatures = false;
-          }
-        ];
+        dependencies = [ { name = "ab_glyph_rasterizer"; packageId = "ab_glyph_rasterizer"; usesDefaultFeatures = false; } { name = "owned_ttf_parser"; packageId = "owned_ttf_parser"; usesDefaultFeatures = false; } ];
         features = {
           "default" = [ "std" "variable-fonts" "gvar-alloc" ];
           "gvar-alloc" = [ "owned_ttf_parser/gvar-alloc" ];
@@ -267,22 +256,7 @@ rec {
         authors = [
           "The AccessKit contributors"
         ];
-        dependencies = [
-          {
-            name = "accesskit";
-            packageId = "accesskit";
-          }
-          {
-            name = "hashbrown";
-            packageId = "hashbrown 0.15.5";
-            usesDefaultFeatures = false;
-            features = [ "default-hasher" ];
-          }
-          {
-            name = "immutable-chunkmap";
-            packageId = "immutable-chunkmap";
-          }
-        ];
+        dependencies = [ { name = "accesskit"; packageId = "accesskit"; } { name = "hashbrown"; packageId = "hashbrown 0.15.5"; usesDefaultFeatures = false; features = [ "default-hasher" ]; } { name = "immutable-chunkmap"; packageId = "immutable-chunkmap"; } ];
 
       };
       "accesskit_macos" = rec {
@@ -293,36 +267,7 @@ rec {
         authors = [
           "The AccessKit contributors"
         ];
-        dependencies = [
-          {
-            name = "accesskit";
-            packageId = "accesskit";
-          }
-          {
-            name = "accesskit_consumer";
-            packageId = "accesskit_consumer";
-          }
-          {
-            name = "hashbrown";
-            packageId = "hashbrown 0.15.5";
-            usesDefaultFeatures = false;
-            features = [ "default-hasher" ];
-          }
-          {
-            name = "objc2";
-            packageId = "objc2 0.5.3";
-          }
-          {
-            name = "objc2-app-kit";
-            packageId = "objc2-app-kit";
-            features = [ "NSAccessibility" "NSAccessibilityConstants" "NSAccessibilityElement" "NSAccessibilityProtocols" "NSResponder" "NSView" "NSWindow" ];
-          }
-          {
-            name = "objc2-foundation";
-            packageId = "objc2-foundation 0.2.2";
-            features = [ "NSArray" "NSDictionary" "NSValue" "NSThread" ];
-          }
-        ];
+        dependencies = [ { name = "accesskit"; packageId = "accesskit"; } { name = "accesskit_consumer"; packageId = "accesskit_consumer"; } { name = "hashbrown"; packageId = "hashbrown 0.15.5"; usesDefaultFeatures = false; features = [ "default-hasher" ]; } { name = "objc2"; packageId = "objc2 0.5.3"; } { name = "objc2-app-kit"; packageId = "objc2-app-kit"; features = [ "NSAccessibility" "NSAccessibilityConstants" "NSAccessibilityElement" "NSAccessibilityProtocols" "NSResponder" "NSView" "NSWindow" ]; } { name = "objc2-foundation"; packageId = "objc2-foundation 0.2.2"; features = [ "NSArray" "NSDictionary" "NSValue" "NSThread" ]; } ];
 
       };
       "accesskit_windows" = rec {
@@ -333,39 +278,7 @@ rec {
         authors = [
           "The AccessKit contributors"
         ];
-        dependencies = [
-          {
-            name = "accesskit";
-            packageId = "accesskit";
-          }
-          {
-            name = "accesskit_consumer";
-            packageId = "accesskit_consumer";
-          }
-          {
-            name = "hashbrown";
-            packageId = "hashbrown 0.15.5";
-            usesDefaultFeatures = false;
-            features = [ "default-hasher" ];
-          }
-          {
-            name = "paste";
-            packageId = "paste";
-          }
-          {
-            name = "static_assertions";
-            packageId = "static_assertions";
-          }
-          {
-            name = "windows";
-            packageId = "windows 0.58.0";
-            features = [ "implement" "Win32_Foundation" "Win32_Graphics_Gdi" "Win32_System_Com" "Win32_System_LibraryLoader" "Win32_System_Ole" "Win32_System_Variant" "Win32_UI_Accessibility" "Win32_UI_Input_KeyboardAndMouse" "Win32_UI_WindowsAndMessaging" ];
-          }
-          {
-            name = "windows-core";
-            packageId = "windows-core 0.58.0";
-          }
-        ];
+        dependencies = [ { name = "accesskit"; packageId = "accesskit"; } { name = "accesskit_consumer"; packageId = "accesskit_consumer"; } { name = "hashbrown"; packageId = "hashbrown 0.15.5"; usesDefaultFeatures = false; features = [ "default-hasher" ]; } { name = "paste"; packageId = "paste"; } { name = "static_assertions"; packageId = "static_assertions"; } { name = "windows"; packageId = "windows 0.58.0"; features = [ "implement" "Win32_Foundation" "Win32_Graphics_Gdi" "Win32_System_Com" "Win32_System_LibraryLoader" "Win32_System_Ole" "Win32_System_Variant" "Win32_UI_Accessibility" "Win32_UI_Input_KeyboardAndMouse" "Win32_UI_WindowsAndMessaging" ]; } { name = "windows-core"; packageId = "windows-core 0.58.0"; } ];
 
       };
       "accesskit_winit" = rec {
@@ -376,34 +289,7 @@ rec {
         authors = [
           "The AccessKit contributors"
         ];
-        dependencies = [
-          {
-            name = "accesskit";
-            packageId = "accesskit";
-          }
-          {
-            name = "accesskit_macos";
-            packageId = "accesskit_macos";
-            target = { target, features }: ("macos" == target."os" or null);
-          }
-          {
-            name = "accesskit_windows";
-            packageId = "accesskit_windows";
-            target = { target, features }: ("windows" == target."os" or null);
-          }
-          {
-            name = "raw-window-handle";
-            packageId = "raw-window-handle";
-            rename = "rwh_06";
-            optional = true;
-            features = [ "std" ];
-          }
-          {
-            name = "winit";
-            packageId = "winit";
-            usesDefaultFeatures = false;
-          }
-        ];
+        dependencies = [ { name = "accesskit"; packageId = "accesskit"; } { name = "accesskit_macos"; packageId = "accesskit_macos"; target = { target, features }: ("macos" == target."os" or null); } { name = "accesskit_windows"; packageId = "accesskit_windows"; target = { target, features }: ("windows" == target."os" or null); } { name = "raw-window-handle"; packageId = "raw-window-handle"; rename = "rwh_06"; optional = true; features = [ "std" ]; } { name = "winit"; packageId = "winit"; usesDefaultFeatures = false; } ];
         devDependencies = [
           {
             name = "winit";
@@ -445,17 +331,7 @@ rec {
         authors = [
           "RustCrypto Developers"
         ];
-        dependencies = [
-          {
-            name = "crypto-common";
-            packageId = "crypto-common 0.1.7";
-          }
-          {
-            name = "generic-array";
-            packageId = "generic-array";
-            usesDefaultFeatures = false;
-          }
-        ];
+        dependencies = [ { name = "crypto-common"; packageId = "crypto-common 0.1.7"; } { name = "generic-array"; packageId = "generic-array"; usesDefaultFeatures = false; } ];
         features = {
           "arrayvec" = [ "dep:arrayvec" ];
           "blobby" = [ "dep:blobby" ];
@@ -476,21 +352,7 @@ rec {
         authors = [
           "RustCrypto Developers"
         ];
-        dependencies = [
-          {
-            name = "cfg-if";
-            packageId = "cfg-if";
-          }
-          {
-            name = "cipher";
-            packageId = "cipher";
-          }
-          {
-            name = "cpufeatures";
-            packageId = "cpufeatures 0.2.17";
-            target = { target, features }: (("aarch64" == target."arch" or null) || ("x86_64" == target."arch" or null) || ("x86" == target."arch" or null));
-          }
-        ];
+        dependencies = [ { name = "cfg-if"; packageId = "cfg-if"; } { name = "cipher"; packageId = "cipher"; } { name = "cpufeatures"; packageId = "cpufeatures 0.2.17"; target = { target, features }: (("aarch64" == target."arch" or null) || ("x86_64" == target."arch" or null) || ("x86" == target."arch" or null)); } ];
         devDependencies = [
           {
             name = "cipher";
@@ -511,36 +373,7 @@ rec {
         authors = [
           "RustCrypto Developers"
         ];
-        dependencies = [
-          {
-            name = "aead";
-            packageId = "aead";
-            usesDefaultFeatures = false;
-          }
-          {
-            name = "aes";
-            packageId = "aes";
-            optional = true;
-          }
-          {
-            name = "cipher";
-            packageId = "cipher";
-          }
-          {
-            name = "ctr";
-            packageId = "ctr";
-          }
-          {
-            name = "ghash";
-            packageId = "ghash";
-            usesDefaultFeatures = false;
-          }
-          {
-            name = "subtle";
-            packageId = "subtle";
-            usesDefaultFeatures = false;
-          }
-        ];
+        dependencies = [ { name = "aead"; packageId = "aead"; usesDefaultFeatures = false; } { name = "aes"; packageId = "aes"; optional = true; } { name = "cipher"; packageId = "cipher"; } { name = "ctr"; packageId = "ctr"; } { name = "ghash"; packageId = "ghash"; usesDefaultFeatures = false; } { name = "subtle"; packageId = "subtle"; usesDefaultFeatures = false; } ];
         devDependencies = [
           {
             name = "aead";
@@ -572,17 +405,7 @@ rec {
         authors = [
           "Roland Rodriguez <roland@govcraft.ai>"
         ];
-        dependencies = [
-          {
-            name = "serde";
-            packageId = "serde";
-            features = [ "derive" ];
-          }
-          {
-            name = "serde_yml";
-            packageId = "serde_yml";
-          }
-        ];
+        dependencies = [ { name = "serde"; packageId = "serde"; features = [ "derive" ]; } { name = "serde_yml"; packageId = "serde_yml"; } ];
 
       };
       "ahash" = rec {
@@ -593,47 +416,7 @@ rec {
         authors = [
           "Tom Kaitchuck <Tom.Kaitchuck@gmail.com>"
         ];
-        dependencies = [
-          {
-            name = "cfg-if";
-            packageId = "cfg-if";
-          }
-          {
-            name = "const-random";
-            packageId = "const-random";
-            optional = true;
-          }
-          {
-            name = "getrandom";
-            packageId = "getrandom 0.4.3";
-            optional = true;
-          }
-          {
-            name = "getrandom";
-            packageId = "getrandom 0.4.3";
-            target = { target, features }: ("wasm32" == target."arch" or null);
-            features = [ "wasm_js" ];
-          }
-          {
-            name = "once_cell";
-            packageId = "once_cell";
-            usesDefaultFeatures = false;
-            target = { target, features }: (!(("arm" == target."arch" or null) && ("none" == target."os" or null)));
-            features = [ "alloc" ];
-          }
-          {
-            name = "serde";
-            packageId = "serde";
-            optional = true;
-            usesDefaultFeatures = false;
-          }
-          {
-            name = "zerocopy";
-            packageId = "zerocopy";
-            usesDefaultFeatures = false;
-            features = [ "simd" ];
-          }
-        ];
+        dependencies = [ { name = "cfg-if"; packageId = "cfg-if"; } { name = "const-random"; packageId = "const-random"; optional = true; } { name = "getrandom"; packageId = "getrandom 0.4.3"; optional = true; } { name = "getrandom"; packageId = "getrandom 0.4.3"; target = { target, features }: ("wasm32" == target."arch" or null); features = [ "wasm_js" ]; } { name = "once_cell"; packageId = "once_cell"; usesDefaultFeatures = false; target = { target, features }: (!(("arm" == target."arch" or null) && ("none" == target."os" or null))); features = [ "alloc" ]; } { name = "serde"; packageId = "serde"; optional = true; usesDefaultFeatures = false; } { name = "zerocopy"; packageId = "zerocopy"; usesDefaultFeatures = false; features = [ "simd" ]; } ];
         buildDependencies = [
           {
             name = "version_check";
@@ -661,14 +444,7 @@ rec {
         authors = [
           "Andrew Gallant <jamslam@gmail.com>"
         ];
-        dependencies = [
-          {
-            name = "memchr";
-            packageId = "memchr";
-            optional = true;
-            usesDefaultFeatures = false;
-          }
-        ];
+        dependencies = [ { name = "memchr"; packageId = "memchr"; optional = true; usesDefaultFeatures = false; } ];
         features = {
           "default" = [ "std" "perf-literal" ];
           "logging" = [ "dep:log" ];
@@ -699,49 +475,7 @@ rec {
         edition = "2021";
         sha256 = "1apv3xrdnmk7pdgnf1nahza3h21v9frrfb2njmvzk0phy8xkna9r";
         libName = "android_activity";
-        dependencies = [
-          {
-            name = "android_system_properties";
-            packageId = "android_system_properties";
-          }
-          {
-            name = "bitflags";
-            packageId = "bitflags 2.13.2";
-          }
-          {
-            name = "jni";
-            packageId = "jni 0.22.4";
-          }
-          {
-            name = "libc";
-            packageId = "libc";
-          }
-          {
-            name = "log";
-            packageId = "log";
-          }
-          {
-            name = "ndk";
-            packageId = "ndk";
-            usesDefaultFeatures = false;
-          }
-          {
-            name = "ndk-context";
-            packageId = "ndk-context";
-          }
-          {
-            name = "ndk-sys";
-            packageId = "ndk-sys 0.6.0+11769913";
-          }
-          {
-            name = "num_enum";
-            packageId = "num_enum";
-          }
-          {
-            name = "thiserror";
-            packageId = "thiserror 2.0.21";
-          }
-        ];
+        dependencies = [ { name = "android_system_properties"; packageId = "android_system_properties"; } { name = "bitflags"; packageId = "bitflags 2.13.2"; } { name = "jni"; packageId = "jni 0.22.4"; } { name = "libc"; packageId = "libc"; } { name = "log"; packageId = "log"; } { name = "ndk"; packageId = "ndk"; usesDefaultFeatures = false; } { name = "ndk-context"; packageId = "ndk-context"; } { name = "ndk-sys"; packageId = "ndk-sys 0.6.0+11769913"; } { name = "num_enum"; packageId = "num_enum"; } { name = "thiserror"; packageId = "thiserror 2.0.21"; } ];
         buildDependencies = [
           {
             name = "cc";
@@ -781,12 +515,7 @@ rec {
         authors = [
           "Nicolas Silva <nical@fastmail.com>"
         ];
-        dependencies = [
-          {
-            name = "libc";
-            packageId = "libc";
-          }
-        ];
+        dependencies = [ { name = "libc"; packageId = "libc"; } ];
 
       };
       "anstream" = rec {
@@ -794,39 +523,7 @@ rec {
         version = "1.0.0";
         edition = "2021";
         sha256 = "13d2bj0xfg012s4rmq44zc8zgy1q8k9yp7yhvfnarscnmwpj2jl2";
-        dependencies = [
-          {
-            name = "anstyle";
-            packageId = "anstyle";
-          }
-          {
-            name = "anstyle-parse";
-            packageId = "anstyle-parse";
-          }
-          {
-            name = "anstyle-query";
-            packageId = "anstyle-query";
-            optional = true;
-          }
-          {
-            name = "anstyle-wincon";
-            packageId = "anstyle-wincon";
-            optional = true;
-            target = { target, features }: (target."windows" or false);
-          }
-          {
-            name = "colorchoice";
-            packageId = "colorchoice";
-          }
-          {
-            name = "is_terminal_polyfill";
-            packageId = "is_terminal_polyfill";
-          }
-          {
-            name = "utf8parse";
-            packageId = "utf8parse";
-          }
-        ];
+        dependencies = [ { name = "anstyle"; packageId = "anstyle"; } { name = "anstyle-parse"; packageId = "anstyle-parse"; } { name = "anstyle-query"; packageId = "anstyle-query"; optional = true; } { name = "anstyle-wincon"; packageId = "anstyle-wincon"; optional = true; target = { target, features }: (target."windows" or false); } { name = "colorchoice"; packageId = "colorchoice"; } { name = "is_terminal_polyfill"; packageId = "is_terminal_polyfill"; } { name = "utf8parse"; packageId = "utf8parse"; } ];
         features = {
           "auto" = [ "dep:anstyle-query" ];
           "default" = [ "auto" "wincon" ];
@@ -850,13 +547,7 @@ rec {
         edition = "2021";
         sha256 = "03hkv2690s0crssbnmfkr76kw1k7ah2i6s5amdy9yca2n8w7zkjj";
         libName = "anstyle_parse";
-        dependencies = [
-          {
-            name = "utf8parse";
-            packageId = "utf8parse";
-            optional = true;
-          }
-        ];
+        dependencies = [ { name = "utf8parse"; packageId = "utf8parse"; optional = true; } ];
         features = {
           "core" = [ "dep:arrayvec" ];
           "default" = [ "utf8" ];
@@ -870,14 +561,7 @@ rec {
         edition = "2021";
         sha256 = "1p6shfpnbghs6jsa0vnqd8bb8gd7pjd0jr7w0j8jikakzmr8zi20";
         libName = "anstyle_query";
-        dependencies = [
-          {
-            name = "windows-sys";
-            packageId = "windows-sys 0.61.2";
-            target = { target, features }: (target."windows" or false);
-            features = [ "Win32_System_Console" "Win32_Foundation" ];
-          }
-        ];
+        dependencies = [ { name = "windows-sys"; packageId = "windows-sys 0.61.2"; target = { target, features }: (target."windows" or false); features = [ "Win32_System_Console" "Win32_Foundation" ]; } ];
 
       };
       "anstyle-wincon" = rec {
@@ -886,23 +570,7 @@ rec {
         edition = "2021";
         sha256 = "0zblannm70sk3xny337mz7c6d8q8i24vhbqi42ld8v7q1wjnl7i9";
         libName = "anstyle_wincon";
-        dependencies = [
-          {
-            name = "anstyle";
-            packageId = "anstyle";
-          }
-          {
-            name = "once_cell_polyfill";
-            packageId = "once_cell_polyfill";
-            target = { target, features }: (target."windows" or false);
-          }
-          {
-            name = "windows-sys";
-            packageId = "windows-sys 0.61.2";
-            target = { target, features }: (target."windows" or false);
-            features = [ "Win32_System_Console" "Win32_Foundation" ];
-          }
-        ];
+        dependencies = [ { name = "anstyle"; packageId = "anstyle"; } { name = "once_cell_polyfill"; packageId = "once_cell_polyfill"; target = { target, features }: (target."windows" or false); } { name = "windows-sys"; packageId = "windows-sys 0.61.2"; target = { target, features }: (target."windows" or false); features = [ "Win32_System_Console" "Win32_Foundation" ]; } ];
 
       };
       "anyhow" = rec {
@@ -936,13 +604,7 @@ rec {
         authors = [
           "Brendan Zabarauskas <bjzaba@yahoo.com.au>"
         ];
-        dependencies = [
-          {
-            name = "num-traits";
-            packageId = "num-traits";
-            usesDefaultFeatures = false;
-          }
-        ];
+        dependencies = [ { name = "num-traits"; packageId = "num-traits"; usesDefaultFeatures = false; } ];
         features = {
           "default" = [ "std" ];
           "num-complex" = [ "dep:num-complex" ];
@@ -957,13 +619,7 @@ rec {
         authors = [
           "Brendan Zabarauskas <bjzaba@yahoo.com.au>"
         ];
-        dependencies = [
-          {
-            name = "num-traits";
-            packageId = "num-traits";
-            usesDefaultFeatures = false;
-          }
-        ];
+        dependencies = [ { name = "num-traits"; packageId = "num-traits"; usesDefaultFeatures = false; } ];
         features = {
           "default" = [ "std" ];
           "num-complex" = [ "dep:num-complex" ];
@@ -979,12 +635,7 @@ rec {
         authors = [
           "Michal 'vorner' Vaner <vorner@vorner.cz>"
         ];
-        dependencies = [
-          {
-            name = "rustversion";
-            packageId = "rustversion";
-          }
-        ];
+        dependencies = [ { name = "rustversion"; packageId = "rustversion"; } ];
         features = {
           "internal-test-strategies" = [ "rwlock-strategy" ];
           "serde" = [ "dep:serde" ];
@@ -1038,13 +689,7 @@ rec {
           "Benjamin Saunders <ben.e.saunders@gmail.com>"
           "Marijn Suijten <marijn@traverseresearch.nl>"
         ];
-        dependencies = [
-          {
-            name = "libloading";
-            packageId = "libloading 0.8.9";
-            optional = true;
-          }
-        ];
+        dependencies = [ { name = "libloading"; packageId = "libloading 0.8.9"; optional = true; } ];
         features = {
           "default" = [ "loaded" "debug" "std" ];
           "libloading" = [ "dep:libloading" ];
@@ -1061,20 +706,7 @@ rec {
         authors = [
           "Gino Valente <gino.valente.code@gmail.com>"
         ];
-        dependencies = [
-          {
-            name = "proc-macro2";
-            packageId = "proc-macro2";
-          }
-          {
-            name = "quote";
-            packageId = "quote";
-          }
-          {
-            name = "syn";
-            packageId = "syn 2.0.119";
-          }
-        ];
+        dependencies = [ { name = "proc-macro2"; packageId = "proc-macro2"; } { name = "quote"; packageId = "quote"; } { name = "syn"; packageId = "syn 2.0.119"; } ];
 
       };
       "async-broadcast" = rec {
@@ -1088,16 +720,7 @@ rec {
           "Yoshua Wuyts <yoshuawuyts@gmail.com>"
           "Zeeshan Ali Khan <zeeshanak@gnome.org>"
         ];
-        dependencies = [
-          {
-            name = "event-listener";
-            packageId = "event-listener 2.5.3";
-          }
-          {
-            name = "futures-core";
-            packageId = "futures-core";
-          }
-        ];
+        dependencies = [ { name = "event-listener"; packageId = "event-listener 2.5.3"; } { name = "futures-core"; packageId = "futures-core"; } ];
 
       };
       "async-channel" = rec {
@@ -1109,27 +732,7 @@ rec {
         authors = [
           "Stjepan Glavina <stjepang@gmail.com>"
         ];
-        dependencies = [
-          {
-            name = "concurrent-queue";
-            packageId = "concurrent-queue";
-            usesDefaultFeatures = false;
-          }
-          {
-            name = "event-listener-strategy";
-            packageId = "event-listener-strategy";
-            usesDefaultFeatures = false;
-          }
-          {
-            name = "futures-core";
-            packageId = "futures-core";
-            usesDefaultFeatures = false;
-          }
-          {
-            name = "pin-project-lite";
-            packageId = "pin-project-lite";
-          }
-        ];
+        dependencies = [ { name = "concurrent-queue"; packageId = "concurrent-queue"; usesDefaultFeatures = false; } { name = "event-listener-strategy"; packageId = "event-listener-strategy"; usesDefaultFeatures = false; } { name = "futures-core"; packageId = "futures-core"; usesDefaultFeatures = false; } { name = "pin-project-lite"; packageId = "pin-project-lite"; } ];
         features = {
           "default" = [ "std" ];
           "portable-atomic" = [ "concurrent-queue/portable-atomic" "event-listener-strategy/portable-atomic" "dep:portable-atomic-util" "dep:portable-atomic" ];
@@ -1147,40 +750,7 @@ rec {
           "Stjepan Glavina <stjepang@gmail.com>"
           "John Nunley <dev@notgull.net>"
         ];
-        dependencies = [
-          {
-            name = "async-task";
-            packageId = "async-task";
-          }
-          {
-            name = "concurrent-queue";
-            packageId = "concurrent-queue";
-          }
-          {
-            name = "fastrand";
-            packageId = "fastrand";
-          }
-          {
-            name = "futures-lite";
-            packageId = "futures-lite";
-            usesDefaultFeatures = false;
-          }
-          {
-            name = "futures-lite";
-            packageId = "futures-lite";
-            usesDefaultFeatures = false;
-            target = { target, features }: (builtins.elem "wasm" target."family");
-            features = [ "std" ];
-          }
-          {
-            name = "pin-project-lite";
-            packageId = "pin-project-lite";
-          }
-          {
-            name = "slab";
-            packageId = "slab";
-          }
-        ];
+        dependencies = [ { name = "async-task"; packageId = "async-task"; } { name = "concurrent-queue"; packageId = "concurrent-queue"; } { name = "fastrand"; packageId = "fastrand"; } { name = "futures-lite"; packageId = "futures-lite"; usesDefaultFeatures = false; } { name = "futures-lite"; packageId = "futures-lite"; usesDefaultFeatures = false; target = { target, features }: (builtins.elem "wasm" target."family"); features = [ "std" ]; } { name = "pin-project-lite"; packageId = "pin-project-lite"; } { name = "slab"; packageId = "slab"; } ];
         devDependencies = [
           {
             name = "fastrand";
@@ -1203,20 +773,7 @@ rec {
         authors = [
           "Stjepan Glavina <stjepang@gmail.com>"
         ];
-        dependencies = [
-          {
-            name = "async-lock";
-            packageId = "async-lock";
-          }
-          {
-            name = "blocking";
-            packageId = "blocking";
-          }
-          {
-            name = "futures-lite";
-            packageId = "futures-lite";
-          }
-        ];
+        dependencies = [ { name = "async-lock"; packageId = "async-lock"; } { name = "blocking"; packageId = "blocking"; } { name = "futures-lite"; packageId = "futures-lite"; } ];
 
       };
       "async-lock" = rec {
@@ -1228,22 +785,7 @@ rec {
         authors = [
           "Stjepan Glavina <stjepang@gmail.com>"
         ];
-        dependencies = [
-          {
-            name = "event-listener";
-            packageId = "event-listener 5.4.2";
-            usesDefaultFeatures = false;
-          }
-          {
-            name = "event-listener-strategy";
-            packageId = "event-listener-strategy";
-            usesDefaultFeatures = false;
-          }
-          {
-            name = "pin-project-lite";
-            packageId = "pin-project-lite";
-          }
-        ];
+        dependencies = [ { name = "event-listener"; packageId = "event-listener 5.4.2"; usesDefaultFeatures = false; } { name = "event-listener-strategy"; packageId = "event-listener-strategy"; usesDefaultFeatures = false; } { name = "pin-project-lite"; packageId = "pin-project-lite"; } ];
         features = {
           "default" = [ "std" ];
           "loom" = [ "event-listener/loom" "dep:loom" ];
@@ -1261,24 +803,7 @@ rec {
         authors = [
           "Robert Usher <266585+dcchut@users.noreply.github.com>"
         ];
-        dependencies = [
-          {
-            name = "proc-macro2";
-            packageId = "proc-macro2";
-            usesDefaultFeatures = false;
-          }
-          {
-            name = "quote";
-            packageId = "quote";
-            usesDefaultFeatures = false;
-          }
-          {
-            name = "syn";
-            packageId = "syn 3.0.6";
-            usesDefaultFeatures = false;
-            features = [ "full" "visit-mut" "parsing" "printing" "proc-macro" "clone-impls" ];
-          }
-        ];
+        dependencies = [ { name = "proc-macro2"; packageId = "proc-macro2"; usesDefaultFeatures = false; } { name = "quote"; packageId = "quote"; usesDefaultFeatures = false; } { name = "syn"; packageId = "syn 3.0.6"; usesDefaultFeatures = false; features = [ "full" "visit-mut" "parsing" "printing" "proc-macro" "clone-impls" ]; } ];
 
       };
       "async-task" = rec {
@@ -1306,22 +831,7 @@ rec {
         authors = [
           "David Tolnay <dtolnay@gmail.com>"
         ];
-        dependencies = [
-          {
-            name = "proc-macro2";
-            packageId = "proc-macro2";
-          }
-          {
-            name = "quote";
-            packageId = "quote";
-          }
-          {
-            name = "syn";
-            packageId = "syn 3.0.6";
-            usesDefaultFeatures = false;
-            features = [ "clone-impls" "full" "parsing" "printing" "proc-macro" "visit-mut" ];
-          }
-        ];
+        dependencies = [ { name = "proc-macro2"; packageId = "proc-macro2"; } { name = "quote"; packageId = "quote"; } { name = "syn"; packageId = "syn 3.0.6"; usesDefaultFeatures = false; features = [ "clone-impls" "full" "parsing" "printing" "proc-macro" "visit-mut" ]; } ];
 
       };
       "async_io_stream" = rec {
@@ -1332,17 +842,7 @@ rec {
         authors = [
           "Naja Melan <najamelan@autistici.org>"
         ];
-        dependencies = [
-          {
-            name = "futures";
-            packageId = "futures";
-          }
-          {
-            name = "pharos";
-            packageId = "pharos";
-            optional = true;
-          }
-        ];
+        dependencies = [ { name = "futures"; packageId = "futures"; } { name = "pharos"; packageId = "pharos"; optional = true; } ];
         buildDependencies = [
           {
             name = "rustc_version";
@@ -1371,12 +871,7 @@ rec {
         authors = [
           "Amanieu d'Antras <amanieu@gmail.com>"
         ];
-        dependencies = [
-          {
-            name = "bytemuck";
-            packageId = "bytemuck";
-          }
-        ];
+        dependencies = [ { name = "bytemuck"; packageId = "bytemuck"; } ];
         devDependencies = [
           {
             name = "bytemuck";
@@ -1398,12 +893,7 @@ rec {
         authors = [
           "Dario Nieuwenhuis <dirbaio@dirbaio.net>"
         ];
-        dependencies = [
-          {
-            name = "critical-section";
-            packageId = "critical-section";
-          }
-        ];
+        dependencies = [ { name = "critical-section"; packageId = "critical-section"; } ];
 
       };
       "atomic-waker" = rec {
@@ -1439,20 +929,7 @@ rec {
         version = "1.2.0";
         edition = "2021";
         sha256 = "1pp686kpx9fkvcj21ciii1q8f9n2q046cmfsqyhjiqsrhb00261h";
-        dependencies = [
-          {
-            name = "portable-atomic";
-            packageId = "portable-atomic";
-            usesDefaultFeatures = false;
-            target = { target, features }: (!("ptr" == target."has_atomic" or null));
-          }
-          {
-            name = "portable-atomic-util";
-            packageId = "portable-atomic-util";
-            target = { target, features }: (!("ptr" == target."has_atomic" or null));
-            features = [ "alloc" ];
-          }
-        ];
+        dependencies = [ { name = "portable-atomic"; packageId = "portable-atomic"; usesDefaultFeatures = false; target = { target, features }: (!("ptr" == target."has_atomic" or null)); } { name = "portable-atomic-util"; packageId = "portable-atomic-util"; target = { target, features }: (!("ptr" == target."has_atomic" or null)); features = [ "alloc" ]; } ];
         features = {
           "default" = [ "std" ];
         };
@@ -1478,18 +955,7 @@ rec {
         authors = [
           "AWS-LibCrypto"
         ];
-        dependencies = [
-          {
-            name = "aws-lc-sys";
-            packageId = "aws-lc-sys";
-            optional = true;
-            usesDefaultFeatures = false;
-          }
-          {
-            name = "zeroize";
-            packageId = "zeroize";
-          }
-        ];
+        dependencies = [ { name = "aws-lc-sys"; packageId = "aws-lc-sys"; optional = true; usesDefaultFeatures = false; } { name = "zeroize"; packageId = "zeroize"; } ];
         features = {
           "asan" = [ "aws-lc-sys?/asan" "aws-lc-fips-sys?/asan" ];
           "aws-lc-sys" = [ "dep:aws-lc-sys" ];
@@ -1549,25 +1015,7 @@ rec {
         version = "1.6.0";
         edition = "2024";
         sha256 = "1vzphngmym91xh29x7px6vw1xgcv5vjzw86b9zy6ddkm329hxyyg";
-        dependencies = [
-          {
-            name = "fastrand";
-            packageId = "fastrand";
-            usesDefaultFeatures = false;
-          }
-          {
-            name = "gloo-timers";
-            packageId = "gloo-timers";
-            optional = true;
-            target = { target, features }: ("wasm32" == target."arch" or null);
-          }
-          {
-            name = "tokio";
-            packageId = "tokio";
-            optional = true;
-            target = { target, features }: (!("wasm32" == target."arch" or null));
-          }
-        ];
+        dependencies = [ { name = "fastrand"; packageId = "fastrand"; usesDefaultFeatures = false; } { name = "gloo-timers"; packageId = "gloo-timers"; optional = true; target = { target, features }: ("wasm32" == target."arch" or null); } { name = "tokio"; packageId = "tokio"; optional = true; target = { target, features }: (!("wasm32" == target."arch" or null)); } ];
         devDependencies = [
           {
             name = "tokio";
@@ -1660,13 +1108,7 @@ rec {
         authors = [
           "Hacer-Bark <hacer.bark@proton.me>"
         ];
-        dependencies = [
-          {
-            name = "cpufeatures";
-            packageId = "cpufeatures 0.3.1";
-            target = { target, features }: (("x86_64" == target."arch" or null) || ("x86" == target."arch" or null));
-          }
-        ];
+        dependencies = [ { name = "cpufeatures"; packageId = "cpufeatures 0.3.1"; target = { target, features }: (("x86_64" == target."arch" or null) || ("x86" == target."arch" or null)); } ];
         features = {
           "default" = [ "std" ];
         };
@@ -1694,21 +1136,7 @@ rec {
         authors = [
           "NovaliX-Dev <novalix@protonmail.com>"
         ];
-        dependencies = [
-          {
-            name = "proc-macro2";
-            packageId = "proc-macro2";
-          }
-          {
-            name = "quote";
-            packageId = "quote";
-          }
-          {
-            name = "syn";
-            packageId = "syn 2.0.119";
-            features = [ "full" ];
-          }
-        ];
+        dependencies = [ { name = "proc-macro2"; packageId = "proc-macro2"; } { name = "quote"; packageId = "quote"; } { name = "syn"; packageId = "syn 2.0.119"; features = [ "full" ]; } ];
 
       };
       "bevy" = rec {
@@ -1716,13 +1144,7 @@ rec {
         version = "0.15.3";
         edition = "2021";
         sha256 = "1601gk343j2lc8pr2ha2q19qaih4p2n3q765h1v08n22hpzdgaif";
-        dependencies = [
-          {
-            name = "bevy_internal";
-            packageId = "bevy_internal";
-            usesDefaultFeatures = false;
-          }
-        ];
+        dependencies = [ { name = "bevy_internal"; packageId = "bevy_internal"; usesDefaultFeatures = false; } ];
         features = {
           "accesskit_unix" = [ "bevy_internal/accesskit_unix" ];
           "android-game-activity" = [ "bevy_internal/android-game-activity" ];
@@ -1836,14 +1258,7 @@ rec {
           }
         ];
         src = lib.cleanSourceWith { filter = sourceFilter;  src = ./crates/bevy-scene; };
-        dependencies = [
-          {
-            name = "bevy";
-            packageId = "bevy";
-            usesDefaultFeatures = false;
-            features = [ "bevy_winit" "bevy_render" "bevy_core_pipeline" "bevy_sprite" "wayland" ];
-          }
-        ];
+        dependencies = [ { name = "bevy"; packageId = "bevy"; usesDefaultFeatures = false; features = [ "bevy_winit" "bevy_render" "bevy_core_pipeline" "bevy_sprite" "wayland" ]; } ];
 
       };
       "bevy_a11y" = rec {
@@ -1851,28 +1266,7 @@ rec {
         version = "0.15.3";
         edition = "2021";
         sha256 = "0yfq3vcyrf6gkybax45fizan4ny7vb2g32bvd20a6w2gfn7r6ni4";
-        dependencies = [
-          {
-            name = "accesskit";
-            packageId = "accesskit";
-          }
-          {
-            name = "bevy_app";
-            packageId = "bevy_app";
-          }
-          {
-            name = "bevy_derive";
-            packageId = "bevy_derive";
-          }
-          {
-            name = "bevy_ecs";
-            packageId = "bevy_ecs";
-          }
-          {
-            name = "bevy_reflect";
-            packageId = "bevy_reflect";
-          }
-        ];
+        dependencies = [ { name = "accesskit"; packageId = "accesskit"; } { name = "bevy_app"; packageId = "bevy_app"; } { name = "bevy_derive"; packageId = "bevy_derive"; } { name = "bevy_ecs"; packageId = "bevy_ecs"; } { name = "bevy_reflect"; packageId = "bevy_reflect"; } ];
 
       };
       "bevy_app" = rec {
@@ -1880,61 +1274,7 @@ rec {
         version = "0.15.3";
         edition = "2021";
         sha256 = "0gzvbq4p8jdxqsbi43s3naxa7rh979w476j98799k1lb70x07b50";
-        dependencies = [
-          {
-            name = "bevy_derive";
-            packageId = "bevy_derive";
-          }
-          {
-            name = "bevy_ecs";
-            packageId = "bevy_ecs";
-            usesDefaultFeatures = false;
-          }
-          {
-            name = "bevy_reflect";
-            packageId = "bevy_reflect";
-            optional = true;
-          }
-          {
-            name = "bevy_tasks";
-            packageId = "bevy_tasks";
-          }
-          {
-            name = "bevy_utils";
-            packageId = "bevy_utils";
-          }
-          {
-            name = "console_error_panic_hook";
-            packageId = "console_error_panic_hook";
-            target = { target, features }: ("wasm32" == target."arch" or null);
-          }
-          {
-            name = "ctrlc";
-            packageId = "ctrlc";
-            target = { target, features }: (!("wasm32" == target."arch" or null));
-          }
-          {
-            name = "derive_more";
-            packageId = "derive_more 1.0.0";
-            usesDefaultFeatures = false;
-            features = [ "error" "from" "display" ];
-          }
-          {
-            name = "downcast-rs";
-            packageId = "downcast-rs";
-          }
-          {
-            name = "wasm-bindgen";
-            packageId = "wasm-bindgen";
-            target = { target, features }: ("wasm32" == target."arch" or null);
-          }
-          {
-            name = "web-sys";
-            packageId = "web-sys";
-            target = { target, features }: ("wasm32" == target."arch" or null);
-            features = [ "Window" ];
-          }
-        ];
+        dependencies = [ { name = "bevy_derive"; packageId = "bevy_derive"; } { name = "bevy_ecs"; packageId = "bevy_ecs"; usesDefaultFeatures = false; } { name = "bevy_reflect"; packageId = "bevy_reflect"; optional = true; } { name = "bevy_tasks"; packageId = "bevy_tasks"; } { name = "bevy_utils"; packageId = "bevy_utils"; } { name = "console_error_panic_hook"; packageId = "console_error_panic_hook"; target = { target, features }: ("wasm32" == target."arch" or null); } { name = "ctrlc"; packageId = "ctrlc"; target = { target, features }: (!("wasm32" == target."arch" or null)); } { name = "derive_more"; packageId = "derive_more 1.0.0"; usesDefaultFeatures = false; features = [ "error" "from" "display" ]; } { name = "downcast-rs"; packageId = "downcast-rs"; } { name = "wasm-bindgen"; packageId = "wasm-bindgen"; target = { target, features }: ("wasm32" == target."arch" or null); } { name = "web-sys"; packageId = "web-sys"; target = { target, features }: ("wasm32" == target."arch" or null); features = [ "Window" ]; } ];
         features = {
           "bevy_reflect" = [ "dep:bevy_reflect" "bevy_ecs/bevy_reflect" ];
           "default" = [ "bevy_reflect" ];
@@ -1947,137 +1287,7 @@ rec {
         version = "0.15.3";
         edition = "2021";
         sha256 = "0gj8m70bwc5z9dlaxj4vidbwpdwnva5n4bys9n60h5p07cdr1zbk";
-        dependencies = [
-          {
-            name = "async-broadcast";
-            packageId = "async-broadcast";
-          }
-          {
-            name = "async-fs";
-            packageId = "async-fs";
-          }
-          {
-            name = "async-lock";
-            packageId = "async-lock";
-          }
-          {
-            name = "atomicow";
-            packageId = "atomicow";
-          }
-          {
-            name = "bevy_app";
-            packageId = "bevy_app";
-          }
-          {
-            name = "bevy_asset_macros";
-            packageId = "bevy_asset_macros";
-          }
-          {
-            name = "bevy_ecs";
-            packageId = "bevy_ecs";
-          }
-          {
-            name = "bevy_reflect";
-            packageId = "bevy_reflect";
-            features = [ "uuid" ];
-          }
-          {
-            name = "bevy_tasks";
-            packageId = "bevy_tasks";
-          }
-          {
-            name = "bevy_utils";
-            packageId = "bevy_utils";
-          }
-          {
-            name = "bevy_window";
-            packageId = "bevy_window";
-            target = { target, features }: ("android" == target."os" or null);
-          }
-          {
-            name = "bitflags";
-            packageId = "bitflags 2.13.2";
-            features = [ "serde" ];
-          }
-          {
-            name = "blake3";
-            packageId = "blake3";
-          }
-          {
-            name = "crossbeam-channel";
-            packageId = "crossbeam-channel";
-          }
-          {
-            name = "derive_more";
-            packageId = "derive_more 1.0.0";
-            usesDefaultFeatures = false;
-            features = [ "error" "from" "display" ];
-          }
-          {
-            name = "disqualified";
-            packageId = "disqualified";
-          }
-          {
-            name = "downcast-rs";
-            packageId = "downcast-rs";
-          }
-          {
-            name = "either";
-            packageId = "either";
-          }
-          {
-            name = "futures-io";
-            packageId = "futures-io";
-          }
-          {
-            name = "futures-lite";
-            packageId = "futures-lite";
-          }
-          {
-            name = "js-sys";
-            packageId = "js-sys";
-            target = { target, features }: ("wasm32" == target."arch" or null);
-          }
-          {
-            name = "parking_lot";
-            packageId = "parking_lot";
-            features = [ "arc_lock" "send_guard" ];
-          }
-          {
-            name = "ron";
-            packageId = "ron";
-          }
-          {
-            name = "serde";
-            packageId = "serde";
-            features = [ "derive" ];
-          }
-          {
-            name = "stackfuture";
-            packageId = "stackfuture";
-          }
-          {
-            name = "uuid";
-            packageId = "uuid";
-            features = [ "v4" ];
-          }
-          {
-            name = "wasm-bindgen";
-            packageId = "wasm-bindgen";
-            target = { target, features }: ("wasm32" == target."arch" or null);
-          }
-          {
-            name = "wasm-bindgen-futures";
-            packageId = "wasm-bindgen-futures";
-            target = { target, features }: ("wasm32" == target."arch" or null);
-          }
-          {
-            name = "web-sys";
-            packageId = "web-sys";
-            target = { target, features }: ("wasm32" == target."arch" or null);
-            features = [ "Window" "Response" "WorkerGlobalScope" ];
-          }
-        ];
+        dependencies = [ { name = "async-broadcast"; packageId = "async-broadcast"; } { name = "async-fs"; packageId = "async-fs"; } { name = "async-lock"; packageId = "async-lock"; } { name = "atomicow"; packageId = "atomicow"; } { name = "bevy_app"; packageId = "bevy_app"; } { name = "bevy_asset_macros"; packageId = "bevy_asset_macros"; } { name = "bevy_ecs"; packageId = "bevy_ecs"; } { name = "bevy_reflect"; packageId = "bevy_reflect"; features = [ "uuid" ]; } { name = "bevy_tasks"; packageId = "bevy_tasks"; } { name = "bevy_utils"; packageId = "bevy_utils"; } { name = "bevy_window"; packageId = "bevy_window"; target = { target, features }: ("android" == target."os" or null); } { name = "bitflags"; packageId = "bitflags 2.13.2"; features = [ "serde" ]; } { name = "blake3"; packageId = "blake3"; } { name = "crossbeam-channel"; packageId = "crossbeam-channel"; } { name = "derive_more"; packageId = "derive_more 1.0.0"; usesDefaultFeatures = false; features = [ "error" "from" "display" ]; } { name = "disqualified"; packageId = "disqualified"; } { name = "downcast-rs"; packageId = "downcast-rs"; } { name = "either"; packageId = "either"; } { name = "futures-io"; packageId = "futures-io"; } { name = "futures-lite"; packageId = "futures-lite"; } { name = "js-sys"; packageId = "js-sys"; target = { target, features }: ("wasm32" == target."arch" or null); } { name = "parking_lot"; packageId = "parking_lot"; features = [ "arc_lock" "send_guard" ]; } { name = "ron"; packageId = "ron"; } { name = "serde"; packageId = "serde"; features = [ "derive" ]; } { name = "stackfuture"; packageId = "stackfuture"; } { name = "uuid"; packageId = "uuid"; features = [ "v4" ]; } { name = "wasm-bindgen"; packageId = "wasm-bindgen"; target = { target, features }: ("wasm32" == target."arch" or null); } { name = "wasm-bindgen-futures"; packageId = "wasm-bindgen-futures"; target = { target, features }: ("wasm32" == target."arch" or null); } { name = "web-sys"; packageId = "web-sys"; target = { target, features }: ("wasm32" == target."arch" or null); features = [ "Window" "Response" "WorkerGlobalScope" ]; } ];
         features = {
           "embedded_watcher" = [ "file_watcher" ];
           "file_watcher" = [ "notify-debouncer-full" "watch" ];
@@ -2091,24 +1301,7 @@ rec {
         edition = "2021";
         sha256 = "10biif09zsmwbdb8j3jkb7cr8175qpd5z8mvff68vklyg22sf9b7";
         procMacro = true;
-        dependencies = [
-          {
-            name = "bevy_macro_utils";
-            packageId = "bevy_macro_utils";
-          }
-          {
-            name = "proc-macro2";
-            packageId = "proc-macro2";
-          }
-          {
-            name = "quote";
-            packageId = "quote";
-          }
-          {
-            name = "syn";
-            packageId = "syn 2.0.119";
-          }
-        ];
+        dependencies = [ { name = "bevy_macro_utils"; packageId = "bevy_macro_utils"; } { name = "proc-macro2"; packageId = "proc-macro2"; } { name = "quote"; packageId = "quote"; } { name = "syn"; packageId = "syn 2.0.119"; } ];
 
       };
       "bevy_color" = rec {
@@ -2116,48 +1309,7 @@ rec {
         version = "0.15.4";
         edition = "2021";
         sha256 = "1amsb07g73ixlzr9yhm8z3rgnpn3k3xnjdq48bjlm159zwvp2yx8";
-        dependencies = [
-          {
-            name = "bevy_math";
-            packageId = "bevy_math";
-            usesDefaultFeatures = false;
-            features = [ "curve" ];
-          }
-          {
-            name = "bevy_reflect";
-            packageId = "bevy_reflect";
-            optional = true;
-            features = [ "bevy" ];
-          }
-          {
-            name = "bytemuck";
-            packageId = "bytemuck";
-            features = [ "derive" ];
-          }
-          {
-            name = "derive_more";
-            packageId = "derive_more 1.0.0";
-            usesDefaultFeatures = false;
-            features = [ "error" "from" "display" ];
-          }
-          {
-            name = "encase";
-            packageId = "encase";
-            usesDefaultFeatures = false;
-          }
-          {
-            name = "serde";
-            packageId = "serde";
-            optional = true;
-            features = [ "derive" ];
-          }
-          {
-            name = "wgpu-types";
-            packageId = "wgpu-types";
-            optional = true;
-            usesDefaultFeatures = false;
-          }
-        ];
+        dependencies = [ { name = "bevy_math"; packageId = "bevy_math"; usesDefaultFeatures = false; features = [ "curve" ]; } { name = "bevy_reflect"; packageId = "bevy_reflect"; optional = true; features = [ "bevy" ]; } { name = "bytemuck"; packageId = "bytemuck"; features = [ "derive" ]; } { name = "derive_more"; packageId = "derive_more 1.0.0"; usesDefaultFeatures = false; features = [ "error" "from" "display" ]; } { name = "encase"; packageId = "encase"; usesDefaultFeatures = false; } { name = "serde"; packageId = "serde"; optional = true; features = [ "derive" ]; } { name = "wgpu-types"; packageId = "wgpu-types"; optional = true; usesDefaultFeatures = false; } ];
         features = {
           "bevy_reflect" = [ "dep:bevy_reflect" ];
           "default" = [ "bevy_reflect" ];
@@ -2172,36 +1324,7 @@ rec {
         version = "0.15.3";
         edition = "2021";
         sha256 = "18sp7n6zvvdvlpqp9742d72lhhxg3bk546rn3lygc5j0ivdfi70y";
-        dependencies = [
-          {
-            name = "bevy_app";
-            packageId = "bevy_app";
-            usesDefaultFeatures = false;
-          }
-          {
-            name = "bevy_ecs";
-            packageId = "bevy_ecs";
-            usesDefaultFeatures = false;
-          }
-          {
-            name = "bevy_reflect";
-            packageId = "bevy_reflect";
-            optional = true;
-            features = [ "bevy" ];
-          }
-          {
-            name = "bevy_tasks";
-            packageId = "bevy_tasks";
-          }
-          {
-            name = "bevy_utils";
-            packageId = "bevy_utils";
-          }
-          {
-            name = "uuid";
-            packageId = "uuid";
-          }
-        ];
+        dependencies = [ { name = "bevy_app"; packageId = "bevy_app"; usesDefaultFeatures = false; } { name = "bevy_ecs"; packageId = "bevy_ecs"; usesDefaultFeatures = false; } { name = "bevy_reflect"; packageId = "bevy_reflect"; optional = true; features = [ "bevy" ]; } { name = "bevy_tasks"; packageId = "bevy_tasks"; } { name = "bevy_utils"; packageId = "bevy_utils"; } { name = "uuid"; packageId = "uuid"; } ];
         features = {
           "bevy_reflect" = [ "dep:bevy_reflect" "bevy_app/bevy_reflect" "bevy_ecs/bevy_reflect" ];
           "default" = [ "bevy_reflect" ];
@@ -2218,87 +1341,7 @@ rec {
           "Bevy Contributors <bevyengine@gmail.com>"
           "Carter Anderson <mcanders1@gmail.com>"
         ];
-        dependencies = [
-          {
-            name = "bevy_app";
-            packageId = "bevy_app";
-          }
-          {
-            name = "bevy_asset";
-            packageId = "bevy_asset";
-          }
-          {
-            name = "bevy_color";
-            packageId = "bevy_color";
-          }
-          {
-            name = "bevy_core";
-            packageId = "bevy_core";
-          }
-          {
-            name = "bevy_derive";
-            packageId = "bevy_derive";
-          }
-          {
-            name = "bevy_ecs";
-            packageId = "bevy_ecs";
-          }
-          {
-            name = "bevy_image";
-            packageId = "bevy_image";
-          }
-          {
-            name = "bevy_math";
-            packageId = "bevy_math";
-          }
-          {
-            name = "bevy_reflect";
-            packageId = "bevy_reflect";
-          }
-          {
-            name = "bevy_render";
-            packageId = "bevy_render";
-          }
-          {
-            name = "bevy_transform";
-            packageId = "bevy_transform";
-          }
-          {
-            name = "bevy_utils";
-            packageId = "bevy_utils";
-          }
-          {
-            name = "bevy_window";
-            packageId = "bevy_window";
-          }
-          {
-            name = "bitflags";
-            packageId = "bitflags 2.13.2";
-          }
-          {
-            name = "derive_more";
-            packageId = "derive_more 1.0.0";
-            usesDefaultFeatures = false;
-            features = [ "error" "from" "display" ];
-          }
-          {
-            name = "nonmax";
-            packageId = "nonmax";
-          }
-          {
-            name = "radsort";
-            packageId = "radsort";
-          }
-          {
-            name = "serde";
-            packageId = "serde";
-            features = [ "derive" ];
-          }
-          {
-            name = "smallvec";
-            packageId = "smallvec";
-          }
-        ];
+        dependencies = [ { name = "bevy_app"; packageId = "bevy_app"; } { name = "bevy_asset"; packageId = "bevy_asset"; } { name = "bevy_color"; packageId = "bevy_color"; } { name = "bevy_core"; packageId = "bevy_core"; } { name = "bevy_derive"; packageId = "bevy_derive"; } { name = "bevy_ecs"; packageId = "bevy_ecs"; } { name = "bevy_image"; packageId = "bevy_image"; } { name = "bevy_math"; packageId = "bevy_math"; } { name = "bevy_reflect"; packageId = "bevy_reflect"; } { name = "bevy_render"; packageId = "bevy_render"; } { name = "bevy_transform"; packageId = "bevy_transform"; } { name = "bevy_utils"; packageId = "bevy_utils"; } { name = "bevy_window"; packageId = "bevy_window"; } { name = "bitflags"; packageId = "bitflags 2.13.2"; } { name = "derive_more"; packageId = "derive_more 1.0.0"; usesDefaultFeatures = false; features = [ "error" "from" "display" ]; } { name = "nonmax"; packageId = "nonmax"; } { name = "radsort"; packageId = "radsort"; } { name = "serde"; packageId = "serde"; features = [ "derive" ]; } { name = "smallvec"; packageId = "smallvec"; } ];
         features = {
           "dds" = [ "bevy_render/dds" "bevy_image/dds" ];
           "smaa_luts" = [ "bevy_render/ktx2" "bevy_image/ktx2" "bevy_image/zstd" ];
@@ -2311,21 +1354,7 @@ rec {
         edition = "2021";
         sha256 = "02k8sjan5glkk36s82qkjd957cd5wzhrz57x08j0lywlrrhlgnap";
         procMacro = true;
-        dependencies = [
-          {
-            name = "bevy_macro_utils";
-            packageId = "bevy_macro_utils";
-          }
-          {
-            name = "quote";
-            packageId = "quote";
-          }
-          {
-            name = "syn";
-            packageId = "syn 2.0.119";
-            features = [ "full" ];
-          }
-        ];
+        dependencies = [ { name = "bevy_macro_utils"; packageId = "bevy_macro_utils"; } { name = "quote"; packageId = "quote"; } { name = "syn"; packageId = "syn 2.0.119"; features = [ "full" ]; } ];
 
       };
       "bevy_diagnostic" = rec {
@@ -2333,36 +1362,7 @@ rec {
         version = "0.15.3";
         edition = "2021";
         sha256 = "1pqzhc2h2v0mg2mz3pdnlkdm8n4c6bbv3fbsj69vaqzhg5cwd0sy";
-        dependencies = [
-          {
-            name = "bevy_app";
-            packageId = "bevy_app";
-          }
-          {
-            name = "bevy_core";
-            packageId = "bevy_core";
-          }
-          {
-            name = "bevy_ecs";
-            packageId = "bevy_ecs";
-          }
-          {
-            name = "bevy_tasks";
-            packageId = "bevy_tasks";
-          }
-          {
-            name = "bevy_time";
-            packageId = "bevy_time";
-          }
-          {
-            name = "bevy_utils";
-            packageId = "bevy_utils";
-          }
-          {
-            name = "const-fnv1a-hash";
-            packageId = "const-fnv1a-hash";
-          }
-        ];
+        dependencies = [ { name = "bevy_app"; packageId = "bevy_app"; } { name = "bevy_core"; packageId = "bevy_core"; } { name = "bevy_ecs"; packageId = "bevy_ecs"; } { name = "bevy_tasks"; packageId = "bevy_tasks"; } { name = "bevy_time"; packageId = "bevy_time"; } { name = "bevy_utils"; packageId = "bevy_utils"; } { name = "const-fnv1a-hash"; packageId = "const-fnv1a-hash"; } ];
         features = {
           "sysinfo" = [ "dep:sysinfo" ];
           "sysinfo_plugin" = [ "sysinfo" ];
@@ -2373,70 +1373,7 @@ rec {
         version = "0.15.4";
         edition = "2021";
         sha256 = "0p4m47vymjwdqgs45jd8wiy2a89hsan0jvg9ngwa4np95y7lxdpc";
-        dependencies = [
-          {
-            name = "bevy_ecs_macros";
-            packageId = "bevy_ecs_macros";
-          }
-          {
-            name = "bevy_ptr";
-            packageId = "bevy_ptr";
-          }
-          {
-            name = "bevy_reflect";
-            packageId = "bevy_reflect";
-            optional = true;
-          }
-          {
-            name = "bevy_tasks";
-            packageId = "bevy_tasks";
-          }
-          {
-            name = "bevy_utils";
-            packageId = "bevy_utils";
-          }
-          {
-            name = "bitflags";
-            packageId = "bitflags 2.13.2";
-          }
-          {
-            name = "concurrent-queue";
-            packageId = "concurrent-queue";
-          }
-          {
-            name = "derive_more";
-            packageId = "derive_more 1.0.0";
-            usesDefaultFeatures = false;
-            features = [ "error" "from" "display" "into" "as_ref" ];
-          }
-          {
-            name = "disqualified";
-            packageId = "disqualified";
-          }
-          {
-            name = "fixedbitset";
-            packageId = "fixedbitset 0.5.7";
-          }
-          {
-            name = "nonmax";
-            packageId = "nonmax";
-          }
-          {
-            name = "petgraph";
-            packageId = "petgraph 0.6.5";
-          }
-          {
-            name = "serde";
-            packageId = "serde";
-            optional = true;
-            usesDefaultFeatures = false;
-          }
-          {
-            name = "smallvec";
-            packageId = "smallvec";
-            features = [ "union" ];
-          }
-        ];
+        dependencies = [ { name = "bevy_ecs_macros"; packageId = "bevy_ecs_macros"; } { name = "bevy_ptr"; packageId = "bevy_ptr"; } { name = "bevy_reflect"; packageId = "bevy_reflect"; optional = true; } { name = "bevy_tasks"; packageId = "bevy_tasks"; } { name = "bevy_utils"; packageId = "bevy_utils"; } { name = "bitflags"; packageId = "bitflags 2.13.2"; } { name = "concurrent-queue"; packageId = "concurrent-queue"; } { name = "derive_more"; packageId = "derive_more 1.0.0"; usesDefaultFeatures = false; features = [ "error" "from" "display" "into" "as_ref" ]; } { name = "disqualified"; packageId = "disqualified"; } { name = "fixedbitset"; packageId = "fixedbitset 0.5.7"; } { name = "nonmax"; packageId = "nonmax"; } { name = "petgraph"; packageId = "petgraph 0.6.5"; } { name = "serde"; packageId = "serde"; optional = true; usesDefaultFeatures = false; } { name = "smallvec"; packageId = "smallvec"; features = [ "union" ]; } ];
         features = {
           "arrayvec" = [ "dep:arrayvec" ];
           "bevy_reflect" = [ "dep:bevy_reflect" ];
@@ -2453,25 +1390,7 @@ rec {
         edition = "2021";
         sha256 = "18b40nkgv6hankkbnnc3xq235q3wi2qfaiaqphk9icqjfzqaslzl";
         procMacro = true;
-        dependencies = [
-          {
-            name = "bevy_macro_utils";
-            packageId = "bevy_macro_utils";
-          }
-          {
-            name = "proc-macro2";
-            packageId = "proc-macro2";
-          }
-          {
-            name = "quote";
-            packageId = "quote";
-          }
-          {
-            name = "syn";
-            packageId = "syn 2.0.119";
-            features = [ "full" ];
-          }
-        ];
+        dependencies = [ { name = "bevy_macro_utils"; packageId = "bevy_macro_utils"; } { name = "proc-macro2"; packageId = "proc-macro2"; } { name = "quote"; packageId = "quote"; } { name = "syn"; packageId = "syn 2.0.119"; features = [ "full" ]; } ];
 
       };
       "bevy_encase_derive" = rec {
@@ -2480,16 +1399,7 @@ rec {
         edition = "2021";
         sha256 = "1rzdvi0l996ka7bk2184fsv7lpcgfkwiwj4dm1wq97mv6sfxcypk";
         procMacro = true;
-        dependencies = [
-          {
-            name = "bevy_macro_utils";
-            packageId = "bevy_macro_utils";
-          }
-          {
-            name = "encase_derive_impl";
-            packageId = "encase_derive_impl";
-          }
-        ];
+        dependencies = [ { name = "bevy_macro_utils"; packageId = "bevy_macro_utils"; } { name = "encase_derive_impl"; packageId = "encase_derive_impl"; } ];
 
       };
       "bevy_gizmos" = rec {
@@ -2497,71 +1407,7 @@ rec {
         version = "0.15.3";
         edition = "2021";
         sha256 = "056qxq2w26q54lnidczlma2dcvi84a26affchw7dcaljs0b4aqf1";
-        dependencies = [
-          {
-            name = "bevy_app";
-            packageId = "bevy_app";
-          }
-          {
-            name = "bevy_asset";
-            packageId = "bevy_asset";
-          }
-          {
-            name = "bevy_color";
-            packageId = "bevy_color";
-          }
-          {
-            name = "bevy_core_pipeline";
-            packageId = "bevy_core_pipeline";
-            optional = true;
-          }
-          {
-            name = "bevy_ecs";
-            packageId = "bevy_ecs";
-          }
-          {
-            name = "bevy_gizmos_macros";
-            packageId = "bevy_gizmos_macros";
-          }
-          {
-            name = "bevy_image";
-            packageId = "bevy_image";
-          }
-          {
-            name = "bevy_math";
-            packageId = "bevy_math";
-          }
-          {
-            name = "bevy_reflect";
-            packageId = "bevy_reflect";
-          }
-          {
-            name = "bevy_render";
-            packageId = "bevy_render";
-            optional = true;
-          }
-          {
-            name = "bevy_sprite";
-            packageId = "bevy_sprite";
-            optional = true;
-          }
-          {
-            name = "bevy_time";
-            packageId = "bevy_time";
-          }
-          {
-            name = "bevy_transform";
-            packageId = "bevy_transform";
-          }
-          {
-            name = "bevy_utils";
-            packageId = "bevy_utils";
-          }
-          {
-            name = "bytemuck";
-            packageId = "bytemuck";
-          }
-        ];
+        dependencies = [ { name = "bevy_app"; packageId = "bevy_app"; } { name = "bevy_asset"; packageId = "bevy_asset"; } { name = "bevy_color"; packageId = "bevy_color"; } { name = "bevy_core_pipeline"; packageId = "bevy_core_pipeline"; optional = true; } { name = "bevy_ecs"; packageId = "bevy_ecs"; } { name = "bevy_gizmos_macros"; packageId = "bevy_gizmos_macros"; } { name = "bevy_image"; packageId = "bevy_image"; } { name = "bevy_math"; packageId = "bevy_math"; } { name = "bevy_reflect"; packageId = "bevy_reflect"; } { name = "bevy_render"; packageId = "bevy_render"; optional = true; } { name = "bevy_sprite"; packageId = "bevy_sprite"; optional = true; } { name = "bevy_time"; packageId = "bevy_time"; } { name = "bevy_transform"; packageId = "bevy_transform"; } { name = "bevy_utils"; packageId = "bevy_utils"; } { name = "bytemuck"; packageId = "bytemuck"; } ];
         features = {
           "bevy_core_pipeline" = [ "dep:bevy_core_pipeline" ];
           "bevy_pbr" = [ "dep:bevy_pbr" ];
@@ -2576,24 +1422,7 @@ rec {
         edition = "2021";
         sha256 = "0225vx6ymqq44lg7b7rb7sg36virg0hnx7hxdffzrq34r86rxnqf";
         procMacro = true;
-        dependencies = [
-          {
-            name = "bevy_macro_utils";
-            packageId = "bevy_macro_utils";
-          }
-          {
-            name = "proc-macro2";
-            packageId = "proc-macro2";
-          }
-          {
-            name = "quote";
-            packageId = "quote";
-          }
-          {
-            name = "syn";
-            packageId = "syn 2.0.119";
-          }
-        ];
+        dependencies = [ { name = "bevy_macro_utils"; packageId = "bevy_macro_utils"; } { name = "proc-macro2"; packageId = "proc-macro2"; } { name = "quote"; packageId = "quote"; } { name = "syn"; packageId = "syn 2.0.119"; } ];
 
       };
       "bevy_hierarchy" = rec {
@@ -2601,42 +1430,7 @@ rec {
         version = "0.15.3";
         edition = "2021";
         sha256 = "0ia0i08pr0cx93p5fas1wcgqqrx4q922awp4kx1hlza30i7d1khr";
-        dependencies = [
-          {
-            name = "bevy_app";
-            packageId = "bevy_app";
-            optional = true;
-          }
-          {
-            name = "bevy_core";
-            packageId = "bevy_core";
-            optional = true;
-          }
-          {
-            name = "bevy_ecs";
-            packageId = "bevy_ecs";
-            usesDefaultFeatures = false;
-          }
-          {
-            name = "bevy_reflect";
-            packageId = "bevy_reflect";
-            optional = true;
-            features = [ "bevy" "smallvec" ];
-          }
-          {
-            name = "bevy_utils";
-            packageId = "bevy_utils";
-          }
-          {
-            name = "disqualified";
-            packageId = "disqualified";
-          }
-          {
-            name = "smallvec";
-            packageId = "smallvec";
-            features = [ "union" "const_generics" ];
-          }
-        ];
+        dependencies = [ { name = "bevy_app"; packageId = "bevy_app"; optional = true; } { name = "bevy_core"; packageId = "bevy_core"; optional = true; } { name = "bevy_ecs"; packageId = "bevy_ecs"; usesDefaultFeatures = false; } { name = "bevy_reflect"; packageId = "bevy_reflect"; optional = true; features = [ "bevy" "smallvec" ]; } { name = "bevy_utils"; packageId = "bevy_utils"; } { name = "disqualified"; packageId = "disqualified"; } { name = "smallvec"; packageId = "smallvec"; features = [ "union" "const_generics" ]; } ];
         features = {
           "bevy_app" = [ "reflect" "dep:bevy_app" "bevy_core" ];
           "bevy_core" = [ "dep:bevy_core" ];
@@ -2651,64 +1445,7 @@ rec {
         version = "0.15.3";
         edition = "2021";
         sha256 = "09lqshjj4ivl9my4hq1m1fjw4a56jww26xia558n2zy8x4f4sf2b";
-        dependencies = [
-          {
-            name = "bevy_asset";
-            packageId = "bevy_asset";
-          }
-          {
-            name = "bevy_color";
-            packageId = "bevy_color";
-            features = [ "serialize" "wgpu-types" ];
-          }
-          {
-            name = "bevy_math";
-            packageId = "bevy_math";
-          }
-          {
-            name = "bevy_reflect";
-            packageId = "bevy_reflect";
-            features = [ "bevy" ];
-          }
-          {
-            name = "bevy_utils";
-            packageId = "bevy_utils";
-          }
-          {
-            name = "bitflags";
-            packageId = "bitflags 2.13.2";
-            features = [ "serde" ];
-          }
-          {
-            name = "bytemuck";
-            packageId = "bytemuck";
-          }
-          {
-            name = "derive_more";
-            packageId = "derive_more 1.0.0";
-            usesDefaultFeatures = false;
-            features = [ "error" "from" "display" ];
-          }
-          {
-            name = "futures-lite";
-            packageId = "futures-lite";
-          }
-          {
-            name = "image";
-            packageId = "image";
-            usesDefaultFeatures = false;
-          }
-          {
-            name = "serde";
-            packageId = "serde";
-            features = [ "derive" ];
-          }
-          {
-            name = "wgpu";
-            packageId = "wgpu";
-            usesDefaultFeatures = false;
-          }
-        ];
+        dependencies = [ { name = "bevy_asset"; packageId = "bevy_asset"; } { name = "bevy_color"; packageId = "bevy_color"; features = [ "serialize" "wgpu-types" ]; } { name = "bevy_math"; packageId = "bevy_math"; } { name = "bevy_reflect"; packageId = "bevy_reflect"; features = [ "bevy" ]; } { name = "bevy_utils"; packageId = "bevy_utils"; } { name = "bitflags"; packageId = "bitflags 2.13.2"; features = [ "serde" ]; } { name = "bytemuck"; packageId = "bytemuck"; } { name = "derive_more"; packageId = "derive_more 1.0.0"; usesDefaultFeatures = false; features = [ "error" "from" "display" ]; } { name = "futures-lite"; packageId = "futures-lite"; } { name = "image"; packageId = "image"; usesDefaultFeatures = false; } { name = "serde"; packageId = "serde"; features = [ "derive" ]; } { name = "wgpu"; packageId = "wgpu"; usesDefaultFeatures = false; } ];
         features = {
           "basis-universal" = [ "dep:basis-universal" ];
           "bmp" = [ "image/bmp" ];
@@ -2738,49 +1475,7 @@ rec {
         version = "0.15.3";
         edition = "2021";
         sha256 = "1hzm10yw7sda0j4hgwpqmbz5j5yzbrn1d7b2kp39b5m0kj9qj9fm";
-        dependencies = [
-          {
-            name = "bevy_app";
-            packageId = "bevy_app";
-            usesDefaultFeatures = false;
-          }
-          {
-            name = "bevy_core";
-            packageId = "bevy_core";
-          }
-          {
-            name = "bevy_ecs";
-            packageId = "bevy_ecs";
-            usesDefaultFeatures = false;
-            features = [ "serialize" ];
-          }
-          {
-            name = "bevy_math";
-            packageId = "bevy_math";
-            usesDefaultFeatures = false;
-            features = [ "rand" "serialize" ];
-          }
-          {
-            name = "bevy_reflect";
-            packageId = "bevy_reflect";
-            optional = true;
-            features = [ "glam" "smol_str" ];
-          }
-          {
-            name = "bevy_utils";
-            packageId = "bevy_utils";
-          }
-          {
-            name = "derive_more";
-            packageId = "derive_more 1.0.0";
-            usesDefaultFeatures = false;
-            features = [ "error" "from" "display" ];
-          }
-          {
-            name = "smol_str";
-            packageId = "smol_str";
-          }
-        ];
+        dependencies = [ { name = "bevy_app"; packageId = "bevy_app"; usesDefaultFeatures = false; } { name = "bevy_core"; packageId = "bevy_core"; } { name = "bevy_ecs"; packageId = "bevy_ecs"; usesDefaultFeatures = false; features = [ "serialize" ]; } { name = "bevy_math"; packageId = "bevy_math"; usesDefaultFeatures = false; features = [ "rand" "serialize" ]; } { name = "bevy_reflect"; packageId = "bevy_reflect"; optional = true; features = [ "glam" "smol_str" ]; } { name = "bevy_utils"; packageId = "bevy_utils"; } { name = "derive_more"; packageId = "derive_more 1.0.0"; usesDefaultFeatures = false; features = [ "error" "from" "display" ]; } { name = "smol_str"; packageId = "smol_str"; } ];
         features = {
           "bevy_reflect" = [ "dep:bevy_reflect" "bevy_app/bevy_reflect" "bevy_ecs/bevy_reflect" "bevy_math/bevy_reflect" ];
           "default" = [ "bevy_reflect" ];
@@ -2794,130 +1489,7 @@ rec {
         version = "0.15.3";
         edition = "2021";
         sha256 = "1dhmhnwm7fvpyfh58gmb1nvxhylnr0khck8qb0ay2xnjh3cw3q7i";
-        dependencies = [
-          {
-            name = "bevy_a11y";
-            packageId = "bevy_a11y";
-            optional = true;
-          }
-          {
-            name = "bevy_app";
-            packageId = "bevy_app";
-          }
-          {
-            name = "bevy_asset";
-            packageId = "bevy_asset";
-            optional = true;
-          }
-          {
-            name = "bevy_color";
-            packageId = "bevy_color";
-            optional = true;
-          }
-          {
-            name = "bevy_core";
-            packageId = "bevy_core";
-          }
-          {
-            name = "bevy_core_pipeline";
-            packageId = "bevy_core_pipeline";
-            optional = true;
-          }
-          {
-            name = "bevy_derive";
-            packageId = "bevy_derive";
-          }
-          {
-            name = "bevy_diagnostic";
-            packageId = "bevy_diagnostic";
-          }
-          {
-            name = "bevy_ecs";
-            packageId = "bevy_ecs";
-          }
-          {
-            name = "bevy_gizmos";
-            packageId = "bevy_gizmos";
-            optional = true;
-            usesDefaultFeatures = false;
-          }
-          {
-            name = "bevy_hierarchy";
-            packageId = "bevy_hierarchy";
-          }
-          {
-            name = "bevy_image";
-            packageId = "bevy_image";
-            optional = true;
-          }
-          {
-            name = "bevy_input";
-            packageId = "bevy_input";
-          }
-          {
-            name = "bevy_log";
-            packageId = "bevy_log";
-          }
-          {
-            name = "bevy_math";
-            packageId = "bevy_math";
-          }
-          {
-            name = "bevy_picking";
-            packageId = "bevy_picking";
-            optional = true;
-          }
-          {
-            name = "bevy_ptr";
-            packageId = "bevy_ptr";
-          }
-          {
-            name = "bevy_reflect";
-            packageId = "bevy_reflect";
-            features = [ "bevy" ];
-          }
-          {
-            name = "bevy_render";
-            packageId = "bevy_render";
-            optional = true;
-          }
-          {
-            name = "bevy_scene";
-            packageId = "bevy_scene";
-            optional = true;
-          }
-          {
-            name = "bevy_sprite";
-            packageId = "bevy_sprite";
-            optional = true;
-          }
-          {
-            name = "bevy_tasks";
-            packageId = "bevy_tasks";
-          }
-          {
-            name = "bevy_time";
-            packageId = "bevy_time";
-          }
-          {
-            name = "bevy_transform";
-            packageId = "bevy_transform";
-          }
-          {
-            name = "bevy_utils";
-            packageId = "bevy_utils";
-          }
-          {
-            name = "bevy_window";
-            packageId = "bevy_window";
-            optional = true;
-          }
-          {
-            name = "bevy_winit";
-            packageId = "bevy_winit";
-            optional = true;
-          }
-        ];
+        dependencies = [ { name = "bevy_a11y"; packageId = "bevy_a11y"; optional = true; } { name = "bevy_app"; packageId = "bevy_app"; } { name = "bevy_asset"; packageId = "bevy_asset"; optional = true; } { name = "bevy_color"; packageId = "bevy_color"; optional = true; } { name = "bevy_core"; packageId = "bevy_core"; } { name = "bevy_core_pipeline"; packageId = "bevy_core_pipeline"; optional = true; } { name = "bevy_derive"; packageId = "bevy_derive"; } { name = "bevy_diagnostic"; packageId = "bevy_diagnostic"; } { name = "bevy_ecs"; packageId = "bevy_ecs"; } { name = "bevy_gizmos"; packageId = "bevy_gizmos"; optional = true; usesDefaultFeatures = false; } { name = "bevy_hierarchy"; packageId = "bevy_hierarchy"; } { name = "bevy_image"; packageId = "bevy_image"; optional = true; } { name = "bevy_input"; packageId = "bevy_input"; } { name = "bevy_log"; packageId = "bevy_log"; } { name = "bevy_math"; packageId = "bevy_math"; } { name = "bevy_picking"; packageId = "bevy_picking"; optional = true; } { name = "bevy_ptr"; packageId = "bevy_ptr"; } { name = "bevy_reflect"; packageId = "bevy_reflect"; features = [ "bevy" ]; } { name = "bevy_render"; packageId = "bevy_render"; optional = true; } { name = "bevy_scene"; packageId = "bevy_scene"; optional = true; } { name = "bevy_sprite"; packageId = "bevy_sprite"; optional = true; } { name = "bevy_tasks"; packageId = "bevy_tasks"; } { name = "bevy_time"; packageId = "bevy_time"; } { name = "bevy_transform"; packageId = "bevy_transform"; } { name = "bevy_utils"; packageId = "bevy_utils"; } { name = "bevy_window"; packageId = "bevy_window"; optional = true; } { name = "bevy_winit"; packageId = "bevy_winit"; optional = true; } ];
         features = {
           "accesskit_unix" = [ "bevy_winit/accesskit_unix" ];
           "android-game-activity" = [ "bevy_winit/android-game-activity" ];
@@ -3023,44 +1595,7 @@ rec {
         version = "0.15.3";
         edition = "2021";
         sha256 = "1jvry7sifqyi4n0kdkzz0rfmbpcq8blsq7pg6qazajpj04pa50dk";
-        dependencies = [
-          {
-            name = "android_log-sys";
-            packageId = "android_log-sys";
-            target = { target, features }: ("android" == target."os" or null);
-          }
-          {
-            name = "bevy_app";
-            packageId = "bevy_app";
-          }
-          {
-            name = "bevy_ecs";
-            packageId = "bevy_ecs";
-          }
-          {
-            name = "bevy_utils";
-            packageId = "bevy_utils";
-          }
-          {
-            name = "tracing-log";
-            packageId = "tracing-log";
-          }
-          {
-            name = "tracing-oslog";
-            packageId = "tracing-oslog";
-            target = { target, features }: ("ios" == target."os" or null);
-          }
-          {
-            name = "tracing-subscriber";
-            packageId = "tracing-subscriber";
-            features = [ "registry" "env-filter" ];
-          }
-          {
-            name = "tracing-wasm";
-            packageId = "tracing-wasm";
-            target = { target, features }: ("wasm32" == target."arch" or null);
-          }
-        ];
+        dependencies = [ { name = "android_log-sys"; packageId = "android_log-sys"; target = { target, features }: ("android" == target."os" or null); } { name = "bevy_app"; packageId = "bevy_app"; } { name = "bevy_ecs"; packageId = "bevy_ecs"; } { name = "bevy_utils"; packageId = "bevy_utils"; } { name = "tracing-log"; packageId = "tracing-log"; } { name = "tracing-oslog"; packageId = "tracing-oslog"; target = { target, features }: ("ios" == target."os" or null); } { name = "tracing-subscriber"; packageId = "tracing-subscriber"; features = [ "registry" "env-filter" ]; } { name = "tracing-wasm"; packageId = "tracing-wasm"; target = { target, features }: ("wasm32" == target."arch" or null); } ];
         features = {
           "trace" = [ "tracing-error" ];
           "trace_tracy_memory" = [ "dep:tracy-client" ];
@@ -3074,26 +1609,7 @@ rec {
         version = "0.15.3";
         edition = "2021";
         sha256 = "1w9k24pfzplw84wsv3b3n1wzxlbqgbj408ba9whyl961vp8xxdlb";
-        dependencies = [
-          {
-            name = "proc-macro2";
-            packageId = "proc-macro2";
-          }
-          {
-            name = "quote";
-            packageId = "quote";
-          }
-          {
-            name = "syn";
-            packageId = "syn 2.0.119";
-          }
-          {
-            name = "toml_edit";
-            packageId = "toml_edit 0.22.27";
-            usesDefaultFeatures = false;
-            features = [ "parse" ];
-          }
-        ];
+        dependencies = [ { name = "proc-macro2"; packageId = "proc-macro2"; } { name = "quote"; packageId = "quote"; } { name = "syn"; packageId = "syn 2.0.119"; } { name = "toml_edit"; packageId = "toml_edit 0.22.27"; usesDefaultFeatures = false; features = [ "parse" ]; } ];
 
       };
       "bevy_math" = rec {
@@ -3101,51 +1617,7 @@ rec {
         version = "0.15.3";
         edition = "2021";
         sha256 = "0krk59nylyyiczb5w9lmviqzkz816wji67z4jfd4zdk1j4b509hw";
-        dependencies = [
-          {
-            name = "bevy_reflect";
-            packageId = "bevy_reflect";
-            optional = true;
-            features = [ "glam" ];
-          }
-          {
-            name = "derive_more";
-            packageId = "derive_more 1.0.0";
-            usesDefaultFeatures = false;
-            features = [ "error" "from" "display" "into" ];
-          }
-          {
-            name = "glam";
-            packageId = "glam";
-            features = [ "bytemuck" ];
-          }
-          {
-            name = "itertools";
-            packageId = "itertools 0.13.0";
-          }
-          {
-            name = "rand";
-            packageId = "rand 0.8.8";
-            optional = true;
-            usesDefaultFeatures = false;
-            features = [ "alloc" ];
-          }
-          {
-            name = "rand_distr";
-            packageId = "rand_distr";
-            optional = true;
-          }
-          {
-            name = "serde";
-            packageId = "serde";
-            optional = true;
-            features = [ "derive" ];
-          }
-          {
-            name = "smallvec";
-            packageId = "smallvec";
-          }
-        ];
+        dependencies = [ { name = "bevy_reflect"; packageId = "bevy_reflect"; optional = true; features = [ "glam" ]; } { name = "derive_more"; packageId = "derive_more 1.0.0"; usesDefaultFeatures = false; features = [ "error" "from" "display" "into" ]; } { name = "glam"; packageId = "glam"; features = [ "bytemuck" ]; } { name = "itertools"; packageId = "itertools 0.13.0"; } { name = "rand"; packageId = "rand 0.8.8"; optional = true; usesDefaultFeatures = false; features = [ "alloc" ]; } { name = "rand_distr"; packageId = "rand_distr"; optional = true; } { name = "serde"; packageId = "serde"; optional = true; features = [ "derive" ]; } { name = "smallvec"; packageId = "smallvec"; } ];
         devDependencies = [
           {
             name = "glam";
@@ -3175,74 +1647,7 @@ rec {
         version = "0.15.3";
         edition = "2021";
         sha256 = "10sjv5lqxbcyhwd1ny6h1znvhyczqiag8dv5jl6my6n6ni0kq3vn";
-        dependencies = [
-          {
-            name = "bevy_asset";
-            packageId = "bevy_asset";
-          }
-          {
-            name = "bevy_derive";
-            packageId = "bevy_derive";
-          }
-          {
-            name = "bevy_ecs";
-            packageId = "bevy_ecs";
-          }
-          {
-            name = "bevy_image";
-            packageId = "bevy_image";
-          }
-          {
-            name = "bevy_math";
-            packageId = "bevy_math";
-          }
-          {
-            name = "bevy_mikktspace";
-            packageId = "bevy_mikktspace";
-          }
-          {
-            name = "bevy_reflect";
-            packageId = "bevy_reflect";
-            features = [ "bevy" ];
-          }
-          {
-            name = "bevy_transform";
-            packageId = "bevy_transform";
-          }
-          {
-            name = "bevy_utils";
-            packageId = "bevy_utils";
-          }
-          {
-            name = "bitflags";
-            packageId = "bitflags 2.13.2";
-            features = [ "serde" ];
-          }
-          {
-            name = "bytemuck";
-            packageId = "bytemuck";
-          }
-          {
-            name = "derive_more";
-            packageId = "derive_more 1.0.0";
-            usesDefaultFeatures = false;
-            features = [ "error" "from" "display" ];
-          }
-          {
-            name = "hexasphere";
-            packageId = "hexasphere";
-          }
-          {
-            name = "serde";
-            packageId = "serde";
-            features = [ "derive" ];
-          }
-          {
-            name = "wgpu";
-            packageId = "wgpu";
-            usesDefaultFeatures = false;
-          }
-        ];
+        dependencies = [ { name = "bevy_asset"; packageId = "bevy_asset"; } { name = "bevy_derive"; packageId = "bevy_derive"; } { name = "bevy_ecs"; packageId = "bevy_ecs"; } { name = "bevy_image"; packageId = "bevy_image"; } { name = "bevy_math"; packageId = "bevy_math"; } { name = "bevy_mikktspace"; packageId = "bevy_mikktspace"; } { name = "bevy_reflect"; packageId = "bevy_reflect"; features = [ "bevy" ]; } { name = "bevy_transform"; packageId = "bevy_transform"; } { name = "bevy_utils"; packageId = "bevy_utils"; } { name = "bitflags"; packageId = "bitflags 2.13.2"; features = [ "serde" ]; } { name = "bytemuck"; packageId = "bytemuck"; } { name = "derive_more"; packageId = "derive_more 1.0.0"; usesDefaultFeatures = false; features = [ "error" "from" "display" ]; } { name = "hexasphere"; packageId = "hexasphere"; } { name = "serde"; packageId = "serde"; features = [ "derive" ]; } { name = "wgpu"; packageId = "wgpu"; usesDefaultFeatures = false; } ];
 
       };
       "bevy_mikktspace" = rec {
@@ -3255,13 +1660,7 @@ rec {
           "David Harvey-Macaulay <alteous@outlook.com>"
           "Layl Bongers <LaylConway@users.noreply.github.com>"
         ];
-        dependencies = [
-          {
-            name = "glam";
-            packageId = "glam";
-            usesDefaultFeatures = false;
-          }
-        ];
+        dependencies = [ { name = "glam"; packageId = "glam"; usesDefaultFeatures = false; } ];
         features = {
           "default" = [ "std" ];
           "libm" = [ "glam/libm" "dep:libm" ];
@@ -3274,65 +1673,7 @@ rec {
         version = "0.15.3";
         edition = "2021";
         sha256 = "0ac6dawsla7yw5piyzj05crnqacnjvczjc0ypcm9dj7rq2as9490";
-        dependencies = [
-          {
-            name = "bevy_app";
-            packageId = "bevy_app";
-          }
-          {
-            name = "bevy_asset";
-            packageId = "bevy_asset";
-          }
-          {
-            name = "bevy_derive";
-            packageId = "bevy_derive";
-          }
-          {
-            name = "bevy_ecs";
-            packageId = "bevy_ecs";
-          }
-          {
-            name = "bevy_hierarchy";
-            packageId = "bevy_hierarchy";
-          }
-          {
-            name = "bevy_input";
-            packageId = "bevy_input";
-          }
-          {
-            name = "bevy_math";
-            packageId = "bevy_math";
-          }
-          {
-            name = "bevy_reflect";
-            packageId = "bevy_reflect";
-          }
-          {
-            name = "bevy_render";
-            packageId = "bevy_render";
-          }
-          {
-            name = "bevy_time";
-            packageId = "bevy_time";
-          }
-          {
-            name = "bevy_transform";
-            packageId = "bevy_transform";
-          }
-          {
-            name = "bevy_utils";
-            packageId = "bevy_utils";
-          }
-          {
-            name = "bevy_window";
-            packageId = "bevy_window";
-          }
-          {
-            name = "uuid";
-            packageId = "uuid";
-            features = [ "v4" ];
-          }
-        ];
+        dependencies = [ { name = "bevy_app"; packageId = "bevy_app"; } { name = "bevy_asset"; packageId = "bevy_asset"; } { name = "bevy_derive"; packageId = "bevy_derive"; } { name = "bevy_ecs"; packageId = "bevy_ecs"; } { name = "bevy_hierarchy"; packageId = "bevy_hierarchy"; } { name = "bevy_input"; packageId = "bevy_input"; } { name = "bevy_math"; packageId = "bevy_math"; } { name = "bevy_reflect"; packageId = "bevy_reflect"; } { name = "bevy_render"; packageId = "bevy_render"; } { name = "bevy_time"; packageId = "bevy_time"; } { name = "bevy_transform"; packageId = "bevy_transform"; } { name = "bevy_utils"; packageId = "bevy_utils"; } { name = "bevy_window"; packageId = "bevy_window"; } { name = "uuid"; packageId = "uuid"; features = [ "v4" ]; } ];
         features = {
           "bevy_mesh_picking_backend" = [ "dep:bevy_mesh" "dep:crossbeam-channel" ];
         };
@@ -3349,69 +1690,7 @@ rec {
         version = "0.15.3";
         edition = "2021";
         sha256 = "05v2mqpiib3abadjqyyl115kz9bkkpp99iqx60ngz3p8745cmnrx";
-        dependencies = [
-          {
-            name = "assert_type_match";
-            packageId = "assert_type_match";
-          }
-          {
-            name = "bevy_ptr";
-            packageId = "bevy_ptr";
-          }
-          {
-            name = "bevy_reflect_derive";
-            packageId = "bevy_reflect_derive";
-          }
-          {
-            name = "bevy_utils";
-            packageId = "bevy_utils";
-          }
-          {
-            name = "derive_more";
-            packageId = "derive_more 1.0.0";
-            usesDefaultFeatures = false;
-            features = [ "error" "from" "display" ];
-          }
-          {
-            name = "disqualified";
-            packageId = "disqualified";
-          }
-          {
-            name = "downcast-rs";
-            packageId = "downcast-rs";
-          }
-          {
-            name = "erased-serde";
-            packageId = "erased-serde";
-          }
-          {
-            name = "glam";
-            packageId = "glam";
-            optional = true;
-            features = [ "serde" ];
-          }
-          {
-            name = "serde";
-            packageId = "serde";
-          }
-          {
-            name = "smallvec";
-            packageId = "smallvec";
-            optional = true;
-          }
-          {
-            name = "smol_str";
-            packageId = "smol_str";
-            optional = true;
-            features = [ "serde" ];
-          }
-          {
-            name = "uuid";
-            packageId = "uuid";
-            optional = true;
-            features = [ "v4" "serde" ];
-          }
-        ];
+        dependencies = [ { name = "assert_type_match"; packageId = "assert_type_match"; } { name = "bevy_ptr"; packageId = "bevy_ptr"; } { name = "bevy_reflect_derive"; packageId = "bevy_reflect_derive"; } { name = "bevy_utils"; packageId = "bevy_utils"; } { name = "derive_more"; packageId = "derive_more 1.0.0"; usesDefaultFeatures = false; features = [ "error" "from" "display" ]; } { name = "disqualified"; packageId = "disqualified"; } { name = "downcast-rs"; packageId = "downcast-rs"; } { name = "erased-serde"; packageId = "erased-serde"; } { name = "glam"; packageId = "glam"; optional = true; features = [ "serde" ]; } { name = "serde"; packageId = "serde"; } { name = "smallvec"; packageId = "smallvec"; optional = true; } { name = "smol_str"; packageId = "smol_str"; optional = true; features = [ "serde" ]; } { name = "uuid"; packageId = "uuid"; optional = true; features = [ "v4" "serde" ]; } ];
         devDependencies = [
           {
             name = "serde";
@@ -3440,30 +1719,7 @@ rec {
         edition = "2021";
         sha256 = "02c7v4mi0zd9xk2m18wfrhm7x1llr9zg4pxps15d65yvd6vzyann";
         procMacro = true;
-        dependencies = [
-          {
-            name = "bevy_macro_utils";
-            packageId = "bevy_macro_utils";
-          }
-          {
-            name = "proc-macro2";
-            packageId = "proc-macro2";
-          }
-          {
-            name = "quote";
-            packageId = "quote";
-          }
-          {
-            name = "syn";
-            packageId = "syn 2.0.119";
-            features = [ "full" ];
-          }
-          {
-            name = "uuid";
-            packageId = "uuid";
-            features = [ "v4" ];
-          }
-        ];
+        dependencies = [ { name = "bevy_macro_utils"; packageId = "bevy_macro_utils"; } { name = "proc-macro2"; packageId = "proc-macro2"; } { name = "quote"; packageId = "quote"; } { name = "syn"; packageId = "syn 2.0.119"; features = [ "full" ]; } { name = "uuid"; packageId = "uuid"; features = [ "v4" ]; } ];
         features = {
         };
         resolvedDefaultFeatures = [ "default" ];
@@ -3473,185 +1729,7 @@ rec {
         version = "0.15.3";
         edition = "2021";
         sha256 = "0j2c1clbx6lnw9yfa1j6nmkmv9f0xsn0511v1505bdn2ymyrvan4";
-        dependencies = [
-          {
-            name = "async-channel";
-            packageId = "async-channel";
-          }
-          {
-            name = "bevy_app";
-            packageId = "bevy_app";
-          }
-          {
-            name = "bevy_asset";
-            packageId = "bevy_asset";
-          }
-          {
-            name = "bevy_color";
-            packageId = "bevy_color";
-            features = [ "serialize" "wgpu-types" ];
-          }
-          {
-            name = "bevy_core";
-            packageId = "bevy_core";
-          }
-          {
-            name = "bevy_derive";
-            packageId = "bevy_derive";
-          }
-          {
-            name = "bevy_diagnostic";
-            packageId = "bevy_diagnostic";
-          }
-          {
-            name = "bevy_ecs";
-            packageId = "bevy_ecs";
-          }
-          {
-            name = "bevy_encase_derive";
-            packageId = "bevy_encase_derive";
-          }
-          {
-            name = "bevy_hierarchy";
-            packageId = "bevy_hierarchy";
-          }
-          {
-            name = "bevy_image";
-            packageId = "bevy_image";
-          }
-          {
-            name = "bevy_math";
-            packageId = "bevy_math";
-          }
-          {
-            name = "bevy_mesh";
-            packageId = "bevy_mesh";
-          }
-          {
-            name = "bevy_reflect";
-            packageId = "bevy_reflect";
-            features = [ "bevy" ];
-          }
-          {
-            name = "bevy_render_macros";
-            packageId = "bevy_render_macros";
-          }
-          {
-            name = "bevy_tasks";
-            packageId = "bevy_tasks";
-          }
-          {
-            name = "bevy_time";
-            packageId = "bevy_time";
-          }
-          {
-            name = "bevy_transform";
-            packageId = "bevy_transform";
-          }
-          {
-            name = "bevy_utils";
-            packageId = "bevy_utils";
-          }
-          {
-            name = "bevy_window";
-            packageId = "bevy_window";
-          }
-          {
-            name = "bytemuck";
-            packageId = "bytemuck";
-            features = [ "derive" "must_cast" ];
-          }
-          {
-            name = "codespan-reporting";
-            packageId = "codespan-reporting";
-          }
-          {
-            name = "derive_more";
-            packageId = "derive_more 1.0.0";
-            usesDefaultFeatures = false;
-            features = [ "error" "from" "display" ];
-          }
-          {
-            name = "downcast-rs";
-            packageId = "downcast-rs";
-          }
-          {
-            name = "encase";
-            packageId = "encase";
-            features = [ "glam" ];
-          }
-          {
-            name = "futures-lite";
-            packageId = "futures-lite";
-          }
-          {
-            name = "image";
-            packageId = "image";
-            usesDefaultFeatures = false;
-          }
-          {
-            name = "js-sys";
-            packageId = "js-sys";
-            target = { target, features }: ("wasm32" == target."arch" or null);
-          }
-          {
-            name = "naga";
-            packageId = "naga";
-            features = [ "wgsl-in" ];
-          }
-          {
-            name = "naga_oil";
-            packageId = "naga_oil";
-            usesDefaultFeatures = false;
-            target = { target, features }: (!("wasm32" == target."arch" or null));
-            features = [ "test_shader" ];
-          }
-          {
-            name = "naga_oil";
-            packageId = "naga_oil";
-            target = { target, features }: ("wasm32" == target."arch" or null);
-          }
-          {
-            name = "nonmax";
-            packageId = "nonmax";
-          }
-          {
-            name = "offset-allocator";
-            packageId = "offset-allocator";
-          }
-          {
-            name = "send_wrapper";
-            packageId = "send_wrapper";
-            target = { target, features }: (("wasm32" == target."arch" or null) && (builtins.elem "atomics" targetFeatures));
-          }
-          {
-            name = "serde";
-            packageId = "serde";
-            features = [ "derive" ];
-          }
-          {
-            name = "smallvec";
-            packageId = "smallvec";
-            features = [ "const_new" ];
-          }
-          {
-            name = "wasm-bindgen";
-            packageId = "wasm-bindgen";
-            target = { target, features }: ("wasm32" == target."arch" or null);
-          }
-          {
-            name = "web-sys";
-            packageId = "web-sys";
-            target = { target, features }: ("wasm32" == target."arch" or null);
-            features = [ "Blob" "Document" "Element" "HtmlElement" "Node" "Url" "Window" ];
-          }
-          {
-            name = "wgpu";
-            packageId = "wgpu";
-            usesDefaultFeatures = false;
-            features = [ "wgsl" "dx12" "metal" "naga-ir" "fragile-send-sync-non-atomic-wasm" ];
-          }
-        ];
+        dependencies = [ { name = "async-channel"; packageId = "async-channel"; } { name = "bevy_app"; packageId = "bevy_app"; } { name = "bevy_asset"; packageId = "bevy_asset"; } { name = "bevy_color"; packageId = "bevy_color"; features = [ "serialize" "wgpu-types" ]; } { name = "bevy_core"; packageId = "bevy_core"; } { name = "bevy_derive"; packageId = "bevy_derive"; } { name = "bevy_diagnostic"; packageId = "bevy_diagnostic"; } { name = "bevy_ecs"; packageId = "bevy_ecs"; } { name = "bevy_encase_derive"; packageId = "bevy_encase_derive"; } { name = "bevy_hierarchy"; packageId = "bevy_hierarchy"; } { name = "bevy_image"; packageId = "bevy_image"; } { name = "bevy_math"; packageId = "bevy_math"; } { name = "bevy_mesh"; packageId = "bevy_mesh"; } { name = "bevy_reflect"; packageId = "bevy_reflect"; features = [ "bevy" ]; } { name = "bevy_render_macros"; packageId = "bevy_render_macros"; } { name = "bevy_tasks"; packageId = "bevy_tasks"; } { name = "bevy_time"; packageId = "bevy_time"; } { name = "bevy_transform"; packageId = "bevy_transform"; } { name = "bevy_utils"; packageId = "bevy_utils"; } { name = "bevy_window"; packageId = "bevy_window"; } { name = "bytemuck"; packageId = "bytemuck"; features = [ "derive" "must_cast" ]; } { name = "codespan-reporting"; packageId = "codespan-reporting"; } { name = "derive_more"; packageId = "derive_more 1.0.0"; usesDefaultFeatures = false; features = [ "error" "from" "display" ]; } { name = "downcast-rs"; packageId = "downcast-rs"; } { name = "encase"; packageId = "encase"; features = [ "glam" ]; } { name = "futures-lite"; packageId = "futures-lite"; } { name = "image"; packageId = "image"; usesDefaultFeatures = false; } { name = "js-sys"; packageId = "js-sys"; target = { target, features }: ("wasm32" == target."arch" or null); } { name = "naga"; packageId = "naga"; features = [ "wgsl-in" ]; } { name = "naga_oil"; packageId = "naga_oil"; usesDefaultFeatures = false; target = { target, features }: (!("wasm32" == target."arch" or null)); features = [ "test_shader" ]; } { name = "naga_oil"; packageId = "naga_oil"; target = { target, features }: ("wasm32" == target."arch" or null); } { name = "nonmax"; packageId = "nonmax"; } { name = "offset-allocator"; packageId = "offset-allocator"; } { name = "send_wrapper"; packageId = "send_wrapper"; target = { target, features }: (("wasm32" == target."arch" or null) && (builtins.elem "atomics" targetFeatures)); } { name = "serde"; packageId = "serde"; features = [ "derive" ]; } { name = "smallvec"; packageId = "smallvec"; features = [ "const_new" ]; } { name = "wasm-bindgen"; packageId = "wasm-bindgen"; target = { target, features }: ("wasm32" == target."arch" or null); } { name = "web-sys"; packageId = "web-sys"; target = { target, features }: ("wasm32" == target."arch" or null); features = [ "Blob" "Document" "Element" "HtmlElement" "Node" "Url" "Window" ]; } { name = "wgpu"; packageId = "wgpu"; usesDefaultFeatures = false; features = [ "wgsl" "dx12" "metal" "naga-ir" "fragile-send-sync-non-atomic-wasm" ]; } ];
         features = {
           "basis-universal" = [ "bevy_image/basis-universal" ];
           "dds" = [ "bevy_image/dds" ];
@@ -3674,24 +1752,7 @@ rec {
         edition = "2021";
         sha256 = "0rigb7d5jvl28v7flcxdxc978da5701vwscjgxxw79aw3dyk0s9l";
         procMacro = true;
-        dependencies = [
-          {
-            name = "bevy_macro_utils";
-            packageId = "bevy_macro_utils";
-          }
-          {
-            name = "proc-macro2";
-            packageId = "proc-macro2";
-          }
-          {
-            name = "quote";
-            packageId = "quote";
-          }
-          {
-            name = "syn";
-            packageId = "syn 2.0.119";
-          }
-        ];
+        dependencies = [ { name = "bevy_macro_utils"; packageId = "bevy_macro_utils"; } { name = "proc-macro2"; packageId = "proc-macro2"; } { name = "quote"; packageId = "quote"; } { name = "syn"; packageId = "syn 2.0.119"; } ];
 
       };
       "bevy_scene" = rec {
@@ -3699,63 +1760,7 @@ rec {
         version = "0.15.3";
         edition = "2021";
         sha256 = "1r1y1v0jrq1gzjm661c155ax8d2ba21yz7yp0srbp5xa0a983zmx";
-        dependencies = [
-          {
-            name = "bevy_app";
-            packageId = "bevy_app";
-          }
-          {
-            name = "bevy_asset";
-            packageId = "bevy_asset";
-          }
-          {
-            name = "bevy_derive";
-            packageId = "bevy_derive";
-          }
-          {
-            name = "bevy_ecs";
-            packageId = "bevy_ecs";
-          }
-          {
-            name = "bevy_hierarchy";
-            packageId = "bevy_hierarchy";
-          }
-          {
-            name = "bevy_reflect";
-            packageId = "bevy_reflect";
-            features = [ "bevy" ];
-          }
-          {
-            name = "bevy_render";
-            packageId = "bevy_render";
-            optional = true;
-          }
-          {
-            name = "bevy_transform";
-            packageId = "bevy_transform";
-          }
-          {
-            name = "bevy_utils";
-            packageId = "bevy_utils";
-          }
-          {
-            name = "derive_more";
-            packageId = "derive_more 1.0.0";
-            usesDefaultFeatures = false;
-            features = [ "error" "from" "display" ];
-          }
-          {
-            name = "serde";
-            packageId = "serde";
-            optional = true;
-            features = [ "derive" ];
-          }
-          {
-            name = "uuid";
-            packageId = "uuid";
-            features = [ "v4" ];
-          }
-        ];
+        dependencies = [ { name = "bevy_app"; packageId = "bevy_app"; } { name = "bevy_asset"; packageId = "bevy_asset"; } { name = "bevy_derive"; packageId = "bevy_derive"; } { name = "bevy_ecs"; packageId = "bevy_ecs"; } { name = "bevy_hierarchy"; packageId = "bevy_hierarchy"; } { name = "bevy_reflect"; packageId = "bevy_reflect"; features = [ "bevy" ]; } { name = "bevy_render"; packageId = "bevy_render"; optional = true; } { name = "bevy_transform"; packageId = "bevy_transform"; } { name = "bevy_utils"; packageId = "bevy_utils"; } { name = "derive_more"; packageId = "derive_more 1.0.0"; usesDefaultFeatures = false; features = [ "error" "from" "display" ]; } { name = "serde"; packageId = "serde"; optional = true; features = [ "derive" ]; } { name = "uuid"; packageId = "uuid"; features = [ "v4" ]; } ];
         features = {
           "bevy_render" = [ "dep:bevy_render" ];
           "default" = [ "serialize" ];
@@ -3768,102 +1773,7 @@ rec {
         version = "0.15.3";
         edition = "2021";
         sha256 = "00cd7xjd8rlk0am0h9apcxgbzfl95wgwrs69hwkh05s1f0qilh97";
-        dependencies = [
-          {
-            name = "bevy_app";
-            packageId = "bevy_app";
-          }
-          {
-            name = "bevy_asset";
-            packageId = "bevy_asset";
-          }
-          {
-            name = "bevy_color";
-            packageId = "bevy_color";
-          }
-          {
-            name = "bevy_core_pipeline";
-            packageId = "bevy_core_pipeline";
-          }
-          {
-            name = "bevy_derive";
-            packageId = "bevy_derive";
-          }
-          {
-            name = "bevy_ecs";
-            packageId = "bevy_ecs";
-          }
-          {
-            name = "bevy_image";
-            packageId = "bevy_image";
-          }
-          {
-            name = "bevy_math";
-            packageId = "bevy_math";
-          }
-          {
-            name = "bevy_picking";
-            packageId = "bevy_picking";
-            optional = true;
-          }
-          {
-            name = "bevy_reflect";
-            packageId = "bevy_reflect";
-            features = [ "bevy" ];
-          }
-          {
-            name = "bevy_render";
-            packageId = "bevy_render";
-          }
-          {
-            name = "bevy_transform";
-            packageId = "bevy_transform";
-          }
-          {
-            name = "bevy_utils";
-            packageId = "bevy_utils";
-          }
-          {
-            name = "bevy_window";
-            packageId = "bevy_window";
-            optional = true;
-          }
-          {
-            name = "bitflags";
-            packageId = "bitflags 2.13.2";
-          }
-          {
-            name = "bytemuck";
-            packageId = "bytemuck";
-            features = [ "derive" "must_cast" ];
-          }
-          {
-            name = "derive_more";
-            packageId = "derive_more 1.0.0";
-            usesDefaultFeatures = false;
-            features = [ "error" "from" "display" ];
-          }
-          {
-            name = "fixedbitset";
-            packageId = "fixedbitset 0.5.7";
-          }
-          {
-            name = "guillotiere";
-            packageId = "guillotiere";
-          }
-          {
-            name = "nonmax";
-            packageId = "nonmax";
-          }
-          {
-            name = "radsort";
-            packageId = "radsort";
-          }
-          {
-            name = "rectangle-pack";
-            packageId = "rectangle-pack";
-          }
-        ];
+        dependencies = [ { name = "bevy_app"; packageId = "bevy_app"; } { name = "bevy_asset"; packageId = "bevy_asset"; } { name = "bevy_color"; packageId = "bevy_color"; } { name = "bevy_core_pipeline"; packageId = "bevy_core_pipeline"; } { name = "bevy_derive"; packageId = "bevy_derive"; } { name = "bevy_ecs"; packageId = "bevy_ecs"; } { name = "bevy_image"; packageId = "bevy_image"; } { name = "bevy_math"; packageId = "bevy_math"; } { name = "bevy_picking"; packageId = "bevy_picking"; optional = true; } { name = "bevy_reflect"; packageId = "bevy_reflect"; features = [ "bevy" ]; } { name = "bevy_render"; packageId = "bevy_render"; } { name = "bevy_transform"; packageId = "bevy_transform"; } { name = "bevy_utils"; packageId = "bevy_utils"; } { name = "bevy_window"; packageId = "bevy_window"; optional = true; } { name = "bitflags"; packageId = "bitflags 2.13.2"; } { name = "bytemuck"; packageId = "bytemuck"; features = [ "derive" "must_cast" ]; } { name = "derive_more"; packageId = "derive_more 1.0.0"; usesDefaultFeatures = false; features = [ "error" "from" "display" ]; } { name = "fixedbitset"; packageId = "fixedbitset 0.5.7"; } { name = "guillotiere"; packageId = "guillotiere"; } { name = "nonmax"; packageId = "nonmax"; } { name = "radsort"; packageId = "radsort"; } { name = "rectangle-pack"; packageId = "rectangle-pack"; } ];
         features = {
           "bevy_picking" = [ "dep:bevy_picking" ];
           "bevy_sprite_picking_backend" = [ "bevy_picking" "bevy_window" ];
@@ -3877,31 +1787,7 @@ rec {
         version = "0.15.3";
         edition = "2021";
         sha256 = "1cas1ssgk1i0gm3ggp8mcyi8m18m6pdpc46zczaknmjmqgfk11h2";
-        dependencies = [
-          {
-            name = "async-executor";
-            packageId = "async-executor";
-          }
-          {
-            name = "futures-channel";
-            packageId = "futures-channel";
-            target = { target, features }: ("wasm32" == target."arch" or null);
-          }
-          {
-            name = "futures-lite";
-            packageId = "futures-lite";
-          }
-          {
-            name = "pin-project";
-            packageId = "pin-project";
-            target = { target, features }: ("wasm32" == target."arch" or null);
-          }
-          {
-            name = "wasm-bindgen-futures";
-            packageId = "wasm-bindgen-futures";
-            target = { target, features }: ("wasm32" == target."arch" or null);
-          }
-        ];
+        dependencies = [ { name = "async-executor"; packageId = "async-executor"; } { name = "futures-channel"; packageId = "futures-channel"; target = { target, features }: ("wasm32" == target."arch" or null); } { name = "futures-lite"; packageId = "futures-lite"; } { name = "pin-project"; packageId = "pin-project"; target = { target, features }: ("wasm32" == target."arch" or null); } { name = "wasm-bindgen-futures"; packageId = "wasm-bindgen-futures"; target = { target, features }: ("wasm32" == target."arch" or null); } ];
         features = {
           "async-io" = [ "dep:async-io" ];
           "multi_threaded" = [ "dep:async-channel" "dep:concurrent-queue" ];
@@ -3912,31 +1798,7 @@ rec {
         version = "0.15.3";
         edition = "2021";
         sha256 = "1nfzmhiakq8mwzp9avflk8a3h029n5p2lahqgi7rj6rhavn5280v";
-        dependencies = [
-          {
-            name = "bevy_app";
-            packageId = "bevy_app";
-          }
-          {
-            name = "bevy_ecs";
-            packageId = "bevy_ecs";
-            features = [ "bevy_reflect" ];
-          }
-          {
-            name = "bevy_reflect";
-            packageId = "bevy_reflect";
-            optional = true;
-            features = [ "bevy" ];
-          }
-          {
-            name = "bevy_utils";
-            packageId = "bevy_utils";
-          }
-          {
-            name = "crossbeam-channel";
-            packageId = "crossbeam-channel";
-          }
-        ];
+        dependencies = [ { name = "bevy_app"; packageId = "bevy_app"; } { name = "bevy_ecs"; packageId = "bevy_ecs"; features = [ "bevy_reflect" ]; } { name = "bevy_reflect"; packageId = "bevy_reflect"; optional = true; features = [ "bevy" ]; } { name = "bevy_utils"; packageId = "bevy_utils"; } { name = "crossbeam-channel"; packageId = "crossbeam-channel"; } ];
         features = {
           "bevy_reflect" = [ "dep:bevy_reflect" ];
           "default" = [ "bevy_reflect" ];
@@ -3950,41 +1812,7 @@ rec {
         version = "0.15.3";
         edition = "2021";
         sha256 = "00g29jdgfj4883d95kvmhllnkajxi742pw8xylqqkrdh6h99n458";
-        dependencies = [
-          {
-            name = "bevy_app";
-            packageId = "bevy_app";
-            optional = true;
-          }
-          {
-            name = "bevy_ecs";
-            packageId = "bevy_ecs";
-            optional = true;
-            features = [ "bevy_reflect" ];
-          }
-          {
-            name = "bevy_hierarchy";
-            packageId = "bevy_hierarchy";
-            optional = true;
-          }
-          {
-            name = "bevy_math";
-            packageId = "bevy_math";
-            usesDefaultFeatures = false;
-          }
-          {
-            name = "bevy_reflect";
-            packageId = "bevy_reflect";
-            optional = true;
-            features = [ "bevy" ];
-          }
-          {
-            name = "derive_more";
-            packageId = "derive_more 1.0.0";
-            usesDefaultFeatures = false;
-            features = [ "error" "from" "display" ];
-          }
-        ];
+        dependencies = [ { name = "bevy_app"; packageId = "bevy_app"; optional = true; } { name = "bevy_ecs"; packageId = "bevy_ecs"; optional = true; features = [ "bevy_reflect" ]; } { name = "bevy_hierarchy"; packageId = "bevy_hierarchy"; optional = true; } { name = "bevy_math"; packageId = "bevy_math"; usesDefaultFeatures = false; } { name = "bevy_reflect"; packageId = "bevy_reflect"; optional = true; features = [ "bevy" ]; } { name = "derive_more"; packageId = "derive_more 1.0.0"; usesDefaultFeatures = false; features = [ "error" "from" "display" ]; } ];
         devDependencies = [
           {
             name = "bevy_math";
@@ -4005,44 +1833,7 @@ rec {
         version = "0.15.3";
         edition = "2021";
         sha256 = "17axj00bazv4kn6yqp0ygpx2nyh4f0ilg2n9cgw9kpm08d6ighk3";
-        dependencies = [
-          {
-            name = "ahash";
-            packageId = "ahash";
-            usesDefaultFeatures = false;
-            features = [ "compile-time-rng" ];
-          }
-          {
-            name = "bevy_utils_proc_macros";
-            packageId = "bevy_utils_proc_macros";
-          }
-          {
-            name = "getrandom";
-            packageId = "getrandom 0.2.17";
-            target = { target, features }: ("wasm32" == target."arch" or null);
-            features = [ "js" ];
-          }
-          {
-            name = "hashbrown";
-            packageId = "hashbrown 0.14.5";
-            usesDefaultFeatures = false;
-          }
-          {
-            name = "thread_local";
-            packageId = "thread_local";
-            optional = true;
-          }
-          {
-            name = "tracing";
-            packageId = "tracing";
-            usesDefaultFeatures = false;
-          }
-          {
-            name = "web-time";
-            packageId = "web-time";
-            target = { target, features }: ("wasm32" == target."arch" or null);
-          }
-        ];
+        dependencies = [ { name = "ahash"; packageId = "ahash"; usesDefaultFeatures = false; features = [ "compile-time-rng" ]; } { name = "bevy_utils_proc_macros"; packageId = "bevy_utils_proc_macros"; } { name = "getrandom"; packageId = "getrandom 0.2.17"; target = { target, features }: ("wasm32" == target."arch" or null); features = [ "js" ]; } { name = "hashbrown"; packageId = "hashbrown 0.14.5"; usesDefaultFeatures = false; } { name = "thread_local"; packageId = "thread_local"; optional = true; } { name = "tracing"; packageId = "tracing"; usesDefaultFeatures = false; } { name = "web-time"; packageId = "web-time"; target = { target, features }: ("wasm32" == target."arch" or null); } ];
         features = {
           "alloc" = [ "hashbrown/default" ];
           "default" = [ "std" "serde" ];
@@ -4057,20 +1848,7 @@ rec {
         edition = "2021";
         sha256 = "148kfb5wv0c7wrfc5sq148g67wm5gn2hwaww9bsjhbnxyr0pb14l";
         procMacro = true;
-        dependencies = [
-          {
-            name = "proc-macro2";
-            packageId = "proc-macro2";
-          }
-          {
-            name = "quote";
-            packageId = "quote";
-          }
-          {
-            name = "syn";
-            packageId = "syn 2.0.119";
-          }
-        ];
+        dependencies = [ { name = "proc-macro2"; packageId = "proc-macro2"; } { name = "quote"; packageId = "quote"; } { name = "syn"; packageId = "syn 2.0.119"; } ];
 
       };
       "bevy_window" = rec {
@@ -4078,50 +1856,7 @@ rec {
         version = "0.15.3";
         edition = "2021";
         sha256 = "0y4qzgv4fq94q576cr67xwq6rds7kj5f9vbw7r54011wf73fgqf1";
-        dependencies = [
-          {
-            name = "android-activity";
-            packageId = "android-activity";
-            target = { target, features }: ("android" == target."os" or null);
-          }
-          {
-            name = "bevy_a11y";
-            packageId = "bevy_a11y";
-          }
-          {
-            name = "bevy_app";
-            packageId = "bevy_app";
-          }
-          {
-            name = "bevy_ecs";
-            packageId = "bevy_ecs";
-          }
-          {
-            name = "bevy_input";
-            packageId = "bevy_input";
-          }
-          {
-            name = "bevy_math";
-            packageId = "bevy_math";
-          }
-          {
-            name = "bevy_reflect";
-            packageId = "bevy_reflect";
-            features = [ "glam" "smol_str" ];
-          }
-          {
-            name = "bevy_utils";
-            packageId = "bevy_utils";
-          }
-          {
-            name = "raw-window-handle";
-            packageId = "raw-window-handle";
-          }
-          {
-            name = "smol_str";
-            packageId = "smol_str";
-          }
-        ];
+        dependencies = [ { name = "android-activity"; packageId = "android-activity"; target = { target, features }: ("android" == target."os" or null); } { name = "bevy_a11y"; packageId = "bevy_a11y"; } { name = "bevy_app"; packageId = "bevy_app"; } { name = "bevy_ecs"; packageId = "bevy_ecs"; } { name = "bevy_input"; packageId = "bevy_input"; } { name = "bevy_math"; packageId = "bevy_math"; } { name = "bevy_reflect"; packageId = "bevy_reflect"; features = [ "glam" "smol_str" ]; } { name = "bevy_utils"; packageId = "bevy_utils"; } { name = "raw-window-handle"; packageId = "raw-window-handle"; } { name = "smol_str"; packageId = "smol_str"; } ];
         features = {
           "serde" = [ "dep:serde" ];
           "serialize" = [ "serde" "smol_str/serde" "bevy_ecs/serialize" ];
@@ -4132,100 +1867,7 @@ rec {
         version = "0.15.3";
         edition = "2021";
         sha256 = "04vfdx7jjn2y3hilkbd5s5kv9v07fw0ibh8vlq01csw9dlysfn71";
-        dependencies = [
-          {
-            name = "accesskit";
-            packageId = "accesskit";
-          }
-          {
-            name = "accesskit_winit";
-            packageId = "accesskit_winit";
-            usesDefaultFeatures = false;
-            features = [ "rwh_06" ];
-          }
-          {
-            name = "approx";
-            packageId = "approx 0.5.1";
-            usesDefaultFeatures = false;
-          }
-          {
-            name = "bevy_a11y";
-            packageId = "bevy_a11y";
-          }
-          {
-            name = "bevy_app";
-            packageId = "bevy_app";
-          }
-          {
-            name = "bevy_derive";
-            packageId = "bevy_derive";
-          }
-          {
-            name = "bevy_ecs";
-            packageId = "bevy_ecs";
-          }
-          {
-            name = "bevy_hierarchy";
-            packageId = "bevy_hierarchy";
-          }
-          {
-            name = "bevy_input";
-            packageId = "bevy_input";
-          }
-          {
-            name = "bevy_log";
-            packageId = "bevy_log";
-          }
-          {
-            name = "bevy_math";
-            packageId = "bevy_math";
-          }
-          {
-            name = "bevy_reflect";
-            packageId = "bevy_reflect";
-          }
-          {
-            name = "bevy_tasks";
-            packageId = "bevy_tasks";
-          }
-          {
-            name = "bevy_utils";
-            packageId = "bevy_utils";
-          }
-          {
-            name = "bevy_window";
-            packageId = "bevy_window";
-          }
-          {
-            name = "cfg-if";
-            packageId = "cfg-if";
-          }
-          {
-            name = "crossbeam-channel";
-            packageId = "crossbeam-channel";
-            target = { target, features }: ("wasm32" == target."arch" or null);
-          }
-          {
-            name = "raw-window-handle";
-            packageId = "raw-window-handle";
-          }
-          {
-            name = "wasm-bindgen";
-            packageId = "wasm-bindgen";
-            target = { target, features }: ("wasm32" == target."arch" or null);
-          }
-          {
-            name = "web-sys";
-            packageId = "web-sys";
-            target = { target, features }: ("wasm32" == target."arch" or null);
-          }
-          {
-            name = "winit";
-            packageId = "winit";
-            usesDefaultFeatures = false;
-            features = [ "rwh_06" ];
-          }
-        ];
+        dependencies = [ { name = "accesskit"; packageId = "accesskit"; } { name = "accesskit_winit"; packageId = "accesskit_winit"; usesDefaultFeatures = false; features = [ "rwh_06" ]; } { name = "approx"; packageId = "approx 0.5.1"; usesDefaultFeatures = false; } { name = "bevy_a11y"; packageId = "bevy_a11y"; } { name = "bevy_app"; packageId = "bevy_app"; } { name = "bevy_derive"; packageId = "bevy_derive"; } { name = "bevy_ecs"; packageId = "bevy_ecs"; } { name = "bevy_hierarchy"; packageId = "bevy_hierarchy"; } { name = "bevy_input"; packageId = "bevy_input"; } { name = "bevy_log"; packageId = "bevy_log"; } { name = "bevy_math"; packageId = "bevy_math"; } { name = "bevy_reflect"; packageId = "bevy_reflect"; } { name = "bevy_tasks"; packageId = "bevy_tasks"; } { name = "bevy_utils"; packageId = "bevy_utils"; } { name = "bevy_window"; packageId = "bevy_window"; } { name = "cfg-if"; packageId = "cfg-if"; } { name = "crossbeam-channel"; packageId = "crossbeam-channel"; target = { target, features }: ("wasm32" == target."arch" or null); } { name = "raw-window-handle"; packageId = "raw-window-handle"; } { name = "wasm-bindgen"; packageId = "wasm-bindgen"; target = { target, features }: ("wasm32" == target."arch" or null); } { name = "web-sys"; packageId = "web-sys"; target = { target, features }: ("wasm32" == target."arch" or null); } { name = "winit"; packageId = "winit"; usesDefaultFeatures = false; features = [ "rwh_06" ]; } ];
         features = {
           "accesskit_unix" = [ "accesskit_winit/accesskit_unix" "accesskit_winit/async-io" ];
           "android-game-activity" = [ "winit/android-game-activity" ];
@@ -4253,12 +1895,7 @@ rec {
           "David Tolnay <dtolnay@gmail.com>"
           "Zoey Riordan <zoey@dos.cafe>"
         ];
-        dependencies = [
-          {
-            name = "serde";
-            packageId = "serde";
-          }
-        ];
+        dependencies = [ { name = "serde"; packageId = "serde"; } ];
         features = {
         };
       };
@@ -4274,66 +1911,7 @@ rec {
           "Nick Fitzgerald <fitzgen@gmail.com>"
           "The Servo project developers"
         ];
-        dependencies = [
-          {
-            name = "bitflags";
-            packageId = "bitflags 2.13.2";
-          }
-          {
-            name = "cexpr";
-            packageId = "cexpr";
-          }
-          {
-            name = "clang-sys";
-            packageId = "clang-sys";
-            features = [ "clang_6_0" ];
-          }
-          {
-            name = "itertools";
-            packageId = "itertools 0.13.0";
-            usesDefaultFeatures = false;
-          }
-          {
-            name = "log";
-            packageId = "log";
-            optional = true;
-          }
-          {
-            name = "prettyplease";
-            packageId = "prettyplease 0.2.37";
-            optional = true;
-            features = [ "verbatim" ];
-          }
-          {
-            name = "proc-macro2";
-            packageId = "proc-macro2";
-            usesDefaultFeatures = false;
-          }
-          {
-            name = "quote";
-            packageId = "quote";
-            usesDefaultFeatures = false;
-          }
-          {
-            name = "regex";
-            packageId = "regex";
-            usesDefaultFeatures = false;
-            features = [ "std" "unicode-perl" ];
-          }
-          {
-            name = "rustc-hash";
-            packageId = "rustc-hash 1.1.0";
-          }
-          {
-            name = "shlex";
-            packageId = "shlex 1.3.0";
-          }
-          {
-            name = "syn";
-            packageId = "syn 2.0.119";
-            features = [ "full" "extra-traits" "visit-mut" ];
-          }
-        ];
+        dependencies = [ { name = "bitflags"; packageId = "bitflags 2.13.2"; } { name = "cexpr"; packageId = "cexpr"; } { name = "clang-sys"; packageId = "clang-sys"; features = [ "clang_6_0" ]; } { name = "itertools"; packageId = "itertools 0.13.0"; usesDefaultFeatures = false; } { name = "log"; packageId = "log"; optional = true; } { name = "prettyplease"; packageId = "prettyplease 0.2.37"; optional = true; features = [ "verbatim" ]; } { name = "proc-macro2"; packageId = "proc-macro2"; usesDefaultFeatures = false; } { name = "quote"; packageId = "quote"; usesDefaultFeatures = false; } { name = "regex"; packageId = "regex"; usesDefaultFeatures = false; features = [ "std" "unicode-perl" ]; } { name = "rustc-hash"; packageId = "rustc-hash 1.1.0"; } { name = "shlex"; packageId = "shlex 1.3.0"; } { name = "syn"; packageId = "syn 2.0.119"; features = [ "full" "extra-traits" "visit-mut" ]; } ];
         features = {
           "default" = [ "logging" "prettyplease" "runtime" ];
           "experimental" = [ "dep:annotate-snippets" ];
@@ -4350,49 +1928,7 @@ rec {
         edition = "2021";
         sha256 = "1yhccxrl59v8ihjmgxy20n51j1kbdqyj2n3a21mm8x9mabpzhzkq";
         libPath = "lib.rs";
-        dependencies = [
-          {
-            name = "bitflags";
-            packageId = "bitflags 2.13.2";
-          }
-          {
-            name = "cexpr";
-            packageId = "cexpr";
-          }
-          {
-            name = "clang-sys";
-            packageId = "clang-sys";
-            features = [ "clang_11_0" ];
-          }
-          {
-            name = "proc-macro2";
-            packageId = "proc-macro2";
-          }
-          {
-            name = "quote";
-            packageId = "quote";
-            usesDefaultFeatures = false;
-          }
-          {
-            name = "regex";
-            packageId = "regex";
-            usesDefaultFeatures = false;
-            features = [ "std" "unicode-perl" ];
-          }
-          {
-            name = "rustc-hash";
-            packageId = "rustc-hash 2.1.3";
-          }
-          {
-            name = "shlex";
-            packageId = "shlex 2.0.1";
-          }
-          {
-            name = "syn";
-            packageId = "syn 3.0.6";
-            features = [ "full" "extra-traits" "visit-mut" ];
-          }
-        ];
+        dependencies = [ { name = "bitflags"; packageId = "bitflags 2.13.2"; } { name = "cexpr"; packageId = "cexpr"; } { name = "clang-sys"; packageId = "clang-sys"; features = [ "clang_11_0" ]; } { name = "proc-macro2"; packageId = "proc-macro2"; } { name = "quote"; packageId = "quote"; usesDefaultFeatures = false; } { name = "regex"; packageId = "regex"; usesDefaultFeatures = false; features = [ "std" "unicode-perl" ]; } { name = "rustc-hash"; packageId = "rustc-hash 2.1.3"; } { name = "shlex"; packageId = "shlex 2.0.1"; } { name = "syn"; packageId = "syn 3.0.6"; features = [ "full" "extra-traits" "visit-mut" ]; } ];
         features = {
           "__cli" = [ "dep:clap" "dep:clap_complete" ];
           "default" = [ "logging" "prettyplease" "runtime" ];
@@ -4414,13 +1950,7 @@ rec {
         authors = [
           "Alexis Beingessner <a.beingessner@gmail.com>"
         ];
-        dependencies = [
-          {
-            name = "bit-vec";
-            packageId = "bit-vec 0.6.3";
-            usesDefaultFeatures = false;
-          }
-        ];
+        dependencies = [ { name = "bit-vec"; packageId = "bit-vec 0.6.3"; usesDefaultFeatures = false; } ];
         features = {
           "default" = [ "std" ];
           "std" = [ "bit-vec/std" ];
@@ -4436,13 +1966,7 @@ rec {
         authors = [
           "Alexis Beingessner <a.beingessner@gmail.com>"
         ];
-        dependencies = [
-          {
-            name = "bit-vec";
-            packageId = "bit-vec 0.8.0";
-            usesDefaultFeatures = false;
-          }
-        ];
+        dependencies = [ { name = "bit-vec"; packageId = "bit-vec 0.8.0"; usesDefaultFeatures = false; } ];
         features = {
           "default" = [ "std" ];
           "serde" = [ "dep:serde" "bit-vec/serde" ];
@@ -4511,14 +2035,7 @@ rec {
         authors = [
           "The Rust Project Developers"
         ];
-        dependencies = [
-          {
-            name = "serde_core";
-            packageId = "serde_core";
-            optional = true;
-            usesDefaultFeatures = false;
-          }
-        ];
+        dependencies = [ { name = "serde_core"; packageId = "serde_core"; optional = true; usesDefaultFeatures = false; } ];
         features = {
           "arbitrary" = [ "dep:arbitrary" ];
           "bytemuck" = [ "dep:bytemuck" ];
@@ -4536,27 +2053,7 @@ rec {
           "Jack O'Connor <oconnor663@gmail.com>"
           "Samuel Neves"
         ];
-        dependencies = [
-          {
-            name = "arrayvec";
-            packageId = "arrayvec";
-            usesDefaultFeatures = false;
-          }
-          {
-            name = "cfg-if";
-            packageId = "cfg-if";
-          }
-          {
-            name = "constant_time_eq";
-            packageId = "constant_time_eq";
-            usesDefaultFeatures = false;
-          }
-          {
-            name = "cpufeatures";
-            packageId = "cpufeatures 0.3.1";
-            target = { target, features }: (("x86" == target."arch" or null) || ("x86_64" == target."arch" or null));
-          }
-        ];
+        dependencies = [ { name = "arrayvec"; packageId = "arrayvec"; usesDefaultFeatures = false; } { name = "cfg-if"; packageId = "cfg-if"; } { name = "constant_time_eq"; packageId = "constant_time_eq"; usesDefaultFeatures = false; } { name = "cpufeatures"; packageId = "cpufeatures 0.3.1"; target = { target, features }: (("x86" == target."arch" or null) || ("x86_64" == target."arch" or null)); } ];
         buildDependencies = [
           {
             name = "cc";
@@ -4594,12 +2091,7 @@ rec {
         authors = [
           "RustCrypto Developers"
         ];
-        dependencies = [
-          {
-            name = "generic-array";
-            packageId = "generic-array";
-          }
-        ];
+        dependencies = [ { name = "generic-array"; packageId = "generic-array"; } ];
 
       };
       "block-buffer 0.12.1" = rec {
@@ -4611,12 +2103,7 @@ rec {
         authors = [
           "RustCrypto Developers"
         ];
-        dependencies = [
-          {
-            name = "hybrid-array";
-            packageId = "hybrid-array";
-          }
-        ];
+        dependencies = [ { name = "hybrid-array"; packageId = "hybrid-array"; } ];
         features = {
           "zeroize" = [ "dep:zeroize" ];
         };
@@ -4630,13 +2117,7 @@ rec {
           "Steven Sheldon"
           "Mads Marquart <mads@marquart.dk>"
         ];
-        dependencies = [
-          {
-            name = "objc2";
-            packageId = "objc2 0.5.3";
-            usesDefaultFeatures = false;
-          }
-        ];
+        dependencies = [ { name = "objc2"; packageId = "objc2 0.5.3"; usesDefaultFeatures = false; } ];
         features = {
           "alloc" = [ "objc2/alloc" ];
           "compiler-rt" = [ "objc2/unstable-compiler-rt" ];
@@ -4659,14 +2140,7 @@ rec {
         authors = [
           "Mads Marquart <mads@marquart.dk>"
         ];
-        dependencies = [
-          {
-            name = "objc2";
-            packageId = "objc2 0.6.5";
-            usesDefaultFeatures = false;
-            features = [ "std" ];
-          }
-        ];
+        dependencies = [ { name = "objc2"; packageId = "objc2 0.6.5"; usesDefaultFeatures = false; features = [ "std" ]; } ];
         features = {
           "compiler-rt" = [ "objc2/unstable-compiler-rt" ];
           "default" = [ "std" ];
@@ -4685,31 +2159,7 @@ rec {
         version = "1.7.0";
         edition = "2021";
         sha256 = "1ykd0gj18r4v4b8r692hds5dsg2w6y9fq4nlxs2l7fbcvwll63m7";
-        dependencies = [
-          {
-            name = "async-channel";
-            packageId = "async-channel";
-          }
-          {
-            name = "async-task";
-            packageId = "async-task";
-          }
-          {
-            name = "futures-io";
-            packageId = "futures-io";
-            usesDefaultFeatures = false;
-            features = [ "std" ];
-          }
-          {
-            name = "futures-lite";
-            packageId = "futures-lite";
-            usesDefaultFeatures = false;
-          }
-          {
-            name = "piper";
-            packageId = "piper";
-          }
-        ];
+        dependencies = [ { name = "async-channel"; packageId = "async-channel"; } { name = "async-task"; packageId = "async-task"; } { name = "futures-io"; packageId = "futures-io"; usesDefaultFeatures = false; features = [ "std" ]; } { name = "futures-lite"; packageId = "futures-lite"; usesDefaultFeatures = false; } { name = "piper"; packageId = "piper"; } ];
         devDependencies = [
           {
             name = "futures-lite";
@@ -4753,13 +2203,7 @@ rec {
         authors = [
           "Lokathor <zefria@gmail.com>"
         ];
-        dependencies = [
-          {
-            name = "bytemuck_derive";
-            packageId = "bytemuck_derive";
-            optional = true;
-          }
-        ];
+        dependencies = [ { name = "bytemuck_derive"; packageId = "bytemuck_derive"; optional = true; } ];
         features = {
           "bytemuck_derive" = [ "dep:bytemuck_derive" ];
           "derive" = [ "bytemuck_derive" ];
@@ -4780,20 +2224,7 @@ rec {
         authors = [
           "Lokathor <zefria@gmail.com>"
         ];
-        dependencies = [
-          {
-            name = "proc-macro2";
-            packageId = "proc-macro2";
-          }
-          {
-            name = "quote";
-            packageId = "quote";
-          }
-          {
-            name = "syn";
-            packageId = "syn 3.0.6";
-          }
-        ];
+        dependencies = [ { name = "proc-macro2"; packageId = "proc-macro2"; } { name = "quote"; packageId = "quote"; } { name = "syn"; packageId = "syn 3.0.6"; } ];
 
       };
       "byteorder" = rec {
@@ -4843,34 +2274,7 @@ rec {
         authors = [
           "Elinor Berger <elinor@safaradeg.net>"
         ];
-        dependencies = [
-          {
-            name = "bitflags";
-            packageId = "bitflags 2.13.2";
-          }
-          {
-            name = "log";
-            packageId = "log";
-          }
-          {
-            name = "polling";
-            packageId = "polling";
-          }
-          {
-            name = "rustix";
-            packageId = "rustix 0.38.44";
-            usesDefaultFeatures = false;
-            features = [ "event" "fs" "pipe" "std" ];
-          }
-          {
-            name = "slab";
-            packageId = "slab";
-          }
-          {
-            name = "thiserror";
-            packageId = "thiserror 1.0.69";
-          }
-        ];
+        dependencies = [ { name = "bitflags"; packageId = "bitflags 2.13.2"; } { name = "log"; packageId = "log"; } { name = "polling"; packageId = "polling"; } { name = "rustix"; packageId = "rustix 0.38.44"; usesDefaultFeatures = false; features = [ "event" "fs" "pipe" "std" ]; } { name = "slab"; packageId = "slab"; } { name = "thiserror"; packageId = "thiserror 1.0.69"; } ];
         devDependencies = [
           {
             name = "rustix";
@@ -4897,28 +2301,7 @@ rec {
         authors = [
           "Elinor Berger <elinor@safaradeg.net>"
         ];
-        dependencies = [
-          {
-            name = "bitflags";
-            packageId = "bitflags 2.13.2";
-          }
-          {
-            name = "polling";
-            packageId = "polling";
-          }
-          {
-            name = "rustix";
-            packageId = "rustix 1.1.5";
-            usesDefaultFeatures = false;
-            features = [ "event" "fs" "pipe" "std" ];
-          }
-          {
-            name = "tracing";
-            packageId = "tracing";
-            usesDefaultFeatures = false;
-            features = [ "log" ];
-          }
-        ];
+        dependencies = [ { name = "bitflags"; packageId = "bitflags 2.13.2"; } { name = "polling"; packageId = "polling"; } { name = "rustix"; packageId = "rustix 1.1.5"; usesDefaultFeatures = false; features = [ "event" "fs" "pipe" "std" ]; } { name = "tracing"; packageId = "tracing"; usesDefaultFeatures = false; features = [ "log" ]; } ];
         devDependencies = [
           {
             name = "rustix";
@@ -4946,26 +2329,7 @@ rec {
         authors = [
           "Kirill Chibisov <contact@kchibisov.com>"
         ];
-        dependencies = [
-          {
-            name = "calloop";
-            packageId = "calloop 0.13.0";
-          }
-          {
-            name = "rustix";
-            packageId = "rustix 0.38.44";
-            usesDefaultFeatures = false;
-            features = [ "std" ];
-          }
-          {
-            name = "wayland-backend";
-            packageId = "wayland-backend";
-          }
-          {
-            name = "wayland-client";
-            packageId = "wayland-client";
-          }
-        ];
+        dependencies = [ { name = "calloop"; packageId = "calloop 0.13.0"; } { name = "rustix"; packageId = "rustix 0.38.44"; usesDefaultFeatures = false; features = [ "std" ]; } { name = "wayland-backend"; packageId = "wayland-backend"; } { name = "wayland-client"; packageId = "wayland-client"; } ];
         features = {
           "log" = [ "dep:log" ];
         };
@@ -4978,12 +2342,7 @@ rec {
         authors = [
           "Stephen M. Coakley <me@stephencoakley.com>"
         ];
-        dependencies = [
-          {
-            name = "rustversion";
-            packageId = "rustversion";
-          }
-        ];
+        dependencies = [ { name = "rustversion"; packageId = "rustversion"; } ];
         features = {
           "default" = [ "std" ];
           "std" = [ "alloc" ];
@@ -4995,29 +2354,7 @@ rec {
         version = "1.11.3";
         edition = "2021";
         sha256 = "0sgskgkiv1502hz51s6hd125a1jayb0dyv6aw1f38s5kmliy1w02";
-        dependencies = [
-          {
-            name = "find-msvc-tools";
-            packageId = "find-msvc-tools";
-          }
-          {
-            name = "jobserver";
-            packageId = "jobserver";
-            optional = true;
-            usesDefaultFeatures = false;
-          }
-          {
-            name = "libc";
-            packageId = "libc";
-            optional = true;
-            usesDefaultFeatures = false;
-            target = { target, features }: (target."unix" or false);
-          }
-          {
-            name = "shlex";
-            packageId = "shlex 2.0.1";
-          }
-        ];
+        dependencies = [ { name = "find-msvc-tools"; packageId = "find-msvc-tools"; } { name = "jobserver"; packageId = "jobserver"; optional = true; usesDefaultFeatures = false; } { name = "libc"; packageId = "libc"; optional = true; usesDefaultFeatures = false; target = { target, features }: (target."unix" or false); } { name = "shlex"; packageId = "shlex 2.0.1"; } ];
         features = {
           "parallel" = [ "dep:jobserver" "dep:libc" ];
         };
@@ -5028,22 +2365,7 @@ rec {
         version = "0.1.0";
         edition = "2021";
         src = lib.cleanSourceWith { filter = sourceFilter;  src = ./crates/cell_map; };
-        dependencies = [
-          {
-            name = "tokio";
-            packageId = "tokio";
-            features = [ "rt-multi-thread" "io-util" "net" "process" "sync" "time" "macros" "signal" "fs" ];
-          }
-          {
-            name = "tracing";
-            packageId = "tracing";
-            features = [ "log" ];
-          }
-          {
-            name = "vt100";
-            packageId = "vt100";
-          }
-        ];
+        dependencies = [ { name = "tokio"; packageId = "tokio"; features = [ "rt-multi-thread" "io-util" "net" "process" "sync" "time" "macros" "signal" "fs" ]; } { name = "tracing"; packageId = "tracing"; features = [ "log" ]; } { name = "vt100"; packageId = "vt100"; } ];
         features = {
         };
         resolvedDefaultFeatures = [ "tracy" ];
@@ -5053,13 +2375,7 @@ rec {
         version = "0.1.0";
         edition = "2021";
         src = lib.cleanSourceWith { filter = sourceFilter;  src = ./crates/cellcode; };
-        dependencies = [
-          {
-            name = "tracing";
-            packageId = "tracing";
-            features = [ "log" ];
-          }
-        ];
+        dependencies = [ { name = "tracing"; packageId = "tracing"; features = [ "log" ]; } ];
         features = {
         };
         resolvedDefaultFeatures = [ "tracy" ];
@@ -5083,14 +2399,7 @@ rec {
         authors = [
           "Jethro Beekman <jethro@jbeekman.nl>"
         ];
-        dependencies = [
-          {
-            name = "nom";
-            packageId = "nom";
-            usesDefaultFeatures = false;
-            features = [ "std" ];
-          }
-        ];
+        dependencies = [ { name = "nom"; packageId = "nom"; usesDefaultFeatures = false; features = [ "std" ]; } ];
 
       };
       "cfg-if" = rec {
@@ -5135,16 +2444,7 @@ rec {
         authors = [
           "Rust game-developers"
         ];
-        dependencies = [
-          {
-            name = "approx";
-            packageId = "approx 0.4.0";
-          }
-          {
-            name = "num-traits";
-            packageId = "num-traits";
-          }
-        ];
+        dependencies = [ { name = "approx"; packageId = "approx 0.4.0"; } { name = "num-traits"; packageId = "num-traits"; } ];
         features = {
           "mint" = [ "dep:mint" ];
           "rand" = [ "dep:rand" ];
@@ -5159,23 +2459,7 @@ rec {
         authors = [
           "RustCrypto Developers"
         ];
-        dependencies = [
-          {
-            name = "cfg-if";
-            packageId = "cfg-if";
-          }
-          {
-            name = "cpufeatures";
-            packageId = "cpufeatures 0.3.1";
-            target = { target, features }: (("x86_64" == target."arch" or null) || ("x86" == target."arch" or null));
-          }
-          {
-            name = "rand_core";
-            packageId = "rand_core 0.10.1";
-            optional = true;
-            usesDefaultFeatures = false;
-          }
-        ];
+        dependencies = [ { name = "cfg-if"; packageId = "cfg-if"; } { name = "cpufeatures"; packageId = "cpufeatures 0.3.1"; target = { target, features }: (("x86_64" == target."arch" or null) || ("x86" == target."arch" or null)); } { name = "rand_core"; packageId = "rand_core 0.10.1"; optional = true; usesDefaultFeatures = false; } ];
         features = {
           "cipher" = [ "dep:cipher" ];
           "default" = [ "cipher" ];
@@ -5191,44 +2475,7 @@ rec {
         version = "0.4.45";
         edition = "2021";
         sha256 = "09rkcgk6is2sdhqs9142zv8xqnj8ryx8m9hknllqwyv9wxi9x9qs";
-        dependencies = [
-          {
-            name = "iana-time-zone";
-            packageId = "iana-time-zone";
-            optional = true;
-            target = { target, features }: (target."unix" or false);
-            features = [ "fallback" ];
-          }
-          {
-            name = "js-sys";
-            packageId = "js-sys";
-            optional = true;
-            target = { target, features }: (("wasm32" == target."arch" or null) && (!(("emscripten" == target."os" or null) || ("wasi" == target."os" or null))));
-          }
-          {
-            name = "num-traits";
-            packageId = "num-traits";
-            usesDefaultFeatures = false;
-          }
-          {
-            name = "serde";
-            packageId = "serde";
-            optional = true;
-            usesDefaultFeatures = false;
-          }
-          {
-            name = "wasm-bindgen";
-            packageId = "wasm-bindgen";
-            optional = true;
-            target = { target, features }: (("wasm32" == target."arch" or null) && (!(("emscripten" == target."os" or null) || ("wasi" == target."os" or null))));
-          }
-          {
-            name = "windows-link";
-            packageId = "windows-link 0.2.1";
-            optional = true;
-            target = { target, features }: (target."windows" or false);
-          }
-        ];
+        dependencies = [ { name = "iana-time-zone"; packageId = "iana-time-zone"; optional = true; target = { target, features }: (target."unix" or false); features = [ "fallback" ]; } { name = "js-sys"; packageId = "js-sys"; optional = true; target = { target, features }: (("wasm32" == target."arch" or null) && (!(("emscripten" == target."os" or null) || ("wasi" == target."os" or null)))); } { name = "num-traits"; packageId = "num-traits"; usesDefaultFeatures = false; } { name = "serde"; packageId = "serde"; optional = true; usesDefaultFeatures = false; } { name = "wasm-bindgen"; packageId = "wasm-bindgen"; optional = true; target = { target, features }: (("wasm32" == target."arch" or null) && (!(("emscripten" == target."os" or null) || ("wasi" == target."os" or null)))); } { name = "windows-link"; packageId = "windows-link 0.2.1"; optional = true; target = { target, features }: (target."windows" or false); } ];
         features = {
           "arbitrary" = [ "dep:arbitrary" ];
           "clock" = [ "winapi" "iana-time-zone" "now" ];
@@ -5261,16 +2508,7 @@ rec {
         authors = [
           "RustCrypto Developers"
         ];
-        dependencies = [
-          {
-            name = "crypto-common";
-            packageId = "crypto-common 0.1.7";
-          }
-          {
-            name = "inout";
-            packageId = "inout";
-          }
-        ];
+        dependencies = [ { name = "crypto-common"; packageId = "crypto-common 0.1.7"; } { name = "inout"; packageId = "inout"; } ];
         features = {
           "blobby" = [ "dep:blobby" ];
           "block-padding" = [ "inout/block-padding" ];
@@ -5290,22 +2528,7 @@ rec {
         authors = [
           "Kyle Mayes <kyle@mayeses.com>"
         ];
-        dependencies = [
-          {
-            name = "glob";
-            packageId = "glob";
-          }
-          {
-            name = "libc";
-            packageId = "libc";
-            usesDefaultFeatures = false;
-          }
-          {
-            name = "libloading";
-            packageId = "libloading 0.8.9";
-            optional = true;
-          }
-        ];
+        dependencies = [ { name = "glob"; packageId = "glob"; } { name = "libc"; packageId = "libc"; usesDefaultFeatures = false; } { name = "libloading"; packageId = "libloading 0.8.9"; optional = true; } ];
         buildDependencies = [
           {
             name = "glob";
@@ -5351,18 +2574,7 @@ rec {
         edition = "2024";
         crateBin = [];
         sha256 = "0il98y2rfw75984ck59znd4n592p07bxz8yy3a9blddb02rpd25a";
-        dependencies = [
-          {
-            name = "clap_builder";
-            packageId = "clap_builder";
-            usesDefaultFeatures = false;
-          }
-          {
-            name = "clap_derive";
-            packageId = "clap_derive";
-            optional = true;
-          }
-        ];
+        dependencies = [ { name = "clap_builder"; packageId = "clap_builder"; usesDefaultFeatures = false; } { name = "clap_derive"; packageId = "clap_derive"; optional = true; } ];
         features = {
           "cargo" = [ "clap_builder/cargo" ];
           "color" = [ "clap_builder/color" ];
@@ -5392,26 +2604,7 @@ rec {
         version = "4.6.7";
         edition = "2024";
         sha256 = "0kbhai5rv1vj9r4np52g2b9fmhvy3y82digs9v40c57bgbxrf1zc";
-        dependencies = [
-          {
-            name = "anstream";
-            packageId = "anstream";
-            optional = true;
-          }
-          {
-            name = "anstyle";
-            packageId = "anstyle";
-          }
-          {
-            name = "clap_lex";
-            packageId = "clap_lex";
-          }
-          {
-            name = "strsim";
-            packageId = "strsim";
-            optional = true;
-          }
-        ];
+        dependencies = [ { name = "anstream"; packageId = "anstream"; optional = true; } { name = "anstyle"; packageId = "anstyle"; } { name = "clap_lex"; packageId = "clap_lex"; } { name = "strsim"; packageId = "strsim"; optional = true; } ];
         features = {
           "color" = [ "dep:anstream" ];
           "debug" = [ "dep:backtrace" ];
@@ -5431,14 +2624,7 @@ rec {
         version = "4.6.12";
         edition = "2024";
         sha256 = "0j3q33q3kalkglzi94j4aiznjz3jq4cspl8l3ka1h07jhc1j0dba";
-        dependencies = [
-          {
-            name = "clap";
-            packageId = "clap";
-            usesDefaultFeatures = false;
-            features = [ "std" ];
-          }
-        ];
+        dependencies = [ { name = "clap"; packageId = "clap"; usesDefaultFeatures = false; features = [ "std" ]; } ];
         devDependencies = [
           {
             name = "clap";
@@ -5461,25 +2647,7 @@ rec {
         edition = "2024";
         sha256 = "1q36bgbkfb9rdz7jcvd0ffv0wwlyw0lg3z6iwdcybm0mjjvm3izr";
         procMacro = true;
-        dependencies = [
-          {
-            name = "heck";
-            packageId = "heck";
-          }
-          {
-            name = "proc-macro2";
-            packageId = "proc-macro2";
-          }
-          {
-            name = "quote";
-            packageId = "quote";
-          }
-          {
-            name = "syn";
-            packageId = "syn 3.0.6";
-            features = [ "full" ];
-          }
-        ];
+        dependencies = [ { name = "heck"; packageId = "heck"; } { name = "proc-macro2"; packageId = "proc-macro2"; } { name = "quote"; packageId = "quote"; } { name = "syn"; packageId = "syn 3.0.6"; features = [ "full" ]; } ];
         features = {
           "raw-deprecated" = [ "deprecated" ];
           "unstable-markdown" = [ "dep:pulldown-cmark" "dep:anstyle" ];
@@ -5502,12 +2670,7 @@ rec {
         authors = [
           "Alex Crichton <alex@alexcrichton.com>"
         ];
-        dependencies = [
-          {
-            name = "cc";
-            packageId = "cc";
-          }
-        ];
+        dependencies = [ { name = "cc"; packageId = "cc"; } ];
 
       };
       "cmov" = rec {
@@ -5529,13 +2692,7 @@ rec {
           "Allen Welkie <>"
           "James Munns <james@onevariable.com>"
         ];
-        dependencies = [
-          {
-            name = "thiserror";
-            packageId = "thiserror 2.0.21";
-            usesDefaultFeatures = false;
-          }
-        ];
+        dependencies = [ { name = "thiserror"; packageId = "thiserror 2.0.21"; usesDefaultFeatures = false; } ];
         features = {
           "default" = [ "std" ];
           "defmt" = [ "dep:defmt" ];
@@ -5549,75 +2706,7 @@ rec {
         version = "0.1.0";
         edition = "2021";
         src = lib.cleanSourceWith { filter = sourceFilter;  src = ./crates/codecs; };
-        dependencies = [
-          {
-            name = "drm-fourcc";
-            packageId = "drm-fourcc";
-            target = { target, features }: ("linux" == target."os" or null);
-          }
-          {
-            name = "pixelforge";
-            packageId = "pixelforge";
-            features = [ "pyrowave" "dmabuf" ];
-          }
-          {
-            name = "pixelforge";
-            packageId = "pixelforge";
-            target = { target, features }: ("linux" == target."os" or null);
-            features = [ "dmabuf" "pyrowave" ];
-          }
-          {
-            name = "png";
-            packageId = "png";
-            target = { target, features }: ("linux" == target."os" or null);
-          }
-          {
-            name = "pollster";
-            packageId = "pollster";
-          }
-          {
-            name = "rustix";
-            packageId = "rustix 1.1.5";
-            target = { target, features }: ("linux" == target."os" or null);
-            features = [ "fs" "termios" "process" "pty" "net" "event" "stdio" ];
-          }
-          {
-            name = "smithay";
-            packageId = "smithay";
-            usesDefaultFeatures = false;
-            target = { target, features }: ("linux" == target."os" or null);
-            features = [ "wayland_frontend" "renderer_pixman" "desktop" "xwayland" "backend_drm" ];
-          }
-          {
-            name = "thiserror";
-            packageId = "thiserror 2.0.21";
-            target = { target, features }: ("linux" == target."os" or null);
-          }
-          {
-            name = "tracing";
-            packageId = "tracing";
-            target = { target, features }: ("linux" == target."os" or null);
-            features = [ "log" ];
-          }
-          {
-            name = "turbojpeg";
-            packageId = "turbojpeg";
-            usesDefaultFeatures = false;
-            target = { target, features }: ("linux" == target."os" or null);
-            features = [ "pkg-config" "require-simd" ];
-          }
-          {
-            name = "wire";
-            packageId = "wire";
-            target = { target, features }: ("linux" == target."os" or null);
-          }
-          {
-            name = "yuvutils-rs";
-            packageId = "yuvutils-rs";
-            rename = "yuv";
-            target = { target, features }: ("linux" == target."os" or null);
-          }
-        ];
+        dependencies = [ { name = "drm-fourcc"; packageId = "drm-fourcc"; target = { target, features }: ("linux" == target."os" or null); } { name = "pixelforge"; packageId = "pixelforge"; features = [ "pyrowave" "dmabuf" ]; } { name = "pixelforge"; packageId = "pixelforge"; target = { target, features }: ("linux" == target."os" or null); features = [ "dmabuf" "pyrowave" ]; } { name = "png"; packageId = "png"; target = { target, features }: ("linux" == target."os" or null); } { name = "pollster"; packageId = "pollster"; } { name = "rustix"; packageId = "rustix 1.1.5"; target = { target, features }: ("linux" == target."os" or null); features = [ "fs" "termios" "process" "pty" "net" "event" "stdio" ]; } { name = "smithay"; packageId = "smithay"; usesDefaultFeatures = false; target = { target, features }: ("linux" == target."os" or null); features = [ "wayland_frontend" "renderer_pixman" "desktop" "xwayland" "backend_drm" ]; } { name = "thiserror"; packageId = "thiserror 2.0.21"; target = { target, features }: ("linux" == target."os" or null); } { name = "tracing"; packageId = "tracing"; target = { target, features }: ("linux" == target."os" or null); features = [ "log" ]; } { name = "turbojpeg"; packageId = "turbojpeg"; usesDefaultFeatures = false; target = { target, features }: ("linux" == target."os" or null); features = [ "pkg-config" "require-simd" ]; } { name = "wire"; packageId = "wire"; target = { target, features }: ("linux" == target."os" or null); } { name = "yuvutils-rs"; packageId = "yuvutils-rs"; rename = "yuv"; target = { target, features }: ("linux" == target."os" or null); } ];
         features = {
         };
         resolvedDefaultFeatures = [ "tracy" ];
@@ -5631,16 +2720,7 @@ rec {
         authors = [
           "Brendan Zabarauskas <bjzaba@yahoo.com.au>"
         ];
-        dependencies = [
-          {
-            name = "termcolor";
-            packageId = "termcolor";
-          }
-          {
-            name = "unicode-width";
-            packageId = "unicode-width 0.1.14";
-          }
-        ];
+        dependencies = [ { name = "termcolor"; packageId = "termcolor"; } { name = "unicode-width"; packageId = "unicode-width 0.1.14"; } ];
         features = {
           "serde" = [ "dep:serde" ];
           "serialization" = [ "serde" "serde/rc" ];
@@ -5661,18 +2741,7 @@ rec {
         authors = [
           "Markus Westerlind <marwes91@gmail.com>"
         ];
-        dependencies = [
-          {
-            name = "bytes";
-            packageId = "bytes";
-            optional = true;
-          }
-          {
-            name = "memchr";
-            packageId = "memchr";
-            usesDefaultFeatures = false;
-          }
-        ];
+        dependencies = [ { name = "bytes"; packageId = "bytes"; optional = true; } { name = "memchr"; packageId = "memchr"; usesDefaultFeatures = false; } ];
         devDependencies = [
           {
             name = "bytes";
@@ -5708,34 +2777,7 @@ rec {
         authors = [
           "Parker Timmerman <parker@parkertimmerman.com>"
         ];
-        dependencies = [
-          {
-            name = "castaway";
-            packageId = "castaway";
-            usesDefaultFeatures = false;
-            features = [ "alloc" ];
-          }
-          {
-            name = "cfg-if";
-            packageId = "cfg-if";
-          }
-          {
-            name = "itoa";
-            packageId = "itoa";
-          }
-          {
-            name = "rustversion";
-            packageId = "rustversion";
-          }
-          {
-            name = "ryu";
-            packageId = "ryu";
-          }
-          {
-            name = "static_assertions";
-            packageId = "static_assertions";
-          }
-        ];
+        dependencies = [ { name = "castaway"; packageId = "castaway"; usesDefaultFeatures = false; features = [ "alloc" ]; } { name = "cfg-if"; packageId = "cfg-if"; } { name = "itoa"; packageId = "itoa"; } { name = "rustversion"; packageId = "rustversion"; } { name = "ryu"; packageId = "ryu"; } { name = "static_assertions"; packageId = "static_assertions"; } ];
         devDependencies = [
           {
             name = "cfg-if";
@@ -5767,57 +2809,7 @@ rec {
         version = "0.1.0";
         edition = "2021";
         src = lib.cleanSourceWith { filter = sourceFilter;  src = ./crates/compositor; };
-        dependencies = [
-          {
-            name = "dpi";
-            packageId = "dpi";
-          }
-          {
-            name = "flume";
-            packageId = "flume";
-          }
-          {
-            name = "log";
-            packageId = "log";
-            features = [ "std" ];
-          }
-          {
-            name = "ratatui";
-            packageId = "ratatui";
-            features = [ "scrolling-regions" "unstable-widget-ref" ];
-          }
-          {
-            name = "rustix";
-            packageId = "rustix 1.1.5";
-            features = [ "fs" "termios" "process" "pty" "net" "event" "stdio" ];
-          }
-          {
-            name = "shared_utils";
-            packageId = "shared_utils";
-          }
-          {
-            name = "termina";
-            packageId = "termina 0.4.0";
-          }
-          {
-            name = "tokio";
-            packageId = "tokio";
-            features = [ "rt-multi-thread" "io-util" "net" "process" "sync" "time" "macros" "signal" "fs" ];
-          }
-          {
-            name = "tracing";
-            packageId = "tracing";
-            features = [ "log" ];
-          }
-          {
-            name = "tuigui_components";
-            packageId = "tuigui_components";
-          }
-          {
-            name = "ui-events";
-            packageId = "ui-events";
-          }
-        ];
+        dependencies = [ { name = "dpi"; packageId = "dpi"; } { name = "flume"; packageId = "flume"; } { name = "log"; packageId = "log"; features = [ "std" ]; } { name = "ratatui"; packageId = "ratatui"; features = [ "scrolling-regions" "unstable-widget-ref" ]; } { name = "rustix"; packageId = "rustix 1.1.5"; features = [ "fs" "termios" "process" "pty" "net" "event" "stdio" ]; } { name = "shared_utils"; packageId = "shared_utils"; } { name = "termina"; packageId = "termina 0.4.0"; } { name = "tokio"; packageId = "tokio"; features = [ "rt-multi-thread" "io-util" "net" "process" "sync" "time" "macros" "signal" "fs" ]; } { name = "tracing"; packageId = "tracing"; features = [ "log" ]; } { name = "tuigui_components"; packageId = "tuigui_components"; } { name = "ui-events"; packageId = "ui-events"; } ];
         devDependencies = [
           {
             name = "image";
@@ -5841,13 +2833,7 @@ rec {
           "Taiki Endo <te316e89@gmail.com>"
           "John Nunley <dev@notgull.net>"
         ];
-        dependencies = [
-          {
-            name = "crossbeam-utils";
-            packageId = "crossbeam-utils";
-            usesDefaultFeatures = false;
-          }
-        ];
+        dependencies = [ { name = "crossbeam-utils"; packageId = "crossbeam-utils"; usesDefaultFeatures = false; } ];
         features = {
           "default" = [ "std" ];
           "loom" = [ "dep:loom" ];
@@ -5860,24 +2846,7 @@ rec {
         version = "0.16.6";
         edition = "2021";
         sha256 = "1qv4mgi3kyvasw15mj9lcn14skrqg6m4vbxmm0kc24scfxb4jsp9";
-        dependencies = [
-          {
-            name = "encode_unicode";
-            packageId = "encode_unicode";
-            target = { target, features }: (target."windows" or false);
-          }
-          {
-            name = "libc";
-            packageId = "libc";
-            optional = true;
-          }
-          {
-            name = "windows-sys";
-            packageId = "windows-sys 0.61.2";
-            target = { target, features }: (target."windows" or false);
-            features = [ "Win32_Foundation" "Win32_System_Console" "Win32_Storage_FileSystem" "Win32_UI_Input_KeyboardAndMouse" ];
-          }
-        ];
+        dependencies = [ { name = "encode_unicode"; packageId = "encode_unicode"; target = { target, features }: (target."windows" or false); } { name = "libc"; packageId = "libc"; optional = true; } { name = "windows-sys"; packageId = "windows-sys 0.61.2"; target = { target, features }: (target."windows" or false); features = [ "Win32_Foundation" "Win32_System_Console" "Win32_Storage_FileSystem" "Win32_UI_Input_KeyboardAndMouse" ]; } ];
         features = {
           "default" = [ "unicode-width" "ansi-parsing" "std" ];
           "std" = [ "dep:libc" "alloc" ];
@@ -5894,16 +2863,7 @@ rec {
         authors = [
           "Nick Fitzgerald <fitzgen@gmail.com>"
         ];
-        dependencies = [
-          {
-            name = "cfg-if";
-            packageId = "cfg-if";
-          }
-          {
-            name = "wasm-bindgen";
-            packageId = "wasm-bindgen";
-          }
-        ];
+        dependencies = [ { name = "cfg-if"; packageId = "cfg-if"; } { name = "wasm-bindgen"; packageId = "wasm-bindgen"; } ];
 
       };
       "const-fnv1a-hash" = rec {
@@ -5936,12 +2896,7 @@ rec {
         authors = [
           "Tom Kaitchuck <Tom.Kaitchuck@gmail.com>"
         ];
-        dependencies = [
-          {
-            name = "const-random-macro";
-            packageId = "const-random-macro";
-          }
-        ];
+        dependencies = [ { name = "const-random-macro"; packageId = "const-random-macro"; } ];
 
       };
       "const-random-macro" = rec {
@@ -5954,17 +2909,7 @@ rec {
         authors = [
           "Tom Kaitchuck <Tom.Kaitchuck@gmail.com>"
         ];
-        dependencies = [
-          {
-            name = "getrandom";
-            packageId = "getrandom 0.4.3";
-          }
-          {
-            name = "tiny-keccak";
-            packageId = "tiny-keccak";
-            features = [ "shake" ];
-          }
-        ];
+        dependencies = [ { name = "getrandom"; packageId = "getrandom 0.4.3"; } { name = "tiny-keccak"; packageId = "tiny-keccak"; features = [ "shake" ]; } ];
 
       };
       "const_panic" = rec {
@@ -5975,13 +2920,7 @@ rec {
         authors = [
           "rodrimati1992 <rodrimatt1985@gmail.com>"
         ];
-        dependencies = [
-          {
-            name = "typewit";
-            packageId = "typewit";
-            usesDefaultFeatures = false;
-          }
-        ];
+        dependencies = [ { name = "typewit"; packageId = "typewit"; usesDefaultFeatures = false; } ];
         features = {
           "__ui_tests" = [ "trybuild" "test" ];
           "const_panic_proc_macros" = [ "dep:const_panic_proc_macros" ];
@@ -6021,13 +2960,7 @@ rec {
         version = "0.1.4";
         edition = "2021";
         sha256 = "1g2gfszm0jlwmg7xfzch1fb5qxisi741023cmii8d9j9b2vgkap1";
-        dependencies = [
-          {
-            name = "const_soft_float";
-            packageId = "const_soft_float";
-            features = [ "no_std" ];
-          }
-        ];
+        dependencies = [ { name = "const_soft_float"; packageId = "const_soft_float"; features = [ "no_std" ]; } ];
 
       };
       "convert_case" = rec {
@@ -6038,12 +2971,7 @@ rec {
         authors = [
           "rutrum <dave@rutrum.net>"
         ];
-        dependencies = [
-          {
-            name = "unicode-segmentation";
-            packageId = "unicode-segmentation";
-          }
-        ];
+        dependencies = [ { name = "unicode-segmentation"; packageId = "unicode-segmentation"; } ];
 
       };
       "cordyceps" = rec {
@@ -6054,18 +2982,7 @@ rec {
         authors = [
           "Eliza Weisman <eliza@elizas.website>"
         ];
-        dependencies = [
-          {
-            name = "loom";
-            packageId = "loom";
-            target = { target, features }: (target."loom" or false);
-          }
-          {
-            name = "tracing";
-            packageId = "tracing";
-            target = { target, features }: (target."loom" or false);
-          }
-        ];
+        dependencies = [ { name = "loom"; packageId = "loom"; target = { target, features }: (target."loom" or false); } { name = "tracing"; packageId = "tracing"; target = { target, features }: (target."loom" or false); } ];
         devDependencies = [
           {
             name = "tracing";
@@ -6086,17 +3003,7 @@ rec {
         authors = [
           "The Servo Project Developers"
         ];
-        dependencies = [
-          {
-            name = "core-foundation-sys";
-            packageId = "core-foundation-sys";
-            usesDefaultFeatures = false;
-          }
-          {
-            name = "libc";
-            packageId = "libc";
-          }
-        ];
+        dependencies = [ { name = "core-foundation-sys"; packageId = "core-foundation-sys"; usesDefaultFeatures = false; } { name = "libc"; packageId = "libc"; } ];
         features = {
           "default" = [ "link" ];
           "link" = [ "core-foundation-sys/link" ];
@@ -6115,17 +3022,7 @@ rec {
         authors = [
           "The Servo Project Developers"
         ];
-        dependencies = [
-          {
-            name = "core-foundation-sys";
-            packageId = "core-foundation-sys";
-            usesDefaultFeatures = false;
-          }
-          {
-            name = "libc";
-            packageId = "libc";
-          }
-        ];
+        dependencies = [ { name = "core-foundation-sys"; packageId = "core-foundation-sys"; usesDefaultFeatures = false; } { name = "libc"; packageId = "libc"; } ];
         features = {
           "chrono" = [ "dep:chrono" ];
           "default" = [ "link" ];
@@ -6161,30 +3058,7 @@ rec {
         authors = [
           "The Servo Project Developers"
         ];
-        dependencies = [
-          {
-            name = "bitflags";
-            packageId = "bitflags 1.3.2";
-          }
-          {
-            name = "core-foundation";
-            packageId = "core-foundation 0.9.4";
-            usesDefaultFeatures = false;
-          }
-          {
-            name = "core-graphics-types";
-            packageId = "core-graphics-types";
-            usesDefaultFeatures = false;
-          }
-          {
-            name = "foreign-types";
-            packageId = "foreign-types";
-          }
-          {
-            name = "libc";
-            packageId = "libc";
-          }
-        ];
+        dependencies = [ { name = "bitflags"; packageId = "bitflags 1.3.2"; } { name = "core-foundation"; packageId = "core-foundation 0.9.4"; usesDefaultFeatures = false; } { name = "core-graphics-types"; packageId = "core-graphics-types"; usesDefaultFeatures = false; } { name = "foreign-types"; packageId = "foreign-types"; } { name = "libc"; packageId = "libc"; } ];
         features = {
           "default" = [ "link" ];
           "link" = [ "core-foundation/link" "core-graphics-types/link" ];
@@ -6200,21 +3074,7 @@ rec {
         authors = [
           "The Servo Project Developers"
         ];
-        dependencies = [
-          {
-            name = "bitflags";
-            packageId = "bitflags 1.3.2";
-          }
-          {
-            name = "core-foundation";
-            packageId = "core-foundation 0.9.4";
-            usesDefaultFeatures = false;
-          }
-          {
-            name = "libc";
-            packageId = "libc";
-          }
-        ];
+        dependencies = [ { name = "bitflags"; packageId = "bitflags 1.3.2"; } { name = "core-foundation"; packageId = "core-foundation 0.9.4"; usesDefaultFeatures = false; } { name = "libc"; packageId = "libc"; } ];
         features = {
           "default" = [ "link" ];
           "link" = [ "core-foundation/link" ];
@@ -6241,32 +3101,7 @@ rec {
         authors = [
           "RustCrypto Developers"
         ];
-        dependencies = [
-          {
-            name = "libc";
-            packageId = "libc";
-            usesDefaultFeatures = false;
-            target = { target, features }: (target.name == "aarch64-linux-android");
-          }
-          {
-            name = "libc";
-            packageId = "libc";
-            usesDefaultFeatures = false;
-            target = { target, features }: (("aarch64" == target."arch" or null) && ("linux" == target."os" or null));
-          }
-          {
-            name = "libc";
-            packageId = "libc";
-            usesDefaultFeatures = false;
-            target = { target, features }: (("aarch64" == target."arch" or null) && ("apple" == target."vendor" or null));
-          }
-          {
-            name = "libc";
-            packageId = "libc";
-            usesDefaultFeatures = false;
-            target = { target, features }: (("loongarch64" == target."arch" or null) && ("linux" == target."os" or null));
-          }
-        ];
+        dependencies = [ { name = "libc"; packageId = "libc"; usesDefaultFeatures = false; target = { target, features }: (target.name == "aarch64-linux-android"); } { name = "libc"; packageId = "libc"; usesDefaultFeatures = false; target = { target, features }: (("aarch64" == target."arch" or null) && ("linux" == target."os" or null)); } { name = "libc"; packageId = "libc"; usesDefaultFeatures = false; target = { target, features }: (("aarch64" == target."arch" or null) && ("apple" == target."vendor" or null)); } { name = "libc"; packageId = "libc"; usesDefaultFeatures = false; target = { target, features }: (("loongarch64" == target."arch" or null) && ("linux" == target."os" or null)); } ];
 
       };
       "cpufeatures 0.3.1" = rec {
@@ -6277,32 +3112,7 @@ rec {
         authors = [
           "RustCrypto Developers"
         ];
-        dependencies = [
-          {
-            name = "libc";
-            packageId = "libc";
-            usesDefaultFeatures = false;
-            target = { target, features }: (("aarch64" == target."arch" or null) && ("android" == target."os" or null));
-          }
-          {
-            name = "libc";
-            packageId = "libc";
-            usesDefaultFeatures = false;
-            target = { target, features }: (("aarch64" == target."arch" or null) && ("linux" == target."os" or null));
-          }
-          {
-            name = "libc";
-            packageId = "libc";
-            usesDefaultFeatures = false;
-            target = { target, features }: (("aarch64" == target."arch" or null) && ("apple" == target."vendor" or null));
-          }
-          {
-            name = "libc";
-            packageId = "libc";
-            usesDefaultFeatures = false;
-            target = { target, features }: (("loongarch64" == target."arch" or null) && ("linux" == target."os" or null));
-          }
-        ];
+        dependencies = [ { name = "libc"; packageId = "libc"; usesDefaultFeatures = false; target = { target, features }: (("aarch64" == target."arch" or null) && ("android" == target."os" or null)); } { name = "libc"; packageId = "libc"; usesDefaultFeatures = false; target = { target, features }: (("aarch64" == target."arch" or null) && ("linux" == target."os" or null)); } { name = "libc"; packageId = "libc"; usesDefaultFeatures = false; target = { target, features }: (("aarch64" == target."arch" or null) && ("apple" == target."vendor" or null)); } { name = "libc"; packageId = "libc"; usesDefaultFeatures = false; target = { target, features }: (("loongarch64" == target."arch" or null) && ("linux" == target."os" or null)); } ];
 
       };
       "crc32fast" = rec {
@@ -6314,12 +3124,7 @@ rec {
           "Sam Rijs <srijs@airpost.net>"
           "Alex Crichton <alex@alexcrichton.com>"
         ];
-        dependencies = [
-          {
-            name = "cfg-if";
-            packageId = "cfg-if";
-          }
-        ];
+        dependencies = [ { name = "cfg-if"; packageId = "cfg-if"; } ];
         features = {
           "default" = [ "std" ];
         };
@@ -6341,13 +3146,7 @@ rec {
         edition = "2021";
         sha256 = "1wcy7y77hw7z5m140114iqxb90gsq062djd9zpkndisvgcrcrc4q";
         libName = "crossbeam_channel";
-        dependencies = [
-          {
-            name = "crossbeam-utils";
-            packageId = "crossbeam-utils";
-            usesDefaultFeatures = false;
-          }
-        ];
+        dependencies = [ { name = "crossbeam-utils"; packageId = "crossbeam-utils"; usesDefaultFeatures = false; } ];
         features = {
           "default" = [ "std" ];
           "std" = [ "crossbeam-utils/std" ];
@@ -6374,66 +3173,7 @@ rec {
         authors = [
           "T. Post"
         ];
-        dependencies = [
-          {
-            name = "bitflags";
-            packageId = "bitflags 2.13.2";
-          }
-          {
-            name = "crossterm_winapi";
-            packageId = "crossterm_winapi";
-            optional = true;
-            target = { target, features }: (target."windows" or false);
-          }
-          {
-            name = "derive_more";
-            packageId = "derive_more 2.1.1";
-            optional = true;
-            features = [ "is_variant" ];
-          }
-          {
-            name = "document-features";
-            packageId = "document-features";
-          }
-          {
-            name = "mio";
-            packageId = "mio";
-            optional = true;
-            target = { target, features }: (target."unix" or false);
-            features = [ "os-poll" ];
-          }
-          {
-            name = "parking_lot";
-            packageId = "parking_lot";
-          }
-          {
-            name = "rustix";
-            packageId = "rustix 1.1.5";
-            usesDefaultFeatures = false;
-            target = { target, features }: (target."unix" or false);
-            features = [ "std" "stdio" "termios" ];
-          }
-          {
-            name = "signal-hook";
-            packageId = "signal-hook";
-            optional = true;
-            target = { target, features }: (target."unix" or false);
-          }
-          {
-            name = "signal-hook-mio";
-            packageId = "signal-hook-mio";
-            optional = true;
-            target = { target, features }: (target."unix" or false);
-            features = [ "support-v1_0" ];
-          }
-          {
-            name = "winapi";
-            packageId = "winapi";
-            optional = true;
-            target = { target, features }: (target."windows" or false);
-            features = [ "winuser" "winerror" ];
-          }
-        ];
+        dependencies = [ { name = "bitflags"; packageId = "bitflags 2.13.2"; } { name = "crossterm_winapi"; packageId = "crossterm_winapi"; optional = true; target = { target, features }: (target."windows" or false); } { name = "derive_more"; packageId = "derive_more 2.1.1"; optional = true; features = [ "is_variant" ]; } { name = "document-features"; packageId = "document-features"; } { name = "mio"; packageId = "mio"; optional = true; target = { target, features }: (target."unix" or false); features = [ "os-poll" ]; } { name = "parking_lot"; packageId = "parking_lot"; } { name = "rustix"; packageId = "rustix 1.1.5"; usesDefaultFeatures = false; target = { target, features }: (target."unix" or false); features = [ "std" "stdio" "termios" ]; } { name = "signal-hook"; packageId = "signal-hook"; optional = true; target = { target, features }: (target."unix" or false); } { name = "signal-hook-mio"; packageId = "signal-hook-mio"; optional = true; target = { target, features }: (target."unix" or false); features = [ "support-v1_0" ]; } { name = "winapi"; packageId = "winapi"; optional = true; target = { target, features }: (target."windows" or false); features = [ "winuser" "winerror" ]; } ];
         features = {
           "default" = [ "bracketed-paste" "events" "windows" "derive-more" ];
           "derive-more" = [ "dep:derive_more" ];
@@ -6456,14 +3196,7 @@ rec {
         authors = [
           "T. Post"
         ];
-        dependencies = [
-          {
-            name = "winapi";
-            packageId = "winapi";
-            target = { target, features }: (target."windows" or false);
-            features = [ "winbase" "consoleapi" "processenv" "handleapi" "synchapi" "impl-default" ];
-          }
-        ];
+        dependencies = [ { name = "winapi"; packageId = "winapi"; target = { target, features }: (target."windows" or false); features = [ "winbase" "consoleapi" "processenv" "handleapi" "synchapi" "impl-default" ]; } ];
 
       };
       "crunchy" = rec {
@@ -6488,17 +3221,7 @@ rec {
         authors = [
           "RustCrypto Developers"
         ];
-        dependencies = [
-          {
-            name = "generic-array";
-            packageId = "generic-array";
-            features = [ "more_lengths" ];
-          }
-          {
-            name = "typenum";
-            packageId = "typenum";
-          }
-        ];
+        dependencies = [ { name = "generic-array"; packageId = "generic-array"; features = [ "more_lengths" ]; } { name = "typenum"; packageId = "typenum"; } ];
         features = {
           "getrandom" = [ "rand_core/getrandom" ];
           "rand_core" = [ "dep:rand_core" ];
@@ -6514,17 +3237,7 @@ rec {
         authors = [
           "RustCrypto Developers"
         ];
-        dependencies = [
-          {
-            name = "hybrid-array";
-            packageId = "hybrid-array";
-          }
-          {
-            name = "rand_core";
-            packageId = "rand_core 0.10.1";
-            optional = true;
-          }
-        ];
+        dependencies = [ { name = "hybrid-array"; packageId = "hybrid-array"; } { name = "rand_core"; packageId = "rand_core 0.10.1"; optional = true; } ];
         features = {
           "getrandom" = [ "rand_core" "dep:getrandom" ];
           "rand_core" = [ "dep:rand_core" ];
@@ -6540,19 +3253,7 @@ rec {
         authors = [
           "Nor Khasyatillah <mazznoer@ymail.com>"
         ];
-        dependencies = [
-          {
-            name = "lab";
-            packageId = "lab";
-            optional = true;
-          }
-          {
-            name = "phf";
-            packageId = "phf";
-            optional = true;
-            features = [ "macros" ];
-          }
-        ];
+        dependencies = [ { name = "lab"; packageId = "lab"; optional = true; } { name = "phf"; packageId = "phf"; optional = true; features = [ "macros" ]; } ];
         features = {
           "cint" = [ "dep:cint" ];
           "default" = [ "named-colors" ];
@@ -6573,12 +3274,7 @@ rec {
         authors = [
           "RustCrypto Developers"
         ];
-        dependencies = [
-          {
-            name = "cipher";
-            packageId = "cipher";
-          }
-        ];
+        dependencies = [ { name = "cipher"; packageId = "cipher"; } ];
         devDependencies = [
           {
             name = "cipher";
@@ -6598,26 +3294,7 @@ rec {
         version = "3.5.4";
         edition = "2021";
         sha256 = "067q4w765vm3q39441n2fk9balmk4vz6h0vidz6mmivvj7n5cf4y";
-        dependencies = [
-          {
-            name = "dispatch2";
-            packageId = "dispatch2";
-            target = { target, features }: ("apple" == target."vendor" or null);
-          }
-          {
-            name = "nix";
-            packageId = "nix 0.31.3";
-            usesDefaultFeatures = false;
-            target = { target, features }: (target."unix" or false);
-            features = [ "signal" ];
-          }
-          {
-            name = "windows-sys";
-            packageId = "windows-sys 0.61.2";
-            target = { target, features }: (target."windows" or false);
-            features = [ "Win32_Foundation" "Win32_System_Threading" "Win32_Security" "Win32_System_Console" ];
-          }
-        ];
+        dependencies = [ { name = "dispatch2"; packageId = "dispatch2"; target = { target, features }: ("apple" == target."vendor" or null); } { name = "nix"; packageId = "nix 0.31.3"; usesDefaultFeatures = false; target = { target, features }: (target."unix" or false); features = [ "signal" ]; } { name = "windows-sys"; packageId = "windows-sys 0.61.2"; target = { target, features }: (target."windows" or false); features = [ "Win32_Foundation" "Win32_System_Threading" "Win32_Security" "Win32_System_Console" ]; } ];
         devDependencies = [
           {
             name = "windows-sys";
@@ -6637,12 +3314,7 @@ rec {
         authors = [
           "RustCrypto Developers"
         ];
-        dependencies = [
-          {
-            name = "cmov";
-            packageId = "cmov";
-          }
-        ];
+        dependencies = [ { name = "cmov"; packageId = "cmov"; } ];
         features = {
           "subtle" = [ "dep:subtle" ];
         };
@@ -6673,60 +3345,7 @@ rec {
           "Isis Lovecruft <isis@patternsinthevoid.net>"
           "Henry de Valence <hdevalence@hdevalence.ca>"
         ];
-        dependencies = [
-          {
-            name = "cfg-if";
-            packageId = "cfg-if";
-          }
-          {
-            name = "cpufeatures";
-            packageId = "cpufeatures 0.3.1";
-            target = { target, features }: ("x86_64" == target."arch" or null);
-          }
-          {
-            name = "curve25519-dalek-derive";
-            packageId = "curve25519-dalek-derive";
-            target = { target, features }: ((!("fiat" == target."curve25519_dalek_backend" or null)) && (!("serial" == target."curve25519_dalek_backend" or null)) && ("x86_64" == target."arch" or null));
-          }
-          {
-            name = "digest";
-            packageId = "digest 0.11.3";
-            optional = true;
-            usesDefaultFeatures = false;
-            features = [ "block-api" ];
-          }
-          {
-            name = "fiat-crypto";
-            packageId = "fiat-crypto";
-            usesDefaultFeatures = false;
-            target = { target, features }: ("fiat" == target."curve25519_dalek_backend" or null);
-          }
-          {
-            name = "rand_core";
-            packageId = "rand_core 0.10.1";
-            optional = true;
-            usesDefaultFeatures = false;
-          }
-          {
-            name = "serde";
-            packageId = "serde";
-            optional = true;
-            usesDefaultFeatures = false;
-            features = [ "derive" ];
-          }
-          {
-            name = "subtle";
-            packageId = "subtle";
-            usesDefaultFeatures = false;
-            features = [ "const-generics" ];
-          }
-          {
-            name = "zeroize";
-            packageId = "zeroize";
-            optional = true;
-            usesDefaultFeatures = false;
-          }
-        ];
+        dependencies = [ { name = "cfg-if"; packageId = "cfg-if"; } { name = "cpufeatures"; packageId = "cpufeatures 0.3.1"; target = { target, features }: ("x86_64" == target."arch" or null); } { name = "curve25519-dalek-derive"; packageId = "curve25519-dalek-derive"; target = { target, features }: ((!("fiat" == target."curve25519_dalek_backend" or null)) && (!("serial" == target."curve25519_dalek_backend" or null)) && ("x86_64" == target."arch" or null)); } { name = "digest"; packageId = "digest 0.11.3"; optional = true; usesDefaultFeatures = false; features = [ "block-api" ]; } { name = "fiat-crypto"; packageId = "fiat-crypto"; usesDefaultFeatures = false; target = { target, features }: ("fiat" == target."curve25519_dalek_backend" or null); } { name = "rand_core"; packageId = "rand_core 0.10.1"; optional = true; usesDefaultFeatures = false; } { name = "serde"; packageId = "serde"; optional = true; usesDefaultFeatures = false; features = [ "derive" ]; } { name = "subtle"; packageId = "subtle"; usesDefaultFeatures = false; features = [ "const-generics" ]; } { name = "zeroize"; packageId = "zeroize"; optional = true; usesDefaultFeatures = false; } ];
         buildDependencies = [
           {
             name = "rustc_version";
@@ -6753,21 +3372,7 @@ rec {
         sha256 = "1cry71xxrr0mcy5my3fb502cwfxy6822k4pm19cwrilrg7hq4s7l";
         procMacro = true;
         libName = "curve25519_dalek_derive";
-        dependencies = [
-          {
-            name = "proc-macro2";
-            packageId = "proc-macro2";
-          }
-          {
-            name = "quote";
-            packageId = "quote";
-          }
-          {
-            name = "syn";
-            packageId = "syn 2.0.119";
-            features = [ "full" ];
-          }
-        ];
+        dependencies = [ { name = "proc-macro2"; packageId = "proc-macro2"; } { name = "quote"; packageId = "quote"; } { name = "syn"; packageId = "syn 2.0.119"; features = [ "full" ]; } ];
 
       };
       "darling 0.20.11" = rec {
@@ -6778,16 +3383,7 @@ rec {
         authors = [
           "Ted Driggs <ted.driggs@outlook.com>"
         ];
-        dependencies = [
-          {
-            name = "darling_core";
-            packageId = "darling_core 0.20.11";
-          }
-          {
-            name = "darling_macro";
-            packageId = "darling_macro 0.20.11";
-          }
-        ];
+        dependencies = [ { name = "darling_core"; packageId = "darling_core 0.20.11"; } { name = "darling_macro"; packageId = "darling_macro 0.20.11"; } ];
         features = {
           "default" = [ "suggestions" ];
           "diagnostics" = [ "darling_core/diagnostics" ];
@@ -6803,16 +3399,7 @@ rec {
         authors = [
           "Ted Driggs <ted.driggs@outlook.com>"
         ];
-        dependencies = [
-          {
-            name = "darling_core";
-            packageId = "darling_core 0.21.3";
-          }
-          {
-            name = "darling_macro";
-            packageId = "darling_macro 0.21.3";
-          }
-        ];
+        dependencies = [ { name = "darling_core"; packageId = "darling_core 0.21.3"; } { name = "darling_macro"; packageId = "darling_macro 0.21.3"; } ];
         features = {
           "default" = [ "suggestions" ];
           "diagnostics" = [ "darling_core/diagnostics" ];
@@ -6829,16 +3416,7 @@ rec {
         authors = [
           "Ted Driggs <ted.driggs@outlook.com>"
         ];
-        dependencies = [
-          {
-            name = "darling_core";
-            packageId = "darling_core 0.24.1";
-          }
-          {
-            name = "darling_macro";
-            packageId = "darling_macro 0.24.1";
-          }
-        ];
+        dependencies = [ { name = "darling_core"; packageId = "darling_core 0.24.1"; } { name = "darling_macro"; packageId = "darling_macro 0.24.1"; } ];
         features = {
           "default" = [ "suggestions" ];
           "diagnostics" = [ "darling_core/diagnostics" ];
@@ -6855,34 +3433,7 @@ rec {
         authors = [
           "Ted Driggs <ted.driggs@outlook.com>"
         ];
-        dependencies = [
-          {
-            name = "fnv";
-            packageId = "fnv";
-          }
-          {
-            name = "ident_case";
-            packageId = "ident_case";
-          }
-          {
-            name = "proc-macro2";
-            packageId = "proc-macro2";
-          }
-          {
-            name = "quote";
-            packageId = "quote";
-          }
-          {
-            name = "strsim";
-            packageId = "strsim";
-            optional = true;
-          }
-          {
-            name = "syn";
-            packageId = "syn 2.0.119";
-            features = [ "full" "extra-traits" ];
-          }
-        ];
+        dependencies = [ { name = "fnv"; packageId = "fnv"; } { name = "ident_case"; packageId = "ident_case"; } { name = "proc-macro2"; packageId = "proc-macro2"; } { name = "quote"; packageId = "quote"; } { name = "strsim"; packageId = "strsim"; optional = true; } { name = "syn"; packageId = "syn 2.0.119"; features = [ "full" "extra-traits" ]; } ];
         features = {
           "strsim" = [ "dep:strsim" ];
           "suggestions" = [ "strsim" ];
@@ -6897,34 +3448,7 @@ rec {
         authors = [
           "Ted Driggs <ted.driggs@outlook.com>"
         ];
-        dependencies = [
-          {
-            name = "fnv";
-            packageId = "fnv";
-          }
-          {
-            name = "ident_case";
-            packageId = "ident_case";
-          }
-          {
-            name = "proc-macro2";
-            packageId = "proc-macro2";
-          }
-          {
-            name = "quote";
-            packageId = "quote";
-          }
-          {
-            name = "strsim";
-            packageId = "strsim";
-            optional = true;
-          }
-          {
-            name = "syn";
-            packageId = "syn 2.0.119";
-            features = [ "full" "extra-traits" ];
-          }
-        ];
+        dependencies = [ { name = "fnv"; packageId = "fnv"; } { name = "ident_case"; packageId = "ident_case"; } { name = "proc-macro2"; packageId = "proc-macro2"; } { name = "quote"; packageId = "quote"; } { name = "strsim"; packageId = "strsim"; optional = true; } { name = "syn"; packageId = "syn 2.0.119"; features = [ "full" "extra-traits" ]; } ];
         features = {
           "serde" = [ "dep:serde" ];
           "strsim" = [ "dep:strsim" ];
@@ -6940,30 +3464,7 @@ rec {
         authors = [
           "Ted Driggs <ted.driggs@outlook.com>"
         ];
-        dependencies = [
-          {
-            name = "ident_case";
-            packageId = "ident_case";
-          }
-          {
-            name = "proc-macro2";
-            packageId = "proc-macro2";
-          }
-          {
-            name = "quote";
-            packageId = "quote";
-          }
-          {
-            name = "strsim";
-            packageId = "strsim";
-            optional = true;
-          }
-          {
-            name = "syn";
-            packageId = "syn 3.0.6";
-            features = [ "full" "extra-traits" ];
-          }
-        ];
+        dependencies = [ { name = "ident_case"; packageId = "ident_case"; } { name = "proc-macro2"; packageId = "proc-macro2"; } { name = "quote"; packageId = "quote"; } { name = "strsim"; packageId = "strsim"; optional = true; } { name = "syn"; packageId = "syn 3.0.6"; features = [ "full" "extra-traits" ]; } ];
         features = {
           "serde" = [ "dep:serde" ];
           "strsim" = [ "dep:strsim" ];
@@ -6980,20 +3481,7 @@ rec {
         authors = [
           "Ted Driggs <ted.driggs@outlook.com>"
         ];
-        dependencies = [
-          {
-            name = "darling_core";
-            packageId = "darling_core 0.20.11";
-          }
-          {
-            name = "quote";
-            packageId = "quote";
-          }
-          {
-            name = "syn";
-            packageId = "syn 2.0.119";
-          }
-        ];
+        dependencies = [ { name = "darling_core"; packageId = "darling_core 0.20.11"; } { name = "quote"; packageId = "quote"; } { name = "syn"; packageId = "syn 2.0.119"; } ];
 
       };
       "darling_macro 0.21.3" = rec {
@@ -7005,20 +3493,7 @@ rec {
         authors = [
           "Ted Driggs <ted.driggs@outlook.com>"
         ];
-        dependencies = [
-          {
-            name = "darling_core";
-            packageId = "darling_core 0.21.3";
-          }
-          {
-            name = "quote";
-            packageId = "quote";
-          }
-          {
-            name = "syn";
-            packageId = "syn 2.0.119";
-          }
-        ];
+        dependencies = [ { name = "darling_core"; packageId = "darling_core 0.21.3"; } { name = "quote"; packageId = "quote"; } { name = "syn"; packageId = "syn 2.0.119"; } ];
 
       };
       "darling_macro 0.24.1" = rec {
@@ -7030,20 +3505,7 @@ rec {
         authors = [
           "Ted Driggs <ted.driggs@outlook.com>"
         ];
-        dependencies = [
-          {
-            name = "darling_core";
-            packageId = "darling_core 0.24.1";
-          }
-          {
-            name = "quote";
-            packageId = "quote";
-          }
-          {
-            name = "syn";
-            packageId = "syn 3.0.6";
-          }
-        ];
+        dependencies = [ { name = "darling_core"; packageId = "darling_core 0.24.1"; } { name = "quote"; packageId = "quote"; } { name = "syn"; packageId = "syn 3.0.6"; } ];
 
       };
       "data-encoding" = rec {
@@ -7064,17 +3526,7 @@ rec {
         edition = "2018";
         sha256 = "1n6wds83d2hd57m7jank8k5qvkrz1i6f102kabhk4iiwpgn2g8f6";
         libName = "data_encoding_macro";
-        dependencies = [
-          {
-            name = "data-encoding";
-            packageId = "data-encoding";
-            usesDefaultFeatures = false;
-          }
-          {
-            name = "data-encoding-macro-internal";
-            packageId = "data-encoding-macro-internal";
-          }
-        ];
+        dependencies = [ { name = "data-encoding"; packageId = "data-encoding"; usesDefaultFeatures = false; } { name = "data-encoding-macro-internal"; packageId = "data-encoding-macro-internal"; } ];
 
       };
       "data-encoding-macro-internal" = rec {
@@ -7084,20 +3536,7 @@ rec {
         sha256 = "1bafkga6xrhw6iphcsx9cb9vxqyh5wm3znqmflr8ngkqa6lh6kn5";
         procMacro = true;
         libName = "data_encoding_macro_internal";
-        dependencies = [
-          {
-            name = "data-encoding";
-            packageId = "data-encoding";
-            usesDefaultFeatures = false;
-            features = [ "alloc" ];
-          }
-          {
-            name = "syn";
-            packageId = "syn 3.0.6";
-            usesDefaultFeatures = false;
-            features = [ "parsing" "proc-macro" ];
-          }
-        ];
+        dependencies = [ { name = "data-encoding"; packageId = "data-encoding"; usesDefaultFeatures = false; features = [ "alloc" ]; } { name = "syn"; packageId = "syn 3.0.6"; usesDefaultFeatures = false; features = [ "parsing" "proc-macro" ]; } ];
 
       };
       "deltae" = rec {
@@ -7118,25 +3557,7 @@ rec {
         authors = [
           "RustCrypto Developers"
         ];
-        dependencies = [
-          {
-            name = "const-oid";
-            packageId = "const-oid";
-            optional = true;
-          }
-          {
-            name = "pem-rfc7468";
-            packageId = "pem-rfc7468";
-            optional = true;
-            features = [ "alloc" ];
-          }
-          {
-            name = "zeroize";
-            packageId = "zeroize";
-            optional = true;
-            usesDefaultFeatures = false;
-          }
-        ];
+        dependencies = [ { name = "const-oid"; packageId = "const-oid"; optional = true; } { name = "pem-rfc7468"; packageId = "pem-rfc7468"; optional = true; features = [ "alloc" ]; } { name = "zeroize"; packageId = "zeroize"; optional = true; usesDefaultFeatures = false; } ];
         features = {
           "alloc" = [ "zeroize?/alloc" ];
           "arbitrary" = [ "dep:arbitrary" "dep:derive_arbitrary" "const-oid?/arbitrary" "std" ];
@@ -7183,21 +3604,7 @@ rec {
         authors = [
           "Stephan Luther <stephan@kvsari.org>"
         ];
-        dependencies = [
-          {
-            name = "proc-macro2";
-            packageId = "proc-macro2";
-          }
-          {
-            name = "quote";
-            packageId = "quote";
-          }
-          {
-            name = "syn";
-            packageId = "syn 2.0.119";
-            features = [ "extra-traits" ];
-          }
-        ];
+        dependencies = [ { name = "proc-macro2"; packageId = "proc-macro2"; } { name = "quote"; packageId = "quote"; } { name = "syn"; packageId = "syn 2.0.119"; features = [ "extra-traits" ]; } ];
         features = {
         };
         resolvedDefaultFeatures = [ "default" ];
@@ -7213,12 +3620,7 @@ rec {
           "Jan-Erik Rediger <janerik@fnordig.de>"
           "Ted Driggs <ted.driggs@outlook.com>"
         ];
-        dependencies = [
-          {
-            name = "derive_builder_macro";
-            packageId = "derive_builder_macro";
-          }
-        ];
+        dependencies = [ { name = "derive_builder_macro"; packageId = "derive_builder_macro"; } ];
         features = {
           "alloc" = [ "derive_builder_macro/alloc" ];
           "clippy" = [ "derive_builder_macro/clippy" ];
@@ -7238,25 +3640,7 @@ rec {
           "Jan-Erik Rediger <janerik@fnordig.de>"
           "Ted Driggs <ted.driggs@outlook.com>"
         ];
-        dependencies = [
-          {
-            name = "darling";
-            packageId = "darling 0.20.11";
-          }
-          {
-            name = "proc-macro2";
-            packageId = "proc-macro2";
-          }
-          {
-            name = "quote";
-            packageId = "quote";
-          }
-          {
-            name = "syn";
-            packageId = "syn 2.0.119";
-            features = [ "full" "extra-traits" ];
-          }
-        ];
+        dependencies = [ { name = "darling"; packageId = "darling 0.20.11"; } { name = "proc-macro2"; packageId = "proc-macro2"; } { name = "quote"; packageId = "quote"; } { name = "syn"; packageId = "syn 2.0.119"; features = [ "full" "extra-traits" ]; } ];
         features = {
         };
         resolvedDefaultFeatures = [ "lib_has_std" ];
@@ -7273,17 +3657,7 @@ rec {
           "Jan-Erik Rediger <janerik@fnordig.de>"
           "Ted Driggs <ted.driggs@outlook.com>"
         ];
-        dependencies = [
-          {
-            name = "derive_builder_core";
-            packageId = "derive_builder_core";
-          }
-          {
-            name = "syn";
-            packageId = "syn 2.0.119";
-            features = [ "full" "extra-traits" ];
-          }
-        ];
+        dependencies = [ { name = "derive_builder_core"; packageId = "derive_builder_core"; } { name = "syn"; packageId = "syn 2.0.119"; features = [ "full" "extra-traits" ]; } ];
         features = {
           "alloc" = [ "derive_builder_core/alloc" ];
           "clippy" = [ "derive_builder_core/clippy" ];
@@ -7300,20 +3674,7 @@ rec {
         authors = [
           "Sean Griffin <sean@seantheprogrammer.com>"
         ];
-        dependencies = [
-          {
-            name = "proc-macro2";
-            packageId = "proc-macro2";
-          }
-          {
-            name = "quote";
-            packageId = "quote";
-          }
-          {
-            name = "syn";
-            packageId = "syn 1.0.109";
-          }
-        ];
+        dependencies = [ { name = "proc-macro2"; packageId = "proc-macro2"; } { name = "quote"; packageId = "quote"; } { name = "syn"; packageId = "syn 1.0.109"; } ];
 
       };
       "derive_more 1.0.0" = rec {
@@ -7324,12 +3685,7 @@ rec {
         authors = [
           "Jelte Fennema <github-tech@jeltef.nl>"
         ];
-        dependencies = [
-          {
-            name = "derive_more-impl";
-            packageId = "derive_more-impl 1.0.0";
-          }
-        ];
+        dependencies = [ { name = "derive_more-impl"; packageId = "derive_more-impl 1.0.0"; } ];
         features = {
           "add" = [ "derive_more-impl/add" ];
           "add_assign" = [ "derive_more-impl/add_assign" ];
@@ -7369,12 +3725,7 @@ rec {
         authors = [
           "Jelte Fennema <github-tech@jeltef.nl>"
         ];
-        dependencies = [
-          {
-            name = "derive_more-impl";
-            packageId = "derive_more-impl 2.1.1";
-          }
-        ];
+        dependencies = [ { name = "derive_more-impl"; packageId = "derive_more-impl 2.1.1"; } ];
         features = {
           "add" = [ "derive_more-impl/add" ];
           "add_assign" = [ "derive_more-impl/add_assign" ];
@@ -7417,25 +3768,7 @@ rec {
         authors = [
           "Jelte Fennema <github-tech@jeltef.nl>"
         ];
-        dependencies = [
-          {
-            name = "proc-macro2";
-            packageId = "proc-macro2";
-          }
-          {
-            name = "quote";
-            packageId = "quote";
-          }
-          {
-            name = "syn";
-            packageId = "syn 2.0.119";
-          }
-          {
-            name = "unicode-xid";
-            packageId = "unicode-xid";
-            optional = true;
-          }
-        ];
+        dependencies = [ { name = "proc-macro2"; packageId = "proc-macro2"; } { name = "quote"; packageId = "quote"; } { name = "syn"; packageId = "syn 2.0.119"; } { name = "unicode-xid"; packageId = "unicode-xid"; optional = true; } ];
         features = {
           "as_ref" = [ "syn/extra-traits" "syn/visit" ];
           "debug" = [ "syn/extra-traits" "dep:unicode-xid" ];
@@ -7465,30 +3798,7 @@ rec {
         authors = [
           "Jelte Fennema <github-tech@jeltef.nl>"
         ];
-        dependencies = [
-          {
-            name = "convert_case";
-            packageId = "convert_case";
-            optional = true;
-          }
-          {
-            name = "proc-macro2";
-            packageId = "proc-macro2";
-          }
-          {
-            name = "quote";
-            packageId = "quote";
-          }
-          {
-            name = "syn";
-            packageId = "syn 2.0.119";
-          }
-          {
-            name = "unicode-xid";
-            packageId = "unicode-xid";
-            optional = true;
-          }
-        ];
+        dependencies = [ { name = "convert_case"; packageId = "convert_case"; optional = true; } { name = "proc-macro2"; packageId = "proc-macro2"; } { name = "quote"; packageId = "quote"; } { name = "syn"; packageId = "syn 2.0.119"; } { name = "unicode-xid"; packageId = "unicode-xid"; optional = true; } ];
         buildDependencies = [
           {
             name = "rustc_version";
@@ -7527,24 +3837,7 @@ rec {
         authors = [
           "Alissa Rao <aura@aura.moe>"
         ];
-        dependencies = [
-          {
-            name = "darling";
-            packageId = "darling 0.21.3";
-          }
-          {
-            name = "proc-macro2";
-            packageId = "proc-macro2";
-          }
-          {
-            name = "quote";
-            packageId = "quote";
-          }
-          {
-            name = "syn";
-            packageId = "syn 2.0.119";
-          }
-        ];
+        dependencies = [ { name = "darling"; packageId = "darling 0.21.3"; } { name = "proc-macro2"; packageId = "proc-macro2"; } { name = "quote"; packageId = "quote"; } { name = "syn"; packageId = "syn 2.0.119"; } ];
         features = {
           "__NOT_PUBLIC__nightly_testing" = [ "trybuild" ];
           "nightly" = [ "proc-macro2/nightly" ];
@@ -7573,17 +3866,7 @@ rec {
         authors = [
           "RustCrypto Developers"
         ];
-        dependencies = [
-          {
-            name = "block-buffer";
-            packageId = "block-buffer 0.10.4";
-            optional = true;
-          }
-          {
-            name = "crypto-common";
-            packageId = "crypto-common 0.1.7";
-          }
-        ];
+        dependencies = [ { name = "block-buffer"; packageId = "block-buffer 0.10.4"; optional = true; } { name = "crypto-common"; packageId = "crypto-common 0.1.7"; } ];
         features = {
           "blobby" = [ "dep:blobby" ];
           "block-buffer" = [ "dep:block-buffer" ];
@@ -7607,18 +3890,7 @@ rec {
         authors = [
           "RustCrypto Developers"
         ];
-        dependencies = [
-          {
-            name = "block-buffer";
-            packageId = "block-buffer 0.12.1";
-            optional = true;
-          }
-          {
-            name = "crypto-common";
-            packageId = "crypto-common 0.2.2";
-            rename = "common";
-          }
-        ];
+        dependencies = [ { name = "block-buffer"; packageId = "block-buffer 0.12.1"; optional = true; } { name = "crypto-common"; packageId = "crypto-common 0.2.2"; rename = "common"; } ];
         features = {
           "blobby" = [ "dep:blobby" ];
           "block-api" = [ "dep:block-buffer" ];
@@ -7651,34 +3923,7 @@ rec {
           "Mads Marquart <mads@marquart.dk>"
           "Mary <mary@mary.zone>"
         ];
-        dependencies = [
-          {
-            name = "bitflags";
-            packageId = "bitflags 2.13.2";
-            usesDefaultFeatures = false;
-            features = [ "std" ];
-          }
-          {
-            name = "block2";
-            packageId = "block2 0.6.2";
-            optional = true;
-            usesDefaultFeatures = false;
-            features = [ "alloc" ];
-          }
-          {
-            name = "libc";
-            packageId = "libc";
-            optional = true;
-            usesDefaultFeatures = false;
-          }
-          {
-            name = "objc2";
-            packageId = "objc2 0.6.5";
-            optional = true;
-            usesDefaultFeatures = false;
-            features = [ "std" ];
-          }
-        ];
+        dependencies = [ { name = "bitflags"; packageId = "bitflags 2.13.2"; usesDefaultFeatures = false; features = [ "std" ]; } { name = "block2"; packageId = "block2 0.6.2"; optional = true; usesDefaultFeatures = false; features = [ "alloc" ]; } { name = "libc"; packageId = "libc"; optional = true; usesDefaultFeatures = false; } { name = "objc2"; packageId = "objc2 0.6.5"; optional = true; usesDefaultFeatures = false; features = [ "std" ]; } ];
         features = {
           "block2" = [ "dep:block2" ];
           "default" = [ "std" "block2" "libc" "objc2" ];
@@ -7697,20 +3942,7 @@ rec {
         authors = [
           "Jane Lusby <jlusby@yaah.dev>"
         ];
-        dependencies = [
-          {
-            name = "proc-macro2";
-            packageId = "proc-macro2";
-          }
-          {
-            name = "quote";
-            packageId = "quote";
-          }
-          {
-            name = "syn";
-            packageId = "syn 3.0.6";
-          }
-        ];
+        dependencies = [ { name = "proc-macro2"; packageId = "proc-macro2"; } { name = "quote"; packageId = "quote"; } { name = "syn"; packageId = "syn 3.0.6"; } ];
         features = {
           "default" = [ "std" ];
         };
@@ -7733,12 +3965,7 @@ rec {
         authors = [
           "Elinor Berger <elinor@safaradeg.net>"
         ];
-        dependencies = [
-          {
-            name = "libloading";
-            packageId = "libloading 0.8.9";
-          }
-        ];
+        dependencies = [ { name = "libloading"; packageId = "libloading 0.8.9"; } ];
 
       };
       "dlopen2" = rec {
@@ -7751,23 +3978,7 @@ rec {
           "Ahmed Masud <ahmed.masud@saf.ai>"
           "OpenByte <development.openbyte@gmail.com>"
         ];
-        dependencies = [
-          {
-            name = "libc";
-            packageId = "libc";
-            target = { target, features }: (target."unix" or false);
-          }
-          {
-            name = "once_cell";
-            packageId = "once_cell";
-          }
-          {
-            name = "winapi";
-            packageId = "winapi";
-            target = { target, features }: (target."windows" or false);
-            features = [ "winnt" "minwindef" "winerror" "libloaderapi" "errhandlingapi" "dbghelp" "processthreadsapi" "basetsd" ];
-          }
-        ];
+        dependencies = [ { name = "libc"; packageId = "libc"; target = { target, features }: (target."unix" or false); } { name = "once_cell"; packageId = "once_cell"; } { name = "winapi"; packageId = "winapi"; target = { target, features }: (target."windows" or false); features = [ "winnt" "minwindef" "winerror" "libloaderapi" "errhandlingapi" "dbghelp" "processthreadsapi" "basetsd" ]; } ];
         features = {
           "default" = [ "wrapper" "symbor" "derive" ];
           "derive" = [ "dlopen2_derive" ];
@@ -7783,20 +3994,7 @@ rec {
         authors = [
           "Maxime Ripard <maxime@cerno.tech>"
         ];
-        dependencies = [
-          {
-            name = "rustix";
-            packageId = "rustix 1.1.5";
-            usesDefaultFeatures = false;
-            features = [ "fs" "mm" "param" "std" ];
-          }
-          {
-            name = "tracing";
-            packageId = "tracing";
-            usesDefaultFeatures = false;
-            features = [ "std" ];
-          }
-        ];
+        dependencies = [ { name = "rustix"; packageId = "rustix 1.1.5"; usesDefaultFeatures = false; features = [ "fs" "mm" "param" "std" ]; } { name = "tracing"; packageId = "tracing"; usesDefaultFeatures = false; features = [ "std" ]; } ];
         features = {
         };
       };
@@ -7823,12 +4021,7 @@ rec {
         authors = [
           "Slint Developers <info@slint.dev>"
         ];
-        dependencies = [
-          {
-            name = "litrs";
-            packageId = "litrs";
-          }
-        ];
+        dependencies = [ { name = "litrs"; packageId = "litrs"; } ];
         features = {
         };
         resolvedDefaultFeatures = [ "default" ];
@@ -7869,35 +4062,7 @@ rec {
           "Tyler Slabinski <tslabinski@slabity.net>"
           "Victoria Brekenfeld <crates-io@drakulix.de>"
         ];
-        dependencies = [
-          {
-            name = "bitflags";
-            packageId = "bitflags 2.13.2";
-          }
-          {
-            name = "bytemuck";
-            packageId = "bytemuck";
-            features = [ "extern_crate_alloc" "derive" ];
-          }
-          {
-            name = "drm-ffi";
-            packageId = "drm-ffi";
-          }
-          {
-            name = "drm-fourcc";
-            packageId = "drm-fourcc";
-          }
-          {
-            name = "libc";
-            packageId = "libc";
-            target = { target, features }: ("freebsd" == target."os" or null);
-          }
-          {
-            name = "rustix";
-            packageId = "rustix 0.38.44";
-            features = [ "mm" "fs" ];
-          }
-        ];
+        dependencies = [ { name = "bitflags"; packageId = "bitflags 2.13.2"; } { name = "bytemuck"; packageId = "bytemuck"; features = [ "extern_crate_alloc" "derive" ]; } { name = "drm-ffi"; packageId = "drm-ffi"; } { name = "drm-fourcc"; packageId = "drm-fourcc"; } { name = "libc"; packageId = "libc"; target = { target, features }: ("freebsd" == target."os" or null); } { name = "rustix"; packageId = "rustix 0.38.44"; features = [ "mm" "fs" ]; } ];
         devDependencies = [
           {
             name = "rustix";
@@ -7918,16 +4083,7 @@ rec {
         authors = [
           "Tyler Slabinski <tslabinski@slabity.net>"
         ];
-        dependencies = [
-          {
-            name = "drm-sys";
-            packageId = "drm-sys";
-          }
-          {
-            name = "rustix";
-            packageId = "rustix 1.1.5";
-          }
-        ];
+        dependencies = [ { name = "drm-sys"; packageId = "drm-sys"; } { name = "rustix"; packageId = "rustix 1.1.5"; } ];
         features = {
           "use_bindgen" = [ "drm-sys/use_bindgen" ];
         };
@@ -7959,20 +4115,7 @@ rec {
         authors = [
           "Tyler Slabinski <tslabinski@slabity.net>"
         ];
-        dependencies = [
-          {
-            name = "libc";
-            packageId = "libc";
-            target = { target, features }: (!(("android" == target."os" or null) || ("linux" == target."os" or null)));
-          }
-          {
-            name = "linux-raw-sys";
-            packageId = "linux-raw-sys 0.9.4";
-            usesDefaultFeatures = false;
-            target = { target, features }: (("android" == target."os" or null) || ("linux" == target."os" or null));
-            features = [ "general" "no_std" ];
-          }
-        ];
+        dependencies = [ { name = "libc"; packageId = "libc"; target = { target, features }: (!(("android" == target."os" or null) || ("linux" == target."os" or null))); } { name = "linux-raw-sys"; packageId = "linux-raw-sys 0.9.4"; usesDefaultFeatures = false; target = { target, features }: (("android" == target."os" or null) || ("linux" == target."os" or null)); features = [ "general" "no_std" ]; } ];
         features = {
           "bindgen" = [ "dep:bindgen" ];
           "pkg-config" = [ "dep:pkg-config" ];
@@ -7996,58 +4139,7 @@ rec {
         version = "0.1.0";
         edition = "2021";
         src = lib.cleanSourceWith { filter = sourceFilter;  src = ./crates/easytgp; };
-        dependencies = [
-          {
-            name = "base64-turbo";
-            packageId = "base64-turbo";
-          }
-          {
-            name = "crossterm";
-            packageId = "crossterm";
-            usesDefaultFeatures = false;
-            features = [ "events" ];
-          }
-          {
-            name = "derive_builder";
-            packageId = "derive_builder";
-          }
-          {
-            name = "futures";
-            packageId = "futures";
-          }
-          {
-            name = "idalloc";
-            packageId = "idalloc";
-          }
-          {
-            name = "image";
-            packageId = "image";
-            usesDefaultFeatures = false;
-            features = [ "png" ];
-          }
-          {
-            name = "itertools";
-            packageId = "itertools 0.15.0";
-          }
-          {
-            name = "rustix";
-            packageId = "rustix 1.1.5";
-            features = [ "fs" "termios" "process" "pty" "net" "event" "stdio" ];
-          }
-          {
-            name = "static_init";
-            packageId = "static_init";
-          }
-          {
-            name = "thiserror";
-            packageId = "thiserror 2.0.21";
-          }
-          {
-            name = "tracing";
-            packageId = "tracing";
-            features = [ "log" ];
-          }
-        ];
+        dependencies = [ { name = "base64-turbo"; packageId = "base64-turbo"; } { name = "crossterm"; packageId = "crossterm"; usesDefaultFeatures = false; features = [ "events" ]; } { name = "derive_builder"; packageId = "derive_builder"; } { name = "futures"; packageId = "futures"; } { name = "idalloc"; packageId = "idalloc"; } { name = "image"; packageId = "image"; usesDefaultFeatures = false; features = [ "png" ]; } { name = "itertools"; packageId = "itertools 0.15.0"; } { name = "rustix"; packageId = "rustix 1.1.5"; features = [ "fs" "termios" "process" "pty" "net" "event" "stdio" ]; } { name = "static_init"; packageId = "static_init"; } { name = "thiserror"; packageId = "thiserror 2.0.21"; } { name = "tracing"; packageId = "tracing"; features = [ "log" ]; } ];
         devDependencies = [
           {
             name = "ffmpeg-sidecar";
@@ -8072,24 +4164,7 @@ rec {
         authors = [
           "RustCrypto Developers"
         ];
-        dependencies = [
-          {
-            name = "pkcs8";
-            packageId = "pkcs8";
-            optional = true;
-          }
-          {
-            name = "serdect";
-            packageId = "serdect";
-            optional = true;
-            usesDefaultFeatures = false;
-          }
-          {
-            name = "signature";
-            packageId = "signature";
-            usesDefaultFeatures = false;
-          }
-        ];
+        dependencies = [ { name = "pkcs8"; packageId = "pkcs8"; optional = true; } { name = "serdect"; packageId = "serdect"; optional = true; usesDefaultFeatures = false; } { name = "signature"; packageId = "signature"; usesDefaultFeatures = false; } ];
         features = {
           "alloc" = [ "pkcs8?/alloc" "signature/alloc" ];
           "default" = [ "alloc" ];
@@ -8112,53 +4187,7 @@ rec {
           "Tony Arcieri <bascule@gmail.com>"
           "Michael Rosenberg <michael@mrosenberg.pub>"
         ];
-        dependencies = [
-          {
-            name = "curve25519-dalek";
-            packageId = "curve25519-dalek";
-            usesDefaultFeatures = false;
-            features = [ "digest" ];
-          }
-          {
-            name = "ed25519";
-            packageId = "ed25519";
-            usesDefaultFeatures = false;
-          }
-          {
-            name = "rand_core";
-            packageId = "rand_core 0.10.1";
-            optional = true;
-            usesDefaultFeatures = false;
-          }
-          {
-            name = "serde";
-            packageId = "serde";
-            optional = true;
-            usesDefaultFeatures = false;
-          }
-          {
-            name = "sha2";
-            packageId = "sha2 0.11.1";
-            usesDefaultFeatures = false;
-          }
-          {
-            name = "signature";
-            packageId = "signature";
-            optional = true;
-            usesDefaultFeatures = false;
-          }
-          {
-            name = "subtle";
-            packageId = "subtle";
-            usesDefaultFeatures = false;
-          }
-          {
-            name = "zeroize";
-            packageId = "zeroize";
-            optional = true;
-            usesDefaultFeatures = false;
-          }
-        ];
+        dependencies = [ { name = "curve25519-dalek"; packageId = "curve25519-dalek"; usesDefaultFeatures = false; features = [ "digest" ]; } { name = "ed25519"; packageId = "ed25519"; usesDefaultFeatures = false; } { name = "rand_core"; packageId = "rand_core 0.10.1"; optional = true; usesDefaultFeatures = false; } { name = "serde"; packageId = "serde"; optional = true; usesDefaultFeatures = false; } { name = "sha2"; packageId = "sha2 0.11.1"; usesDefaultFeatures = false; } { name = "signature"; packageId = "signature"; optional = true; usesDefaultFeatures = false; } { name = "subtle"; packageId = "subtle"; usesDefaultFeatures = false; } { name = "zeroize"; packageId = "zeroize"; optional = true; usesDefaultFeatures = false; } ];
         devDependencies = [
           {
             name = "curve25519-dalek";
@@ -8200,17 +4229,7 @@ rec {
           "Sean Kerr <sean@metatomic.io>"
           "Au-Zone Technologies <support@au-zone.com>"
         ];
-        dependencies = [
-          {
-            name = "libc";
-            packageId = "libc";
-          }
-          {
-            name = "libloading";
-            packageId = "libloading 0.9.1";
-            optional = true;
-          }
-        ];
+        dependencies = [ { name = "libc"; packageId = "libc"; } { name = "libloading"; packageId = "libloading 0.9.1"; optional = true; } ];
         features = {
           "1_1" = [ "1_0" ];
           "1_2" = [ "1_1" ];
@@ -8232,26 +4251,7 @@ rec {
         authors = [
           "Magic Len <len@magiclen.org>"
         ];
-        dependencies = [
-          {
-            name = "enum-ordinalize";
-            packageId = "enum-ordinalize";
-            usesDefaultFeatures = false;
-            features = [ "derive" ];
-          }
-          {
-            name = "proc-macro2";
-            packageId = "proc-macro2";
-          }
-          {
-            name = "quote";
-            packageId = "quote";
-          }
-          {
-            name = "syn";
-            packageId = "syn 2.0.119";
-          }
-        ];
+        dependencies = [ { name = "enum-ordinalize"; packageId = "enum-ordinalize"; usesDefaultFeatures = false; features = [ "derive" ]; } { name = "proc-macro2"; packageId = "proc-macro2"; } { name = "quote"; packageId = "quote"; } { name = "syn"; packageId = "syn 2.0.119"; } ];
         devDependencies = [
           {
             name = "syn";
@@ -8309,29 +4309,7 @@ rec {
         version = "0.10.0";
         edition = "2021";
         sha256 = "08509bamcg9scmm7pgblclybx3mrjy048a21aqfx27k0rw15k85h";
-        dependencies = [
-          {
-            name = "const_panic";
-            packageId = "const_panic";
-            usesDefaultFeatures = false;
-          }
-          {
-            name = "encase_derive";
-            packageId = "encase_derive";
-          }
-          {
-            name = "glam";
-            packageId = "glam";
-            optional = true;
-            usesDefaultFeatures = false;
-            features = [ "std" ];
-          }
-          {
-            name = "thiserror";
-            packageId = "thiserror 1.0.69";
-            usesDefaultFeatures = false;
-          }
-        ];
+        dependencies = [ { name = "const_panic"; packageId = "const_panic"; usesDefaultFeatures = false; } { name = "encase_derive"; packageId = "encase_derive"; } { name = "glam"; packageId = "glam"; optional = true; usesDefaultFeatures = false; features = [ "std" ]; } { name = "thiserror"; packageId = "thiserror 1.0.69"; usesDefaultFeatures = false; } ];
         features = {
           "archery" = [ "dep:archery" ];
           "arrayvec" = [ "dep:arrayvec" ];
@@ -8358,12 +4336,7 @@ rec {
         edition = "2021";
         sha256 = "11gala4i23d54g3r1mcjj8jzvla4sfcpdkhrx5mdabafd5dlf78q";
         procMacro = true;
-        dependencies = [
-          {
-            name = "encase_derive_impl";
-            packageId = "encase_derive_impl";
-          }
-        ];
+        dependencies = [ { name = "encase_derive_impl"; packageId = "encase_derive_impl"; } ];
 
       };
       "encase_derive_impl" = rec {
@@ -8371,20 +4344,7 @@ rec {
         version = "0.10.0";
         edition = "2021";
         sha256 = "14k7qfmwwjigqdxgh6gq516fwj8w4m8c4mqcg9gprvsprk2m2yzr";
-        dependencies = [
-          {
-            name = "proc-macro2";
-            packageId = "proc-macro2";
-          }
-          {
-            name = "quote";
-            packageId = "quote";
-          }
-          {
-            name = "syn";
-            packageId = "syn 2.0.119";
-          }
-        ];
+        dependencies = [ { name = "proc-macro2"; packageId = "proc-macro2"; } { name = "quote"; packageId = "quote"; } { name = "syn"; packageId = "syn 2.0.119"; } ];
 
       };
       "encode_unicode" = rec {
@@ -8409,38 +4369,7 @@ rec {
         authors = [
           "Henri Sivonen <hsivonen@hsivonen.fi>"
         ];
-        dependencies = [
-          {
-            name = "cfg-if";
-            packageId = "cfg-if";
-          }
-          {
-            name = "core_detect";
-            packageId = "core_detect";
-            target = { target, features }: (("x86_64" == target."arch" or null) || ("x86" == target."arch" or null));
-          }
-          {
-            name = "multiversion_no_op";
-            packageId = "multiversion_no_op";
-          }
-          {
-            name = "rustversion";
-            packageId = "rustversion";
-            optional = true;
-          }
-          {
-            name = "scopeguard";
-            packageId = "scopeguard";
-            usesDefaultFeatures = false;
-          }
-          {
-            name = "simdutf8";
-            packageId = "simdutf8";
-            usesDefaultFeatures = false;
-            target = { target, features }: (("x86_64" == target."arch" or null) || ("x86" == target."arch" or null) || ("aarch64" == target."arch" or null) || (("wasm32" == target."arch" or null) && (builtins.elem "simd128" targetFeatures)));
-            features = [ "aarch64_neon" "public_imp" ];
-          }
-        ];
+        dependencies = [ { name = "cfg-if"; packageId = "cfg-if"; } { name = "core_detect"; packageId = "core_detect"; target = { target, features }: (("x86_64" == target."arch" or null) || ("x86" == target."arch" or null)); } { name = "multiversion_no_op"; packageId = "multiversion_no_op"; } { name = "rustversion"; packageId = "rustversion"; optional = true; } { name = "scopeguard"; packageId = "scopeguard"; usesDefaultFeatures = false; } { name = "simdutf8"; packageId = "simdutf8"; usesDefaultFeatures = false; target = { target, features }: (("x86_64" == target."arch" or null) || ("x86" == target."arch" or null) || ("aarch64" == target."arch" or null) || (("wasm32" == target."arch" or null) && (builtins.elem "simd128" targetFeatures))); features = [ "aarch64_neon" "public_imp" ]; } ];
         buildDependencies = [
           {
             name = "rustversion";
@@ -8468,21 +4397,7 @@ rec {
         authors = [
           "Griffin O'Neill <gsoneill1003@gmail.com>"
         ];
-        dependencies = [
-          {
-            name = "proc-macro2";
-            packageId = "proc-macro2";
-          }
-          {
-            name = "quote";
-            packageId = "quote";
-          }
-          {
-            name = "syn";
-            packageId = "syn 3.0.6";
-            features = [ "full" ];
-          }
-        ];
+        dependencies = [ { name = "proc-macro2"; packageId = "proc-macro2"; } { name = "quote"; packageId = "quote"; } { name = "syn"; packageId = "syn 3.0.6"; features = [ "full" ]; } ];
 
       };
       "enum-ordinalize" = rec {
@@ -8491,14 +4406,7 @@ rec {
         edition = "2024";
         sha256 = "0xvnafjy52n9fmf0zmw6cm2p286ifm84fiq6rw89an09kda03pc9";
         libName = "enum_ordinalize";
-        dependencies = [
-          {
-            name = "enum-ordinalize-derive";
-            packageId = "enum-ordinalize-derive";
-            optional = true;
-            usesDefaultFeatures = false;
-          }
-        ];
+        dependencies = [ { name = "enum-ordinalize-derive"; packageId = "enum-ordinalize-derive"; optional = true; usesDefaultFeatures = false; } ];
         features = {
           "default" = [ "derive" "traits" ];
           "derive" = [ "dep:enum-ordinalize-derive" ];
@@ -8513,20 +4421,7 @@ rec {
         sha256 = "05f87ad4f78lyr1yxj12l31pjf1xjv647xghsa5qiqjcbb8n6n56";
         procMacro = true;
         libName = "enum_ordinalize_derive";
-        dependencies = [
-          {
-            name = "proc-macro2";
-            packageId = "proc-macro2";
-          }
-          {
-            name = "quote";
-            packageId = "quote";
-          }
-          {
-            name = "syn";
-            packageId = "syn 3.0.6";
-          }
-        ];
+        dependencies = [ { name = "proc-macro2"; packageId = "proc-macro2"; } { name = "quote"; packageId = "quote"; } { name = "syn"; packageId = "syn 3.0.6"; } ];
         features = {
         };
       };
@@ -8546,23 +4441,7 @@ rec {
         authors = [
           "David Tolnay <dtolnay@gmail.com>"
         ];
-        dependencies = [
-          {
-            name = "serde";
-            packageId = "serde";
-            usesDefaultFeatures = false;
-            target = { target, features }: false;
-          }
-          {
-            name = "serde_core";
-            packageId = "serde_core";
-            usesDefaultFeatures = false;
-          }
-          {
-            name = "typeid";
-            packageId = "typeid";
-          }
-        ];
+        dependencies = [ { name = "serde"; packageId = "serde"; usesDefaultFeatures = false; target = { target, features }: false; } { name = "serde_core"; packageId = "serde_core"; usesDefaultFeatures = false; } { name = "typeid"; packageId = "typeid"; } ];
         devDependencies = [
           {
             name = "serde";
@@ -8585,32 +4464,7 @@ rec {
           "Chris Wong <lambda.fairy@gmail.com>"
           "Dan Gohman <dev@sunfishcode.online>"
         ];
-        dependencies = [
-          {
-            name = "libc";
-            packageId = "libc";
-            usesDefaultFeatures = false;
-            target = { target, features }: ("hermit" == target."os" or null);
-          }
-          {
-            name = "libc";
-            packageId = "libc";
-            usesDefaultFeatures = false;
-            target = { target, features }: ("wasi" == target."os" or null);
-          }
-          {
-            name = "libc";
-            packageId = "libc";
-            usesDefaultFeatures = false;
-            target = { target, features }: (target."unix" or false);
-          }
-          {
-            name = "windows-sys";
-            packageId = "windows-sys 0.61.2";
-            target = { target, features }: (target."windows" or false);
-            features = [ "Win32_Foundation" "Win32_System_Diagnostics_Debug" ];
-          }
-        ];
+        dependencies = [ { name = "libc"; packageId = "libc"; usesDefaultFeatures = false; target = { target, features }: ("hermit" == target."os" or null); } { name = "libc"; packageId = "libc"; usesDefaultFeatures = false; target = { target, features }: ("wasi" == target."os" or null); } { name = "libc"; packageId = "libc"; usesDefaultFeatures = false; target = { target, features }: (target."unix" or false); } { name = "windows-sys"; packageId = "windows-sys 0.61.2"; target = { target, features }: (target."windows" or false); features = [ "Win32_Foundation" "Win32_System_Diagnostics_Debug" ]; } ];
         features = {
           "default" = [ "std" ];
           "std" = [ "libc/std" ];
@@ -8625,13 +4479,7 @@ rec {
         authors = [
           "The Servo Project Developers"
         ];
-        dependencies = [
-          {
-            name = "num-traits";
-            packageId = "num-traits";
-            usesDefaultFeatures = false;
-          }
-        ];
+        dependencies = [ { name = "num-traits"; packageId = "num-traits"; usesDefaultFeatures = false; } ];
         features = {
           "arbitrary" = [ "dep:arbitrary" ];
           "bytemuck" = [ "dep:bytemuck" ];
@@ -8665,18 +4513,7 @@ rec {
           "Stjepan Glavina <stjepang@gmail.com>"
           "John Nunley <dev@notgull.net>"
         ];
-        dependencies = [
-          {
-            name = "parking";
-            packageId = "parking";
-            optional = true;
-            target = { target, features }: (!(builtins.elem "wasm" target."family"));
-          }
-          {
-            name = "pin-project-lite";
-            packageId = "pin-project-lite";
-          }
-        ];
+        dependencies = [ { name = "parking"; packageId = "parking"; optional = true; target = { target, features }: (!(builtins.elem "wasm" target."family")); } { name = "pin-project-lite"; packageId = "pin-project-lite"; } ];
         features = {
           "critical-section" = [ "dep:critical-section" ];
           "default" = [ "std" ];
@@ -8698,17 +4535,7 @@ rec {
         authors = [
           "John Nunley <dev@notgull.net>"
         ];
-        dependencies = [
-          {
-            name = "event-listener";
-            packageId = "event-listener 5.4.2";
-            usesDefaultFeatures = false;
-          }
-          {
-            name = "pin-project-lite";
-            packageId = "pin-project-lite";
-          }
-        ];
+        dependencies = [ { name = "event-listener"; packageId = "event-listener 5.4.2"; usesDefaultFeatures = false; } { name = "pin-project-lite"; packageId = "pin-project-lite"; } ];
         features = {
           "default" = [ "std" ];
           "loom" = [ "event-listener/loom" ];
@@ -8727,18 +4554,7 @@ rec {
           "Raph Levien <raph@google.com>"
           "Robin Stocker <robin@nibor.org>"
         ];
-        dependencies = [
-          {
-            name = "bit-set";
-            packageId = "bit-set 0.5.3";
-          }
-          {
-            name = "regex";
-            packageId = "regex";
-            usesDefaultFeatures = false;
-            features = [ "std" ];
-          }
-        ];
+        dependencies = [ { name = "bit-set"; packageId = "bit-set 0.5.3"; } { name = "regex"; packageId = "regex"; usesDefaultFeatures = false; features = [ "std" ]; } ];
         features = {
           "default" = [ "unicode" "perf" ];
           "perf" = [ "regex/perf" ];
@@ -8774,12 +4590,7 @@ rec {
         authors = [
           "The image-rs Developers"
         ];
-        dependencies = [
-          {
-            name = "simd-adler32";
-            packageId = "simd-adler32";
-          }
-        ];
+        dependencies = [ { name = "simd-adler32"; packageId = "simd-adler32"; } ];
 
       };
       "ffmpeg-next" = rec {
@@ -8792,21 +4603,7 @@ rec {
           "meh. <meh@schizofreni.co>"
           "Zhiming Wang <i@zhimingwang.org>"
         ];
-        dependencies = [
-          {
-            name = "bitflags";
-            packageId = "bitflags 2.13.2";
-          }
-          {
-            name = "ffmpeg-sys-next";
-            packageId = "ffmpeg-sys-next";
-            usesDefaultFeatures = false;
-          }
-          {
-            name = "libc";
-            packageId = "libc";
-          }
-        ];
+        dependencies = [ { name = "bitflags"; packageId = "bitflags 2.13.2"; } { name = "ffmpeg-sys-next"; packageId = "ffmpeg-sys-next"; usesDefaultFeatures = false; } { name = "libc"; packageId = "libc"; } ];
         features = {
           "build" = [ "static" "ffmpeg-sys-next/build" ];
           "build-lib-aacplus" = [ "ffmpeg-sys-next/build-lib-aacplus" ];
@@ -8884,12 +4681,7 @@ rec {
         authors = [
           "Nathan Babcock <nathan.r.babcock@gmail.com>"
         ];
-        dependencies = [
-          {
-            name = "anyhow";
-            packageId = "anyhow";
-          }
-        ];
+        dependencies = [ { name = "anyhow"; packageId = "anyhow"; } ];
         features = {
           "default" = [ "download_ffmpeg" ];
           "download_ffmpeg" = [ "dep:ureq" "dep:tar" "dep:xz2" "dep:zip" ];
@@ -8907,12 +4699,7 @@ rec {
           "meh. <meh@schizofreni.co>"
           "Zhiming Wang <i@zhimingwang.org>"
         ];
-        dependencies = [
-          {
-            name = "libc";
-            packageId = "libc";
-          }
-        ];
+        dependencies = [ { name = "libc"; packageId = "libc"; } ];
         buildDependencies = [
           {
             name = "bindgen";
@@ -9030,22 +4817,7 @@ rec {
         authors = [
           "Wez Furlong"
         ];
-        dependencies = [
-          {
-            name = "libc";
-            packageId = "libc";
-          }
-          {
-            name = "thiserror";
-            packageId = "thiserror 1.0.69";
-          }
-          {
-            name = "winapi";
-            packageId = "winapi";
-            target = { target, features }: (target."windows" or false);
-            features = [ "winuser" "handleapi" "fileapi" "namedpipeapi" "processthreadsapi" "winsock2" "processenv" ];
-          }
-        ];
+        dependencies = [ { name = "libc"; packageId = "libc"; } { name = "thiserror"; packageId = "thiserror 1.0.69"; } { name = "winapi"; packageId = "winapi"; target = { target, features }: (target."windows" or false); features = [ "winuser" "handleapi" "fileapi" "namedpipeapi" "processthreadsapi" "winsock2" "processenv" ]; } ];
 
       };
       "find-msvc-tools" = rec {
@@ -9103,27 +4875,7 @@ rec {
           "Alex Crichton <alex@alexcrichton.com>"
           "Josh Triplett <josh@joshtriplett.org>"
         ];
-        dependencies = [
-          {
-            name = "crc32fast";
-            packageId = "crc32fast";
-            optional = true;
-            usesDefaultFeatures = false;
-          }
-          {
-            name = "miniz_oxide";
-            packageId = "miniz_oxide 0.9.1";
-            optional = true;
-            features = [ "simd" ];
-          }
-          {
-            name = "zlib-rs";
-            packageId = "zlib-rs";
-            optional = true;
-            usesDefaultFeatures = false;
-            features = [ "rust-allocator" ];
-          }
-        ];
+        dependencies = [ { name = "crc32fast"; packageId = "crc32fast"; optional = true; usesDefaultFeatures = false; } { name = "miniz_oxide"; packageId = "miniz_oxide 0.9.1"; optional = true; features = [ "simd" ]; } { name = "zlib-rs"; packageId = "zlib-rs"; optional = true; usesDefaultFeatures = false; features = [ "rust-allocator" ]; } ];
         features = {
           "any_c_zlib" = [ "any_zlib" ];
           "any_zlib" = [ "any_impl" ];
@@ -9152,32 +4904,7 @@ rec {
         authors = [
           "Joshua Barretto <joshua.s.barretto@gmail.com>"
         ];
-        dependencies = [
-          {
-            name = "futures-core";
-            packageId = "futures-core";
-            optional = true;
-            usesDefaultFeatures = false;
-          }
-          {
-            name = "futures-sink";
-            packageId = "futures-sink";
-            optional = true;
-            usesDefaultFeatures = false;
-          }
-          {
-            name = "nanorand";
-            packageId = "nanorand";
-            optional = true;
-            features = [ "getrandom" ];
-          }
-          {
-            name = "spin";
-            packageId = "spin 0.9.9";
-            rename = "spin1";
-            features = [ "mutex" ];
-          }
-        ];
+        dependencies = [ { name = "futures-core"; packageId = "futures-core"; optional = true; usesDefaultFeatures = false; } { name = "futures-sink"; packageId = "futures-sink"; optional = true; usesDefaultFeatures = false; } { name = "nanorand"; packageId = "nanorand"; optional = true; features = [ "getrandom" ]; } { name = "spin"; packageId = "spin 0.9.9"; rename = "spin1"; features = [ "mutex" ]; } ];
         features = {
           "async" = [ "futures-sink" "futures-core" ];
           "default" = [ "async" "select" "eventual-fairness" ];
@@ -9235,16 +4962,7 @@ rec {
         authors = [
           "Steven Fackler <sfackler@gmail.com>"
         ];
-        dependencies = [
-          {
-            name = "foreign-types-macros";
-            packageId = "foreign-types-macros";
-          }
-          {
-            name = "foreign-types-shared";
-            packageId = "foreign-types-shared";
-          }
-        ];
+        dependencies = [ { name = "foreign-types-macros"; packageId = "foreign-types-macros"; } { name = "foreign-types-shared"; packageId = "foreign-types-shared"; } ];
         features = {
           "default" = [ "std" ];
           "std" = [ "foreign-types-macros/std" ];
@@ -9261,21 +4979,7 @@ rec {
         authors = [
           "Steven Fackler <sfackler@gmail.com>"
         ];
-        dependencies = [
-          {
-            name = "proc-macro2";
-            packageId = "proc-macro2";
-          }
-          {
-            name = "quote";
-            packageId = "quote";
-          }
-          {
-            name = "syn";
-            packageId = "syn 3.0.6";
-            features = [ "full" ];
-          }
-        ];
+        dependencies = [ { name = "proc-macro2"; packageId = "proc-macro2"; } { name = "quote"; packageId = "quote"; } { name = "syn"; packageId = "syn 3.0.6"; features = [ "full" ]; } ];
         features = {
         };
         resolvedDefaultFeatures = [ "std" ];
@@ -9299,13 +5003,7 @@ rec {
         authors = [
           "The rust-url developers"
         ];
-        dependencies = [
-          {
-            name = "percent-encoding";
-            packageId = "percent-encoding";
-            usesDefaultFeatures = false;
-          }
-        ];
+        dependencies = [ { name = "percent-encoding"; packageId = "percent-encoding"; usesDefaultFeatures = false; } ];
         features = {
           "alloc" = [ "percent-encoding/alloc" ];
           "default" = [ "std" ];
@@ -9321,12 +5019,7 @@ rec {
         authors = [
           "karhunen-loeve <karhunen.loeve.mail@gmail.com>"
         ];
-        dependencies = [
-          {
-            name = "fovea-derive";
-            packageId = "fovea-derive";
-          }
-        ];
+        dependencies = [ { name = "fovea-derive"; packageId = "fovea-derive"; } ];
 
       };
       "fovea-derive" = rec {
@@ -9339,21 +5032,7 @@ rec {
         authors = [
           "karhunen-loeve <karhunen.loeve.mail@gmail.com>"
         ];
-        dependencies = [
-          {
-            name = "proc-macro2";
-            packageId = "proc-macro2";
-          }
-          {
-            name = "quote";
-            packageId = "quote";
-          }
-          {
-            name = "syn";
-            packageId = "syn 2.0.119";
-            features = [ "full" ];
-          }
-        ];
+        dependencies = [ { name = "proc-macro2"; packageId = "proc-macro2"; } { name = "quote"; packageId = "quote"; } { name = "syn"; packageId = "syn 2.0.119"; features = [ "full" ]; } ];
 
       };
       "futures" = rec {
@@ -9361,46 +5040,7 @@ rec {
         version = "0.3.34";
         edition = "2018";
         sha256 = "18yhwmbdalhz2z9i1vm10hy2v0cfm82dkgcb6vr2msxazfix4ccs";
-        dependencies = [
-          {
-            name = "futures-channel";
-            packageId = "futures-channel";
-            usesDefaultFeatures = false;
-            features = [ "sink" ];
-          }
-          {
-            name = "futures-core";
-            packageId = "futures-core";
-            usesDefaultFeatures = false;
-          }
-          {
-            name = "futures-executor";
-            packageId = "futures-executor";
-            optional = true;
-            usesDefaultFeatures = false;
-          }
-          {
-            name = "futures-io";
-            packageId = "futures-io";
-            usesDefaultFeatures = false;
-          }
-          {
-            name = "futures-sink";
-            packageId = "futures-sink";
-            usesDefaultFeatures = false;
-          }
-          {
-            name = "futures-task";
-            packageId = "futures-task";
-            usesDefaultFeatures = false;
-          }
-          {
-            name = "futures-util";
-            packageId = "futures-util";
-            usesDefaultFeatures = false;
-            features = [ "sink" ];
-          }
-        ];
+        dependencies = [ { name = "futures-channel"; packageId = "futures-channel"; usesDefaultFeatures = false; features = [ "sink" ]; } { name = "futures-core"; packageId = "futures-core"; usesDefaultFeatures = false; } { name = "futures-executor"; packageId = "futures-executor"; optional = true; usesDefaultFeatures = false; } { name = "futures-io"; packageId = "futures-io"; usesDefaultFeatures = false; } { name = "futures-sink"; packageId = "futures-sink"; usesDefaultFeatures = false; } { name = "futures-task"; packageId = "futures-task"; usesDefaultFeatures = false; } { name = "futures-util"; packageId = "futures-util"; usesDefaultFeatures = false; features = [ "sink" ]; } ];
         features = {
           "alloc" = [ "futures-core/alloc" "futures-task/alloc" "futures-sink/alloc" "futures-channel/alloc" "futures-util/alloc" ];
           "async-await" = [ "futures-util/async-await" "futures-util/async-await-macro" ];
@@ -9427,36 +5067,7 @@ rec {
         authors = [
           "Conrad Ludgate <conradludgate@gmail.com"
         ];
-        dependencies = [
-          {
-            name = "cordyceps";
-            packageId = "cordyceps";
-          }
-          {
-            name = "diatomic-waker";
-            packageId = "diatomic-waker";
-          }
-          {
-            name = "fixedbitset";
-            packageId = "fixedbitset 0.5.7";
-            usesDefaultFeatures = false;
-          }
-          {
-            name = "futures-core";
-            packageId = "futures-core";
-            usesDefaultFeatures = false;
-          }
-          {
-            name = "pin-project-lite";
-            packageId = "pin-project-lite";
-          }
-          {
-            name = "spin";
-            packageId = "spin 0.10.1";
-            usesDefaultFeatures = false;
-            features = [ "spin_mutex" ];
-          }
-        ];
+        dependencies = [ { name = "cordyceps"; packageId = "cordyceps"; } { name = "diatomic-waker"; packageId = "diatomic-waker"; } { name = "fixedbitset"; packageId = "fixedbitset 0.5.7"; usesDefaultFeatures = false; } { name = "futures-core"; packageId = "futures-core"; usesDefaultFeatures = false; } { name = "pin-project-lite"; packageId = "pin-project-lite"; } { name = "spin"; packageId = "spin 0.10.1"; usesDefaultFeatures = false; features = [ "spin_mutex" ]; } ];
         features = {
           "tokio-coop" = [ "dep:tokio" ];
         };
@@ -9468,19 +5079,7 @@ rec {
         edition = "2018";
         sha256 = "1i4kwcanpaphn1ax62ci3nx176kglxqx0gnhzqpqdr1rkpbf7ydi";
         libName = "futures_channel";
-        dependencies = [
-          {
-            name = "futures-core";
-            packageId = "futures-core";
-            usesDefaultFeatures = false;
-          }
-          {
-            name = "futures-sink";
-            packageId = "futures-sink";
-            optional = true;
-            usesDefaultFeatures = false;
-          }
-        ];
+        dependencies = [ { name = "futures-core"; packageId = "futures-core"; usesDefaultFeatures = false; } { name = "futures-sink"; packageId = "futures-sink"; optional = true; usesDefaultFeatures = false; } ];
         features = {
           "alloc" = [ "futures-core/alloc" ];
           "default" = [ "std" ];
@@ -9509,23 +5108,7 @@ rec {
         edition = "2018";
         sha256 = "0cjl3y7jgg60wwb96ikxj23r6q91ylvx8v675yychv1w3b7lf6q3";
         libName = "futures_executor";
-        dependencies = [
-          {
-            name = "futures-core";
-            packageId = "futures-core";
-            usesDefaultFeatures = false;
-          }
-          {
-            name = "futures-task";
-            packageId = "futures-task";
-            usesDefaultFeatures = false;
-          }
-          {
-            name = "futures-util";
-            packageId = "futures-util";
-            usesDefaultFeatures = false;
-          }
-        ];
+        dependencies = [ { name = "futures-core"; packageId = "futures-core"; usesDefaultFeatures = false; } { name = "futures-task"; packageId = "futures-task"; usesDefaultFeatures = false; } { name = "futures-util"; packageId = "futures-util"; usesDefaultFeatures = false; } ];
         features = {
           "default" = [ "std" ];
           "std" = [ "futures-core/std" "futures-task/std" "futures-util/std" ];
@@ -9554,33 +5137,7 @@ rec {
           "Stjepan Glavina <stjepang@gmail.com>"
           "Contributors to futures-rs"
         ];
-        dependencies = [
-          {
-            name = "fastrand";
-            packageId = "fastrand";
-            optional = true;
-            usesDefaultFeatures = false;
-          }
-          {
-            name = "futures-core";
-            packageId = "futures-core";
-            usesDefaultFeatures = false;
-          }
-          {
-            name = "futures-io";
-            packageId = "futures-io";
-            optional = true;
-          }
-          {
-            name = "parking";
-            packageId = "parking";
-            optional = true;
-          }
-          {
-            name = "pin-project-lite";
-            packageId = "pin-project-lite";
-          }
-        ];
+        dependencies = [ { name = "fastrand"; packageId = "fastrand"; optional = true; usesDefaultFeatures = false; } { name = "futures-core"; packageId = "futures-core"; usesDefaultFeatures = false; } { name = "futures-io"; packageId = "futures-io"; optional = true; } { name = "parking"; packageId = "parking"; optional = true; } { name = "pin-project-lite"; packageId = "pin-project-lite"; } ];
         features = {
           "default" = [ "race" "std" ];
           "fastrand" = [ "dep:fastrand" ];
@@ -9599,21 +5156,7 @@ rec {
         sha256 = "0i0czvcvsqq4hrccibq2f23004si5z34zjwdxfmqhlrmm15nbfcz";
         procMacro = true;
         libName = "futures_macro";
-        dependencies = [
-          {
-            name = "proc-macro2";
-            packageId = "proc-macro2";
-          }
-          {
-            name = "quote";
-            packageId = "quote";
-          }
-          {
-            name = "syn";
-            packageId = "syn 3.0.6";
-            features = [ "full" ];
-          }
-        ];
+        dependencies = [ { name = "proc-macro2"; packageId = "proc-macro2"; } { name = "quote"; packageId = "quote"; } { name = "syn"; packageId = "syn 3.0.6"; features = [ "full" ]; } ];
 
       };
       "futures-retry" = rec {
@@ -9625,22 +5168,7 @@ rec {
         authors = [
           "mexus <gilaldpellaeon@gmail.com>"
         ];
-        dependencies = [
-          {
-            name = "futures";
-            packageId = "futures";
-          }
-          {
-            name = "pin-project-lite";
-            packageId = "pin-project-lite";
-          }
-          {
-            name = "tokio";
-            packageId = "tokio";
-            usesDefaultFeatures = false;
-            features = [ "time" ];
-          }
-        ];
+        dependencies = [ { name = "futures"; packageId = "futures"; } { name = "pin-project-lite"; packageId = "pin-project-lite"; } { name = "tokio"; packageId = "tokio"; usesDefaultFeatures = false; features = [ "time" ]; } ];
         devDependencies = [
           {
             name = "tokio";
@@ -9680,59 +5208,7 @@ rec {
         edition = "2018";
         sha256 = "1g3r9ghzq7c2fh34lis43i72xavk9p84npgfwgb5vfpqcwjajl0d";
         libName = "futures_util";
-        dependencies = [
-          {
-            name = "futures-channel";
-            packageId = "futures-channel";
-            optional = true;
-            usesDefaultFeatures = false;
-            features = [ "std" ];
-          }
-          {
-            name = "futures-core";
-            packageId = "futures-core";
-            usesDefaultFeatures = false;
-          }
-          {
-            name = "futures-io";
-            packageId = "futures-io";
-            optional = true;
-            usesDefaultFeatures = false;
-            features = [ "std" ];
-          }
-          {
-            name = "futures-macro";
-            packageId = "futures-macro";
-            optional = true;
-            usesDefaultFeatures = false;
-          }
-          {
-            name = "futures-sink";
-            packageId = "futures-sink";
-            optional = true;
-            usesDefaultFeatures = false;
-          }
-          {
-            name = "futures-task";
-            packageId = "futures-task";
-            usesDefaultFeatures = false;
-          }
-          {
-            name = "memchr";
-            packageId = "memchr";
-            optional = true;
-          }
-          {
-            name = "pin-project-lite";
-            packageId = "pin-project-lite";
-          }
-          {
-            name = "slab";
-            packageId = "slab";
-            optional = true;
-            usesDefaultFeatures = false;
-          }
-        ];
+        dependencies = [ { name = "futures-channel"; packageId = "futures-channel"; optional = true; usesDefaultFeatures = false; features = [ "std" ]; } { name = "futures-core"; packageId = "futures-core"; usesDefaultFeatures = false; } { name = "futures-io"; packageId = "futures-io"; optional = true; usesDefaultFeatures = false; features = [ "std" ]; } { name = "futures-macro"; packageId = "futures-macro"; optional = true; usesDefaultFeatures = false; } { name = "futures-sink"; packageId = "futures-sink"; optional = true; usesDefaultFeatures = false; } { name = "futures-task"; packageId = "futures-task"; usesDefaultFeatures = false; } { name = "memchr"; packageId = "memchr"; optional = true; } { name = "pin-project-lite"; packageId = "pin-project-lite"; } { name = "slab"; packageId = "slab"; optional = true; usesDefaultFeatures = false; } ];
         features = {
           "alloc" = [ "futures-core/alloc" "futures-task/alloc" "slab" ];
           "async-await-macro" = [ "async-await" "futures-macro" ];
@@ -9780,31 +5256,7 @@ rec {
         authors = [
           "Xudong Huang <huangxu008@hotmail.com>"
         ];
-        dependencies = [
-          {
-            name = "cfg-if";
-            packageId = "cfg-if";
-          }
-          {
-            name = "libc";
-            packageId = "libc";
-            target = { target, features }: (target."unix" or false);
-          }
-          {
-            name = "log";
-            packageId = "log";
-          }
-          {
-            name = "windows-link";
-            packageId = "windows-link 0.2.1";
-            target = { target, features }: (target."windows" or false);
-          }
-          {
-            name = "windows-result";
-            packageId = "windows-result 0.4.1";
-            target = { target, features }: (target."windows" or false);
-          }
-        ];
+        dependencies = [ { name = "cfg-if"; packageId = "cfg-if"; } { name = "libc"; packageId = "libc"; target = { target, features }: (target."unix" or false); } { name = "log"; packageId = "log"; } { name = "windows-link"; packageId = "windows-link 0.2.1"; target = { target, features }: (target."windows" or false); } { name = "windows-result"; packageId = "windows-result 0.4.1"; target = { target, features }: (target."windows" or false); } ];
         buildDependencies = [
           {
             name = "cc";
@@ -9827,12 +5279,7 @@ rec {
           "Bartłomiej Kamiński <fizyk20@gmail.com>"
           "Aaron Trent <novacrazy@gmail.com>"
         ];
-        dependencies = [
-          {
-            name = "typenum";
-            packageId = "typenum";
-          }
-        ];
+        dependencies = [ { name = "typenum"; packageId = "typenum"; } ];
         buildDependencies = [
           {
             name = "version_check";
@@ -9853,20 +5300,7 @@ rec {
         authors = [
           "Sebastian Wiesner <sebastian@swsnr.de>"
         ];
-        dependencies = [
-          {
-            name = "rustix";
-            packageId = "rustix 1.1.5";
-            usesDefaultFeatures = false;
-            target = { target, features }: (!(target."windows" or false));
-            features = [ "system" ];
-          }
-          {
-            name = "windows-link";
-            packageId = "windows-link 0.2.1";
-            target = { target, features }: (target."windows" or false);
-          }
-        ];
+        dependencies = [ { name = "rustix"; packageId = "rustix 1.1.5"; usesDefaultFeatures = false; target = { target, features }: (!(target."windows" or false)); features = [ "system" ]; } { name = "windows-link"; packageId = "windows-link 0.2.1"; target = { target, features }: (target."windows" or false); } ];
 
       };
       "getrandom 0.2.17" = rec {
@@ -9877,37 +5311,7 @@ rec {
         authors = [
           "The Rand Project Developers"
         ];
-        dependencies = [
-          {
-            name = "cfg-if";
-            packageId = "cfg-if";
-          }
-          {
-            name = "js-sys";
-            packageId = "js-sys";
-            optional = true;
-            target = { target, features }: ((("wasm32" == target."arch" or null) || ("wasm64" == target."arch" or null)) && ("unknown" == target."os" or null));
-          }
-          {
-            name = "libc";
-            packageId = "libc";
-            usesDefaultFeatures = false;
-            target = { target, features }: (target."unix" or false);
-          }
-          {
-            name = "wasi";
-            packageId = "wasi";
-            usesDefaultFeatures = false;
-            target = { target, features }: ("wasi" == target."os" or null);
-          }
-          {
-            name = "wasm-bindgen";
-            packageId = "wasm-bindgen";
-            optional = true;
-            usesDefaultFeatures = false;
-            target = { target, features }: ((("wasm32" == target."arch" or null) || ("wasm64" == target."arch" or null)) && ("unknown" == target."os" or null));
-          }
-        ];
+        dependencies = [ { name = "cfg-if"; packageId = "cfg-if"; } { name = "js-sys"; packageId = "js-sys"; optional = true; target = { target, features }: ((("wasm32" == target."arch" or null) || ("wasm64" == target."arch" or null)) && ("unknown" == target."os" or null)); } { name = "libc"; packageId = "libc"; usesDefaultFeatures = false; target = { target, features }: (target."unix" or false); } { name = "wasi"; packageId = "wasi"; usesDefaultFeatures = false; target = { target, features }: ("wasi" == target."os" or null); } { name = "wasm-bindgen"; packageId = "wasm-bindgen"; optional = true; usesDefaultFeatures = false; target = { target, features }: ((("wasm32" == target."arch" or null) || ("wasm64" == target."arch" or null)) && ("unknown" == target."os" or null)); } ];
         features = {
           "compiler_builtins" = [ "dep:compiler_builtins" ];
           "core" = [ "dep:core" ];
@@ -9926,72 +5330,7 @@ rec {
         authors = [
           "The Rand Project Developers"
         ];
-        dependencies = [
-          {
-            name = "cfg-if";
-            packageId = "cfg-if";
-          }
-          {
-            name = "libc";
-            packageId = "libc";
-            usesDefaultFeatures = false;
-            target = { target, features }: ((("linux" == target."os" or null) || ("android" == target."os" or null)) && (!((("linux" == target."os" or null) && ("" == target."env" or null)) || ("custom" == target."getrandom_backend" or null) || ("linux_raw" == target."getrandom_backend" or null) || ("rdrand" == target."getrandom_backend" or null) || ("rndr" == target."getrandom_backend" or null))));
-          }
-          {
-            name = "libc";
-            packageId = "libc";
-            usesDefaultFeatures = false;
-            target = { target, features }: (("dragonfly" == target."os" or null) || ("freebsd" == target."os" or null) || ("hurd" == target."os" or null) || ("illumos" == target."os" or null) || ("cygwin" == target."os" or null) || (("horizon" == target."os" or null) && ("arm" == target."arch" or null)));
-          }
-          {
-            name = "libc";
-            packageId = "libc";
-            usesDefaultFeatures = false;
-            target = { target, features }: (("haiku" == target."os" or null) || ("redox" == target."os" or null) || ("nto" == target."os" or null) || ("aix" == target."os" or null));
-          }
-          {
-            name = "libc";
-            packageId = "libc";
-            usesDefaultFeatures = false;
-            target = { target, features }: (("ios" == target."os" or null) || ("visionos" == target."os" or null) || ("watchos" == target."os" or null) || ("tvos" == target."os" or null));
-          }
-          {
-            name = "libc";
-            packageId = "libc";
-            usesDefaultFeatures = false;
-            target = { target, features }: (("macos" == target."os" or null) || ("openbsd" == target."os" or null) || ("vita" == target."os" or null) || ("emscripten" == target."os" or null));
-          }
-          {
-            name = "libc";
-            packageId = "libc";
-            usesDefaultFeatures = false;
-            target = { target, features }: ("netbsd" == target."os" or null);
-          }
-          {
-            name = "libc";
-            packageId = "libc";
-            usesDefaultFeatures = false;
-            target = { target, features }: ("solaris" == target."os" or null);
-          }
-          {
-            name = "libc";
-            packageId = "libc";
-            usesDefaultFeatures = false;
-            target = { target, features }: ("vxworks" == target."os" or null);
-          }
-          {
-            name = "r-efi";
-            packageId = "r-efi 5.3.0";
-            usesDefaultFeatures = false;
-            target = { target, features }: (("uefi" == target."os" or null) && ("efi_rng" == target."getrandom_backend" or null));
-          }
-          {
-            name = "wasip2";
-            packageId = "wasip2";
-            usesDefaultFeatures = false;
-            target = { target, features }: (("wasm32" == target."arch" or null) && ("wasi" == target."os" or null) && ("p2" == target."env" or null));
-          }
-        ];
+        dependencies = [ { name = "cfg-if"; packageId = "cfg-if"; } { name = "libc"; packageId = "libc"; usesDefaultFeatures = false; target = { target, features }: ((("linux" == target."os" or null) || ("android" == target."os" or null)) && (!((("linux" == target."os" or null) && ("" == target."env" or null)) || ("custom" == target."getrandom_backend" or null) || ("linux_raw" == target."getrandom_backend" or null) || ("rdrand" == target."getrandom_backend" or null) || ("rndr" == target."getrandom_backend" or null)))); } { name = "libc"; packageId = "libc"; usesDefaultFeatures = false; target = { target, features }: (("dragonfly" == target."os" or null) || ("freebsd" == target."os" or null) || ("hurd" == target."os" or null) || ("illumos" == target."os" or null) || ("cygwin" == target."os" or null) || (("horizon" == target."os" or null) && ("arm" == target."arch" or null))); } { name = "libc"; packageId = "libc"; usesDefaultFeatures = false; target = { target, features }: (("haiku" == target."os" or null) || ("redox" == target."os" or null) || ("nto" == target."os" or null) || ("aix" == target."os" or null)); } { name = "libc"; packageId = "libc"; usesDefaultFeatures = false; target = { target, features }: (("ios" == target."os" or null) || ("visionos" == target."os" or null) || ("watchos" == target."os" or null) || ("tvos" == target."os" or null)); } { name = "libc"; packageId = "libc"; usesDefaultFeatures = false; target = { target, features }: (("macos" == target."os" or null) || ("openbsd" == target."os" or null) || ("vita" == target."os" or null) || ("emscripten" == target."os" or null)); } { name = "libc"; packageId = "libc"; usesDefaultFeatures = false; target = { target, features }: ("netbsd" == target."os" or null); } { name = "libc"; packageId = "libc"; usesDefaultFeatures = false; target = { target, features }: ("solaris" == target."os" or null); } { name = "libc"; packageId = "libc"; usesDefaultFeatures = false; target = { target, features }: ("vxworks" == target."os" or null); } { name = "r-efi"; packageId = "r-efi 5.3.0"; usesDefaultFeatures = false; target = { target, features }: (("uefi" == target."os" or null) && ("efi_rng" == target."getrandom_backend" or null)); } { name = "wasip2"; packageId = "wasip2"; usesDefaultFeatures = false; target = { target, features }: (("wasm32" == target."arch" or null) && ("wasi" == target."os" or null) && ("p2" == target."env" or null)); } ];
         features = {
           "wasm_js" = [ "dep:wasm-bindgen" "dep:js-sys" ];
         };
@@ -10005,85 +5344,7 @@ rec {
         authors = [
           "The Rand Project Developers"
         ];
-        dependencies = [
-          {
-            name = "cfg-if";
-            packageId = "cfg-if";
-          }
-          {
-            name = "js-sys";
-            packageId = "js-sys";
-            optional = true;
-            usesDefaultFeatures = false;
-            target = { target, features }: ((builtins.elem "wasm" target."family") && (("unknown" == target."os" or null) || ("none" == target."os" or null)) && (builtins.elem "atomics" targetFeatures));
-          }
-          {
-            name = "libc";
-            packageId = "libc";
-            usesDefaultFeatures = false;
-            target = { target, features }: ((("linux" == target."os" or null) || ("android" == target."os" or null)) && (!((("linux" == target."os" or null) && ("" == target."env" or null)) || ("custom" == target."getrandom_backend" or null) || ("linux_raw" == target."getrandom_backend" or null) || ("rdrand" == target."getrandom_backend" or null) || ("rndr" == target."getrandom_backend" or null))));
-          }
-          {
-            name = "libc";
-            packageId = "libc";
-            usesDefaultFeatures = false;
-            target = { target, features }: (("dragonfly" == target."os" or null) || ("freebsd" == target."os" or null) || ("hurd" == target."os" or null) || ("illumos" == target."os" or null) || ("cygwin" == target."os" or null) || (("horizon" == target."os" or null) && ("arm" == target."arch" or null)));
-          }
-          {
-            name = "libc";
-            packageId = "libc";
-            usesDefaultFeatures = false;
-            target = { target, features }: (("haiku" == target."os" or null) || ("redox" == target."os" or null) || ("nto" == target."os" or null) || ("aix" == target."os" or null));
-          }
-          {
-            name = "libc";
-            packageId = "libc";
-            usesDefaultFeatures = false;
-            target = { target, features }: (("ios" == target."os" or null) || ("visionos" == target."os" or null) || ("watchos" == target."os" or null) || ("tvos" == target."os" or null));
-          }
-          {
-            name = "libc";
-            packageId = "libc";
-            usesDefaultFeatures = false;
-            target = { target, features }: (("macos" == target."os" or null) || ("openbsd" == target."os" or null) || ("vita" == target."os" or null) || ("emscripten" == target."os" or null));
-          }
-          {
-            name = "libc";
-            packageId = "libc";
-            usesDefaultFeatures = false;
-            target = { target, features }: ("netbsd" == target."os" or null);
-          }
-          {
-            name = "libc";
-            packageId = "libc";
-            usesDefaultFeatures = false;
-            target = { target, features }: ("solaris" == target."os" or null);
-          }
-          {
-            name = "libc";
-            packageId = "libc";
-            usesDefaultFeatures = false;
-            target = { target, features }: ("vxworks" == target."os" or null);
-          }
-          {
-            name = "r-efi";
-            packageId = "r-efi 6.0.0";
-            usesDefaultFeatures = false;
-            target = { target, features }: (("uefi" == target."os" or null) && ("efi_rng" == target."getrandom_backend" or null));
-          }
-          {
-            name = "rand_core";
-            packageId = "rand_core 0.10.1";
-            optional = true;
-          }
-          {
-            name = "wasm-bindgen";
-            packageId = "wasm-bindgen";
-            optional = true;
-            usesDefaultFeatures = false;
-            target = { target, features }: ((builtins.elem "wasm" target."family") && (("unknown" == target."os" or null) || ("none" == target."os" or null)));
-          }
-        ];
+        dependencies = [ { name = "cfg-if"; packageId = "cfg-if"; } { name = "js-sys"; packageId = "js-sys"; optional = true; usesDefaultFeatures = false; target = { target, features }: ((builtins.elem "wasm" target."family") && (("unknown" == target."os" or null) || ("none" == target."os" or null)) && (builtins.elem "atomics" targetFeatures)); } { name = "libc"; packageId = "libc"; usesDefaultFeatures = false; target = { target, features }: ((("linux" == target."os" or null) || ("android" == target."os" or null)) && (!((("linux" == target."os" or null) && ("" == target."env" or null)) || ("custom" == target."getrandom_backend" or null) || ("linux_raw" == target."getrandom_backend" or null) || ("rdrand" == target."getrandom_backend" or null) || ("rndr" == target."getrandom_backend" or null)))); } { name = "libc"; packageId = "libc"; usesDefaultFeatures = false; target = { target, features }: (("dragonfly" == target."os" or null) || ("freebsd" == target."os" or null) || ("hurd" == target."os" or null) || ("illumos" == target."os" or null) || ("cygwin" == target."os" or null) || (("horizon" == target."os" or null) && ("arm" == target."arch" or null))); } { name = "libc"; packageId = "libc"; usesDefaultFeatures = false; target = { target, features }: (("haiku" == target."os" or null) || ("redox" == target."os" or null) || ("nto" == target."os" or null) || ("aix" == target."os" or null)); } { name = "libc"; packageId = "libc"; usesDefaultFeatures = false; target = { target, features }: (("ios" == target."os" or null) || ("visionos" == target."os" or null) || ("watchos" == target."os" or null) || ("tvos" == target."os" or null)); } { name = "libc"; packageId = "libc"; usesDefaultFeatures = false; target = { target, features }: (("macos" == target."os" or null) || ("openbsd" == target."os" or null) || ("vita" == target."os" or null) || ("emscripten" == target."os" or null)); } { name = "libc"; packageId = "libc"; usesDefaultFeatures = false; target = { target, features }: ("netbsd" == target."os" or null); } { name = "libc"; packageId = "libc"; usesDefaultFeatures = false; target = { target, features }: ("solaris" == target."os" or null); } { name = "libc"; packageId = "libc"; usesDefaultFeatures = false; target = { target, features }: ("vxworks" == target."os" or null); } { name = "r-efi"; packageId = "r-efi 6.0.0"; usesDefaultFeatures = false; target = { target, features }: (("uefi" == target."os" or null) && ("efi_rng" == target."getrandom_backend" or null)); } { name = "rand_core"; packageId = "rand_core 0.10.1"; optional = true; } { name = "wasm-bindgen"; packageId = "wasm-bindgen"; optional = true; usesDefaultFeatures = false; target = { target, features }: ((builtins.elem "wasm" target."family") && (("unknown" == target."os" or null) || ("none" == target."os" or null))); } ];
         features = {
           "sys_rng" = [ "dep:rand_core" ];
           "wasm_js" = [ "dep:wasm-bindgen" "dep:js-sys" ];
@@ -10098,16 +5359,7 @@ rec {
         authors = [
           "RustCrypto Developers"
         ];
-        dependencies = [
-          {
-            name = "opaque-debug";
-            packageId = "opaque-debug";
-          }
-          {
-            name = "polyval";
-            packageId = "polyval";
-          }
-        ];
+        dependencies = [ { name = "opaque-debug"; packageId = "opaque-debug"; } { name = "polyval"; packageId = "polyval"; } ];
         features = {
           "std" = [ "polyval/std" ];
           "zeroize" = [ "dep:zeroize" ];
@@ -10124,20 +5376,7 @@ rec {
           "Corey Richardson"
           "Arseny Kapoulkine"
         ];
-        dependencies = [
-          {
-            name = "khronos_api";
-            packageId = "khronos_api";
-          }
-          {
-            name = "log";
-            packageId = "log";
-          }
-          {
-            name = "xml-rs";
-            packageId = "xml-rs";
-          }
-        ];
+        dependencies = [ { name = "khronos_api"; packageId = "khronos_api"; } { name = "log"; packageId = "log"; } { name = "xml-rs"; packageId = "xml-rs"; } ];
         features = {
         };
       };
@@ -10149,26 +5388,7 @@ rec {
         authors = [
           "Cameron Hart <cameron.hart@gmail.com>"
         ];
-        dependencies = [
-          {
-            name = "bytemuck";
-            packageId = "bytemuck";
-            optional = true;
-            usesDefaultFeatures = false;
-          }
-          {
-            name = "rand";
-            packageId = "rand 0.8.8";
-            optional = true;
-            usesDefaultFeatures = false;
-          }
-          {
-            name = "serde";
-            packageId = "serde";
-            optional = true;
-            usesDefaultFeatures = false;
-          }
-        ];
+        dependencies = [ { name = "bytemuck"; packageId = "bytemuck"; optional = true; usesDefaultFeatures = false; } { name = "rand"; packageId = "rand 0.8.8"; optional = true; usesDefaultFeatures = false; } { name = "serde"; packageId = "serde"; optional = true; usesDefaultFeatures = false; } ];
         features = {
           "approx" = [ "dep:approx" ];
           "bytecheck" = [ "dep:bytecheck" ];
@@ -10202,26 +5422,7 @@ rec {
         authors = [
           "Rust and WebAssembly Working Group"
         ];
-        dependencies = [
-          {
-            name = "futures-channel";
-            packageId = "futures-channel";
-            optional = true;
-          }
-          {
-            name = "futures-core";
-            packageId = "futures-core";
-            optional = true;
-          }
-          {
-            name = "js-sys";
-            packageId = "js-sys";
-          }
-          {
-            name = "wasm-bindgen";
-            packageId = "wasm-bindgen";
-          }
-        ];
+        dependencies = [ { name = "futures-channel"; packageId = "futures-channel"; optional = true; } { name = "futures-core"; packageId = "futures-core"; optional = true; } { name = "js-sys"; packageId = "js-sys"; } { name = "wasm-bindgen"; packageId = "wasm-bindgen"; } ];
         features = {
           "futures" = [ "futures-core" "futures-channel" ];
           "futures-channel" = [ "dep:futures-channel" ];
@@ -10238,30 +5439,7 @@ rec {
           "Joshua Groves <josh@joshgroves.com>"
           "Dzmitry Malyshau <kvarkus@gmail.com>"
         ];
-        dependencies = [
-          {
-            name = "js-sys";
-            packageId = "js-sys";
-            target = { target, features }: ("wasm32" == target."arch" or null);
-          }
-          {
-            name = "slotmap";
-            packageId = "slotmap";
-            target = { target, features }: ("wasm32" == target."arch" or null);
-          }
-          {
-            name = "wasm-bindgen";
-            packageId = "wasm-bindgen";
-            target = { target, features }: ("wasm32" == target."arch" or null);
-          }
-          {
-            name = "web-sys";
-            packageId = "web-sys";
-            rename = "web_sys";
-            target = { target, features }: ("wasm32" == target."arch" or null);
-            features = [ "Document" "Element" "HtmlCanvasElement" "HtmlImageElement" "HtmlVideoElement" "ImageBitmap" "ImageData" "VideoFrame" "WebGlActiveInfo" "WebGlBuffer" "WebGlFramebuffer" "WebGlProgram" "WebGlQuery" "WebGlRenderbuffer" "WebGlRenderingContext" "WebGl2RenderingContext" "WebGlSampler" "WebGlShader" "WebGlSync" "WebGlTexture" "WebGlTransformFeedback" "WebGlUniformLocation" "WebGlVertexArrayObject" "Window" "AngleInstancedArrays" "ExtBlendMinmax" "ExtColorBufferFloat" "ExtColorBufferHalfFloat" "ExtDisjointTimerQuery" "ExtFragDepth" "ExtShaderTextureLod" "ExtSRgb" "ExtTextureFilterAnisotropic" "OesElementIndexUint" "OesStandardDerivatives" "OesTextureFloat" "OesTextureFloatLinear" "OesTextureHalfFloat" "OesTextureHalfFloatLinear" "OesVertexArrayObject" "WebglColorBufferFloat" "WebglCompressedTextureAstc" "WebglCompressedTextureEtc" "WebglCompressedTextureEtc1" "WebglCompressedTexturePvrtc" "WebglCompressedTextureS3tc" "WebglCompressedTextureS3tcSrgb" "WebglDebugRendererInfo" "WebglDebugShaders" "WebglDepthTexture" "WebglDrawBuffers" "WebglLoseContext" "OvrMultiview2" ];
-          }
-        ];
+        dependencies = [ { name = "js-sys"; packageId = "js-sys"; target = { target, features }: ("wasm32" == target."arch" or null); } { name = "slotmap"; packageId = "slotmap"; target = { target, features }: ("wasm32" == target."arch" or null); } { name = "wasm-bindgen"; packageId = "wasm-bindgen"; target = { target, features }: ("wasm32" == target."arch" or null); } { name = "web-sys"; packageId = "web-sys"; rename = "web_sys"; target = { target, features }: ("wasm32" == target."arch" or null); features = [ "Document" "Element" "HtmlCanvasElement" "HtmlImageElement" "HtmlVideoElement" "ImageBitmap" "ImageData" "VideoFrame" "WebGlActiveInfo" "WebGlBuffer" "WebGlFramebuffer" "WebGlProgram" "WebGlQuery" "WebGlRenderbuffer" "WebGlRenderingContext" "WebGl2RenderingContext" "WebGlSampler" "WebGlShader" "WebGlSync" "WebGlTexture" "WebGlTransformFeedback" "WebGlUniformLocation" "WebGlVertexArrayObject" "Window" "AngleInstancedArrays" "ExtBlendMinmax" "ExtColorBufferFloat" "ExtColorBufferHalfFloat" "ExtDisjointTimerQuery" "ExtFragDepth" "ExtShaderTextureLod" "ExtSRgb" "ExtTextureFilterAnisotropic" "OesElementIndexUint" "OesStandardDerivatives" "OesTextureFloat" "OesTextureFloatLinear" "OesTextureHalfFloat" "OesTextureHalfFloatLinear" "OesVertexArrayObject" "WebglColorBufferFloat" "WebglCompressedTextureAstc" "WebglCompressedTextureEtc" "WebglCompressedTextureEtc1" "WebglCompressedTexturePvrtc" "WebglCompressedTextureS3tc" "WebglCompressedTextureS3tcSrgb" "WebglDebugRendererInfo" "WebglDebugShaders" "WebglDepthTexture" "WebglDrawBuffers" "WebglLoseContext" "OvrMultiview2" ]; } ];
         features = {
           "log" = [ "dep:log" ];
         };
@@ -10275,30 +5453,7 @@ rec {
           "Joshua Groves <josh@joshgroves.com>"
           "Dzmitry Malyshau <kvarkus@gmail.com>"
         ];
-        dependencies = [
-          {
-            name = "js-sys";
-            packageId = "js-sys";
-            target = { target, features }: ("wasm32" == target."arch" or null);
-          }
-          {
-            name = "slotmap";
-            packageId = "slotmap";
-            target = { target, features }: ("wasm32" == target."arch" or null);
-          }
-          {
-            name = "wasm-bindgen";
-            packageId = "wasm-bindgen";
-            target = { target, features }: ("wasm32" == target."arch" or null);
-          }
-          {
-            name = "web-sys";
-            packageId = "web-sys";
-            rename = "web_sys";
-            target = { target, features }: ("wasm32" == target."arch" or null);
-            features = [ "Document" "Element" "HtmlCanvasElement" "HtmlImageElement" "HtmlVideoElement" "ImageBitmap" "ImageData" "VideoFrame" "WebGlActiveInfo" "WebGlBuffer" "WebGlFramebuffer" "WebGlProgram" "WebGlQuery" "WebGlRenderbuffer" "WebGlRenderingContext" "WebGl2RenderingContext" "WebGlSampler" "WebGlShader" "WebGlShaderPrecisionFormat" "WebGlSync" "WebGlTexture" "WebGlTransformFeedback" "WebGlUniformLocation" "WebGlVertexArrayObject" "Window" "AngleInstancedArrays" "ExtBlendMinmax" "ExtColorBufferFloat" "ExtColorBufferHalfFloat" "ExtDisjointTimerQuery" "ExtFragDepth" "ExtShaderTextureLod" "ExtSRgb" "ExtTextureFilterAnisotropic" "OesElementIndexUint" "OesStandardDerivatives" "OesTextureFloat" "OesTextureFloatLinear" "OesTextureHalfFloat" "OesTextureHalfFloatLinear" "OesVertexArrayObject" "WebglColorBufferFloat" "WebglCompressedTextureAstc" "WebglCompressedTextureEtc" "WebglCompressedTextureEtc1" "WebglCompressedTexturePvrtc" "WebglCompressedTextureS3tc" "WebglCompressedTextureS3tcSrgb" "WebglDebugRendererInfo" "WebglDebugShaders" "WebglDepthTexture" "WebglDrawBuffers" "WebglLoseContext" "OvrMultiview2" ];
-          }
-        ];
+        dependencies = [ { name = "js-sys"; packageId = "js-sys"; target = { target, features }: ("wasm32" == target."arch" or null); } { name = "slotmap"; packageId = "slotmap"; target = { target, features }: ("wasm32" == target."arch" or null); } { name = "wasm-bindgen"; packageId = "wasm-bindgen"; target = { target, features }: ("wasm32" == target."arch" or null); } { name = "web-sys"; packageId = "web-sys"; rename = "web_sys"; target = { target, features }: ("wasm32" == target."arch" or null); features = [ "Document" "Element" "HtmlCanvasElement" "HtmlImageElement" "HtmlVideoElement" "ImageBitmap" "ImageData" "VideoFrame" "WebGlActiveInfo" "WebGlBuffer" "WebGlFramebuffer" "WebGlProgram" "WebGlQuery" "WebGlRenderbuffer" "WebGlRenderingContext" "WebGl2RenderingContext" "WebGlSampler" "WebGlShader" "WebGlShaderPrecisionFormat" "WebGlSync" "WebGlTexture" "WebGlTransformFeedback" "WebGlUniformLocation" "WebGlVertexArrayObject" "Window" "AngleInstancedArrays" "ExtBlendMinmax" "ExtColorBufferFloat" "ExtColorBufferHalfFloat" "ExtDisjointTimerQuery" "ExtFragDepth" "ExtShaderTextureLod" "ExtSRgb" "ExtTextureFilterAnisotropic" "OesElementIndexUint" "OesStandardDerivatives" "OesTextureFloat" "OesTextureFloatLinear" "OesTextureHalfFloat" "OesTextureHalfFloatLinear" "OesVertexArrayObject" "WebglColorBufferFloat" "WebglCompressedTextureAstc" "WebglCompressedTextureEtc" "WebglCompressedTextureEtc1" "WebglCompressedTexturePvrtc" "WebglCompressedTextureS3tc" "WebglCompressedTextureS3tcSrgb" "WebglDebugRendererInfo" "WebglDebugShaders" "WebglDepthTexture" "WebglDrawBuffers" "WebglLoseContext" "OvrMultiview2" ]; } ];
         features = {
           "log" = [ "dep:log" ];
         };
@@ -10328,17 +5483,7 @@ rec {
         authors = [
           "Zakarum <roman@barykin.me>"
         ];
-        dependencies = [
-          {
-            name = "bitflags";
-            packageId = "bitflags 2.13.2";
-            usesDefaultFeatures = false;
-          }
-          {
-            name = "gpu-alloc-types";
-            packageId = "gpu-alloc-types";
-          }
-        ];
+        dependencies = [ { name = "bitflags"; packageId = "bitflags 2.13.2"; usesDefaultFeatures = false; } { name = "gpu-alloc-types"; packageId = "gpu-alloc-types"; } ];
         features = {
           "default" = [ "std" ];
           "serde" = [ "dep:serde" "bitflags/serde" "gpu-alloc-types/serde" ];
@@ -10355,13 +5500,7 @@ rec {
         authors = [
           "Zakarum <roman@barykin.me>"
         ];
-        dependencies = [
-          {
-            name = "bitflags";
-            packageId = "bitflags 2.13.2";
-            usesDefaultFeatures = false;
-          }
-        ];
+        dependencies = [ { name = "bitflags"; packageId = "bitflags 2.13.2"; usesDefaultFeatures = false; } ];
         features = {
           "serde" = [ "dep:serde" ];
         };
@@ -10375,27 +5514,7 @@ rec {
         authors = [
           "Traverse Research <opensource@traverseresearch.nl>"
         ];
-        dependencies = [
-          {
-            name = "log";
-            packageId = "log";
-          }
-          {
-            name = "presser";
-            packageId = "presser";
-          }
-          {
-            name = "thiserror";
-            packageId = "thiserror 1.0.69";
-          }
-          {
-            name = "windows";
-            packageId = "windows 0.58.0";
-            optional = true;
-            target = { target, features }: (target."windows" or false);
-            features = [ "Win32_Graphics_Direct3D12" "Win32_Graphics_Dxgi_Common" ];
-          }
-        ];
+        dependencies = [ { name = "log"; packageId = "log"; } { name = "presser"; packageId = "presser"; } { name = "thiserror"; packageId = "thiserror 1.0.69"; } { name = "windows"; packageId = "windows 0.58.0"; optional = true; target = { target, features }: (target."windows" or false); features = [ "Win32_Graphics_Direct3D12" "Win32_Graphics_Dxgi_Common" ]; } ];
         devDependencies = [
           {
             name = "windows";
@@ -10423,23 +5542,7 @@ rec {
         authors = [
           "Zakarum <zakarumych@ya.ru>"
         ];
-        dependencies = [
-          {
-            name = "bitflags";
-            packageId = "bitflags 2.13.2";
-            usesDefaultFeatures = false;
-          }
-          {
-            name = "gpu-descriptor-types";
-            packageId = "gpu-descriptor-types";
-          }
-          {
-            name = "hashbrown";
-            packageId = "hashbrown 0.15.5";
-            usesDefaultFeatures = false;
-            features = [ "default-hasher" ];
-          }
-        ];
+        dependencies = [ { name = "bitflags"; packageId = "bitflags 2.13.2"; usesDefaultFeatures = false; } { name = "gpu-descriptor-types"; packageId = "gpu-descriptor-types"; } { name = "hashbrown"; packageId = "hashbrown 0.15.5"; usesDefaultFeatures = false; features = [ "default-hasher" ]; } ];
         features = {
           "default" = [ "std" ];
           "serde" = [ "dep:serde" ];
@@ -10456,13 +5559,7 @@ rec {
         authors = [
           "Zakarum <zakarumych@ya.ru>"
         ];
-        dependencies = [
-          {
-            name = "bitflags";
-            packageId = "bitflags 2.13.2";
-            usesDefaultFeatures = false;
-          }
-        ];
+        dependencies = [ { name = "bitflags"; packageId = "bitflags 2.13.2"; usesDefaultFeatures = false; } ];
 
       };
       "gui" = rec {
@@ -10477,182 +5574,7 @@ rec {
           }
         ];
         src = lib.cleanSourceWith { filter = sourceFilter;  src = ./crates/gui; };
-        dependencies = [
-          {
-            name = "async-recursion";
-            packageId = "async-recursion";
-          }
-          {
-            name = "async-trait";
-            packageId = "async-trait";
-          }
-          {
-            name = "better_default";
-            packageId = "better_default";
-          }
-          {
-            name = "cellcode";
-            packageId = "cellcode";
-          }
-          {
-            name = "clap";
-            packageId = "clap";
-            features = [ "derive" "env" ];
-          }
-          {
-            name = "codecs";
-            packageId = "codecs";
-          }
-          {
-            name = "compositor";
-            packageId = "compositor";
-          }
-          {
-            name = "crossterm";
-            packageId = "crossterm";
-            usesDefaultFeatures = false;
-            features = [ "events" ];
-          }
-          {
-            name = "derive_deref";
-            packageId = "derive_deref";
-          }
-          {
-            name = "dpi";
-            packageId = "dpi";
-          }
-          {
-            name = "flume";
-            packageId = "flume";
-          }
-          {
-            name = "futures";
-            packageId = "futures";
-          }
-          {
-            name = "humansize";
-            packageId = "humansize";
-          }
-          {
-            name = "interprocess";
-            packageId = "interprocess";
-            features = [ "tokio" ];
-          }
-          {
-            name = "keyboard-types";
-            packageId = "keyboard-types";
-            features = [ "webdriver" ];
-          }
-          {
-            name = "log";
-            packageId = "log";
-            features = [ "std" ];
-          }
-          {
-            name = "miette";
-            packageId = "miette";
-            usesDefaultFeatures = false;
-            features = [ "derive" "fancy-no-syscall" ];
-          }
-          {
-            name = "ratatui";
-            packageId = "ratatui";
-            features = [ "scrolling-regions" "unstable-widget-ref" ];
-          }
-          {
-            name = "ratatui-notifications";
-            packageId = "ratatui-notifications";
-          }
-          {
-            name = "ringbuf";
-            packageId = "ringbuf";
-          }
-          {
-            name = "rustix";
-            packageId = "rustix 1.1.5";
-            features = [ "fs" "termios" "process" "pty" "net" "event" "stdio" ];
-          }
-          {
-            name = "scoutty";
-            packageId = "scoutty";
-          }
-          {
-            name = "serde";
-            packageId = "serde";
-            features = [ "derive" ];
-          }
-          {
-            name = "shared_utils";
-            packageId = "shared_utils";
-          }
-          {
-            name = "strum";
-            packageId = "strum";
-            features = [ "derive" ];
-          }
-          {
-            name = "tarpc";
-            packageId = "tarpc";
-            features = [ "tokio1" "serde-transport" "serde-transport-bincode" ];
-          }
-          {
-            name = "termina";
-            packageId = "termina 0.4.0";
-          }
-          {
-            name = "thiserror";
-            packageId = "thiserror 2.0.21";
-          }
-          {
-            name = "tokio";
-            packageId = "tokio";
-            features = [ "rt-multi-thread" "io-util" "net" "process" "sync" "time" "macros" "signal" "fs" ];
-          }
-          {
-            name = "tokio-serde";
-            packageId = "tokio-serde";
-            features = [ "bincode" ];
-          }
-          {
-            name = "tokio-util";
-            packageId = "tokio-util";
-            usesDefaultFeatures = false;
-            features = [ "io" "codec" "time" ];
-          }
-          {
-            name = "tracing";
-            packageId = "tracing";
-            features = [ "log" ];
-          }
-          {
-            name = "tracing-subscriber";
-            packageId = "tracing-subscriber";
-            optional = true;
-          }
-          {
-            name = "tracing-tracy";
-            packageId = "tracing-tracy";
-            optional = true;
-            usesDefaultFeatures = false;
-            features = [ "enable" "broadcast" "callstack-inlines" ];
-          }
-          {
-            name = "tuigui_components";
-            packageId = "tuigui_components";
-          }
-          {
-            name = "ui-events";
-            packageId = "ui-events";
-          }
-          {
-            name = "wayland";
-            packageId = "wayland";
-          }
-          {
-            name = "wire";
-            packageId = "wire";
-          }
-        ];
+        dependencies = [ { name = "async-recursion"; packageId = "async-recursion"; } { name = "async-trait"; packageId = "async-trait"; } { name = "better_default"; packageId = "better_default"; } { name = "cellcode"; packageId = "cellcode"; } { name = "clap"; packageId = "clap"; features = [ "derive" "env" ]; } { name = "codecs"; packageId = "codecs"; } { name = "compositor"; packageId = "compositor"; } { name = "crossterm"; packageId = "crossterm"; usesDefaultFeatures = false; features = [ "events" ]; } { name = "derive_deref"; packageId = "derive_deref"; } { name = "dpi"; packageId = "dpi"; } { name = "flume"; packageId = "flume"; } { name = "futures"; packageId = "futures"; } { name = "humansize"; packageId = "humansize"; } { name = "interprocess"; packageId = "interprocess"; features = [ "tokio" ]; } { name = "keyboard-types"; packageId = "keyboard-types"; features = [ "webdriver" ]; } { name = "log"; packageId = "log"; features = [ "std" ]; } { name = "miette"; packageId = "miette"; usesDefaultFeatures = false; features = [ "derive" "fancy-no-syscall" ]; } { name = "ratatui"; packageId = "ratatui"; features = [ "scrolling-regions" "unstable-widget-ref" ]; } { name = "ratatui-notifications"; packageId = "ratatui-notifications"; } { name = "ringbuf"; packageId = "ringbuf"; } { name = "rustix"; packageId = "rustix 1.1.5"; features = [ "fs" "termios" "process" "pty" "net" "event" "stdio" ]; } { name = "scoutty"; packageId = "scoutty"; } { name = "serde"; packageId = "serde"; features = [ "derive" ]; } { name = "shared_utils"; packageId = "shared_utils"; } { name = "strum"; packageId = "strum"; features = [ "derive" ]; } { name = "tarpc"; packageId = "tarpc"; features = [ "tokio1" "serde-transport" "serde-transport-bincode" ]; } { name = "termina"; packageId = "termina 0.4.0"; } { name = "thiserror"; packageId = "thiserror 2.0.21"; } { name = "tokio"; packageId = "tokio"; features = [ "rt-multi-thread" "io-util" "net" "process" "sync" "time" "macros" "signal" "fs" ]; } { name = "tokio-serde"; packageId = "tokio-serde"; features = [ "bincode" ]; } { name = "tokio-util"; packageId = "tokio-util"; usesDefaultFeatures = false; features = [ "io" "codec" "time" ]; } { name = "tracing"; packageId = "tracing"; features = [ "log" ]; } { name = "tracing-subscriber"; packageId = "tracing-subscriber"; optional = true; } { name = "tracing-tracy"; packageId = "tracing-tracy"; optional = true; usesDefaultFeatures = false; features = [ "enable" "broadcast" "callstack-inlines" ]; } { name = "tuigui_components"; packageId = "tuigui_components"; } { name = "ui-events"; packageId = "ui-events"; } { name = "wayland"; packageId = "wayland"; } { name = "wire"; packageId = "wire"; } ];
         devDependencies = [
           {
             name = "agent-skills";
@@ -10689,16 +5611,7 @@ rec {
         authors = [
           "Nicolas Silva <nical@fastmail.com>"
         ];
-        dependencies = [
-          {
-            name = "euclid";
-            packageId = "euclid";
-          }
-          {
-            name = "svg_fmt";
-            packageId = "svg_fmt";
-          }
-        ];
+        dependencies = [ { name = "euclid"; packageId = "euclid"; } { name = "svg_fmt"; packageId = "svg_fmt"; } ];
         features = {
           "serde" = [ "dep:serde" ];
           "serialization" = [ "serde" "euclid/serde" ];
@@ -10712,13 +5625,7 @@ rec {
         authors = [
           "Jorge Aparicio <jorge@japaric.io>"
         ];
-        dependencies = [
-          {
-            name = "byteorder";
-            packageId = "byteorder";
-            usesDefaultFeatures = false;
-          }
-        ];
+        dependencies = [ { name = "byteorder"; packageId = "byteorder"; usesDefaultFeatures = false; } ];
 
       };
       "hashbrown 0.14.5" = rec {
@@ -10729,27 +5636,7 @@ rec {
         authors = [
           "Amanieu d'Antras <amanieu@gmail.com>"
         ];
-        dependencies = [
-          {
-            name = "ahash";
-            packageId = "ahash";
-            optional = true;
-            usesDefaultFeatures = false;
-          }
-          {
-            name = "allocator-api2";
-            packageId = "allocator-api2";
-            optional = true;
-            usesDefaultFeatures = false;
-            features = [ "alloc" ];
-          }
-          {
-            name = "serde";
-            packageId = "serde";
-            optional = true;
-            usesDefaultFeatures = false;
-          }
-        ];
+        dependencies = [ { name = "ahash"; packageId = "ahash"; optional = true; usesDefaultFeatures = false; } { name = "allocator-api2"; packageId = "allocator-api2"; optional = true; usesDefaultFeatures = false; features = [ "alloc" ]; } { name = "serde"; packageId = "serde"; optional = true; usesDefaultFeatures = false; } ];
         features = {
           "ahash" = [ "dep:ahash" ];
           "alloc" = [ "dep:alloc" ];
@@ -10774,14 +5661,7 @@ rec {
         authors = [
           "Amanieu d'Antras <amanieu@gmail.com>"
         ];
-        dependencies = [
-          {
-            name = "foldhash";
-            packageId = "foldhash 0.1.5";
-            optional = true;
-            usesDefaultFeatures = false;
-          }
-        ];
+        dependencies = [ { name = "foldhash"; packageId = "foldhash 0.1.5"; optional = true; usesDefaultFeatures = false; } ];
         features = {
           "alloc" = [ "dep:alloc" ];
           "allocator-api2" = [ "dep:allocator-api2" ];
@@ -10804,27 +5684,7 @@ rec {
         authors = [
           "Amanieu d'Antras <amanieu@gmail.com>"
         ];
-        dependencies = [
-          {
-            name = "allocator-api2";
-            packageId = "allocator-api2";
-            optional = true;
-            usesDefaultFeatures = false;
-            features = [ "alloc" ];
-          }
-          {
-            name = "equivalent";
-            packageId = "equivalent";
-            optional = true;
-            usesDefaultFeatures = false;
-          }
-          {
-            name = "foldhash";
-            packageId = "foldhash 0.2.0";
-            optional = true;
-            usesDefaultFeatures = false;
-          }
-        ];
+        dependencies = [ { name = "allocator-api2"; packageId = "allocator-api2"; optional = true; usesDefaultFeatures = false; features = [ "alloc" ]; } { name = "equivalent"; packageId = "equivalent"; optional = true; usesDefaultFeatures = false; } { name = "foldhash"; packageId = "foldhash 0.2.0"; optional = true; usesDefaultFeatures = false; } ];
         features = {
           "alloc" = [ "dep:alloc" ];
           "allocator-api2" = [ "dep:allocator-api2" ];
@@ -10844,27 +5704,7 @@ rec {
         version = "0.17.1";
         edition = "2024";
         sha256 = "0jmqz7i4yl6cm7rbn0i2ffkfrmwi6xkmzkaldr2v8bcsx2v0jngd";
-        dependencies = [
-          {
-            name = "allocator-api2";
-            packageId = "allocator-api2";
-            optional = true;
-            usesDefaultFeatures = false;
-            features = [ "alloc" ];
-          }
-          {
-            name = "equivalent";
-            packageId = "equivalent";
-            optional = true;
-            usesDefaultFeatures = false;
-          }
-          {
-            name = "foldhash";
-            packageId = "foldhash 0.2.0";
-            optional = true;
-            usesDefaultFeatures = false;
-          }
-        ];
+        dependencies = [ { name = "allocator-api2"; packageId = "allocator-api2"; optional = true; usesDefaultFeatures = false; features = [ "alloc" ]; } { name = "equivalent"; packageId = "equivalent"; optional = true; usesDefaultFeatures = false; } { name = "foldhash"; packageId = "foldhash 0.2.0"; optional = true; usesDefaultFeatures = false; } ];
         features = {
           "alloc" = [ "dep:alloc" ];
           "allocator-api2" = [ "dep:allocator-api2" ];
@@ -10889,55 +5729,7 @@ rec {
           "Per Lindgren <per.lindgren@ltu.se>"
           "Emil Fresk <emil.fresk@gmail.com>"
         ];
-        dependencies = [
-          {
-            name = "atomic-polyfill";
-            packageId = "atomic-polyfill";
-            optional = true;
-            target = { target, features }: ("avr" == target."arch" or null);
-          }
-          {
-            name = "atomic-polyfill";
-            packageId = "atomic-polyfill";
-            target = { target, features }: (target.name == "riscv32i-unknown-none-elf");
-          }
-          {
-            name = "atomic-polyfill";
-            packageId = "atomic-polyfill";
-            target = { target, features }: (target.name == "riscv32imc-unknown-none-elf");
-          }
-          {
-            name = "atomic-polyfill";
-            packageId = "atomic-polyfill";
-            optional = true;
-            target = { target, features }: (target.name == "thumbv6m-none-eabi");
-          }
-          {
-            name = "atomic-polyfill";
-            packageId = "atomic-polyfill";
-            target = { target, features }: (target.name == "xtensa-esp32s2-none-elf");
-          }
-          {
-            name = "hash32";
-            packageId = "hash32";
-          }
-          {
-            name = "serde";
-            packageId = "serde";
-            optional = true;
-            usesDefaultFeatures = false;
-          }
-          {
-            name = "spin";
-            packageId = "spin 0.9.9";
-            target = { target, features }: ("x86_64" == target."arch" or null);
-          }
-          {
-            name = "stable_deref_trait";
-            packageId = "stable_deref_trait";
-            usesDefaultFeatures = false;
-          }
-        ];
+        dependencies = [ { name = "atomic-polyfill"; packageId = "atomic-polyfill"; optional = true; target = { target, features }: ("avr" == target."arch" or null); } { name = "atomic-polyfill"; packageId = "atomic-polyfill"; target = { target, features }: (target.name == "riscv32i-unknown-none-elf"); } { name = "atomic-polyfill"; packageId = "atomic-polyfill"; target = { target, features }: (target.name == "riscv32imc-unknown-none-elf"); } { name = "atomic-polyfill"; packageId = "atomic-polyfill"; optional = true; target = { target, features }: (target.name == "thumbv6m-none-eabi"); } { name = "atomic-polyfill"; packageId = "atomic-polyfill"; target = { target, features }: (target.name == "xtensa-esp32s2-none-elf"); } { name = "hash32"; packageId = "hash32"; } { name = "serde"; packageId = "serde"; optional = true; usesDefaultFeatures = false; } { name = "spin"; packageId = "spin 0.9.9"; target = { target, features }: ("x86_64" == target."arch" or null); } { name = "stable_deref_trait"; packageId = "stable_deref_trait"; usesDefaultFeatures = false; } ];
         buildDependencies = [
           {
             name = "rustc_version";
@@ -10999,24 +5791,7 @@ rec {
         authors = [
           "OptimisticPeach <patrikbuhring@gmail.com>"
         ];
-        dependencies = [
-          {
-            name = "constgebra";
-            packageId = "constgebra";
-            usesDefaultFeatures = false;
-          }
-          {
-            name = "glam";
-            packageId = "glam";
-            usesDefaultFeatures = false;
-          }
-          {
-            name = "tinyvec";
-            packageId = "tinyvec";
-            optional = true;
-            usesDefaultFeatures = false;
-          }
-        ];
+        dependencies = [ { name = "constgebra"; packageId = "constgebra"; usesDefaultFeatures = false; } { name = "glam"; packageId = "glam"; usesDefaultFeatures = false; } { name = "tinyvec"; packageId = "tinyvec"; optional = true; usesDefaultFeatures = false; } ];
         features = {
           "adjacency" = [ "tinyvec" ];
           "default" = [ "std" ];
@@ -11047,16 +5822,7 @@ rec {
           "Carl Lerche <me@carllerche.com>"
           "Sean McArthur <sean@seanmonstar.com>"
         ];
-        dependencies = [
-          {
-            name = "bytes";
-            packageId = "bytes";
-          }
-          {
-            name = "itoa";
-            packageId = "itoa";
-          }
-        ];
+        dependencies = [ { name = "bytes"; packageId = "bytes"; } { name = "itoa"; packageId = "itoa"; } ];
         features = {
           "default" = [ "std" ];
         };
@@ -11073,16 +5839,7 @@ rec {
           "Lucio Franco <luciofranco14@gmail.com>"
           "Sean McArthur <sean@seanmonstar.com>"
         ];
-        dependencies = [
-          {
-            name = "bytes";
-            packageId = "bytes";
-          }
-          {
-            name = "http";
-            packageId = "http";
-          }
-        ];
+        dependencies = [ { name = "bytes"; packageId = "bytes"; } { name = "http"; packageId = "http"; } ];
 
       };
       "http-body-util" = rec {
@@ -11096,29 +5853,7 @@ rec {
           "Lucio Franco <luciofranco14@gmail.com>"
           "Sean McArthur <sean@seanmonstar.com>"
         ];
-        dependencies = [
-          {
-            name = "bytes";
-            packageId = "bytes";
-          }
-          {
-            name = "futures-core";
-            packageId = "futures-core";
-            usesDefaultFeatures = false;
-          }
-          {
-            name = "http";
-            packageId = "http";
-          }
-          {
-            name = "http-body";
-            packageId = "http-body";
-          }
-          {
-            name = "pin-project-lite";
-            packageId = "pin-project-lite";
-          }
-        ];
+        dependencies = [ { name = "bytes"; packageId = "bytes"; } { name = "futures-core"; packageId = "futures-core"; usesDefaultFeatures = false; } { name = "http"; packageId = "http"; } { name = "http-body"; packageId = "http-body"; } { name = "pin-project-lite"; packageId = "pin-project-lite"; } ];
         features = {
           "channel" = [ "dep:tokio" ];
           "full" = [ "channel" ];
@@ -11156,12 +5891,7 @@ rec {
         authors = [
           "Leopold Arkham <leopold.arkham@gmail.com>"
         ];
-        dependencies = [
-          {
-            name = "libm";
-            packageId = "libm";
-          }
-        ];
+        dependencies = [ { name = "libm"; packageId = "libm"; } ];
         features = {
         };
       };
@@ -11182,13 +5912,7 @@ rec {
         authors = [
           "RustCrypto Developers"
         ];
-        dependencies = [
-          {
-            name = "typenum";
-            packageId = "typenum";
-            features = [ "const-generics" ];
-          }
-        ];
+        dependencies = [ { name = "typenum"; packageId = "typenum"; features = [ "const-generics" ]; } ];
         features = {
           "arbitrary" = [ "dep:arbitrary" ];
           "bytemuck" = [ "dep:bytemuck" ];
@@ -11207,66 +5931,7 @@ rec {
         authors = [
           "Sean McArthur <sean@seanmonstar.com>"
         ];
-        dependencies = [
-          {
-            name = "atomic-waker";
-            packageId = "atomic-waker";
-            optional = true;
-          }
-          {
-            name = "bytes";
-            packageId = "bytes";
-          }
-          {
-            name = "futures-core";
-            packageId = "futures-core";
-            optional = true;
-          }
-          {
-            name = "http";
-            packageId = "http";
-          }
-          {
-            name = "http-body";
-            packageId = "http-body";
-          }
-          {
-            name = "httparse";
-            packageId = "httparse";
-            optional = true;
-          }
-          {
-            name = "httpdate";
-            packageId = "httpdate";
-            optional = true;
-          }
-          {
-            name = "itoa";
-            packageId = "itoa";
-            optional = true;
-          }
-          {
-            name = "pin-project-lite";
-            packageId = "pin-project-lite";
-            optional = true;
-          }
-          {
-            name = "smallvec";
-            packageId = "smallvec";
-            optional = true;
-            features = [ "const_generics" "const_new" ];
-          }
-          {
-            name = "tokio";
-            packageId = "tokio";
-            features = [ "sync" ];
-          }
-          {
-            name = "want";
-            packageId = "want";
-            optional = true;
-          }
-        ];
+        dependencies = [ { name = "atomic-waker"; packageId = "atomic-waker"; optional = true; } { name = "bytes"; packageId = "bytes"; } { name = "futures-core"; packageId = "futures-core"; optional = true; } { name = "http"; packageId = "http"; } { name = "http-body"; packageId = "http-body"; } { name = "httparse"; packageId = "httparse"; optional = true; } { name = "httpdate"; packageId = "httpdate"; optional = true; } { name = "itoa"; packageId = "itoa"; optional = true; } { name = "pin-project-lite"; packageId = "pin-project-lite"; optional = true; } { name = "smallvec"; packageId = "smallvec"; optional = true; features = [ "const_generics" "const_new" ]; } { name = "tokio"; packageId = "tokio"; features = [ "sync" ]; } { name = "want"; packageId = "want"; optional = true; } ];
         devDependencies = [
           {
             name = "pin-project-lite";
@@ -11295,41 +5960,7 @@ rec {
         edition = "2021";
         sha256 = "0lvz2bxpphyxmkws5ysfnydvsd0q4smbwgy254g92irjf1afda6z";
         libName = "hyper_rustls";
-        dependencies = [
-          {
-            name = "http";
-            packageId = "http";
-          }
-          {
-            name = "hyper";
-            packageId = "hyper";
-            usesDefaultFeatures = false;
-          }
-          {
-            name = "hyper-util";
-            packageId = "hyper-util";
-            usesDefaultFeatures = false;
-            features = [ "client-legacy" "tokio" ];
-          }
-          {
-            name = "rustls";
-            packageId = "rustls";
-            usesDefaultFeatures = false;
-          }
-          {
-            name = "tokio";
-            packageId = "tokio";
-          }
-          {
-            name = "tokio-rustls";
-            packageId = "tokio-rustls";
-            usesDefaultFeatures = false;
-          }
-          {
-            name = "tower-service";
-            packageId = "tower-service";
-          }
-        ];
+        dependencies = [ { name = "http"; packageId = "http"; } { name = "hyper"; packageId = "hyper"; usesDefaultFeatures = false; } { name = "hyper-util"; packageId = "hyper-util"; usesDefaultFeatures = false; features = [ "client-legacy" "tokio" ]; } { name = "rustls"; packageId = "rustls"; usesDefaultFeatures = false; } { name = "tokio"; packageId = "tokio"; } { name = "tokio-rustls"; packageId = "tokio-rustls"; usesDefaultFeatures = false; } { name = "tower-service"; packageId = "tower-service"; } ];
         devDependencies = [
           {
             name = "hyper-util";
@@ -11376,88 +6007,7 @@ rec {
         authors = [
           "Sean McArthur <sean@seanmonstar.com>"
         ];
-        dependencies = [
-          {
-            name = "base64";
-            packageId = "base64 0.23.1";
-            optional = true;
-          }
-          {
-            name = "bytes";
-            packageId = "bytes";
-          }
-          {
-            name = "futures-channel";
-            packageId = "futures-channel";
-            optional = true;
-          }
-          {
-            name = "futures-util";
-            packageId = "futures-util";
-            optional = true;
-            usesDefaultFeatures = false;
-          }
-          {
-            name = "http";
-            packageId = "http";
-          }
-          {
-            name = "http-body";
-            packageId = "http-body";
-          }
-          {
-            name = "httparse";
-            packageId = "httparse";
-            optional = true;
-          }
-          {
-            name = "hyper";
-            packageId = "hyper";
-          }
-          {
-            name = "ipnet";
-            packageId = "ipnet";
-            optional = true;
-          }
-          {
-            name = "libc";
-            packageId = "libc";
-            optional = true;
-          }
-          {
-            name = "percent-encoding";
-            packageId = "percent-encoding";
-            optional = true;
-          }
-          {
-            name = "pin-project-lite";
-            packageId = "pin-project-lite";
-          }
-          {
-            name = "socket2";
-            packageId = "socket2";
-            optional = true;
-            features = [ "all" ];
-          }
-          {
-            name = "tokio";
-            packageId = "tokio";
-            optional = true;
-            usesDefaultFeatures = false;
-          }
-          {
-            name = "tower-service";
-            packageId = "tower-service";
-            optional = true;
-          }
-          {
-            name = "tracing";
-            packageId = "tracing";
-            optional = true;
-            usesDefaultFeatures = false;
-            features = [ "std" ];
-          }
-        ];
+        dependencies = [ { name = "base64"; packageId = "base64 0.23.1"; optional = true; } { name = "bytes"; packageId = "bytes"; } { name = "futures-channel"; packageId = "futures-channel"; optional = true; } { name = "futures-util"; packageId = "futures-util"; optional = true; usesDefaultFeatures = false; } { name = "http"; packageId = "http"; } { name = "http-body"; packageId = "http-body"; } { name = "httparse"; packageId = "httparse"; optional = true; } { name = "hyper"; packageId = "hyper"; } { name = "ipnet"; packageId = "ipnet"; optional = true; } { name = "libc"; packageId = "libc"; optional = true; } { name = "percent-encoding"; packageId = "percent-encoding"; optional = true; } { name = "pin-project-lite"; packageId = "pin-project-lite"; } { name = "socket2"; packageId = "socket2"; optional = true; features = [ "all" ]; } { name = "tokio"; packageId = "tokio"; optional = true; usesDefaultFeatures = false; } { name = "tower-service"; packageId = "tower-service"; optional = true; } { name = "tracing"; packageId = "tracing"; optional = true; usesDefaultFeatures = false; features = [ "std" ]; } ];
         devDependencies = [
           {
             name = "bytes";
@@ -11510,43 +6060,7 @@ rec {
           "René Kijewski <rene.kijewski@fu-berlin.de>"
           "Ryan Lopopolo <rjl@hyperbo.la>"
         ];
-        dependencies = [
-          {
-            name = "android_system_properties";
-            packageId = "android_system_properties";
-            target = { target, features }: ("android" == target."os" or null);
-          }
-          {
-            name = "core-foundation-sys";
-            packageId = "core-foundation-sys";
-            target = { target, features }: ("apple" == target."vendor" or null);
-          }
-          {
-            name = "iana-time-zone-haiku";
-            packageId = "iana-time-zone-haiku";
-            target = { target, features }: ("haiku" == target."os" or null);
-          }
-          {
-            name = "js-sys";
-            packageId = "js-sys";
-            target = { target, features }: (("wasm32" == target."arch" or null) && ("unknown" == target."os" or null));
-          }
-          {
-            name = "log";
-            packageId = "log";
-            target = { target, features }: (("wasm32" == target."arch" or null) && ("unknown" == target."os" or null));
-          }
-          {
-            name = "wasm-bindgen";
-            packageId = "wasm-bindgen";
-            target = { target, features }: (("wasm32" == target."arch" or null) && ("unknown" == target."os" or null));
-          }
-          {
-            name = "windows-core";
-            packageId = "windows-core 0.62.2";
-            target = { target, features }: ("windows" == target."os" or null);
-          }
-        ];
+        dependencies = [ { name = "android_system_properties"; packageId = "android_system_properties"; target = { target, features }: ("android" == target."os" or null); } { name = "core-foundation-sys"; packageId = "core-foundation-sys"; target = { target, features }: ("apple" == target."vendor" or null); } { name = "iana-time-zone-haiku"; packageId = "iana-time-zone-haiku"; target = { target, features }: ("haiku" == target."os" or null); } { name = "js-sys"; packageId = "js-sys"; target = { target, features }: (("wasm32" == target."arch" or null) && ("unknown" == target."os" or null)); } { name = "log"; packageId = "log"; target = { target, features }: (("wasm32" == target."arch" or null) && ("unknown" == target."os" or null)); } { name = "wasm-bindgen"; packageId = "wasm-bindgen"; target = { target, features }: (("wasm32" == target."arch" or null) && ("unknown" == target."os" or null)); } { name = "windows-core"; packageId = "windows-core 0.62.2"; target = { target, features }: ("windows" == target."os" or null); } ];
         features = {
         };
         resolvedDefaultFeatures = [ "fallback" ];
@@ -11576,42 +6090,7 @@ rec {
         authors = [
           "The ICU4X Project Developers"
         ];
-        dependencies = [
-          {
-            name = "displaydoc";
-            packageId = "displaydoc";
-            usesDefaultFeatures = false;
-          }
-          {
-            name = "potential_utf";
-            packageId = "potential_utf";
-            usesDefaultFeatures = false;
-            features = [ "zerovec" ];
-          }
-          {
-            name = "utf8_iter";
-            packageId = "utf8_iter";
-            usesDefaultFeatures = false;
-          }
-          {
-            name = "yoke";
-            packageId = "yoke";
-            usesDefaultFeatures = false;
-            features = [ "derive" ];
-          }
-          {
-            name = "zerofrom";
-            packageId = "zerofrom";
-            usesDefaultFeatures = false;
-            features = [ "derive" ];
-          }
-          {
-            name = "zerovec";
-            packageId = "zerovec";
-            usesDefaultFeatures = false;
-            features = [ "derive" "yoke" ];
-          }
-        ];
+        dependencies = [ { name = "displaydoc"; packageId = "displaydoc"; usesDefaultFeatures = false; } { name = "potential_utf"; packageId = "potential_utf"; usesDefaultFeatures = false; features = [ "zerovec" ]; } { name = "utf8_iter"; packageId = "utf8_iter"; usesDefaultFeatures = false; } { name = "yoke"; packageId = "yoke"; usesDefaultFeatures = false; features = [ "derive" ]; } { name = "zerofrom"; packageId = "zerofrom"; usesDefaultFeatures = false; features = [ "derive" ]; } { name = "zerovec"; packageId = "zerovec"; usesDefaultFeatures = false; features = [ "derive" "yoke" ]; } ];
         features = {
           "alloc" = [ "serde?/alloc" "zerovec/alloc" ];
           "databake" = [ "dep:databake" "zerovec/databake" ];
@@ -11626,41 +6105,7 @@ rec {
         authors = [
           "The ICU4X Project Developers"
         ];
-        dependencies = [
-          {
-            name = "displaydoc";
-            packageId = "displaydoc";
-            usesDefaultFeatures = false;
-          }
-          {
-            name = "litemap";
-            packageId = "litemap";
-            usesDefaultFeatures = false;
-          }
-          {
-            name = "serde";
-            packageId = "serde";
-            optional = true;
-            usesDefaultFeatures = false;
-            features = [ "derive" ];
-          }
-          {
-            name = "tinystr";
-            packageId = "tinystr";
-            usesDefaultFeatures = false;
-          }
-          {
-            name = "writeable";
-            packageId = "writeable";
-            usesDefaultFeatures = false;
-          }
-          {
-            name = "zerovec";
-            packageId = "zerovec";
-            optional = true;
-            usesDefaultFeatures = false;
-          }
-        ];
+        dependencies = [ { name = "displaydoc"; packageId = "displaydoc"; usesDefaultFeatures = false; } { name = "litemap"; packageId = "litemap"; usesDefaultFeatures = false; } { name = "serde"; packageId = "serde"; optional = true; usesDefaultFeatures = false; features = [ "derive" ]; } { name = "tinystr"; packageId = "tinystr"; usesDefaultFeatures = false; } { name = "writeable"; packageId = "writeable"; usesDefaultFeatures = false; } { name = "zerovec"; packageId = "zerovec"; optional = true; usesDefaultFeatures = false; } ];
         devDependencies = [
           {
             name = "litemap";
@@ -11691,44 +6136,7 @@ rec {
         authors = [
           "The ICU4X Project Developers"
         ];
-        dependencies = [
-          {
-            name = "icu_locale_core";
-            packageId = "icu_locale_core";
-            usesDefaultFeatures = false;
-            features = [ "alloc" "zerovec" ];
-          }
-          {
-            name = "icu_locale_fallback_data";
-            packageId = "icu_locale_fallback_data";
-            optional = true;
-            usesDefaultFeatures = false;
-          }
-          {
-            name = "icu_provider";
-            packageId = "icu_provider";
-            usesDefaultFeatures = false;
-            features = [ "alloc" ];
-          }
-          {
-            name = "potential_utf";
-            packageId = "potential_utf";
-            usesDefaultFeatures = false;
-            features = [ "alloc" "zerovec" ];
-          }
-          {
-            name = "tinystr";
-            packageId = "tinystr";
-            usesDefaultFeatures = false;
-            features = [ "alloc" "zerovec" ];
-          }
-          {
-            name = "zerovec";
-            packageId = "zerovec";
-            usesDefaultFeatures = false;
-            features = [ "alloc" "yoke" ];
-          }
-        ];
+        dependencies = [ { name = "icu_locale_core"; packageId = "icu_locale_core"; usesDefaultFeatures = false; features = [ "alloc" "zerovec" ]; } { name = "icu_locale_fallback_data"; packageId = "icu_locale_fallback_data"; optional = true; usesDefaultFeatures = false; } { name = "icu_provider"; packageId = "icu_provider"; usesDefaultFeatures = false; features = [ "alloc" ]; } { name = "potential_utf"; packageId = "potential_utf"; usesDefaultFeatures = false; features = [ "alloc" "zerovec" ]; } { name = "tinystr"; packageId = "tinystr"; usesDefaultFeatures = false; features = [ "alloc" "zerovec" ]; } { name = "zerovec"; packageId = "zerovec"; usesDefaultFeatures = false; features = [ "alloc" "yoke" ]; } ];
         features = {
           "compiled_data" = [ "dep:icu_locale_fallback_data" "icu_provider/baked" ];
           "datagen" = [ "serde" "dep:databake" "zerovec/databake" "icu_locale_core/databake" "tinystr/databake" "icu_provider/export" ];
@@ -11756,40 +6164,7 @@ rec {
         authors = [
           "The ICU4X Project Developers"
         ];
-        dependencies = [
-          {
-            name = "icu_collections";
-            packageId = "icu_collections";
-            usesDefaultFeatures = false;
-          }
-          {
-            name = "icu_normalizer_data";
-            packageId = "icu_normalizer_data";
-            optional = true;
-            usesDefaultFeatures = false;
-          }
-          {
-            name = "icu_properties";
-            packageId = "icu_properties";
-            optional = true;
-            usesDefaultFeatures = false;
-          }
-          {
-            name = "icu_provider";
-            packageId = "icu_provider";
-            usesDefaultFeatures = false;
-          }
-          {
-            name = "smallvec";
-            packageId = "smallvec";
-            usesDefaultFeatures = false;
-          }
-          {
-            name = "zerovec";
-            packageId = "zerovec";
-            usesDefaultFeatures = false;
-          }
-        ];
+        dependencies = [ { name = "icu_collections"; packageId = "icu_collections"; usesDefaultFeatures = false; } { name = "icu_normalizer_data"; packageId = "icu_normalizer_data"; optional = true; usesDefaultFeatures = false; } { name = "icu_properties"; packageId = "icu_properties"; optional = true; usesDefaultFeatures = false; } { name = "icu_provider"; packageId = "icu_provider"; usesDefaultFeatures = false; } { name = "smallvec"; packageId = "smallvec"; usesDefaultFeatures = false; } { name = "zerovec"; packageId = "zerovec"; usesDefaultFeatures = false; } ];
         features = {
           "compiled_data" = [ "dep:icu_normalizer_data" "icu_properties?/compiled_data" "icu_provider/baked" ];
           "datagen" = [ "serde" "dep:databake" "icu_properties" "icu_collections/databake" "zerovec/databake" "icu_properties?/datagen" "icu_provider/export" ];
@@ -11820,47 +6195,7 @@ rec {
         authors = [
           "The ICU4X Project Developers"
         ];
-        dependencies = [
-          {
-            name = "displaydoc";
-            packageId = "displaydoc";
-            usesDefaultFeatures = false;
-          }
-          {
-            name = "icu_collections";
-            packageId = "icu_collections";
-            usesDefaultFeatures = false;
-          }
-          {
-            name = "icu_locale_core";
-            packageId = "icu_locale_core";
-            usesDefaultFeatures = false;
-            features = [ "zerovec" ];
-          }
-          {
-            name = "icu_properties_data";
-            packageId = "icu_properties_data";
-            optional = true;
-            usesDefaultFeatures = false;
-          }
-          {
-            name = "icu_provider";
-            packageId = "icu_provider";
-            usesDefaultFeatures = false;
-          }
-          {
-            name = "zerotrie";
-            packageId = "zerotrie";
-            usesDefaultFeatures = false;
-            features = [ "yoke" "zerofrom" ];
-          }
-          {
-            name = "zerovec";
-            packageId = "zerovec";
-            usesDefaultFeatures = false;
-            features = [ "derive" "yoke" ];
-          }
-        ];
+        dependencies = [ { name = "displaydoc"; packageId = "displaydoc"; usesDefaultFeatures = false; } { name = "icu_collections"; packageId = "icu_collections"; usesDefaultFeatures = false; } { name = "icu_locale_core"; packageId = "icu_locale_core"; usesDefaultFeatures = false; features = [ "zerovec" ]; } { name = "icu_properties_data"; packageId = "icu_properties_data"; optional = true; usesDefaultFeatures = false; } { name = "icu_provider"; packageId = "icu_provider"; usesDefaultFeatures = false; } { name = "zerotrie"; packageId = "zerotrie"; usesDefaultFeatures = false; features = [ "yoke" "zerofrom" ]; } { name = "zerovec"; packageId = "zerovec"; usesDefaultFeatures = false; features = [ "derive" "yoke" ]; } ];
         features = {
           "alloc" = [ "zerovec/alloc" "icu_collections/alloc" "serde?/alloc" ];
           "compiled_data" = [ "dep:icu_properties_data" "icu_provider/baked" ];
@@ -11891,61 +6226,7 @@ rec {
         authors = [
           "The ICU4X Project Developers"
         ];
-        dependencies = [
-          {
-            name = "displaydoc";
-            packageId = "displaydoc";
-            usesDefaultFeatures = false;
-          }
-          {
-            name = "icu_locale_core";
-            packageId = "icu_locale_core";
-            usesDefaultFeatures = false;
-          }
-          {
-            name = "serde";
-            packageId = "serde";
-            optional = true;
-            usesDefaultFeatures = false;
-            features = [ "derive" ];
-          }
-          {
-            name = "stable_deref_trait";
-            packageId = "stable_deref_trait";
-            optional = true;
-            usesDefaultFeatures = false;
-          }
-          {
-            name = "writeable";
-            packageId = "writeable";
-            optional = true;
-            usesDefaultFeatures = false;
-          }
-          {
-            name = "yoke";
-            packageId = "yoke";
-            usesDefaultFeatures = false;
-            features = [ "derive" ];
-          }
-          {
-            name = "zerofrom";
-            packageId = "zerofrom";
-            usesDefaultFeatures = false;
-            features = [ "derive" ];
-          }
-          {
-            name = "zerotrie";
-            packageId = "zerotrie";
-            optional = true;
-            usesDefaultFeatures = false;
-          }
-          {
-            name = "zerovec";
-            packageId = "zerovec";
-            usesDefaultFeatures = false;
-            features = [ "derive" ];
-          }
-        ];
+        dependencies = [ { name = "displaydoc"; packageId = "displaydoc"; usesDefaultFeatures = false; } { name = "icu_locale_core"; packageId = "icu_locale_core"; usesDefaultFeatures = false; } { name = "serde"; packageId = "serde"; optional = true; usesDefaultFeatures = false; features = [ "derive" ]; } { name = "stable_deref_trait"; packageId = "stable_deref_trait"; optional = true; usesDefaultFeatures = false; } { name = "writeable"; packageId = "writeable"; optional = true; usesDefaultFeatures = false; } { name = "yoke"; packageId = "yoke"; usesDefaultFeatures = false; features = [ "derive" ]; } { name = "zerofrom"; packageId = "zerofrom"; usesDefaultFeatures = false; features = [ "derive" ]; } { name = "zerotrie"; packageId = "zerotrie"; optional = true; usesDefaultFeatures = false; } { name = "zerovec"; packageId = "zerovec"; usesDefaultFeatures = false; features = [ "derive" ]; } ];
         features = {
           "alloc" = [ "icu_locale_core/alloc" "serde?/alloc" "yoke/alloc" "zerofrom/alloc" "zerovec/alloc" "zerotrie?/alloc" "dep:stable_deref_trait" "dep:writeable" ];
           "baked" = [ "dep:zerotrie" "dep:writeable" ];
@@ -11967,58 +6248,7 @@ rec {
         authors = [
           "The ICU4X Project Developers"
         ];
-        dependencies = [
-          {
-            name = "icu_collections";
-            packageId = "icu_collections";
-            usesDefaultFeatures = false;
-          }
-          {
-            name = "icu_locale_fallback";
-            packageId = "icu_locale_fallback";
-            optional = true;
-            usesDefaultFeatures = false;
-          }
-          {
-            name = "icu_provider";
-            packageId = "icu_provider";
-            usesDefaultFeatures = false;
-          }
-          {
-            name = "icu_segmenter_data";
-            packageId = "icu_segmenter_data";
-            optional = true;
-            usesDefaultFeatures = false;
-          }
-          {
-            name = "potential_utf";
-            packageId = "potential_utf";
-            usesDefaultFeatures = false;
-            features = [ "alloc" "zerovec" ];
-          }
-          {
-            name = "smallvec";
-            packageId = "smallvec";
-            usesDefaultFeatures = false;
-          }
-          {
-            name = "utf8_iter";
-            packageId = "utf8_iter";
-            usesDefaultFeatures = false;
-          }
-          {
-            name = "zerotrie";
-            packageId = "zerotrie";
-            usesDefaultFeatures = false;
-            features = [ "yoke" "zerofrom" ];
-          }
-          {
-            name = "zerovec";
-            packageId = "zerovec";
-            usesDefaultFeatures = false;
-            features = [ "alloc" "yoke" ];
-          }
-        ];
+        dependencies = [ { name = "icu_collections"; packageId = "icu_collections"; usesDefaultFeatures = false; } { name = "icu_locale_fallback"; packageId = "icu_locale_fallback"; optional = true; usesDefaultFeatures = false; } { name = "icu_provider"; packageId = "icu_provider"; usesDefaultFeatures = false; } { name = "icu_segmenter_data"; packageId = "icu_segmenter_data"; optional = true; usesDefaultFeatures = false; } { name = "potential_utf"; packageId = "potential_utf"; usesDefaultFeatures = false; features = [ "alloc" "zerovec" ]; } { name = "smallvec"; packageId = "smallvec"; usesDefaultFeatures = false; } { name = "utf8_iter"; packageId = "utf8_iter"; usesDefaultFeatures = false; } { name = "zerotrie"; packageId = "zerotrie"; usesDefaultFeatures = false; features = [ "yoke" "zerofrom" ]; } { name = "zerovec"; packageId = "zerovec"; usesDefaultFeatures = false; features = [ "alloc" "yoke" ]; } ];
         features = {
           "auto" = [ "lstm" ];
           "compiled_data" = [ "dep:icu_segmenter_data" "dep:icu_locale_fallback" "icu_locale_fallback?/compiled_data" "icu_provider/baked" ];
@@ -12078,21 +6308,7 @@ rec {
         authors = [
           "The rust-url developers"
         ];
-        dependencies = [
-          {
-            name = "idna_adapter";
-            packageId = "idna_adapter";
-          }
-          {
-            name = "smallvec";
-            packageId = "smallvec";
-            features = [ "const_generics" ];
-          }
-          {
-            name = "utf8_iter";
-            packageId = "utf8_iter";
-          }
-        ];
+        dependencies = [ { name = "idna_adapter"; packageId = "idna_adapter"; } { name = "smallvec"; packageId = "smallvec"; features = [ "const_generics" ]; } { name = "utf8_iter"; packageId = "utf8_iter"; } ];
         features = {
           "compiled_data" = [ "idna_adapter/compiled_data" ];
           "default" = [ "std" "compiled_data" ];
@@ -12108,18 +6324,7 @@ rec {
         authors = [
           "The rust-url developers"
         ];
-        dependencies = [
-          {
-            name = "icu_normalizer";
-            packageId = "icu_normalizer";
-            usesDefaultFeatures = false;
-          }
-          {
-            name = "icu_properties";
-            packageId = "icu_properties";
-            usesDefaultFeatures = false;
-          }
-        ];
+        dependencies = [ { name = "icu_normalizer"; packageId = "icu_normalizer"; usesDefaultFeatures = false; } { name = "icu_properties"; packageId = "icu_properties"; usesDefaultFeatures = false; } ];
         features = {
           "compiled_data" = [ "icu_normalizer/compiled_data" "icu_properties/compiled_data" ];
         };
@@ -12133,41 +6338,7 @@ rec {
         authors = [
           "The image-rs Developers"
         ];
-        dependencies = [
-          {
-            name = "bytemuck";
-            packageId = "bytemuck";
-            features = [ "extern_crate_alloc" ];
-          }
-          {
-            name = "byteorder-lite";
-            packageId = "byteorder-lite";
-          }
-          {
-            name = "moxcms";
-            packageId = "moxcms";
-          }
-          {
-            name = "num-traits";
-            packageId = "num-traits";
-          }
-          {
-            name = "png";
-            packageId = "png";
-            optional = true;
-          }
-          {
-            name = "zune-core";
-            packageId = "zune-core";
-            optional = true;
-            usesDefaultFeatures = false;
-          }
-          {
-            name = "zune-jpeg";
-            packageId = "zune-jpeg";
-            optional = true;
-          }
-        ];
+        dependencies = [ { name = "bytemuck"; packageId = "bytemuck"; features = [ "extern_crate_alloc" ]; } { name = "byteorder-lite"; packageId = "byteorder-lite"; } { name = "moxcms"; packageId = "moxcms"; } { name = "num-traits"; packageId = "num-traits"; } { name = "png"; packageId = "png"; optional = true; } { name = "zune-core"; packageId = "zune-core"; optional = true; usesDefaultFeatures = false; } { name = "zune-jpeg"; packageId = "zune-jpeg"; optional = true; } ];
         features = {
           "avif" = [ "dep:ravif" "dep:rgb" ];
           "avif-native" = [ "dep:mp4parse" "dep:dav1d" ];
@@ -12197,13 +6368,7 @@ rec {
         authors = [
           "Eric Stokes <letaris@gmail.com>"
         ];
-        dependencies = [
-          {
-            name = "arrayvec";
-            packageId = "arrayvec";
-            usesDefaultFeatures = false;
-          }
-        ];
+        dependencies = [ { name = "arrayvec"; packageId = "arrayvec"; usesDefaultFeatures = false; } ];
         features = {
           "pool" = [ "dep:poolshark" "dep:stacker" ];
           "rayon" = [ "dep:rayon" ];
@@ -12216,18 +6381,7 @@ rec {
         version = "2.14.2";
         edition = "2024";
         sha256 = "0mf86hbjkkcd82cpq683bblbs0zwa8ndla96ci8p1ji6bl7ijknc";
-        dependencies = [
-          {
-            name = "equivalent";
-            packageId = "equivalent";
-            usesDefaultFeatures = false;
-          }
-          {
-            name = "hashbrown";
-            packageId = "hashbrown 0.17.1";
-            usesDefaultFeatures = false;
-          }
-        ];
+        dependencies = [ { name = "equivalent"; packageId = "equivalent"; usesDefaultFeatures = false; } { name = "hashbrown"; packageId = "hashbrown 0.17.1"; usesDefaultFeatures = false; } ];
         features = {
           "arbitrary" = [ "dep:arbitrary" ];
           "borsh" = [ "dep:borsh" ];
@@ -12270,12 +6424,7 @@ rec {
         authors = [
           "RustCrypto Developers"
         ];
-        dependencies = [
-          {
-            name = "generic-array";
-            packageId = "generic-array";
-          }
-        ];
+        dependencies = [ { name = "generic-array"; packageId = "generic-array"; } ];
         features = {
           "block-padding" = [ "dep:block-padding" ];
           "std" = [ "block-padding/std" ];
@@ -12289,33 +6438,7 @@ rec {
         authors = [
           "Armin Ronacher <armin.ronacher@active-4.com>"
         ];
-        dependencies = [
-          {
-            name = "console";
-            packageId = "console";
-            optional = true;
-            usesDefaultFeatures = false;
-            features = [ "std" ];
-          }
-          {
-            name = "once_cell";
-            packageId = "once_cell";
-          }
-          {
-            name = "serde";
-            packageId = "serde";
-            optional = true;
-          }
-          {
-            name = "similar";
-            packageId = "similar";
-            features = [ "inline" ];
-          }
-          {
-            name = "tempfile";
-            packageId = "tempfile";
-          }
-        ];
+        dependencies = [ { name = "console"; packageId = "console"; optional = true; usesDefaultFeatures = false; features = [ "std" ]; } { name = "once_cell"; packageId = "once_cell"; } { name = "serde"; packageId = "serde"; optional = true; } { name = "similar"; packageId = "similar"; features = [ "inline" ]; } { name = "tempfile"; packageId = "tempfile"; } ];
         devDependencies = [
           {
             name = "serde";
@@ -12357,29 +6480,7 @@ rec {
           "Stephen M. Coakley <me@stephencoakley.com>"
           "The Ratatui Developers"
         ];
-        dependencies = [
-          {
-            name = "darling";
-            packageId = "darling 0.24.1";
-          }
-          {
-            name = "indoc";
-            packageId = "indoc";
-          }
-          {
-            name = "proc-macro2";
-            packageId = "proc-macro2";
-          }
-          {
-            name = "quote";
-            packageId = "quote";
-          }
-          {
-            name = "syn";
-            packageId = "syn 3.0.6";
-            features = [ "derive" "full" ];
-          }
-        ];
+        dependencies = [ { name = "darling"; packageId = "darling 0.24.1"; } { name = "indoc"; packageId = "indoc"; } { name = "proc-macro2"; packageId = "proc-macro2"; } { name = "quote"; packageId = "quote"; } { name = "syn"; packageId = "syn 3.0.6"; features = [ "derive" "full" ]; } ];
 
       };
       "interprocess" = rec {
@@ -12391,52 +6492,7 @@ rec {
         authors = [
           "Goat"
         ];
-        dependencies = [
-          {
-            name = "doctest-file";
-            packageId = "doctest-file";
-          }
-          {
-            name = "futures-core";
-            packageId = "futures-core";
-            optional = true;
-          }
-          {
-            name = "libc";
-            packageId = "libc";
-            target = { target, features }: (target."unix" or false);
-            features = [ "extra_traits" ];
-          }
-          {
-            name = "recvmsg";
-            packageId = "recvmsg";
-            target = { target, features }: (target."windows" or false);
-          }
-          {
-            name = "tokio";
-            packageId = "tokio";
-            optional = true;
-            features = [ "sync" "rt" "net" "time" "io-util" "macros" ];
-          }
-          {
-            name = "tokio";
-            packageId = "tokio";
-            optional = true;
-            target = { target, features }: (target."windows" or false);
-            features = [ "sync" "rt" "fs" "time" "io-util" ];
-          }
-          {
-            name = "widestring";
-            packageId = "widestring";
-            target = { target, features }: (target."windows" or false);
-          }
-          {
-            name = "windows-sys";
-            packageId = "windows-sys 0.61.2";
-            target = { target, features }: (target."windows" or false);
-            features = [ "Win32_Foundation" "Win32_Security" "Win32_Security_Authorization" "Win32_Storage_FileSystem" "Win32_System_IO" "Win32_System_Pipes" "Win32_System_Threading" "Win32_System_Memory" "Win32_System_SystemServices" "Win32_System_LibraryLoader" ];
-          }
-        ];
+        dependencies = [ { name = "doctest-file"; packageId = "doctest-file"; } { name = "futures-core"; packageId = "futures-core"; optional = true; } { name = "libc"; packageId = "libc"; target = { target, features }: (target."unix" or false); features = [ "extra_traits" ]; } { name = "recvmsg"; packageId = "recvmsg"; target = { target, features }: (target."windows" or false); } { name = "tokio"; packageId = "tokio"; optional = true; features = [ "sync" "rt" "net" "time" "io-util" "macros" ]; } { name = "tokio"; packageId = "tokio"; optional = true; target = { target, features }: (target."windows" or false); features = [ "sync" "rt" "fs" "time" "io-util" ]; } { name = "widestring"; packageId = "widestring"; target = { target, features }: (target."windows" or false); } { name = "windows-sys"; packageId = "windows-sys 0.61.2"; target = { target, features }: (target."windows" or false); features = [ "Win32_Foundation" "Win32_Security" "Win32_Security_Authorization" "Win32_Storage_FileSystem" "Win32_System_IO" "Win32_System_Pipes" "Win32_System_Threading" "Win32_System_Memory" "Win32_System_SystemServices" "Win32_System_LibraryLoader" ]; } ];
         devDependencies = [
           {
             name = "tokio";
@@ -12459,36 +6515,7 @@ rec {
         authors = [
           "Liran Ringel <liranringel@gmail.com>"
         ];
-        dependencies = [
-          {
-            name = "socket2";
-            packageId = "socket2";
-            target = { target, features }: (target."windows" or false);
-          }
-          {
-            name = "widestring";
-            packageId = "widestring";
-            target = { target, features }: (target."windows" or false);
-          }
-          {
-            name = "windows-registry";
-            packageId = "windows-registry";
-            optional = true;
-            target = { target, features }: (target."windows" or false);
-          }
-          {
-            name = "windows-result";
-            packageId = "windows-result 0.4.1";
-            optional = true;
-            target = { target, features }: (target."windows" or false);
-          }
-          {
-            name = "windows-sys";
-            packageId = "windows-sys 0.61.2";
-            target = { target, features }: (target."windows" or false);
-            features = [ "Win32_Foundation" "Win32_Networking_WinSock" "Win32_System_Registry" ];
-          }
-        ];
+        dependencies = [ { name = "socket2"; packageId = "socket2"; target = { target, features }: (target."windows" or false); } { name = "widestring"; packageId = "widestring"; target = { target, features }: (target."windows" or false); } { name = "windows-registry"; packageId = "windows-registry"; optional = true; target = { target, features }: (target."windows" or false); } { name = "windows-result"; packageId = "windows-result 0.4.1"; optional = true; target = { target, features }: (target."windows" or false); } { name = "windows-sys"; packageId = "windows-sys 0.61.2"; target = { target, features }: (target."windows" or false); features = [ "Win32_Foundation" "Win32_Networking_WinSock" "Win32_System_Registry" ]; } ];
         features = {
           "computer" = [ "dep:windows-registry" "dep:windows-result" ];
           "default" = [ "computer" ];
@@ -12524,209 +6551,7 @@ rec {
           "dignifiedquire <me@dignifiedquire.com>"
           "n0 team"
         ];
-        dependencies = [
-          {
-            name = "backon";
-            packageId = "backon";
-          }
-          {
-            name = "blake3";
-            packageId = "blake3";
-            usesDefaultFeatures = false;
-          }
-          {
-            name = "bytes";
-            packageId = "bytes";
-          }
-          {
-            name = "ctutils";
-            packageId = "ctutils";
-            usesDefaultFeatures = false;
-          }
-          {
-            name = "data-encoding";
-            packageId = "data-encoding";
-          }
-          {
-            name = "derive_more";
-            packageId = "derive_more 2.1.1";
-            features = [ "debug" "display" "from" "try_into" "deref" "from_str" "into_iterator" ];
-          }
-          {
-            name = "ed25519-dalek";
-            packageId = "ed25519-dalek";
-            features = [ "serde" "rand_core" "zeroize" "pkcs8" "pem" ];
-          }
-          {
-            name = "futures-util";
-            packageId = "futures-util";
-          }
-          {
-            name = "getrandom";
-            packageId = "getrandom 0.4.3";
-            target = { target, features }: ((builtins.elem "wasm" target."family") && ("unknown" == target."os" or null));
-            features = [ "wasm_js" ];
-          }
-          {
-            name = "http";
-            packageId = "http";
-          }
-          {
-            name = "ipnet";
-            packageId = "ipnet";
-          }
-          {
-            name = "iroh-base";
-            packageId = "iroh-base";
-            usesDefaultFeatures = false;
-            features = [ "key" "relay" ];
-          }
-          {
-            name = "iroh-dns";
-            packageId = "iroh-dns";
-          }
-          {
-            name = "iroh-metrics";
-            packageId = "iroh-metrics";
-            usesDefaultFeatures = false;
-          }
-          {
-            name = "iroh-relay";
-            packageId = "iroh-relay";
-            usesDefaultFeatures = false;
-          }
-          {
-            name = "n0-error";
-            packageId = "n0-error";
-          }
-          {
-            name = "n0-future";
-            packageId = "n0-future";
-          }
-          {
-            name = "n0-watcher";
-            packageId = "n0-watcher";
-          }
-          {
-            name = "netwatch";
-            packageId = "netwatch";
-          }
-          {
-            name = "noq";
-            packageId = "noq";
-            usesDefaultFeatures = false;
-            features = [ "rustls" ];
-          }
-          {
-            name = "noq";
-            packageId = "noq";
-            usesDefaultFeatures = false;
-            target = { target, features }: (!((builtins.elem "wasm" target."family") && ("unknown" == target."os" or null)));
-            features = [ "runtime-tokio" "rustls" ];
-          }
-          {
-            name = "noq-proto";
-            packageId = "noq-proto";
-            usesDefaultFeatures = false;
-          }
-          {
-            name = "noq-udp";
-            packageId = "noq-udp";
-            usesDefaultFeatures = false;
-          }
-          {
-            name = "papaya";
-            packageId = "papaya";
-            usesDefaultFeatures = false;
-          }
-          {
-            name = "pin-project";
-            packageId = "pin-project";
-          }
-          {
-            name = "portable-atomic";
-            packageId = "portable-atomic";
-          }
-          {
-            name = "rand";
-            packageId = "rand 0.10.3";
-          }
-          {
-            name = "reqwest";
-            packageId = "reqwest";
-            usesDefaultFeatures = false;
-            features = [ "rustls-no-provider" "stream" ];
-          }
-          {
-            name = "rustc-hash";
-            packageId = "rustc-hash 2.1.3";
-          }
-          {
-            name = "rustls";
-            packageId = "rustls";
-            usesDefaultFeatures = false;
-          }
-          {
-            name = "rustls-pki-types";
-            packageId = "rustls-pki-types";
-            rename = "webpki_types";
-          }
-          {
-            name = "serde";
-            packageId = "serde";
-            features = [ "derive" "rc" ];
-          }
-          {
-            name = "smallvec";
-            packageId = "smallvec";
-          }
-          {
-            name = "strum";
-            packageId = "strum";
-            features = [ "derive" ];
-          }
-          {
-            name = "time";
-            packageId = "time";
-            target = { target, features }: ((builtins.elem "wasm" target."family") && ("unknown" == target."os" or null));
-            features = [ "wasm-bindgen" ];
-          }
-          {
-            name = "tokio";
-            packageId = "tokio";
-            features = [ "io-util" "macros" "sync" "rt" ];
-          }
-          {
-            name = "tokio";
-            packageId = "tokio";
-            target = { target, features }: (!((builtins.elem "wasm" target."family") && ("unknown" == target."os" or null)));
-            features = [ "io-util" "macros" "sync" "rt" "net" "fs" "io-std" ];
-          }
-          {
-            name = "tokio-stream";
-            packageId = "tokio-stream";
-            features = [ "sync" ];
-          }
-          {
-            name = "tokio-util";
-            packageId = "tokio-util";
-            features = [ "io-util" "io" "rt" ];
-          }
-          {
-            name = "tracing";
-            packageId = "tracing";
-          }
-          {
-            name = "url";
-            packageId = "url";
-            features = [ "serde" ];
-          }
-          {
-            name = "wasm-bindgen-futures";
-            packageId = "wasm-bindgen-futures";
-            target = { target, features }: ((builtins.elem "wasm" target."family") && ("unknown" == target."os" or null));
-          }
-        ];
+        dependencies = [ { name = "backon"; packageId = "backon"; } { name = "blake3"; packageId = "blake3"; usesDefaultFeatures = false; } { name = "bytes"; packageId = "bytes"; } { name = "ctutils"; packageId = "ctutils"; usesDefaultFeatures = false; } { name = "data-encoding"; packageId = "data-encoding"; } { name = "derive_more"; packageId = "derive_more 2.1.1"; features = [ "debug" "display" "from" "try_into" "deref" "from_str" "into_iterator" ]; } { name = "ed25519-dalek"; packageId = "ed25519-dalek"; features = [ "serde" "rand_core" "zeroize" "pkcs8" "pem" ]; } { name = "futures-util"; packageId = "futures-util"; } { name = "getrandom"; packageId = "getrandom 0.4.3"; target = { target, features }: ((builtins.elem "wasm" target."family") && ("unknown" == target."os" or null)); features = [ "wasm_js" ]; } { name = "http"; packageId = "http"; } { name = "ipnet"; packageId = "ipnet"; } { name = "iroh-base"; packageId = "iroh-base"; usesDefaultFeatures = false; features = [ "key" "relay" ]; } { name = "iroh-dns"; packageId = "iroh-dns"; } { name = "iroh-metrics"; packageId = "iroh-metrics"; usesDefaultFeatures = false; } { name = "iroh-relay"; packageId = "iroh-relay"; usesDefaultFeatures = false; } { name = "n0-error"; packageId = "n0-error"; } { name = "n0-future"; packageId = "n0-future"; } { name = "n0-watcher"; packageId = "n0-watcher"; } { name = "netwatch"; packageId = "netwatch"; } { name = "noq"; packageId = "noq"; usesDefaultFeatures = false; features = [ "rustls" ]; } { name = "noq"; packageId = "noq"; usesDefaultFeatures = false; target = { target, features }: (!((builtins.elem "wasm" target."family") && ("unknown" == target."os" or null))); features = [ "runtime-tokio" "rustls" ]; } { name = "noq-proto"; packageId = "noq-proto"; usesDefaultFeatures = false; } { name = "noq-udp"; packageId = "noq-udp"; usesDefaultFeatures = false; } { name = "papaya"; packageId = "papaya"; usesDefaultFeatures = false; } { name = "pin-project"; packageId = "pin-project"; } { name = "portable-atomic"; packageId = "portable-atomic"; } { name = "rand"; packageId = "rand 0.10.3"; } { name = "reqwest"; packageId = "reqwest"; usesDefaultFeatures = false; features = [ "rustls-no-provider" "stream" ]; } { name = "rustc-hash"; packageId = "rustc-hash 2.1.3"; } { name = "rustls"; packageId = "rustls"; usesDefaultFeatures = false; } { name = "rustls-pki-types"; packageId = "rustls-pki-types"; rename = "webpki_types"; } { name = "serde"; packageId = "serde"; features = [ "derive" "rc" ]; } { name = "smallvec"; packageId = "smallvec"; } { name = "strum"; packageId = "strum"; features = [ "derive" ]; } { name = "time"; packageId = "time"; target = { target, features }: ((builtins.elem "wasm" target."family") && ("unknown" == target."os" or null)); features = [ "wasm-bindgen" ]; } { name = "tokio"; packageId = "tokio"; features = [ "io-util" "macros" "sync" "rt" ]; } { name = "tokio"; packageId = "tokio"; target = { target, features }: (!((builtins.elem "wasm" target."family") && ("unknown" == target."os" or null))); features = [ "io-util" "macros" "sync" "rt" "net" "fs" "io-std" ]; } { name = "tokio-stream"; packageId = "tokio-stream"; features = [ "sync" ]; } { name = "tokio-util"; packageId = "tokio-util"; features = [ "io-util" "io" "rt" ]; } { name = "tracing"; packageId = "tracing"; } { name = "url"; packageId = "url"; features = [ "serde" ]; } { name = "wasm-bindgen-futures"; packageId = "wasm-bindgen-futures"; target = { target, features }: ((builtins.elem "wasm" target."family") && ("unknown" == target."os" or null)); } ];
         buildDependencies = [
           {
             name = "cfg_aliases";
@@ -12782,69 +6607,7 @@ rec {
         authors = [
           "n0 team"
         ];
-        dependencies = [
-          {
-            name = "curve25519-dalek";
-            packageId = "curve25519-dalek";
-            optional = true;
-            features = [ "serde" "rand_core" "zeroize" ];
-          }
-          {
-            name = "data-encoding";
-            packageId = "data-encoding";
-            optional = true;
-          }
-          {
-            name = "data-encoding-macro";
-            packageId = "data-encoding-macro";
-            optional = true;
-          }
-          {
-            name = "derive_more";
-            packageId = "derive_more 2.1.1";
-            optional = true;
-            features = [ "debug" "display" ];
-          }
-          {
-            name = "ed25519-dalek";
-            packageId = "ed25519-dalek";
-            optional = true;
-            features = [ "serde" "rand_core" "zeroize" ];
-          }
-          {
-            name = "getrandom";
-            packageId = "getrandom 0.4.3";
-            optional = true;
-            target = { target, features }: ((builtins.elem "wasm" target."family") && ("unknown" == target."os" or null));
-            features = [ "wasm_js" ];
-          }
-          {
-            name = "n0-error";
-            packageId = "n0-error";
-          }
-          {
-            name = "rand";
-            packageId = "rand 0.10.3";
-            optional = true;
-          }
-          {
-            name = "serde";
-            packageId = "serde";
-            features = [ "derive" "rc" ];
-          }
-          {
-            name = "url";
-            packageId = "url";
-            optional = true;
-            features = [ "serde" ];
-          }
-          {
-            name = "zeroize";
-            packageId = "zeroize";
-            optional = true;
-            features = [ "derive" ];
-          }
-        ];
+        dependencies = [ { name = "curve25519-dalek"; packageId = "curve25519-dalek"; optional = true; features = [ "serde" "rand_core" "zeroize" ]; } { name = "data-encoding"; packageId = "data-encoding"; optional = true; } { name = "data-encoding-macro"; packageId = "data-encoding-macro"; optional = true; } { name = "derive_more"; packageId = "derive_more 2.1.1"; optional = true; features = [ "debug" "display" ]; } { name = "ed25519-dalek"; packageId = "ed25519-dalek"; optional = true; features = [ "serde" "rand_core" "zeroize" ]; } { name = "getrandom"; packageId = "getrandom 0.4.3"; optional = true; target = { target, features }: ((builtins.elem "wasm" target."family") && ("unknown" == target."os" or null)); features = [ "wasm_js" ]; } { name = "n0-error"; packageId = "n0-error"; } { name = "rand"; packageId = "rand 0.10.3"; optional = true; } { name = "serde"; packageId = "serde"; features = [ "derive" "rc" ]; } { name = "url"; packageId = "url"; optional = true; features = [ "serde" ]; } { name = "zeroize"; packageId = "zeroize"; optional = true; features = [ "derive" ]; } ];
         features = {
           "default" = [ "relay" ];
           "key" = [ "dep:curve25519-dalek" "dep:ed25519-dalek" "dep:url" "dep:derive_more" "dep:data-encoding" "dep:data-encoding-macro" "dep:rand" "dep:getrandom" "dep:zeroize" "relay" ];
@@ -12861,74 +6624,7 @@ rec {
         authors = [
           "n0 team"
         ];
-        dependencies = [
-          {
-            name = "arc-swap";
-            packageId = "arc-swap";
-          }
-          {
-            name = "derive_more";
-            packageId = "derive_more 2.1.1";
-            features = [ "debug" ];
-          }
-          {
-            name = "iroh-base";
-            packageId = "iroh-base";
-            usesDefaultFeatures = false;
-            features = [ "key" "relay" ];
-          }
-          {
-            name = "n0-dns-resolver";
-            packageId = "n0-dns-resolver";
-            usesDefaultFeatures = false;
-            target = { target, features }: (!((builtins.elem "wasm" target."family") && ("unknown" == target."os" or null)));
-            features = [ "transport-tls" "transport-https" ];
-          }
-          {
-            name = "n0-error";
-            packageId = "n0-error";
-          }
-          {
-            name = "n0-future";
-            packageId = "n0-future";
-          }
-          {
-            name = "portable-atomic";
-            packageId = "portable-atomic";
-          }
-          {
-            name = "rand";
-            packageId = "rand 0.10.3";
-          }
-          {
-            name = "rustls";
-            packageId = "rustls";
-            usesDefaultFeatures = false;
-            target = { target, features }: (!((builtins.elem "wasm" target."family") && ("unknown" == target."os" or null)));
-          }
-          {
-            name = "simple-dns";
-            packageId = "simple-dns";
-          }
-          {
-            name = "strum";
-            packageId = "strum";
-            features = [ "derive" ];
-          }
-          {
-            name = "tokio";
-            packageId = "tokio";
-            features = [ "sync" ];
-          }
-          {
-            name = "tracing";
-            packageId = "tracing";
-          }
-          {
-            name = "url";
-            packageId = "url";
-          }
-        ];
+        dependencies = [ { name = "arc-swap"; packageId = "arc-swap"; } { name = "derive_more"; packageId = "derive_more 2.1.1"; features = [ "debug" ]; } { name = "iroh-base"; packageId = "iroh-base"; usesDefaultFeatures = false; features = [ "key" "relay" ]; } { name = "n0-dns-resolver"; packageId = "n0-dns-resolver"; usesDefaultFeatures = false; target = { target, features }: (!((builtins.elem "wasm" target."family") && ("unknown" == target."os" or null))); features = [ "transport-tls" "transport-https" ]; } { name = "n0-error"; packageId = "n0-error"; } { name = "n0-future"; packageId = "n0-future"; } { name = "portable-atomic"; packageId = "portable-atomic"; } { name = "rand"; packageId = "rand 0.10.3"; } { name = "rustls"; packageId = "rustls"; usesDefaultFeatures = false; target = { target, features }: (!((builtins.elem "wasm" target."family") && ("unknown" == target."os" or null))); } { name = "simple-dns"; packageId = "simple-dns"; } { name = "strum"; packageId = "strum"; features = [ "derive" ]; } { name = "tokio"; packageId = "tokio"; features = [ "sync" ]; } { name = "tracing"; packageId = "tracing"; } { name = "url"; packageId = "url"; } ];
         buildDependencies = [
           {
             name = "cfg_aliases";
@@ -12958,38 +6654,7 @@ rec {
           "arqu <asmir@n0.computer>"
           "n0 team"
         ];
-        dependencies = [
-          {
-            name = "iroh-metrics-derive";
-            packageId = "iroh-metrics-derive";
-          }
-          {
-            name = "itoa";
-            packageId = "itoa";
-          }
-          {
-            name = "n0-error";
-            packageId = "n0-error";
-          }
-          {
-            name = "portable-atomic";
-            packageId = "portable-atomic";
-            features = [ "serde" ];
-          }
-          {
-            name = "ryu";
-            packageId = "ryu";
-          }
-          {
-            name = "serde";
-            packageId = "serde";
-            features = [ "derive" "rc" ];
-          }
-          {
-            name = "tracing";
-            packageId = "tracing";
-          }
-        ];
+        dependencies = [ { name = "iroh-metrics-derive"; packageId = "iroh-metrics-derive"; } { name = "itoa"; packageId = "itoa"; } { name = "n0-error"; packageId = "n0-error"; } { name = "portable-atomic"; packageId = "portable-atomic"; features = [ "serde" ]; } { name = "ryu"; packageId = "ryu"; } { name = "serde"; packageId = "serde"; features = [ "derive" "rc" ]; } { name = "tracing"; packageId = "tracing"; } ];
         features = {
           "default" = [ "metrics" ];
           "postcard" = [ "dep:postcard" ];
@@ -13008,24 +6673,7 @@ rec {
           "Frando <franz@n0.computer>"
           "n0 team"
         ];
-        dependencies = [
-          {
-            name = "heck";
-            packageId = "heck";
-          }
-          {
-            name = "proc-macro2";
-            packageId = "proc-macro2";
-          }
-          {
-            name = "quote";
-            packageId = "quote";
-          }
-          {
-            name = "syn";
-            packageId = "syn 2.0.119";
-          }
-        ];
+        dependencies = [ { name = "heck"; packageId = "heck"; } { name = "proc-macro2"; packageId = "proc-macro2"; } { name = "quote"; packageId = "quote"; } { name = "syn"; packageId = "syn 2.0.119"; } ];
 
       };
       "iroh-relay" = rec {
@@ -13038,191 +6686,7 @@ rec {
         authors = [
           "n0 team"
         ];
-        dependencies = [
-          {
-            name = "blake3";
-            packageId = "blake3";
-          }
-          {
-            name = "bytes";
-            packageId = "bytes";
-          }
-          {
-            name = "data-encoding";
-            packageId = "data-encoding";
-          }
-          {
-            name = "derive_more";
-            packageId = "derive_more 2.1.1";
-            features = [ "debug" "display" "from" "try_into" "deref" ];
-          }
-          {
-            name = "getrandom";
-            packageId = "getrandom 0.4.3";
-            target = { target, features }: ((builtins.elem "wasm" target."family") && ("unknown" == target."os" or null));
-            features = [ "wasm_js" ];
-          }
-          {
-            name = "http";
-            packageId = "http";
-          }
-          {
-            name = "http-body-util";
-            packageId = "http-body-util";
-          }
-          {
-            name = "hyper";
-            packageId = "hyper";
-            features = [ "server" "client" "http1" ];
-          }
-          {
-            name = "hyper-util";
-            packageId = "hyper-util";
-          }
-          {
-            name = "iroh-base";
-            packageId = "iroh-base";
-            usesDefaultFeatures = false;
-            features = [ "key" "relay" ];
-          }
-          {
-            name = "iroh-dns";
-            packageId = "iroh-dns";
-          }
-          {
-            name = "iroh-metrics";
-            packageId = "iroh-metrics";
-            usesDefaultFeatures = false;
-          }
-          {
-            name = "lru";
-            packageId = "lru";
-          }
-          {
-            name = "n0-error";
-            packageId = "n0-error";
-          }
-          {
-            name = "n0-future";
-            packageId = "n0-future";
-          }
-          {
-            name = "noq";
-            packageId = "noq";
-            usesDefaultFeatures = false;
-            features = [ "rustls" ];
-          }
-          {
-            name = "noq-proto";
-            packageId = "noq-proto";
-            usesDefaultFeatures = false;
-          }
-          {
-            name = "num_enum";
-            packageId = "num_enum";
-          }
-          {
-            name = "percent-encoding";
-            packageId = "percent-encoding";
-          }
-          {
-            name = "pin-project";
-            packageId = "pin-project";
-          }
-          {
-            name = "postcard";
-            packageId = "postcard";
-            usesDefaultFeatures = false;
-            features = [ "alloc" "use-std" "experimental-derive" ];
-          }
-          {
-            name = "rand";
-            packageId = "rand 0.10.3";
-          }
-          {
-            name = "reqwest";
-            packageId = "reqwest";
-            usesDefaultFeatures = false;
-            features = [ "rustls-no-provider" ];
-          }
-          {
-            name = "rustls";
-            packageId = "rustls";
-            usesDefaultFeatures = false;
-          }
-          {
-            name = "rustls-pki-types";
-            packageId = "rustls-pki-types";
-            rename = "webpki_types";
-          }
-          {
-            name = "serde";
-            packageId = "serde";
-            features = [ "derive" "rc" ];
-          }
-          {
-            name = "serde_bytes";
-            packageId = "serde_bytes";
-          }
-          {
-            name = "strum";
-            packageId = "strum";
-            features = [ "derive" ];
-          }
-          {
-            name = "tokio";
-            packageId = "tokio";
-            features = [ "io-util" "macros" "sync" "rt" ];
-          }
-          {
-            name = "tokio";
-            packageId = "tokio";
-            target = { target, features }: (!((builtins.elem "wasm" target."family") && ("unknown" == target."os" or null)));
-            features = [ "io-util" "macros" "sync" "rt" "net" "fs" "io-std" ];
-          }
-          {
-            name = "tokio-rustls";
-            packageId = "tokio-rustls";
-            usesDefaultFeatures = false;
-            features = [ "logging" ];
-          }
-          {
-            name = "tokio-util";
-            packageId = "tokio-util";
-            features = [ "io-util" "io" "codec" "rt" ];
-          }
-          {
-            name = "tokio-websockets";
-            packageId = "tokio-websockets";
-            optional = true;
-            features = [ "rustls-bring-your-own-connector" "getrandom" "rand" "server" "sha1_smol" ];
-          }
-          {
-            name = "tokio-websockets";
-            packageId = "tokio-websockets";
-            target = { target, features }: (!((builtins.elem "wasm" target."family") && ("unknown" == target."os" or null)));
-            features = [ "rustls-bring-your-own-connector" "getrandom" "rand" "client" "sha1_smol" ];
-          }
-          {
-            name = "tracing";
-            packageId = "tracing";
-          }
-          {
-            name = "url";
-            packageId = "url";
-            features = [ "serde" ];
-          }
-          {
-            name = "webpki-roots";
-            packageId = "webpki-roots";
-          }
-          {
-            name = "ws_stream_wasm";
-            packageId = "ws_stream_wasm";
-            usesDefaultFeatures = false;
-            target = { target, features }: ((builtins.elem "wasm" target."family") && ("unknown" == target."os" or null));
-          }
-        ];
+        dependencies = [ { name = "blake3"; packageId = "blake3"; } { name = "bytes"; packageId = "bytes"; } { name = "data-encoding"; packageId = "data-encoding"; } { name = "derive_more"; packageId = "derive_more 2.1.1"; features = [ "debug" "display" "from" "try_into" "deref" ]; } { name = "getrandom"; packageId = "getrandom 0.4.3"; target = { target, features }: ((builtins.elem "wasm" target."family") && ("unknown" == target."os" or null)); features = [ "wasm_js" ]; } { name = "http"; packageId = "http"; } { name = "http-body-util"; packageId = "http-body-util"; } { name = "hyper"; packageId = "hyper"; features = [ "server" "client" "http1" ]; } { name = "hyper-util"; packageId = "hyper-util"; } { name = "iroh-base"; packageId = "iroh-base"; usesDefaultFeatures = false; features = [ "key" "relay" ]; } { name = "iroh-dns"; packageId = "iroh-dns"; } { name = "iroh-metrics"; packageId = "iroh-metrics"; usesDefaultFeatures = false; } { name = "lru"; packageId = "lru"; } { name = "n0-error"; packageId = "n0-error"; } { name = "n0-future"; packageId = "n0-future"; } { name = "noq"; packageId = "noq"; usesDefaultFeatures = false; features = [ "rustls" ]; } { name = "noq-proto"; packageId = "noq-proto"; usesDefaultFeatures = false; } { name = "num_enum"; packageId = "num_enum"; } { name = "percent-encoding"; packageId = "percent-encoding"; } { name = "pin-project"; packageId = "pin-project"; } { name = "postcard"; packageId = "postcard"; usesDefaultFeatures = false; features = [ "alloc" "use-std" "experimental-derive" ]; } { name = "rand"; packageId = "rand 0.10.3"; } { name = "reqwest"; packageId = "reqwest"; usesDefaultFeatures = false; features = [ "rustls-no-provider" ]; } { name = "rustls"; packageId = "rustls"; usesDefaultFeatures = false; } { name = "rustls-pki-types"; packageId = "rustls-pki-types"; rename = "webpki_types"; } { name = "serde"; packageId = "serde"; features = [ "derive" "rc" ]; } { name = "serde_bytes"; packageId = "serde_bytes"; } { name = "strum"; packageId = "strum"; features = [ "derive" ]; } { name = "tokio"; packageId = "tokio"; features = [ "io-util" "macros" "sync" "rt" ]; } { name = "tokio"; packageId = "tokio"; target = { target, features }: (!((builtins.elem "wasm" target."family") && ("unknown" == target."os" or null))); features = [ "io-util" "macros" "sync" "rt" "net" "fs" "io-std" ]; } { name = "tokio-rustls"; packageId = "tokio-rustls"; usesDefaultFeatures = false; features = [ "logging" ]; } { name = "tokio-util"; packageId = "tokio-util"; features = [ "io-util" "io" "codec" "rt" ]; } { name = "tokio-websockets"; packageId = "tokio-websockets"; optional = true; features = [ "rustls-bring-your-own-connector" "getrandom" "rand" "server" "sha1_smol" ]; } { name = "tokio-websockets"; packageId = "tokio-websockets"; target = { target, features }: (!((builtins.elem "wasm" target."family") && ("unknown" == target."os" or null))); features = [ "rustls-bring-your-own-connector" "getrandom" "rand" "client" "sha1_smol" ]; } { name = "tracing"; packageId = "tracing"; } { name = "url"; packageId = "url"; features = [ "serde" ]; } { name = "webpki-roots"; packageId = "webpki-roots"; } { name = "ws_stream_wasm"; packageId = "ws_stream_wasm"; usesDefaultFeatures = false; target = { target, features }: ((builtins.elem "wasm" target."family") && ("unknown" == target."os" or null)); } ];
         buildDependencies = [
           {
             name = "cfg_aliases";
@@ -13256,36 +6720,7 @@ rec {
           "dignifiedquire <me@dignifiedquire.com>"
           "n0 team"
         ];
-        dependencies = [
-          {
-            name = "data-encoding";
-            packageId = "data-encoding";
-          }
-          {
-            name = "derive_more";
-            packageId = "derive_more 2.1.1";
-            features = [ "display" ];
-          }
-          {
-            name = "iroh-base";
-            packageId = "iroh-base";
-            features = [ "key" ];
-          }
-          {
-            name = "n0-error";
-            packageId = "n0-error";
-          }
-          {
-            name = "postcard";
-            packageId = "postcard";
-            features = [ "use-std" ];
-          }
-          {
-            name = "serde";
-            packageId = "serde";
-            features = [ "derive" ];
-          }
-        ];
+        dependencies = [ { name = "data-encoding"; packageId = "data-encoding"; } { name = "derive_more"; packageId = "derive_more 2.1.1"; features = [ "display" ]; } { name = "iroh-base"; packageId = "iroh-base"; features = [ "key" ]; } { name = "n0-error"; packageId = "n0-error"; } { name = "postcard"; packageId = "postcard"; features = [ "use-std" ]; } { name = "serde"; packageId = "serde"; features = [ "derive" ]; } ];
 
       };
       "is_terminal_polyfill" = rec {
@@ -13305,13 +6740,7 @@ rec {
         authors = [
           "bluss"
         ];
-        dependencies = [
-          {
-            name = "either";
-            packageId = "either";
-            usesDefaultFeatures = false;
-          }
-        ];
+        dependencies = [ { name = "either"; packageId = "either"; usesDefaultFeatures = false; } ];
         features = {
           "default" = [ "use_std" ];
           "use_std" = [ "use_alloc" "either/use_std" ];
@@ -13326,13 +6755,7 @@ rec {
         authors = [
           "bluss"
         ];
-        dependencies = [
-          {
-            name = "either";
-            packageId = "either";
-            usesDefaultFeatures = false;
-          }
-        ];
+        dependencies = [ { name = "either"; packageId = "either"; usesDefaultFeatures = false; } ];
         features = {
           "default" = [ "use_std" ];
           "use_std" = [ "use_alloc" "either/use_std" ];
@@ -13347,13 +6770,7 @@ rec {
         authors = [
           "bluss"
         ];
-        dependencies = [
-          {
-            name = "either";
-            packageId = "either";
-            usesDefaultFeatures = false;
-          }
-        ];
+        dependencies = [ { name = "either"; packageId = "either"; usesDefaultFeatures = false; } ];
         features = {
           "default" = [ "use_std" ];
           "use_std" = [ "use_alloc" "either/use_std" ];
@@ -13380,38 +6797,7 @@ rec {
         authors = [
           "Josh Chase <josh@prevoty.com>"
         ];
-        dependencies = [
-          {
-            name = "cesu8";
-            packageId = "cesu8";
-          }
-          {
-            name = "cfg-if";
-            packageId = "cfg-if";
-          }
-          {
-            name = "combine";
-            packageId = "combine";
-          }
-          {
-            name = "jni-sys";
-            packageId = "jni-sys 0.3.1";
-          }
-          {
-            name = "log";
-            packageId = "log";
-          }
-          {
-            name = "thiserror";
-            packageId = "thiserror 1.0.69";
-          }
-          {
-            name = "windows-sys";
-            packageId = "windows-sys 0.45.0";
-            target = { target, features }: (target."windows" or false);
-            features = [ "Win32_Globalization" ];
-          }
-        ];
+        dependencies = [ { name = "cesu8"; packageId = "cesu8"; } { name = "cfg-if"; packageId = "cfg-if"; } { name = "combine"; packageId = "combine"; } { name = "jni-sys"; packageId = "jni-sys 0.3.1"; } { name = "log"; packageId = "log"; } { name = "thiserror"; packageId = "thiserror 1.0.69"; } { name = "windows-sys"; packageId = "windows-sys 0.45.0"; target = { target, features }: (target."windows" or false); features = [ "Win32_Globalization" ]; } ];
         buildDependencies = [
           {
             name = "walkdir";
@@ -13433,41 +6819,7 @@ rec {
         authors = [
           "jni team"
         ];
-        dependencies = [
-          {
-            name = "cfg-if";
-            packageId = "cfg-if";
-          }
-          {
-            name = "combine";
-            packageId = "combine";
-          }
-          {
-            name = "jni-macros";
-            packageId = "jni-macros";
-          }
-          {
-            name = "jni-sys";
-            packageId = "jni-sys 0.4.1";
-          }
-          {
-            name = "log";
-            packageId = "log";
-          }
-          {
-            name = "simd_cesu8";
-            packageId = "simd_cesu8";
-          }
-          {
-            name = "thiserror";
-            packageId = "thiserror 2.0.21";
-          }
-          {
-            name = "windows-link";
-            packageId = "windows-link 0.2.1";
-            target = { target, features }: (target."windows" or false);
-          }
-        ];
+        dependencies = [ { name = "cfg-if"; packageId = "cfg-if"; } { name = "combine"; packageId = "combine"; } { name = "jni-macros"; packageId = "jni-macros"; } { name = "jni-sys"; packageId = "jni-sys 0.4.1"; } { name = "log"; packageId = "log"; } { name = "simd_cesu8"; packageId = "simd_cesu8"; } { name = "thiserror"; packageId = "thiserror 2.0.21"; } { name = "windows-link"; packageId = "windows-link 0.2.1"; target = { target, features }: (target."windows" or false); } ];
         buildDependencies = [
           {
             name = "walkdir";
@@ -13486,25 +6838,7 @@ rec {
         sha256 = "18v02mcn5c7mb2yw6r930xg6ynsn7hwkxv8z2kdhn3qprjn0j0d0";
         procMacro = true;
         libName = "jni_macros";
-        dependencies = [
-          {
-            name = "proc-macro2";
-            packageId = "proc-macro2";
-          }
-          {
-            name = "quote";
-            packageId = "quote";
-          }
-          {
-            name = "simd_cesu8";
-            packageId = "simd_cesu8";
-          }
-          {
-            name = "syn";
-            packageId = "syn 2.0.119";
-            features = [ "full" ];
-          }
-        ];
+        dependencies = [ { name = "proc-macro2"; packageId = "proc-macro2"; } { name = "quote"; packageId = "quote"; } { name = "simd_cesu8"; packageId = "simd_cesu8"; } { name = "syn"; packageId = "syn 2.0.119"; features = [ "full" ]; } ];
         buildDependencies = [
           {
             name = "rustc_version";
@@ -13522,13 +6856,7 @@ rec {
         authors = [
           "Steven Fackler <sfackler@gmail.com>"
         ];
-        dependencies = [
-          {
-            name = "jni-sys";
-            packageId = "jni-sys 0.4.1";
-            rename = "jni_sys_04";
-          }
-        ];
+        dependencies = [ { name = "jni-sys"; packageId = "jni-sys 0.4.1"; rename = "jni_sys_04"; } ];
         features = {
         };
         resolvedDefaultFeatures = [ "default" ];
@@ -13543,12 +6871,7 @@ rec {
           "Steven Fackler <sfackler@gmail.com>"
           "Robert Bragg <robert@sixbynine.org>"
         ];
-        dependencies = [
-          {
-            name = "jni-sys-macros";
-            packageId = "jni-sys-macros";
-          }
-        ];
+        dependencies = [ { name = "jni-sys-macros"; packageId = "jni-sys-macros"; } ];
 
       };
       "jni-sys-macros" = rec {
@@ -13561,17 +6884,7 @@ rec {
         authors = [
           "Robert Bragg <robert@sixbynine.org>"
         ];
-        dependencies = [
-          {
-            name = "quote";
-            packageId = "quote";
-          }
-          {
-            name = "syn";
-            packageId = "syn 2.0.119";
-            features = [ "full" ];
-          }
-        ];
+        dependencies = [ { name = "quote"; packageId = "quote"; } { name = "syn"; packageId = "syn 2.0.119"; features = [ "full" ]; } ];
 
       };
       "jobserver" = rec {
@@ -13582,19 +6895,7 @@ rec {
         authors = [
           "Alex Crichton <alex@alexcrichton.com>"
         ];
-        dependencies = [
-          {
-            name = "getrandom";
-            packageId = "getrandom 0.4.3";
-            target = { target, features }: (target."windows" or false);
-            features = [ "std" ];
-          }
-          {
-            name = "libc";
-            packageId = "libc";
-            target = { target, features }: (target."unix" or false);
-          }
-        ];
+        dependencies = [ { name = "getrandom"; packageId = "getrandom 0.4.3"; target = { target, features }: (target."windows" or false); features = [ "std" ]; } { name = "libc"; packageId = "libc"; target = { target, features }: (target."unix" or false); } ];
 
       };
       "js-sys" = rec {
@@ -13606,23 +6907,7 @@ rec {
         authors = [
           "The wasm-bindgen Developers"
         ];
-        dependencies = [
-          {
-            name = "cfg-if";
-            packageId = "cfg-if";
-          }
-          {
-            name = "futures-util";
-            packageId = "futures-util";
-            optional = true;
-            usesDefaultFeatures = false;
-          }
-          {
-            name = "wasm-bindgen";
-            packageId = "wasm-bindgen";
-            usesDefaultFeatures = false;
-          }
-        ];
+        dependencies = [ { name = "cfg-if"; packageId = "cfg-if"; } { name = "futures-util"; packageId = "futures-util"; optional = true; usesDefaultFeatures = false; } { name = "wasm-bindgen"; packageId = "wasm-bindgen"; usesDefaultFeatures = false; } ];
         features = {
           "default" = [ "std" "unsafe-eval" ];
           "futures-core-03-stream" = [ "dep:futures-util" "dep:futures-core" ];
@@ -13639,24 +6924,7 @@ rec {
           "Dylan Ede <dylanede@googlemail.com>"
           "The Ratatui Developers"
         ];
-        dependencies = [
-          {
-            name = "hashbrown";
-            packageId = "hashbrown 0.16.1";
-          }
-          {
-            name = "portable-atomic";
-            packageId = "portable-atomic";
-            optional = true;
-            usesDefaultFeatures = false;
-            features = [ "require-cas" ];
-          }
-          {
-            name = "thiserror";
-            packageId = "thiserror 2.0.21";
-            usesDefaultFeatures = false;
-          }
-        ];
+        dependencies = [ { name = "hashbrown"; packageId = "hashbrown 0.16.1"; } { name = "portable-atomic"; packageId = "portable-atomic"; optional = true; usesDefaultFeatures = false; features = [ "require-cas" ]; } { name = "thiserror"; packageId = "thiserror 2.0.21"; usesDefaultFeatures = false; } ];
         features = {
           "default" = [ "std" ];
           "document-features" = [ "dep:document-features" ];
@@ -13674,24 +6942,7 @@ rec {
         authors = [
           "Pyfisch <pyfisch@posteo.org>"
         ];
-        dependencies = [
-          {
-            name = "bitflags";
-            packageId = "bitflags 2.13.2";
-          }
-          {
-            name = "serde";
-            packageId = "serde";
-            optional = true;
-            usesDefaultFeatures = false;
-            features = [ "derive" ];
-          }
-          {
-            name = "unicode-segmentation";
-            packageId = "unicode-segmentation";
-            optional = true;
-          }
-        ];
+        dependencies = [ { name = "bitflags"; packageId = "bitflags 2.13.2"; } { name = "serde"; packageId = "serde"; optional = true; usesDefaultFeatures = false; features = [ "derive" ]; } { name = "unicode-segmentation"; packageId = "unicode-segmentation"; optional = true; } ];
         features = {
           "default" = [ "std" ];
           "serde" = [ "dep:serde" "bitflags/serde" ];
@@ -13708,26 +6959,7 @@ rec {
         authors = [
           "Dylan Frankland <github@frankland.io>"
         ];
-        dependencies = [
-          {
-            name = "arraydeque";
-            packageId = "arraydeque";
-            usesDefaultFeatures = false;
-          }
-          {
-            name = "arrayvec";
-            packageId = "arrayvec";
-            usesDefaultFeatures = false;
-          }
-          {
-            name = "bitflags";
-            packageId = "bitflags 2.13.2";
-          }
-          {
-            name = "keycode_macro";
-            packageId = "keycode_macro";
-          }
-        ];
+        dependencies = [ { name = "arraydeque"; packageId = "arraydeque"; usesDefaultFeatures = false; } { name = "arrayvec"; packageId = "arrayvec"; usesDefaultFeatures = false; } { name = "bitflags"; packageId = "bitflags 2.13.2"; } { name = "keycode_macro"; packageId = "keycode_macro"; } ];
         features = {
           "serde" = [ "dep:serde" "bitflags/serde" ];
         };
@@ -13741,24 +6973,7 @@ rec {
         authors = [
           "Dylan Frankland <dfrankland@users.noreply.github.com>"
         ];
-        dependencies = [
-          {
-            name = "anyhow";
-            packageId = "anyhow";
-          }
-          {
-            name = "heck";
-            packageId = "heck";
-          }
-          {
-            name = "proc-macro2";
-            packageId = "proc-macro2";
-          }
-          {
-            name = "quote";
-            packageId = "quote";
-          }
-        ];
+        dependencies = [ { name = "anyhow"; packageId = "anyhow"; } { name = "heck"; packageId = "heck"; } { name = "proc-macro2"; packageId = "proc-macro2"; } { name = "quote"; packageId = "quote"; } ];
 
       };
       "khronos-egl" = rec {
@@ -13771,17 +6986,7 @@ rec {
           "Timothée Haudebourg <author@haudebourg.net>"
           "Sean Kerr <sean@metatomic.io>"
         ];
-        dependencies = [
-          {
-            name = "libc";
-            packageId = "libc";
-          }
-          {
-            name = "libloading";
-            packageId = "libloading 0.8.9";
-            optional = true;
-          }
-        ];
+        dependencies = [ { name = "libc"; packageId = "libc"; } { name = "libloading"; packageId = "libloading 0.8.9"; optional = true; } ];
         buildDependencies = [
           {
             name = "pkg-config";
@@ -13821,29 +7026,7 @@ rec {
         version = "0.13.1";
         edition = "2024";
         sha256 = "1qjhhjgwr9admlz6r1s7kp38dl8nbd95abhryrnr4av55z1xyq2b";
-        dependencies = [
-          {
-            name = "arrayvec";
-            packageId = "arrayvec";
-            usesDefaultFeatures = false;
-          }
-          {
-            name = "euclid";
-            packageId = "euclid";
-            optional = true;
-            usesDefaultFeatures = false;
-          }
-          {
-            name = "polycool";
-            packageId = "polycool";
-            usesDefaultFeatures = false;
-          }
-          {
-            name = "smallvec";
-            packageId = "smallvec";
-            features = [ "const_new" ];
-          }
-        ];
+        dependencies = [ { name = "arrayvec"; packageId = "arrayvec"; usesDefaultFeatures = false; } { name = "euclid"; packageId = "euclid"; optional = true; usesDefaultFeatures = false; } { name = "polycool"; packageId = "polycool"; usesDefaultFeatures = false; } { name = "smallvec"; packageId = "smallvec"; features = [ "const_new" ]; } ];
         features = {
           "default" = [ "std" ];
           "euclid" = [ "dep:euclid" ];
@@ -13899,18 +7082,7 @@ rec {
         authors = [
           "Simonas Kazlauskas <libloading@kazlauskas.me>"
         ];
-        dependencies = [
-          {
-            name = "cfg-if";
-            packageId = "cfg-if";
-            target = { target, features }: (target."unix" or false);
-          }
-          {
-            name = "windows-link";
-            packageId = "windows-link 0.2.1";
-            target = { target, features }: (target."windows" or false);
-          }
-        ];
+        dependencies = [ { name = "cfg-if"; packageId = "cfg-if"; target = { target, features }: (target."unix" or false); } { name = "windows-link"; packageId = "windows-link 0.2.1"; target = { target, features }: (target."windows" or false); } ];
 
       };
       "libloading 0.9.1" = rec {
@@ -13921,18 +7093,7 @@ rec {
         authors = [
           "Simonas Kazlauskas <libloading@kazlauskas.me>"
         ];
-        dependencies = [
-          {
-            name = "cfg-if";
-            packageId = "cfg-if";
-            target = { target, features }: ((target."unix" or false) || ("motor" == target."os" or null));
-          }
-          {
-            name = "windows-link";
-            packageId = "windows-link 0.2.1";
-            target = { target, features }: (target."windows" or false);
-          }
-        ];
+        dependencies = [ { name = "cfg-if"; packageId = "cfg-if"; target = { target, features }: ((target."unix" or false) || ("motor" == target."os" or null)); } { name = "windows-link"; packageId = "windows-link 0.2.1"; target = { target, features }: (target."windows" or false); } ];
         features = {
           "default" = [ "std" ];
         };
@@ -13963,28 +7124,7 @@ rec {
         authors = [
           "4lDO2 <4lDO2@protonmail.com>"
         ];
-        dependencies = [
-          {
-            name = "bitflags";
-            packageId = "bitflags 2.13.2";
-            optional = true;
-          }
-          {
-            name = "libc";
-            packageId = "libc";
-            optional = true;
-          }
-          {
-            name = "plain";
-            packageId = "plain";
-            optional = true;
-          }
-          {
-            name = "redox_syscall";
-            packageId = "redox_syscall 0.9.5";
-            optional = true;
-          }
-        ];
+        dependencies = [ { name = "bitflags"; packageId = "bitflags 2.13.2"; optional = true; } { name = "libc"; packageId = "libc"; optional = true; } { name = "plain"; packageId = "plain"; optional = true; } { name = "redox_syscall"; packageId = "redox_syscall 0.9.5"; optional = true; } ];
         features = {
           "base" = [ "libc" ];
           "bitflags" = [ "dep:bitflags" ];
@@ -14010,12 +7150,7 @@ rec {
         authors = [
           "LibYML Contributors"
         ];
-        dependencies = [
-          {
-            name = "anyhow";
-            packageId = "anyhow";
-          }
-        ];
+        dependencies = [ { name = "anyhow"; packageId = "anyhow"; } ];
         buildDependencies = [
           {
             name = "version_check";
@@ -14035,12 +7170,7 @@ rec {
         authors = [
           "Josh McKinney"
         ];
-        dependencies = [
-          {
-            name = "bitflags";
-            packageId = "bitflags 2.13.2";
-          }
-        ];
+        dependencies = [ { name = "bitflags"; packageId = "bitflags 2.13.2"; } ];
 
       };
       "linux-raw-sys 0.12.1" = rec {
@@ -14132,13 +7262,7 @@ rec {
         authors = [
           "Amanieu d'Antras <amanieu@gmail.com>"
         ];
-        dependencies = [
-          {
-            name = "scopeguard";
-            packageId = "scopeguard";
-            usesDefaultFeatures = false;
-          }
-        ];
+        dependencies = [ { name = "scopeguard"; packageId = "scopeguard"; usesDefaultFeatures = false; } ];
         features = {
           "default" = [ "atomic_usize" ];
           "owning_ref" = [ "dep:owning_ref" ];
@@ -14179,31 +7303,7 @@ rec {
         authors = [
           "Carl Lerche <me@carllerche.com>"
         ];
-        dependencies = [
-          {
-            name = "cfg-if";
-            packageId = "cfg-if";
-          }
-          {
-            name = "generator";
-            packageId = "generator";
-          }
-          {
-            name = "scoped-tls";
-            packageId = "scoped-tls";
-          }
-          {
-            name = "tracing";
-            packageId = "tracing";
-            usesDefaultFeatures = false;
-            features = [ "std" ];
-          }
-          {
-            name = "tracing-subscriber";
-            packageId = "tracing-subscriber";
-            features = [ "env-filter" ];
-          }
-        ];
+        dependencies = [ { name = "cfg-if"; packageId = "cfg-if"; } { name = "generator"; packageId = "generator"; } { name = "scoped-tls"; packageId = "scoped-tls"; } { name = "tracing"; packageId = "tracing"; usesDefaultFeatures = false; features = [ "std" ]; } { name = "tracing-subscriber"; packageId = "tracing-subscriber"; features = [ "env-filter" ]; } ];
         features = {
           "checkpoint" = [ "serde" "serde_json" ];
           "futures" = [ "pin-utils" ];
@@ -14221,15 +7321,7 @@ rec {
         authors = [
           "Jerome Froelich <jeromefroelic@hotmail.com>"
         ];
-        dependencies = [
-          {
-            name = "hashbrown";
-            packageId = "hashbrown 0.17.1";
-            optional = true;
-            usesDefaultFeatures = false;
-            features = [ "default-hasher" "inline-more" ];
-          }
-        ];
+        dependencies = [ { name = "hashbrown"; packageId = "hashbrown 0.17.1"; optional = true; usesDefaultFeatures = false; features = [ "default-hasher" "inline-more" ]; } ];
         features = {
           "default" = [ "hashbrown" ];
           "hashbrown" = [ "dep:hashbrown" ];
@@ -14271,20 +7363,7 @@ rec {
         authors = [
           "repnop <repnop@repnop.dev>"
         ];
-        dependencies = [
-          {
-            name = "nix";
-            packageId = "nix 0.31.3";
-            target = { target, features }: (("linux" == target."os" or null) || ("macos" == target."os" or null) || ("freebsd" == target."os" or null) || ("netbsd" == target."os" or null) || ("openbsd" == target."os" or null) || ("android" == target."os" or null) || ("illumos" == target."os" or null));
-            features = [ "net" ];
-          }
-          {
-            name = "windows-sys";
-            packageId = "windows-sys 0.61.2";
-            target = { target, features }: (target."windows" or false);
-            features = [ "Win32_Networking_WinSock" "Win32_NetworkManagement_IpHelper" "Win32_NetworkManagement_Ndis" ];
-          }
-        ];
+        dependencies = [ { name = "nix"; packageId = "nix 0.31.3"; target = { target, features }: (("linux" == target."os" or null) || ("macos" == target."os" or null) || ("freebsd" == target."os" or null) || ("netbsd" == target."os" or null) || ("openbsd" == target."os" or null) || ("android" == target."os" or null) || ("illumos" == target."os" or null)); features = [ "net" ]; } { name = "windows-sys"; packageId = "windows-sys 0.61.2"; target = { target, features }: (target."windows" or false); features = [ "Win32_Networking_WinSock" "Win32_NetworkManagement_IpHelper" "Win32_NetworkManagement_Ndis" ]; } ];
         features = {
           "serde" = [ "dep:serde" ];
         };
@@ -14297,12 +7376,7 @@ rec {
         authors = [
           "Steven Sheldon"
         ];
-        dependencies = [
-          {
-            name = "libc";
-            packageId = "libc";
-          }
-        ];
+        dependencies = [ { name = "libc"; packageId = "libc"; } ];
 
       };
       "matchers" = rec {
@@ -14313,14 +7387,7 @@ rec {
         authors = [
           "Eliza Weisman <eliza@buoyant.io>"
         ];
-        dependencies = [
-          {
-            name = "regex-automata";
-            packageId = "regex-automata";
-            usesDefaultFeatures = false;
-            features = [ "syntax" "dfa-build" "dfa-search" ];
-          }
-        ];
+        dependencies = [ { name = "regex-automata"; packageId = "regex-automata"; usesDefaultFeatures = false; features = [ "syntax" "dfa-build" "dfa-search" ]; } ];
         features = {
           "unicode" = [ "regex-automata/unicode" ];
         };
@@ -14354,13 +7421,7 @@ rec {
           "Yevhenii Reizner <razrfalcon@gmail.com>"
           "The Contributors"
         ];
-        dependencies = [
-          {
-            name = "libc";
-            packageId = "libc";
-            target = { target, features }: (target."unix" or false);
-          }
-        ];
+        dependencies = [ { name = "libc"; packageId = "libc"; target = { target, features }: (target."unix" or false); } ];
         features = {
           "stable_deref_trait" = [ "dep:stable_deref_trait" ];
         };
@@ -14401,36 +7462,7 @@ rec {
         authors = [
           "gfx-rs developers"
         ];
-        dependencies = [
-          {
-            name = "bitflags";
-            packageId = "bitflags 2.13.2";
-          }
-          {
-            name = "block";
-            packageId = "block";
-          }
-          {
-            name = "core-graphics-types";
-            packageId = "core-graphics-types";
-          }
-          {
-            name = "foreign-types";
-            packageId = "foreign-types";
-          }
-          {
-            name = "log";
-            packageId = "log";
-          }
-          {
-            name = "objc";
-            packageId = "objc";
-          }
-          {
-            name = "paste";
-            packageId = "paste";
-          }
-        ];
+        dependencies = [ { name = "bitflags"; packageId = "bitflags 2.13.2"; } { name = "block"; packageId = "block"; } { name = "core-graphics-types"; packageId = "core-graphics-types"; } { name = "foreign-types"; packageId = "foreign-types"; } { name = "log"; packageId = "log"; } { name = "objc"; packageId = "objc"; } { name = "paste"; packageId = "paste"; } ];
         features = {
           "default" = [ "link" ];
           "dispatch" = [ "dep:dispatch" ];
@@ -14446,33 +7478,7 @@ rec {
         authors = [
           "Kat Marchán <kzm@zkat.tech>"
         ];
-        dependencies = [
-          {
-            name = "cfg-if";
-            packageId = "cfg-if";
-          }
-          {
-            name = "miette-derive";
-            packageId = "miette-derive";
-            optional = true;
-          }
-          {
-            name = "owo-colors";
-            packageId = "owo-colors";
-            optional = true;
-          }
-          {
-            name = "textwrap";
-            packageId = "textwrap";
-            optional = true;
-            usesDefaultFeatures = false;
-            features = [ "unicode-linebreak" "unicode-width" ];
-          }
-          {
-            name = "unicode-width";
-            packageId = "unicode-width 0.1.14";
-          }
-        ];
+        dependencies = [ { name = "cfg-if"; packageId = "cfg-if"; } { name = "miette-derive"; packageId = "miette-derive"; optional = true; } { name = "owo-colors"; packageId = "owo-colors"; optional = true; } { name = "textwrap"; packageId = "textwrap"; optional = true; usesDefaultFeatures = false; features = [ "unicode-linebreak" "unicode-width" ]; } { name = "unicode-width"; packageId = "unicode-width 0.1.14"; } ];
         features = {
           "default" = [ "derive" ];
           "derive" = [ "dep:miette-derive" ];
@@ -14495,20 +7501,7 @@ rec {
         authors = [
           "Kat Marchán <kzm@zkat.tech>"
         ];
-        dependencies = [
-          {
-            name = "proc-macro2";
-            packageId = "proc-macro2";
-          }
-          {
-            name = "quote";
-            packageId = "quote";
-          }
-          {
-            name = "syn";
-            packageId = "syn 2.0.119";
-          }
-        ];
+        dependencies = [ { name = "proc-macro2"; packageId = "proc-macro2"; } { name = "quote"; packageId = "quote"; } { name = "syn"; packageId = "syn 2.0.119"; } ];
 
       };
       "minimal-lexical" = rec {
@@ -14535,19 +7528,7 @@ rec {
           "oyvindln <oyvindln@users.noreply.github.com>"
           "Rich Geldreich richgel99@gmail.com"
         ];
-        dependencies = [
-          {
-            name = "adler2";
-            packageId = "adler2";
-            usesDefaultFeatures = false;
-          }
-          {
-            name = "simd-adler32";
-            packageId = "simd-adler32";
-            optional = true;
-            usesDefaultFeatures = false;
-          }
-        ];
+        dependencies = [ { name = "adler2"; packageId = "adler2"; usesDefaultFeatures = false; } { name = "simd-adler32"; packageId = "simd-adler32"; optional = true; usesDefaultFeatures = false; } ];
         features = {
           "alloc" = [ "dep:alloc" ];
           "core" = [ "dep:core" ];
@@ -14569,19 +7550,7 @@ rec {
           "oyvindln <oyvindln@users.noreply.github.com>"
           "Rich Geldreich richgel99@gmail.com"
         ];
-        dependencies = [
-          {
-            name = "adler2";
-            packageId = "adler2";
-            usesDefaultFeatures = false;
-          }
-          {
-            name = "simd-adler32";
-            packageId = "simd-adler32";
-            optional = true;
-            usesDefaultFeatures = false;
-          }
-        ];
+        dependencies = [ { name = "adler2"; packageId = "adler2"; usesDefaultFeatures = false; } { name = "simd-adler32"; packageId = "simd-adler32"; optional = true; usesDefaultFeatures = false; } ];
         features = {
           "alloc" = [ "dep:alloc" ];
           "core" = [ "dep:core" ];
@@ -14604,29 +7573,7 @@ rec {
           "Thomas de Zeeuw <thomasdezeeuw@gmail.com>"
           "Tokio Contributors <team@tokio.rs>"
         ];
-        dependencies = [
-          {
-            name = "libc";
-            packageId = "libc";
-            target = { target, features }: ((target."unix" or false) || ("hermit" == target."os" or null) || ("wasi" == target."os" or null));
-          }
-          {
-            name = "log";
-            packageId = "log";
-            optional = true;
-          }
-          {
-            name = "wasi";
-            packageId = "wasi";
-            target = { target, features }: ("wasi" == target."os" or null);
-          }
-          {
-            name = "windows-sys";
-            packageId = "windows-sys 0.61.2";
-            target = { target, features }: (target."windows" or false);
-            features = [ "Wdk_Foundation" "Wdk_Storage_FileSystem" "Wdk_System_IO" "Win32_Foundation" "Win32_Networking_WinSock" "Win32_Storage_FileSystem" "Win32_Security" "Win32_System_IO" "Win32_System_WindowsProgramming" ];
-          }
-        ];
+        dependencies = [ { name = "libc"; packageId = "libc"; target = { target, features }: ((target."unix" or false) || ("hermit" == target."os" or null) || ("wasi" == target."os" or null)); } { name = "log"; packageId = "log"; optional = true; } { name = "wasi"; packageId = "wasi"; target = { target, features }: ("wasi" == target."os" or null); } { name = "windows-sys"; packageId = "windows-sys 0.61.2"; target = { target, features }: (target."windows" or false); features = [ "Wdk_Foundation" "Wdk_Storage_FileSystem" "Wdk_System_IO" "Win32_Foundation" "Win32_Networking_WinSock" "Win32_Storage_FileSystem" "Win32_Security" "Win32_System_IO" "Win32_System_WindowsProgramming" ]; } ];
         features = {
           "default" = [ "log" ];
           "log" = [ "dep:log" ];
@@ -14642,16 +7589,7 @@ rec {
         authors = [
           "Radzivon Bartoshyk"
         ];
-        dependencies = [
-          {
-            name = "num-traits";
-            packageId = "num-traits";
-          }
-          {
-            name = "pxfm";
-            packageId = "pxfm";
-          }
-        ];
+        dependencies = [ { name = "num-traits"; packageId = "num-traits"; } { name = "pxfm"; packageId = "pxfm"; } ];
         features = {
           "any_to_any" = [ "lut" ];
           "avx512_shaper_fixed_point_paths" = [ "avx512" ];
@@ -14707,91 +7645,7 @@ rec {
         authors = [
           "n0 team"
         ];
-        dependencies = [
-          {
-            name = "derive_more";
-            packageId = "derive_more 2.1.1";
-            features = [ "display" ];
-          }
-          {
-            name = "ipconfig";
-            packageId = "ipconfig";
-            target = { target, features }: (target."windows" or false);
-          }
-          {
-            name = "jni";
-            packageId = "jni 0.22.4";
-            target = { target, features }: ("android" == target."os" or null);
-          }
-          {
-            name = "lru";
-            packageId = "lru";
-          }
-          {
-            name = "n0-error";
-            packageId = "n0-error";
-          }
-          {
-            name = "n0-future";
-            packageId = "n0-future";
-          }
-          {
-            name = "ndk-context";
-            packageId = "ndk-context";
-            target = { target, features }: ("android" == target."os" or null);
-          }
-          {
-            name = "rand";
-            packageId = "rand 0.10.3";
-          }
-          {
-            name = "reqwest";
-            packageId = "reqwest";
-            optional = true;
-            usesDefaultFeatures = false;
-            features = [ "rustls-no-provider" ];
-          }
-          {
-            name = "rustc-hash";
-            packageId = "rustc-hash 2.1.3";
-          }
-          {
-            name = "rustls";
-            packageId = "rustls";
-            optional = true;
-            usesDefaultFeatures = false;
-          }
-          {
-            name = "simple-dns";
-            packageId = "simple-dns";
-          }
-          {
-            name = "system-configuration";
-            packageId = "system-configuration";
-            target = { target, features }: ("apple" == target."vendor" or null);
-          }
-          {
-            name = "tokio";
-            packageId = "tokio";
-            features = [ "macros" "sync" "io-util" "net" ];
-          }
-          {
-            name = "tokio-rustls";
-            packageId = "tokio-rustls";
-            optional = true;
-            usesDefaultFeatures = false;
-            features = [ "logging" ];
-          }
-          {
-            name = "tracing";
-            packageId = "tracing";
-          }
-          {
-            name = "webpki-roots";
-            packageId = "webpki-roots";
-            optional = true;
-          }
-        ];
+        dependencies = [ { name = "derive_more"; packageId = "derive_more 2.1.1"; features = [ "display" ]; } { name = "ipconfig"; packageId = "ipconfig"; target = { target, features }: (target."windows" or false); } { name = "jni"; packageId = "jni 0.22.4"; target = { target, features }: ("android" == target."os" or null); } { name = "lru"; packageId = "lru"; } { name = "n0-error"; packageId = "n0-error"; } { name = "n0-future"; packageId = "n0-future"; } { name = "ndk-context"; packageId = "ndk-context"; target = { target, features }: ("android" == target."os" or null); } { name = "rand"; packageId = "rand 0.10.3"; } { name = "reqwest"; packageId = "reqwest"; optional = true; usesDefaultFeatures = false; features = [ "rustls-no-provider" ]; } { name = "rustc-hash"; packageId = "rustc-hash 2.1.3"; } { name = "rustls"; packageId = "rustls"; optional = true; usesDefaultFeatures = false; } { name = "simple-dns"; packageId = "simple-dns"; } { name = "system-configuration"; packageId = "system-configuration"; target = { target, features }: ("apple" == target."vendor" or null); } { name = "tokio"; packageId = "tokio"; features = [ "macros" "sync" "io-util" "net" ]; } { name = "tokio-rustls"; packageId = "tokio-rustls"; optional = true; usesDefaultFeatures = false; features = [ "logging" ]; } { name = "tracing"; packageId = "tracing"; } { name = "webpki-roots"; packageId = "webpki-roots"; optional = true; } ];
         devDependencies = [
           {
             name = "tokio";
@@ -14818,16 +7672,7 @@ rec {
           "Frando <franz@n0.computer>"
           "n0 team"
         ];
-        dependencies = [
-          {
-            name = "n0-error-macros";
-            packageId = "n0-error-macros";
-          }
-          {
-            name = "spez";
-            packageId = "spez";
-          }
-        ];
+        dependencies = [ { name = "n0-error-macros"; packageId = "n0-error-macros"; } { name = "spez"; packageId = "spez"; } ];
         features = {
           "anyhow" = [ "dep:anyhow" ];
         };
@@ -14844,21 +7689,7 @@ rec {
           "Frando <franz@n0.computer>"
           "n0 team"
         ];
-        dependencies = [
-          {
-            name = "proc-macro2";
-            packageId = "proc-macro2";
-          }
-          {
-            name = "quote";
-            packageId = "quote";
-          }
-          {
-            name = "syn";
-            packageId = "syn 2.0.119";
-            features = [ "full" "extra-traits" ];
-          }
-        ];
+        dependencies = [ { name = "proc-macro2"; packageId = "proc-macro2"; } { name = "quote"; packageId = "quote"; } { name = "syn"; packageId = "syn 2.0.119"; features = [ "full" "extra-traits" ]; } ];
 
       };
       "n0-future" = rec {
@@ -14871,85 +7702,7 @@ rec {
           "Philipp Krüger <philipp@n0.computer>"
           "n0 team"
         ];
-        dependencies = [
-          {
-            name = "derive_more";
-            packageId = "derive_more 2.1.1";
-            features = [ "debug" "deref" "display" ];
-          }
-          {
-            name = "futures-buffered";
-            packageId = "futures-buffered";
-          }
-          {
-            name = "futures-lite";
-            packageId = "futures-lite";
-          }
-          {
-            name = "futures-util";
-            packageId = "futures-util";
-            features = [ "sink" ];
-          }
-          {
-            name = "futures-util";
-            packageId = "futures-util";
-            target = { target, features }: ((builtins.elem "wasm" target."family") && ("unknown" == target."os" or null));
-          }
-          {
-            name = "js-sys";
-            packageId = "js-sys";
-            target = { target, features }: ((builtins.elem "wasm" target."family") && ("unknown" == target."os" or null));
-          }
-          {
-            name = "pin-project";
-            packageId = "pin-project";
-          }
-          {
-            name = "pin-project";
-            packageId = "pin-project";
-            target = { target, features }: ((builtins.elem "wasm" target."family") && ("unknown" == target."os" or null));
-          }
-          {
-            name = "send_wrapper";
-            packageId = "send_wrapper";
-            target = { target, features }: ((builtins.elem "wasm" target."family") && ("unknown" == target."os" or null));
-          }
-          {
-            name = "tokio";
-            packageId = "tokio";
-          }
-          {
-            name = "tokio";
-            packageId = "tokio";
-            target = { target, features }: (!((builtins.elem "wasm" target."family") && ("unknown" == target."os" or null)));
-            features = [ "rt" "time" "macros" "test-util" ];
-          }
-          {
-            name = "tokio-util";
-            packageId = "tokio-util";
-          }
-          {
-            name = "tokio-util";
-            packageId = "tokio-util";
-            target = { target, features }: (!((builtins.elem "wasm" target."family") && ("unknown" == target."os" or null)));
-            features = [ "rt" ];
-          }
-          {
-            name = "wasm-bindgen";
-            packageId = "wasm-bindgen";
-            target = { target, features }: ((builtins.elem "wasm" target."family") && ("unknown" == target."os" or null));
-          }
-          {
-            name = "wasm-bindgen-futures";
-            packageId = "wasm-bindgen-futures";
-            target = { target, features }: ((builtins.elem "wasm" target."family") && ("unknown" == target."os" or null));
-          }
-          {
-            name = "web-time";
-            packageId = "web-time";
-            target = { target, features }: ((builtins.elem "wasm" target."family") && ("unknown" == target."os" or null));
-          }
-        ];
+        dependencies = [ { name = "derive_more"; packageId = "derive_more 2.1.1"; features = [ "debug" "deref" "display" ]; } { name = "futures-buffered"; packageId = "futures-buffered"; } { name = "futures-lite"; packageId = "futures-lite"; } { name = "futures-util"; packageId = "futures-util"; features = [ "sink" ]; } { name = "futures-util"; packageId = "futures-util"; target = { target, features }: ((builtins.elem "wasm" target."family") && ("unknown" == target."os" or null)); } { name = "js-sys"; packageId = "js-sys"; target = { target, features }: ((builtins.elem "wasm" target."family") && ("unknown" == target."os" or null)); } { name = "pin-project"; packageId = "pin-project"; } { name = "pin-project"; packageId = "pin-project"; target = { target, features }: ((builtins.elem "wasm" target."family") && ("unknown" == target."os" or null)); } { name = "send_wrapper"; packageId = "send_wrapper"; target = { target, features }: ((builtins.elem "wasm" target."family") && ("unknown" == target."os" or null)); } { name = "tokio"; packageId = "tokio"; } { name = "tokio"; packageId = "tokio"; target = { target, features }: (!((builtins.elem "wasm" target."family") && ("unknown" == target."os" or null))); features = [ "rt" "time" "macros" "test-util" ]; } { name = "tokio-util"; packageId = "tokio-util"; } { name = "tokio-util"; packageId = "tokio-util"; target = { target, features }: (!((builtins.elem "wasm" target."family") && ("unknown" == target."os" or null))); features = [ "rt" ]; } { name = "wasm-bindgen"; packageId = "wasm-bindgen"; target = { target, features }: ((builtins.elem "wasm" target."family") && ("unknown" == target."os" or null)); } { name = "wasm-bindgen-futures"; packageId = "wasm-bindgen-futures"; target = { target, features }: ((builtins.elem "wasm" target."family") && ("unknown" == target."os" or null)); } { name = "web-time"; packageId = "web-time"; target = { target, features }: ((builtins.elem "wasm" target."family") && ("unknown" == target."os" or null)); } ];
         buildDependencies = [
           {
             name = "cfg_aliases";
@@ -14970,25 +7723,7 @@ rec {
           "dignifiedquire <me@dignifiedquire.com>"
           "n0 team"
         ];
-        dependencies = [
-          {
-            name = "derive_more";
-            packageId = "derive_more 2.1.1";
-            features = [ "debug" ];
-          }
-          {
-            name = "n0-error";
-            packageId = "n0-error";
-          }
-          {
-            name = "n0-future";
-            packageId = "n0-future";
-          }
-          {
-            name = "slotmap";
-            packageId = "slotmap";
-          }
-        ];
+        dependencies = [ { name = "derive_more"; packageId = "derive_more 2.1.1"; features = [ "debug" ]; } { name = "n0-error"; packageId = "n0-error"; } { name = "n0-future"; packageId = "n0-future"; } { name = "slotmap"; packageId = "slotmap"; } ];
 
       };
       "naga" = rec {
@@ -14999,64 +7734,7 @@ rec {
         authors = [
           "gfx-rs developers"
         ];
-        dependencies = [
-          {
-            name = "arrayvec";
-            packageId = "arrayvec";
-          }
-          {
-            name = "bit-set";
-            packageId = "bit-set 0.8.0";
-          }
-          {
-            name = "bitflags";
-            packageId = "bitflags 2.13.2";
-          }
-          {
-            name = "codespan-reporting";
-            packageId = "codespan-reporting";
-          }
-          {
-            name = "hexf-parse";
-            packageId = "hexf-parse";
-            optional = true;
-          }
-          {
-            name = "indexmap";
-            packageId = "indexmap";
-          }
-          {
-            name = "log";
-            packageId = "log";
-          }
-          {
-            name = "pp-rs";
-            packageId = "pp-rs";
-            optional = true;
-          }
-          {
-            name = "rustc-hash";
-            packageId = "rustc-hash 1.1.0";
-          }
-          {
-            name = "spirv";
-            packageId = "spirv";
-            optional = true;
-          }
-          {
-            name = "termcolor";
-            packageId = "termcolor";
-          }
-          {
-            name = "thiserror";
-            packageId = "thiserror 1.0.69";
-          }
-          {
-            name = "unicode-xid";
-            packageId = "unicode-xid";
-            optional = true;
-          }
-        ];
+        dependencies = [ { name = "arrayvec"; packageId = "arrayvec"; } { name = "bit-set"; packageId = "bit-set 0.8.0"; } { name = "bitflags"; packageId = "bitflags 2.13.2"; } { name = "codespan-reporting"; packageId = "codespan-reporting"; } { name = "hexf-parse"; packageId = "hexf-parse"; optional = true; } { name = "indexmap"; packageId = "indexmap"; } { name = "log"; packageId = "log"; } { name = "pp-rs"; packageId = "pp-rs"; optional = true; } { name = "rustc-hash"; packageId = "rustc-hash 1.1.0"; } { name = "spirv"; packageId = "spirv"; optional = true; } { name = "termcolor"; packageId = "termcolor"; } { name = "thiserror"; packageId = "thiserror 1.0.69"; } { name = "unicode-xid"; packageId = "unicode-xid"; optional = true; } ];
         buildDependencies = [
           {
             name = "cfg_aliases";
@@ -15086,57 +7764,7 @@ rec {
         version = "0.16.0";
         edition = "2021";
         sha256 = "1wa09rv39i50n3mzpv425m7qyxg6wpqhlka0smy94ndk1c41zsii";
-        dependencies = [
-          {
-            name = "bit-set";
-            packageId = "bit-set 0.5.3";
-          }
-          {
-            name = "codespan-reporting";
-            packageId = "codespan-reporting";
-          }
-          {
-            name = "data-encoding";
-            packageId = "data-encoding";
-          }
-          {
-            name = "indexmap";
-            packageId = "indexmap";
-          }
-          {
-            name = "naga";
-            packageId = "naga";
-            features = [ "wgsl-in" "wgsl-out" ];
-          }
-          {
-            name = "once_cell";
-            packageId = "once_cell";
-          }
-          {
-            name = "regex";
-            packageId = "regex";
-          }
-          {
-            name = "regex-syntax";
-            packageId = "regex-syntax";
-          }
-          {
-            name = "rustc-hash";
-            packageId = "rustc-hash 1.1.0";
-          }
-          {
-            name = "thiserror";
-            packageId = "thiserror 1.0.69";
-          }
-          {
-            name = "tracing";
-            packageId = "tracing";
-          }
-          {
-            name = "unicode-ident";
-            packageId = "unicode-ident";
-          }
-        ];
+        dependencies = [ { name = "bit-set"; packageId = "bit-set 0.5.3"; } { name = "codespan-reporting"; packageId = "codespan-reporting"; } { name = "data-encoding"; packageId = "data-encoding"; } { name = "indexmap"; packageId = "indexmap"; } { name = "naga"; packageId = "naga"; features = [ "wgsl-in" "wgsl-out" ]; } { name = "once_cell"; packageId = "once_cell"; } { name = "regex"; packageId = "regex"; } { name = "regex-syntax"; packageId = "regex-syntax"; } { name = "rustc-hash"; packageId = "rustc-hash 1.1.0"; } { name = "thiserror"; packageId = "thiserror 1.0.69"; } { name = "tracing"; packageId = "tracing"; } { name = "unicode-ident"; packageId = "unicode-ident"; } ];
         features = {
           "default" = [ "test_shader" "glsl" ];
           "glsl" = [ "naga/glsl-in" "naga/glsl-out" ];
@@ -15151,14 +7779,7 @@ rec {
         authors = [
           "Lucy <lucy@absolucy.moe>"
         ];
-        dependencies = [
-          {
-            name = "getrandom";
-            packageId = "getrandom 0.2.17";
-            optional = true;
-            features = [ "rdrand" "js" ];
-          }
-        ];
+        dependencies = [ { name = "getrandom"; packageId = "getrandom 0.2.17"; optional = true; features = [ "rdrand" "js" ]; } ];
         features = {
           "default" = [ "std" "tls" "wyrand" "pcg64" "chacha" ];
           "getrandom" = [ "dep:getrandom" ];
@@ -15177,39 +7798,7 @@ rec {
         authors = [
           "The Rust Mobile contributors"
         ];
-        dependencies = [
-          {
-            name = "bitflags";
-            packageId = "bitflags 2.13.2";
-          }
-          {
-            name = "jni-sys";
-            packageId = "jni-sys 0.3.1";
-          }
-          {
-            name = "log";
-            packageId = "log";
-          }
-          {
-            name = "ndk-sys";
-            packageId = "ndk-sys 0.6.0+11769913";
-            rename = "ffi";
-          }
-          {
-            name = "num_enum";
-            packageId = "num_enum";
-          }
-          {
-            name = "raw-window-handle";
-            packageId = "raw-window-handle";
-            rename = "rwh_06";
-            optional = true;
-          }
-          {
-            name = "thiserror";
-            packageId = "thiserror 1.0.69";
-          }
-        ];
+        dependencies = [ { name = "bitflags"; packageId = "bitflags 2.13.2"; } { name = "jni-sys"; packageId = "jni-sys 0.3.1"; } { name = "log"; packageId = "log"; } { name = "ndk-sys"; packageId = "ndk-sys 0.6.0+11769913"; rename = "ffi"; } { name = "num_enum"; packageId = "num_enum"; } { name = "raw-window-handle"; packageId = "raw-window-handle"; rename = "rwh_06"; optional = true; } { name = "thiserror"; packageId = "thiserror 1.0.69"; } ];
         features = {
           "all" = [ "audio" "bitmap" "media" "nativewindow" "sync" "api-level-33" "rwh_04" "rwh_05" "rwh_06" ];
           "api-level-24" = [ "api-level-23" ];
@@ -15256,12 +7845,7 @@ rec {
         authors = [
           "The Rust Windowing contributors"
         ];
-        dependencies = [
-          {
-            name = "jni-sys";
-            packageId = "jni-sys 0.3.1";
-          }
-        ];
+        dependencies = [ { name = "jni-sys"; packageId = "jni-sys 0.3.1"; } ];
         features = {
         };
       };
@@ -15274,12 +7858,7 @@ rec {
         authors = [
           "The Rust Windowing contributors"
         ];
-        dependencies = [
-          {
-            name = "jni-sys";
-            packageId = "jni-sys 0.3.1";
-          }
-        ];
+        dependencies = [ { name = "jni-sys"; packageId = "jni-sys 0.3.1"; } ];
         features = {
         };
       };
@@ -15291,107 +7870,7 @@ rec {
         authors = [
           "shellrow <shellrow@foctal.com>"
         ];
-        dependencies = [
-          {
-            name = "block2";
-            packageId = "block2 0.6.2";
-            target = { target, features }: ("ios" == target."os" or null);
-          }
-          {
-            name = "dispatch2";
-            packageId = "dispatch2";
-            target = { target, features }: ("ios" == target."os" or null);
-          }
-          {
-            name = "dlopen2";
-            packageId = "dlopen2";
-            usesDefaultFeatures = false;
-            target = { target, features }: ("android" == target."os" or null);
-          }
-          {
-            name = "ipnet";
-            packageId = "ipnet";
-          }
-          {
-            name = "jni";
-            packageId = "jni 0.21.1";
-            optional = true;
-            target = { target, features }: ("android" == target."os" or null);
-          }
-          {
-            name = "libc";
-            packageId = "libc";
-            target = { target, features }: (target."unix" or false);
-          }
-          {
-            name = "mac-addr";
-            packageId = "mac-addr";
-          }
-          {
-            name = "ndk-context";
-            packageId = "ndk-context";
-            optional = true;
-            target = { target, features }: ("android" == target."os" or null);
-          }
-          {
-            name = "netlink-packet-core";
-            packageId = "netlink-packet-core 0.8.2";
-            target = { target, features }: (("linux" == target."os" or null) || ("android" == target."os" or null));
-          }
-          {
-            name = "netlink-packet-route";
-            packageId = "netlink-packet-route 0.31.0";
-            target = { target, features }: (("linux" == target."os" or null) || ("android" == target."os" or null));
-          }
-          {
-            name = "netlink-sys";
-            packageId = "netlink-sys 0.8.8";
-            target = { target, features }: (("linux" == target."os" or null) || ("android" == target."os" or null));
-          }
-          {
-            name = "objc2";
-            packageId = "objc2 0.6.5";
-            target = { target, features }: ("macos" == target."os" or null);
-          }
-          {
-            name = "objc2-core-foundation";
-            packageId = "objc2-core-foundation";
-            target = { target, features }: (("macos" == target."os" or null) || ("ios" == target."os" or null));
-          }
-          {
-            name = "objc2-core-wlan";
-            packageId = "objc2-core-wlan";
-            target = { target, features }: ("macos" == target."os" or null);
-          }
-          {
-            name = "objc2-foundation";
-            packageId = "objc2-foundation 0.3.2";
-            target = { target, features }: ("macos" == target."os" or null);
-          }
-          {
-            name = "objc2-system-configuration";
-            packageId = "objc2-system-configuration";
-            usesDefaultFeatures = false;
-            target = { target, features }: (("macos" == target."os" or null) || ("ios" == target."os" or null));
-            features = [ "SCNetworkConfiguration" ];
-          }
-          {
-            name = "once_cell";
-            packageId = "once_cell";
-            target = { target, features }: ("android" == target."os" or null);
-          }
-          {
-            name = "plist";
-            packageId = "plist";
-            target = { target, features }: (("macos" == target."os" or null) || ("ios" == target."os" or null));
-          }
-          {
-            name = "windows-sys";
-            packageId = "windows-sys 0.61.2";
-            target = { target, features }: (target."windows" or false);
-            features = [ "Win32_Foundation" "Win32_NetworkManagement_IpHelper" "Win32_Networking_WinSock" "Win32_NetworkManagement_Ndis" ];
-          }
-        ];
+        dependencies = [ { name = "block2"; packageId = "block2 0.6.2"; target = { target, features }: ("ios" == target."os" or null); } { name = "dispatch2"; packageId = "dispatch2"; target = { target, features }: ("ios" == target."os" or null); } { name = "dlopen2"; packageId = "dlopen2"; usesDefaultFeatures = false; target = { target, features }: ("android" == target."os" or null); } { name = "ipnet"; packageId = "ipnet"; } { name = "jni"; packageId = "jni 0.21.1"; optional = true; target = { target, features }: ("android" == target."os" or null); } { name = "libc"; packageId = "libc"; target = { target, features }: (target."unix" or false); } { name = "mac-addr"; packageId = "mac-addr"; } { name = "ndk-context"; packageId = "ndk-context"; optional = true; target = { target, features }: ("android" == target."os" or null); } { name = "netlink-packet-core"; packageId = "netlink-packet-core 0.8.2"; target = { target, features }: (("linux" == target."os" or null) || ("android" == target."os" or null)); } { name = "netlink-packet-route"; packageId = "netlink-packet-route 0.31.0"; target = { target, features }: (("linux" == target."os" or null) || ("android" == target."os" or null)); } { name = "netlink-sys"; packageId = "netlink-sys 0.8.8"; target = { target, features }: (("linux" == target."os" or null) || ("android" == target."os" or null)); } { name = "objc2"; packageId = "objc2 0.6.5"; target = { target, features }: ("macos" == target."os" or null); } { name = "objc2-core-foundation"; packageId = "objc2-core-foundation"; target = { target, features }: (("macos" == target."os" or null) || ("ios" == target."os" or null)); } { name = "objc2-core-wlan"; packageId = "objc2-core-wlan"; target = { target, features }: ("macos" == target."os" or null); } { name = "objc2-foundation"; packageId = "objc2-foundation 0.3.2"; target = { target, features }: ("macos" == target."os" or null); } { name = "objc2-system-configuration"; packageId = "objc2-system-configuration"; usesDefaultFeatures = false; target = { target, features }: (("macos" == target."os" or null) || ("ios" == target."os" or null)); features = [ "SCNetworkConfiguration" ]; } { name = "once_cell"; packageId = "once_cell"; target = { target, features }: ("android" == target."os" or null); } { name = "plist"; packageId = "plist"; target = { target, features }: (("macos" == target."os" or null) || ("ios" == target."os" or null)); } { name = "windows-sys"; packageId = "windows-sys 0.61.2"; target = { target, features }: (target."windows" or false); features = [ "Win32_Foundation" "Win32_NetworkManagement_IpHelper" "Win32_Networking_WinSock" "Win32_NetworkManagement_Ndis" ]; } ];
         features = {
           "android-extra" = [ "dep:jni" "dep:ndk-context" ];
           "apple-system-configuration-extra" = [ "objc2-system-configuration/SCPreferences" "objc2-system-configuration/SCDynamicStore" "objc2-system-configuration/SCDynamicStoreKey" "objc2-system-configuration/SCSchemaDefinitions" ];
@@ -15408,92 +7887,7 @@ rec {
         authors = [
           "shellrow <shellrow@foctal.com>"
         ];
-        dependencies = [
-          {
-            name = "block2";
-            packageId = "block2 0.6.2";
-            target = { target, features }: ("ios" == target."os" or null);
-          }
-          {
-            name = "dispatch2";
-            packageId = "dispatch2";
-            target = { target, features }: ("ios" == target."os" or null);
-          }
-          {
-            name = "dlopen2";
-            packageId = "dlopen2";
-            usesDefaultFeatures = false;
-            target = { target, features }: ("android" == target."os" or null);
-          }
-          {
-            name = "ipnet";
-            packageId = "ipnet";
-          }
-          {
-            name = "jni";
-            packageId = "jni 0.21.1";
-            optional = true;
-            target = { target, features }: ("android" == target."os" or null);
-          }
-          {
-            name = "libc";
-            packageId = "libc";
-            target = { target, features }: (target."unix" or false);
-          }
-          {
-            name = "mac-addr";
-            packageId = "mac-addr";
-          }
-          {
-            name = "ndk-context";
-            packageId = "ndk-context";
-            optional = true;
-            target = { target, features }: ("android" == target."os" or null);
-          }
-          {
-            name = "netlink-packet-core";
-            packageId = "netlink-packet-core 0.9.0";
-            target = { target, features }: (("linux" == target."os" or null) || ("android" == target."os" or null));
-          }
-          {
-            name = "netlink-packet-route";
-            packageId = "netlink-packet-route 0.33.0";
-            target = { target, features }: (("linux" == target."os" or null) || ("android" == target."os" or null));
-          }
-          {
-            name = "netlink-sys";
-            packageId = "netlink-sys 0.9.0";
-            target = { target, features }: (("linux" == target."os" or null) || ("android" == target."os" or null));
-          }
-          {
-            name = "objc2-core-foundation";
-            packageId = "objc2-core-foundation";
-            target = { target, features }: (("macos" == target."os" or null) || ("ios" == target."os" or null));
-          }
-          {
-            name = "objc2-system-configuration";
-            packageId = "objc2-system-configuration";
-            usesDefaultFeatures = false;
-            target = { target, features }: (("macos" == target."os" or null) || ("ios" == target."os" or null));
-            features = [ "SCNetworkConfiguration" ];
-          }
-          {
-            name = "once_cell";
-            packageId = "once_cell";
-            target = { target, features }: ("android" == target."os" or null);
-          }
-          {
-            name = "plist";
-            packageId = "plist";
-            target = { target, features }: (("macos" == target."os" or null) || ("ios" == target."os" or null));
-          }
-          {
-            name = "windows-sys";
-            packageId = "windows-sys 0.61.2";
-            target = { target, features }: (target."windows" or false);
-            features = [ "Win32_Foundation" "Win32_NetworkManagement_IpHelper" "Win32_Networking_WinSock" "Win32_NetworkManagement_Ndis" "Win32_System_LibraryLoader" ];
-          }
-        ];
+        dependencies = [ { name = "block2"; packageId = "block2 0.6.2"; target = { target, features }: ("ios" == target."os" or null); } { name = "dispatch2"; packageId = "dispatch2"; target = { target, features }: ("ios" == target."os" or null); } { name = "dlopen2"; packageId = "dlopen2"; usesDefaultFeatures = false; target = { target, features }: ("android" == target."os" or null); } { name = "ipnet"; packageId = "ipnet"; } { name = "jni"; packageId = "jni 0.21.1"; optional = true; target = { target, features }: ("android" == target."os" or null); } { name = "libc"; packageId = "libc"; target = { target, features }: (target."unix" or false); } { name = "mac-addr"; packageId = "mac-addr"; } { name = "ndk-context"; packageId = "ndk-context"; optional = true; target = { target, features }: ("android" == target."os" or null); } { name = "netlink-packet-core"; packageId = "netlink-packet-core 0.9.0"; target = { target, features }: (("linux" == target."os" or null) || ("android" == target."os" or null)); } { name = "netlink-packet-route"; packageId = "netlink-packet-route 0.33.0"; target = { target, features }: (("linux" == target."os" or null) || ("android" == target."os" or null)); } { name = "netlink-sys"; packageId = "netlink-sys 0.9.0"; target = { target, features }: (("linux" == target."os" or null) || ("android" == target."os" or null)); } { name = "objc2-core-foundation"; packageId = "objc2-core-foundation"; target = { target, features }: (("macos" == target."os" or null) || ("ios" == target."os" or null)); } { name = "objc2-system-configuration"; packageId = "objc2-system-configuration"; usesDefaultFeatures = false; target = { target, features }: (("macos" == target."os" or null) || ("ios" == target."os" or null)); features = [ "SCNetworkConfiguration" ]; } { name = "once_cell"; packageId = "once_cell"; target = { target, features }: ("android" == target."os" or null); } { name = "plist"; packageId = "plist"; target = { target, features }: (("macos" == target."os" or null) || ("ios" == target."os" or null)); } { name = "windows-sys"; packageId = "windows-sys 0.61.2"; target = { target, features }: (target."windows" or false); features = [ "Win32_Foundation" "Win32_NetworkManagement_IpHelper" "Win32_Networking_WinSock" "Win32_NetworkManagement_Ndis" "Win32_System_LibraryLoader" ]; } ];
         features = {
           "android-extra" = [ "dep:jni" "dep:ndk-context" ];
           "apple-system-configuration-extra" = [ "objc2-system-configuration/SCPreferences" "objc2-system-configuration/SCDynamicStore" "objc2-system-configuration/SCDynamicStoreKey" "objc2-system-configuration/SCSchemaDefinitions" ];
@@ -15512,12 +7906,7 @@ rec {
         authors = [
           "Corentin Henry <corentinhenry@gmail.com>"
         ];
-        dependencies = [
-          {
-            name = "paste";
-            packageId = "paste";
-          }
-        ];
+        dependencies = [ { name = "paste"; packageId = "paste"; } ];
 
       };
       "netlink-packet-core 0.9.0" = rec {
@@ -15540,25 +7929,7 @@ rec {
         authors = [
           "Corentin Henry <corentinhenry@gmail.com>"
         ];
-        dependencies = [
-          {
-            name = "bitflags";
-            packageId = "bitflags 2.13.2";
-          }
-          {
-            name = "libc";
-            packageId = "libc";
-          }
-          {
-            name = "log";
-            packageId = "log";
-            features = [ "std" ];
-          }
-          {
-            name = "netlink-packet-core";
-            packageId = "netlink-packet-core 0.8.2";
-          }
-        ];
+        dependencies = [ { name = "bitflags"; packageId = "bitflags 2.13.2"; } { name = "libc"; packageId = "libc"; } { name = "log"; packageId = "log"; features = [ "std" ]; } { name = "netlink-packet-core"; packageId = "netlink-packet-core 0.8.2"; } ];
 
       };
       "netlink-packet-route 0.33.0" = rec {
@@ -15570,30 +7941,7 @@ rec {
         authors = [
           "Corentin Henry <corentinhenry@gmail.com>"
         ];
-        dependencies = [
-          {
-            name = "bitflags";
-            packageId = "bitflags 2.13.2";
-          }
-          {
-            name = "libc";
-            packageId = "libc";
-          }
-          {
-            name = "log";
-            packageId = "log";
-            features = [ "std" ];
-          }
-          {
-            name = "netlink-packet-core";
-            packageId = "netlink-packet-core 0.9.0";
-          }
-          {
-            name = "zerocopy";
-            packageId = "zerocopy";
-            features = [ "derive" ];
-          }
-        ];
+        dependencies = [ { name = "bitflags"; packageId = "bitflags 2.13.2"; } { name = "libc"; packageId = "libc"; } { name = "log"; packageId = "log"; features = [ "std" ]; } { name = "netlink-packet-core"; packageId = "netlink-packet-core 0.9.0"; } { name = "zerocopy"; packageId = "zerocopy"; features = [ "derive" ]; } ];
 
       };
       "netlink-proto" = rec {
@@ -15605,38 +7953,7 @@ rec {
         authors = [
           "Corentin Henry <corentinhenry@gmail.com>"
         ];
-        dependencies = [
-          {
-            name = "bytes";
-            packageId = "bytes";
-          }
-          {
-            name = "futures-channel";
-            packageId = "futures-channel";
-          }
-          {
-            name = "futures-util";
-            packageId = "futures-util";
-            features = [ "sink" ];
-          }
-          {
-            name = "log";
-            packageId = "log";
-          }
-          {
-            name = "netlink-packet-core";
-            packageId = "netlink-packet-core 0.8.2";
-          }
-          {
-            name = "netlink-sys";
-            packageId = "netlink-sys 0.8.8";
-            usesDefaultFeatures = false;
-          }
-          {
-            name = "thiserror";
-            packageId = "thiserror 2.0.21";
-          }
-        ];
+        dependencies = [ { name = "bytes"; packageId = "bytes"; } { name = "futures-channel"; packageId = "futures-channel"; } { name = "futures-util"; packageId = "futures-util"; features = [ "sink" ]; } { name = "log"; packageId = "log"; } { name = "netlink-packet-core"; packageId = "netlink-packet-core 0.8.2"; } { name = "netlink-sys"; packageId = "netlink-sys 0.8.8"; usesDefaultFeatures = false; } { name = "thiserror"; packageId = "thiserror 2.0.21"; } ];
         features = {
           "default" = [ "tokio_socket" ];
           "smol_socket" = [ "netlink-sys/smol_socket" ];
@@ -15653,32 +7970,7 @@ rec {
         authors = [
           "Corentin Henry <corentinhenry@gmail.com>"
         ];
-        dependencies = [
-          {
-            name = "bytes";
-            packageId = "bytes";
-          }
-          {
-            name = "futures-util";
-            packageId = "futures-util";
-            optional = true;
-          }
-          {
-            name = "libc";
-            packageId = "libc";
-          }
-          {
-            name = "log";
-            packageId = "log";
-          }
-          {
-            name = "tokio";
-            packageId = "tokio";
-            optional = true;
-            usesDefaultFeatures = false;
-            features = [ "net" ];
-          }
-        ];
+        dependencies = [ { name = "bytes"; packageId = "bytes"; } { name = "futures-util"; packageId = "futures-util"; optional = true; } { name = "libc"; packageId = "libc"; } { name = "log"; packageId = "log"; } { name = "tokio"; packageId = "tokio"; optional = true; usesDefaultFeatures = false; features = [ "net" ]; } ];
         devDependencies = [
           {
             name = "tokio";
@@ -15707,20 +7999,7 @@ rec {
         authors = [
           "Corentin Henry <corentinhenry@gmail.com>"
         ];
-        dependencies = [
-          {
-            name = "bytes";
-            packageId = "bytes";
-          }
-          {
-            name = "libc";
-            packageId = "libc";
-          }
-          {
-            name = "log";
-            packageId = "log";
-          }
-        ];
+        dependencies = [ { name = "bytes"; packageId = "bytes"; } { name = "libc"; packageId = "libc"; } { name = "log"; packageId = "log"; } ];
         features = {
           "async-io" = [ "dep:async-io" ];
           "futures-util" = [ "dep:futures-util" ];
@@ -15740,172 +8019,7 @@ rec {
         authors = [
           "n0 team"
         ];
-        dependencies = [
-          {
-            name = "atomic-waker";
-            packageId = "atomic-waker";
-          }
-          {
-            name = "bytes";
-            packageId = "bytes";
-          }
-          {
-            name = "derive_more";
-            packageId = "derive_more 2.1.1";
-            features = [ "debug" "display" ];
-          }
-          {
-            name = "ipnet";
-            packageId = "ipnet";
-          }
-          {
-            name = "js-sys";
-            packageId = "js-sys";
-            target = { target, features }: ((builtins.elem "wasm" target."family") && ("unknown" == target."os" or null));
-          }
-          {
-            name = "libc";
-            packageId = "libc";
-            target = { target, features }: (!((builtins.elem "wasm" target."family") && ("unknown" == target."os" or null)));
-          }
-          {
-            name = "n0-error";
-            packageId = "n0-error";
-          }
-          {
-            name = "n0-future";
-            packageId = "n0-future";
-          }
-          {
-            name = "n0-watcher";
-            packageId = "n0-watcher";
-          }
-          {
-            name = "netdev";
-            packageId = "netdev 0.45.1";
-            target = { target, features }: ((!(("espidf" == target."os" or null) || ((builtins.elem "wasm" target."family") && ("unknown" == target."os" or null)))) && ("windows" == target."os" or null));
-          }
-          {
-            name = "netdev";
-            packageId = "netdev 0.46.3";
-            target = { target, features }: (!(("espidf" == target."os" or null) || ((builtins.elem "wasm" target."family") && ("unknown" == target."os" or null)) || ("windows" == target."os" or null)));
-          }
-          {
-            name = "netlink-packet-core";
-            packageId = "netlink-packet-core 0.8.2";
-            target = { target, features }: (("linux" == target."os" or null) || ("android" == target."os" or null));
-          }
-          {
-            name = "netlink-packet-route";
-            packageId = "netlink-packet-route 0.31.0";
-            target = { target, features }: (("linux" == target."os" or null) || ("android" == target."os" or null));
-          }
-          {
-            name = "netlink-proto";
-            packageId = "netlink-proto";
-            target = { target, features }: (("linux" == target."os" or null) || ("android" == target."os" or null));
-          }
-          {
-            name = "netlink-sys";
-            packageId = "netlink-sys 0.8.8";
-            target = { target, features }: (("linux" == target."os" or null) || ("android" == target."os" or null));
-          }
-          {
-            name = "noq-udp";
-            packageId = "noq-udp";
-            target = { target, features }: (!((builtins.elem "wasm" target."family") && ("unknown" == target."os" or null)));
-          }
-          {
-            name = "objc2-core-foundation";
-            packageId = "objc2-core-foundation";
-            target = { target, features }: (("macos" == target."os" or null) || ("ios" == target."os" or null));
-          }
-          {
-            name = "objc2-system-configuration";
-            packageId = "objc2-system-configuration";
-            target = { target, features }: (("macos" == target."os" or null) || ("ios" == target."os" or null));
-          }
-          {
-            name = "pin-project-lite";
-            packageId = "pin-project-lite";
-          }
-          {
-            name = "serde";
-            packageId = "serde";
-            target = { target, features }: ("windows" == target."os" or null);
-            features = [ "derive" ];
-          }
-          {
-            name = "socket2";
-            packageId = "socket2";
-            target = { target, features }: (!((builtins.elem "wasm" target."family") && ("unknown" == target."os" or null)));
-            features = [ "all" ];
-          }
-          {
-            name = "time";
-            packageId = "time";
-          }
-          {
-            name = "tokio";
-            packageId = "tokio";
-            features = [ "io-util" "macros" "sync" "time" ];
-          }
-          {
-            name = "tokio";
-            packageId = "tokio";
-            target = { target, features }: ((!(("espidf" == target."os" or null) || ((builtins.elem "wasm" target."family") && ("unknown" == target."os" or null)))) && ("windows" == target."os" or null));
-            features = [ "fs" "io-std" ];
-          }
-          {
-            name = "tokio";
-            packageId = "tokio";
-            target = { target, features }: (!((builtins.elem "wasm" target."family") && ("unknown" == target."os" or null)));
-            features = [ "rt" "net" ];
-          }
-          {
-            name = "tokio";
-            packageId = "tokio";
-            target = { target, features }: (!(("espidf" == target."os" or null) || ((builtins.elem "wasm" target."family") && ("unknown" == target."os" or null)) || ("windows" == target."os" or null)));
-            features = [ "fs" "io-std" ];
-          }
-          {
-            name = "tokio";
-            packageId = "tokio";
-            target = { target, features }: ("android" == target."os" or null);
-            features = [ "process" ];
-          }
-          {
-            name = "tokio-util";
-            packageId = "tokio-util";
-            features = [ "rt" ];
-          }
-          {
-            name = "tracing";
-            packageId = "tracing";
-          }
-          {
-            name = "web-sys";
-            packageId = "web-sys";
-            target = { target, features }: ((builtins.elem "wasm" target."family") && ("unknown" == target."os" or null));
-            features = [ "EventListener" "EventTarget" ];
-          }
-          {
-            name = "windows";
-            packageId = "windows 0.62.2";
-            target = { target, features }: ("windows" == target."os" or null);
-            features = [ "Win32_NetworkManagement_IpHelper" "Win32_Foundation" "Win32_NetworkManagement_Ndis" "Win32_Networking_WinSock" ];
-          }
-          {
-            name = "windows-result";
-            packageId = "windows-result 0.4.1";
-            target = { target, features }: ("windows" == target."os" or null);
-          }
-          {
-            name = "wmi";
-            packageId = "wmi";
-            target = { target, features }: ("windows" == target."os" or null);
-          }
-        ];
+        dependencies = [ { name = "atomic-waker"; packageId = "atomic-waker"; } { name = "bytes"; packageId = "bytes"; } { name = "derive_more"; packageId = "derive_more 2.1.1"; features = [ "debug" "display" ]; } { name = "ipnet"; packageId = "ipnet"; } { name = "js-sys"; packageId = "js-sys"; target = { target, features }: ((builtins.elem "wasm" target."family") && ("unknown" == target."os" or null)); } { name = "libc"; packageId = "libc"; target = { target, features }: (!((builtins.elem "wasm" target."family") && ("unknown" == target."os" or null))); } { name = "n0-error"; packageId = "n0-error"; } { name = "n0-future"; packageId = "n0-future"; } { name = "n0-watcher"; packageId = "n0-watcher"; } { name = "netdev"; packageId = "netdev 0.45.1"; target = { target, features }: ((!(("espidf" == target."os" or null) || ((builtins.elem "wasm" target."family") && ("unknown" == target."os" or null)))) && ("windows" == target."os" or null)); } { name = "netdev"; packageId = "netdev 0.46.3"; target = { target, features }: (!(("espidf" == target."os" or null) || ((builtins.elem "wasm" target."family") && ("unknown" == target."os" or null)) || ("windows" == target."os" or null))); } { name = "netlink-packet-core"; packageId = "netlink-packet-core 0.8.2"; target = { target, features }: (("linux" == target."os" or null) || ("android" == target."os" or null)); } { name = "netlink-packet-route"; packageId = "netlink-packet-route 0.31.0"; target = { target, features }: (("linux" == target."os" or null) || ("android" == target."os" or null)); } { name = "netlink-proto"; packageId = "netlink-proto"; target = { target, features }: (("linux" == target."os" or null) || ("android" == target."os" or null)); } { name = "netlink-sys"; packageId = "netlink-sys 0.8.8"; target = { target, features }: (("linux" == target."os" or null) || ("android" == target."os" or null)); } { name = "noq-udp"; packageId = "noq-udp"; target = { target, features }: (!((builtins.elem "wasm" target."family") && ("unknown" == target."os" or null))); } { name = "objc2-core-foundation"; packageId = "objc2-core-foundation"; target = { target, features }: (("macos" == target."os" or null) || ("ios" == target."os" or null)); } { name = "objc2-system-configuration"; packageId = "objc2-system-configuration"; target = { target, features }: (("macos" == target."os" or null) || ("ios" == target."os" or null)); } { name = "pin-project-lite"; packageId = "pin-project-lite"; } { name = "serde"; packageId = "serde"; target = { target, features }: ("windows" == target."os" or null); features = [ "derive" ]; } { name = "socket2"; packageId = "socket2"; target = { target, features }: (!((builtins.elem "wasm" target."family") && ("unknown" == target."os" or null))); features = [ "all" ]; } { name = "time"; packageId = "time"; } { name = "tokio"; packageId = "tokio"; features = [ "io-util" "macros" "sync" "time" ]; } { name = "tokio"; packageId = "tokio"; target = { target, features }: ((!(("espidf" == target."os" or null) || ((builtins.elem "wasm" target."family") && ("unknown" == target."os" or null)))) && ("windows" == target."os" or null)); features = [ "fs" "io-std" ]; } { name = "tokio"; packageId = "tokio"; target = { target, features }: (!((builtins.elem "wasm" target."family") && ("unknown" == target."os" or null))); features = [ "rt" "net" ]; } { name = "tokio"; packageId = "tokio"; target = { target, features }: (!(("espidf" == target."os" or null) || ((builtins.elem "wasm" target."family") && ("unknown" == target."os" or null)) || ("windows" == target."os" or null))); features = [ "fs" "io-std" ]; } { name = "tokio"; packageId = "tokio"; target = { target, features }: ("android" == target."os" or null); features = [ "process" ]; } { name = "tokio-util"; packageId = "tokio-util"; features = [ "rt" ]; } { name = "tracing"; packageId = "tracing"; } { name = "web-sys"; packageId = "web-sys"; target = { target, features }: ((builtins.elem "wasm" target."family") && ("unknown" == target."os" or null)); features = [ "EventListener" "EventTarget" ]; } { name = "windows"; packageId = "windows 0.62.2"; target = { target, features }: ("windows" == target."os" or null); features = [ "Win32_NetworkManagement_IpHelper" "Win32_Foundation" "Win32_NetworkManagement_Ndis" "Win32_Networking_WinSock" ]; } { name = "windows-result"; packageId = "windows-result 0.4.1"; target = { target, features }: ("windows" == target."os" or null); } { name = "wmi"; packageId = "wmi"; target = { target, features }: ("windows" == target."os" or null); } ];
         buildDependencies = [
           {
             name = "cfg_aliases";
@@ -15930,21 +8044,7 @@ rec {
         authors = [
           "The nix-rust Project Developers"
         ];
-        dependencies = [
-          {
-            name = "bitflags";
-            packageId = "bitflags 2.13.2";
-          }
-          {
-            name = "cfg-if";
-            packageId = "cfg-if";
-          }
-          {
-            name = "libc";
-            packageId = "libc";
-            features = [ "extra_traits" ];
-          }
-        ];
+        dependencies = [ { name = "bitflags"; packageId = "bitflags 2.13.2"; } { name = "cfg-if"; packageId = "cfg-if"; } { name = "libc"; packageId = "libc"; features = [ "extra_traits" ]; } ];
         buildDependencies = [
           {
             name = "cfg_aliases";
@@ -15974,26 +8074,7 @@ rec {
         version = "0.31.3";
         edition = "2021";
         sha256 = "0gbwnjfny9rq9hl5bz4ry520n9rnfknna4bg88n66f7zx3yx486g";
-        dependencies = [
-          {
-            name = "bitflags";
-            packageId = "bitflags 2.13.2";
-          }
-          {
-            name = "cfg-if";
-            packageId = "cfg-if";
-          }
-          {
-            name = "libc";
-            packageId = "libc";
-            features = [ "extra_traits" ];
-          }
-          {
-            name = "memoffset";
-            packageId = "memoffset";
-            optional = true;
-          }
-        ];
+        dependencies = [ { name = "bitflags"; packageId = "bitflags 2.13.2"; } { name = "cfg-if"; packageId = "cfg-if"; } { name = "libc"; packageId = "libc"; features = [ "extra_traits" ]; } { name = "memoffset"; packageId = "memoffset"; optional = true; } ];
         buildDependencies = [
           {
             name = "cfg_aliases";
@@ -16027,18 +8108,7 @@ rec {
         authors = [
           "contact@geoffroycouprie.com"
         ];
-        dependencies = [
-          {
-            name = "memchr";
-            packageId = "memchr";
-            usesDefaultFeatures = false;
-          }
-          {
-            name = "minimal-lexical";
-            packageId = "minimal-lexical";
-            usesDefaultFeatures = false;
-          }
-        ];
+        dependencies = [ { name = "memchr"; packageId = "memchr"; usesDefaultFeatures = false; } { name = "minimal-lexical"; packageId = "minimal-lexical"; usesDefaultFeatures = false; } ];
         features = {
           "default" = [ "std" ];
           "std" = [ "alloc" "memchr/std" "minimal-lexical/std" ];
@@ -16064,75 +8134,7 @@ rec {
         version = "1.4.0";
         edition = "2024";
         sha256 = "1d8fb78h57i7rx3pqfxw9l37c16niprkcm590hbvrvf1mmjs0jb2";
-        dependencies = [
-          {
-            name = "bytes";
-            packageId = "bytes";
-          }
-          {
-            name = "derive_more";
-            packageId = "derive_more 2.1.1";
-            features = [ "debug" "deref" "deref_mut" "display" "from" "add" "add_assign" ];
-          }
-          {
-            name = "noq-proto";
-            packageId = "noq-proto";
-            rename = "proto";
-            usesDefaultFeatures = false;
-          }
-          {
-            name = "noq-udp";
-            packageId = "noq-udp";
-            rename = "udp";
-            usesDefaultFeatures = false;
-            features = [ "tracing" ];
-          }
-          {
-            name = "pin-project-lite";
-            packageId = "pin-project-lite";
-          }
-          {
-            name = "rustc-hash";
-            packageId = "rustc-hash 2.1.3";
-          }
-          {
-            name = "rustls";
-            packageId = "rustls";
-            optional = true;
-            usesDefaultFeatures = false;
-            features = [ "std" ];
-          }
-          {
-            name = "socket2";
-            packageId = "socket2";
-            target = { target, features }: (!((builtins.elem "wasm" target."family") && ("unknown" == target."os" or null)));
-          }
-          {
-            name = "thiserror";
-            packageId = "thiserror 2.0.21";
-          }
-          {
-            name = "tokio";
-            packageId = "tokio";
-            features = [ "sync" ];
-          }
-          {
-            name = "tokio-stream";
-            packageId = "tokio-stream";
-            features = [ "sync" ];
-          }
-          {
-            name = "tracing";
-            packageId = "tracing";
-            usesDefaultFeatures = false;
-            features = [ "std" ];
-          }
-          {
-            name = "web-time";
-            packageId = "web-time";
-            target = { target, features }: ((builtins.elem "wasm" target."family") && ("unknown" == target."os" or null));
-          }
-        ];
+        dependencies = [ { name = "bytes"; packageId = "bytes"; } { name = "derive_more"; packageId = "derive_more 2.1.1"; features = [ "debug" "deref" "deref_mut" "display" "from" "add" "add_assign" ]; } { name = "noq-proto"; packageId = "noq-proto"; rename = "proto"; usesDefaultFeatures = false; } { name = "noq-udp"; packageId = "noq-udp"; rename = "udp"; usesDefaultFeatures = false; features = [ "tracing" ]; } { name = "pin-project-lite"; packageId = "pin-project-lite"; } { name = "rustc-hash"; packageId = "rustc-hash 2.1.3"; } { name = "rustls"; packageId = "rustls"; optional = true; usesDefaultFeatures = false; features = [ "std" ]; } { name = "socket2"; packageId = "socket2"; target = { target, features }: (!((builtins.elem "wasm" target."family") && ("unknown" == target."os" or null))); } { name = "thiserror"; packageId = "thiserror 2.0.21"; } { name = "tokio"; packageId = "tokio"; features = [ "sync" ]; } { name = "tokio-stream"; packageId = "tokio-stream"; features = [ "sync" ]; } { name = "tracing"; packageId = "tracing"; usesDefaultFeatures = false; features = [ "std" ]; } { name = "web-time"; packageId = "web-time"; target = { target, features }: ((builtins.elem "wasm" target."family") && ("unknown" == target."os" or null)); } ];
         buildDependencies = [
           {
             name = "cfg_aliases";
@@ -16187,102 +8189,7 @@ rec {
         edition = "2024";
         sha256 = "0zf44z3kx1p3pc8zfm4vb5iqmzsfy8cl8mb9vg45hxfk7sz3a6n0";
         libName = "noq_proto";
-        dependencies = [
-          {
-            name = "aes-gcm";
-            packageId = "aes-gcm";
-            optional = true;
-            usesDefaultFeatures = false;
-            features = [ "aes" ];
-          }
-          {
-            name = "aws-lc-rs";
-            packageId = "aws-lc-rs";
-            optional = true;
-            usesDefaultFeatures = false;
-          }
-          {
-            name = "bytes";
-            packageId = "bytes";
-          }
-          {
-            name = "derive_more";
-            packageId = "derive_more 2.1.1";
-            features = [ "debug" "deref" "deref_mut" "display" "from" "add" "add_assign" ];
-          }
-          {
-            name = "enum-assoc";
-            packageId = "enum-assoc";
-          }
-          {
-            name = "getrandom";
-            packageId = "getrandom 0.4.3";
-            usesDefaultFeatures = false;
-            target = { target, features }: ((builtins.elem "wasm" target."family") && ("unknown" == target."os" or null));
-            features = [ "wasm_js" ];
-          }
-          {
-            name = "identity-hash";
-            packageId = "identity-hash";
-          }
-          {
-            name = "lru-slab";
-            packageId = "lru-slab";
-          }
-          {
-            name = "rand";
-            packageId = "rand 0.10.3";
-          }
-          {
-            name = "rand_pcg";
-            packageId = "rand_pcg";
-          }
-          {
-            name = "rustc-hash";
-            packageId = "rustc-hash 2.1.3";
-          }
-          {
-            name = "rustls";
-            packageId = "rustls";
-            optional = true;
-            usesDefaultFeatures = false;
-            features = [ "std" ];
-          }
-          {
-            name = "rustls-pki-types";
-            packageId = "rustls-pki-types";
-            target = { target, features }: ((builtins.elem "wasm" target."family") && ("unknown" == target."os" or null));
-            features = [ "web" ];
-          }
-          {
-            name = "slab";
-            packageId = "slab";
-          }
-          {
-            name = "sorted-index-buffer";
-            packageId = "sorted-index-buffer";
-          }
-          {
-            name = "thiserror";
-            packageId = "thiserror 2.0.21";
-          }
-          {
-            name = "tinyvec";
-            packageId = "tinyvec";
-            features = [ "alloc" "alloc" ];
-          }
-          {
-            name = "tracing";
-            packageId = "tracing";
-            usesDefaultFeatures = false;
-            features = [ "std" ];
-          }
-          {
-            name = "web-time";
-            packageId = "web-time";
-            target = { target, features }: ((builtins.elem "wasm" target."family") && ("unknown" == target."os" or null));
-          }
-        ];
+        dependencies = [ { name = "aes-gcm"; packageId = "aes-gcm"; optional = true; usesDefaultFeatures = false; features = [ "aes" ]; } { name = "aws-lc-rs"; packageId = "aws-lc-rs"; optional = true; usesDefaultFeatures = false; } { name = "bytes"; packageId = "bytes"; } { name = "derive_more"; packageId = "derive_more 2.1.1"; features = [ "debug" "deref" "deref_mut" "display" "from" "add" "add_assign" ]; } { name = "enum-assoc"; packageId = "enum-assoc"; } { name = "getrandom"; packageId = "getrandom 0.4.3"; usesDefaultFeatures = false; target = { target, features }: ((builtins.elem "wasm" target."family") && ("unknown" == target."os" or null)); features = [ "wasm_js" ]; } { name = "identity-hash"; packageId = "identity-hash"; } { name = "lru-slab"; packageId = "lru-slab"; } { name = "rand"; packageId = "rand 0.10.3"; } { name = "rand_pcg"; packageId = "rand_pcg"; } { name = "rustc-hash"; packageId = "rustc-hash 2.1.3"; } { name = "rustls"; packageId = "rustls"; optional = true; usesDefaultFeatures = false; features = [ "std" ]; } { name = "rustls-pki-types"; packageId = "rustls-pki-types"; target = { target, features }: ((builtins.elem "wasm" target."family") && ("unknown" == target."os" or null)); features = [ "web" ]; } { name = "slab"; packageId = "slab"; } { name = "sorted-index-buffer"; packageId = "sorted-index-buffer"; } { name = "thiserror"; packageId = "thiserror 2.0.21"; } { name = "tinyvec"; packageId = "tinyvec"; features = [ "alloc" "alloc" ]; } { name = "tracing"; packageId = "tracing"; usesDefaultFeatures = false; features = [ "std" ]; } { name = "web-time"; packageId = "web-time"; target = { target, features }: ((builtins.elem "wasm" target."family") && ("unknown" == target."os" or null)); } ];
         features = {
           "__all_without_fips" = [ "arbitrary" "aws-lc-rs" "rustls" "ring" "platform-verifier" "rustls-log" "qlog" "bench" "bloom" "tracing-log" ];
           "arbitrary" = [ "dep:arbitrary" ];
@@ -16308,30 +8215,7 @@ rec {
         edition = "2024";
         sha256 = "0m694hgmmmcm8sqwyihb5d2ld86mwr7f0jy3276a3vij511600cd";
         libName = "noq_udp";
-        dependencies = [
-          {
-            name = "libc";
-            packageId = "libc";
-          }
-          {
-            name = "socket2";
-            packageId = "socket2";
-            target = { target, features }: (!((builtins.elem "wasm" target."family") && ("unknown" == target."os" or null)));
-          }
-          {
-            name = "tracing";
-            packageId = "tracing";
-            optional = true;
-            usesDefaultFeatures = false;
-            features = [ "std" ];
-          }
-          {
-            name = "windows-sys";
-            packageId = "windows-sys 0.61.2";
-            target = { target, features }: (target."windows" or false);
-            features = [ "Win32_Foundation" "Win32_System_IO" "Win32_Networking_WinSock" "Win32_System_LibraryLoader" ];
-          }
-        ];
+        dependencies = [ { name = "libc"; packageId = "libc"; } { name = "socket2"; packageId = "socket2"; target = { target, features }: (!((builtins.elem "wasm" target."family") && ("unknown" == target."os" or null))); } { name = "tracing"; packageId = "tracing"; optional = true; usesDefaultFeatures = false; features = [ "std" ]; } { name = "windows-sys"; packageId = "windows-sys 0.61.2"; target = { target, features }: (target."windows" or false); features = [ "Win32_Foundation" "Win32_System_IO" "Win32_Networking_WinSock" "Win32_System_LibraryLoader" ]; } ];
         buildDependencies = [
           {
             name = "cfg_aliases";
@@ -16363,13 +8247,7 @@ rec {
         authors = [
           "MSxDOS <melcodos@gmail.com>"
         ];
-        dependencies = [
-          {
-            name = "winapi";
-            packageId = "winapi";
-            features = [ "cfg" "evntrace" "in6addr" "inaddr" "minwinbase" "ntsecapi" "windef" "winioctl" ];
-          }
-        ];
+        dependencies = [ { name = "winapi"; packageId = "winapi"; features = [ "cfg" "evntrace" "in6addr" "inaddr" "minwinbase" "ntsecapi" "windef" "winioctl" ]; } ];
         features = {
           "default" = [ "user" ];
           "impl-default" = [ "winapi/impl-default" ];
@@ -16388,15 +8266,7 @@ rec {
           "Josh Triplett <josh@joshtriplett.org>"
           "The Nushell Project Developers"
         ];
-        dependencies = [
-          {
-            name = "windows-sys";
-            packageId = "windows-sys 0.61.2";
-            rename = "windows";
-            target = { target, features }: (target."windows" or false);
-            features = [ "Win32_Foundation" "Win32_System_Console" "Win32_Storage_FileSystem" "Win32_Security" ];
-          }
-        ];
+        dependencies = [ { name = "windows-sys"; packageId = "windows-sys 0.61.2"; rename = "windows"; target = { target, features }: (target."windows" or false); features = [ "Win32_Foundation" "Win32_System_Console" "Win32_Storage_FileSystem" "Win32_Security" ]; } ];
         features = {
           "default" = [ "std" ];
           "derive_serde_style" = [ "serde" ];
@@ -16425,20 +8295,7 @@ rec {
         authors = [
           "The Rust Project Developers"
         ];
-        dependencies = [
-          {
-            name = "proc-macro2";
-            packageId = "proc-macro2";
-          }
-          {
-            name = "quote";
-            packageId = "quote";
-          }
-          {
-            name = "syn";
-            packageId = "syn 2.0.119";
-          }
-        ];
+        dependencies = [ { name = "proc-macro2"; packageId = "proc-macro2"; } { name = "quote"; packageId = "quote"; } { name = "syn"; packageId = "syn 2.0.119"; } ];
 
       };
       "num-traits" = rec {
@@ -16450,13 +8307,7 @@ rec {
         authors = [
           "The Rust Project Developers"
         ];
-        dependencies = [
-          {
-            name = "libm";
-            packageId = "libm";
-            optional = true;
-          }
-        ];
+        dependencies = [ { name = "libm"; packageId = "libm"; optional = true; } ];
         buildDependencies = [
           {
             name = "autocfg";
@@ -16477,18 +8328,7 @@ rec {
         authors = [
           "Sean McArthur <sean@seanmonstar.com>"
         ];
-        dependencies = [
-          {
-            name = "hermit-abi";
-            packageId = "hermit-abi";
-            target = { target, features }: ("hermit" == target."os" or null);
-          }
-          {
-            name = "libc";
-            packageId = "libc";
-            target = { target, features }: (!(target."windows" or false));
-          }
-        ];
+        dependencies = [ { name = "hermit-abi"; packageId = "hermit-abi"; target = { target, features }: ("hermit" == target."os" or null); } { name = "libc"; packageId = "libc"; target = { target, features }: (!(target."windows" or false)); } ];
 
       };
       "num_enum" = rec {
@@ -16501,17 +8341,7 @@ rec {
           "Daniel Henry-Mantilla <daniel.henry.mantilla@gmail.com>"
           "Vincent Esche <regexident@gmail.com>"
         ];
-        dependencies = [
-          {
-            name = "num_enum_derive";
-            packageId = "num_enum_derive";
-            usesDefaultFeatures = false;
-          }
-          {
-            name = "rustversion";
-            packageId = "rustversion";
-          }
-        ];
+        dependencies = [ { name = "num_enum_derive"; packageId = "num_enum_derive"; usesDefaultFeatures = false; } { name = "rustversion"; packageId = "rustversion"; } ];
         features = {
           "complex-expressions" = [ "num_enum_derive/complex-expressions" ];
           "default" = [ "std" ];
@@ -16530,26 +8360,7 @@ rec {
           "Daniel Henry-Mantilla <daniel.henry.mantilla@gmail.com>"
           "Vincent Esche <regexident@gmail.com>"
         ];
-        dependencies = [
-          {
-            name = "proc-macro-crate";
-            packageId = "proc-macro-crate";
-            optional = true;
-          }
-          {
-            name = "proc-macro2";
-            packageId = "proc-macro2";
-          }
-          {
-            name = "quote";
-            packageId = "quote";
-          }
-          {
-            name = "syn";
-            packageId = "syn 2.0.119";
-            features = [ "derive" "extra-traits" "parsing" ];
-          }
-        ];
+        dependencies = [ { name = "proc-macro-crate"; packageId = "proc-macro-crate"; optional = true; } { name = "proc-macro2"; packageId = "proc-macro2"; } { name = "quote"; packageId = "quote"; } { name = "syn"; packageId = "syn 2.0.119"; features = [ "derive" "extra-traits" "parsing" ]; } ];
         devDependencies = [
           {
             name = "syn";
@@ -16573,13 +8384,7 @@ rec {
         authors = [
           "Jacob Pratt <open-source@jhpratt.dev>"
         ];
-        dependencies = [
-          {
-            name = "libc";
-            packageId = "libc";
-            target = { target, features }: (("macos" == target."os" or null) || ("ios" == target."os" or null) || ("freebsd" == target."os" or null));
-          }
-        ];
+        dependencies = [ { name = "libc"; packageId = "libc"; target = { target, features }: (("macos" == target."os" or null) || ("ios" == target."os" or null) || ("freebsd" == target."os" or null)); } ];
 
       };
       "numtoa" = rec {
@@ -16600,12 +8405,7 @@ rec {
         authors = [
           "Steven Sheldon"
         ];
-        dependencies = [
-          {
-            name = "malloc_buf";
-            packageId = "malloc_buf";
-          }
-        ];
+        dependencies = [ { name = "malloc_buf"; packageId = "malloc_buf"; } ];
         features = {
           "exception" = [ "objc_exception" ];
           "objc_exception" = [ "dep:objc_exception" ];
@@ -16643,18 +8443,7 @@ rec {
           "Steven Sheldon"
           "Mads Marquart <mads@marquart.dk>"
         ];
-        dependencies = [
-          {
-            name = "objc-sys";
-            packageId = "objc-sys";
-            usesDefaultFeatures = false;
-          }
-          {
-            name = "objc2-encode";
-            packageId = "objc2-encode";
-            usesDefaultFeatures = false;
-          }
-        ];
+        dependencies = [ { name = "objc-sys"; packageId = "objc-sys"; usesDefaultFeatures = false; } { name = "objc2-encode"; packageId = "objc2-encode"; usesDefaultFeatures = false; } ];
         features = {
           "alloc" = [ "objc2-encode/alloc" "objc-sys/alloc" ];
           "catch-all" = [ "exception" ];
@@ -16685,13 +8474,7 @@ rec {
         authors = [
           "Mads Marquart <mads@marquart.dk>"
         ];
-        dependencies = [
-          {
-            name = "objc2-encode";
-            packageId = "objc2-encode";
-            usesDefaultFeatures = false;
-          }
-        ];
+        dependencies = [ { name = "objc2-encode"; packageId = "objc2-encode"; usesDefaultFeatures = false; } ];
         features = {
           "alloc" = [ "objc2-encode/alloc" ];
           "catch-all" = [ "exception" ];
@@ -16719,57 +8502,7 @@ rec {
         edition = "2021";
         sha256 = "1zqyi5l1bm26j1bgmac9783ah36m5kcrxlqp5carglnpwgcrms74";
         libName = "objc2_app_kit";
-        dependencies = [
-          {
-            name = "bitflags";
-            packageId = "bitflags 2.13.2";
-            optional = true;
-            usesDefaultFeatures = false;
-          }
-          {
-            name = "block2";
-            packageId = "block2 0.5.1";
-            optional = true;
-            usesDefaultFeatures = false;
-          }
-          {
-            name = "libc";
-            packageId = "libc";
-            optional = true;
-            usesDefaultFeatures = false;
-          }
-          {
-            name = "objc2";
-            packageId = "objc2 0.5.3";
-            usesDefaultFeatures = false;
-          }
-          {
-            name = "objc2-core-data";
-            packageId = "objc2-core-data";
-            optional = true;
-            usesDefaultFeatures = false;
-            target = { target, features }: ("apple" == target."vendor" or null);
-          }
-          {
-            name = "objc2-core-image";
-            packageId = "objc2-core-image";
-            optional = true;
-            usesDefaultFeatures = false;
-            target = { target, features }: ("apple" == target."vendor" or null);
-          }
-          {
-            name = "objc2-foundation";
-            packageId = "objc2-foundation 0.2.2";
-            usesDefaultFeatures = false;
-          }
-          {
-            name = "objc2-quartz-core";
-            packageId = "objc2-quartz-core";
-            optional = true;
-            usesDefaultFeatures = false;
-            target = { target, features }: ("apple" == target."vendor" or null);
-          }
-        ];
+        dependencies = [ { name = "bitflags"; packageId = "bitflags 2.13.2"; optional = true; usesDefaultFeatures = false; } { name = "block2"; packageId = "block2 0.5.1"; optional = true; usesDefaultFeatures = false; } { name = "libc"; packageId = "libc"; optional = true; usesDefaultFeatures = false; } { name = "objc2"; packageId = "objc2 0.5.3"; usesDefaultFeatures = false; } { name = "objc2-core-data"; packageId = "objc2-core-data"; optional = true; usesDefaultFeatures = false; target = { target, features }: ("apple" == target."vendor" or null); } { name = "objc2-core-image"; packageId = "objc2-core-image"; optional = true; usesDefaultFeatures = false; target = { target, features }: ("apple" == target."vendor" or null); } { name = "objc2-foundation"; packageId = "objc2-foundation 0.2.2"; usesDefaultFeatures = false; } { name = "objc2-quartz-core"; packageId = "objc2-quartz-core"; optional = true; usesDefaultFeatures = false; target = { target, features }: ("apple" == target."vendor" or null); } ];
         features = {
           "NSATSTypesetter" = [ "objc2-foundation/NSAttributedString" "objc2-foundation/NSGeometry" "objc2-foundation/NSRange" ];
           "NSAccessibility" = [ "objc2-foundation/NSArray" "objc2-foundation/NSGeometry" "objc2-foundation/NSNotification" "objc2-foundation/NSString" ];
@@ -17059,36 +8792,7 @@ rec {
         edition = "2021";
         sha256 = "02dhjvmcq8c2bwj31jx423jygif1scs9f0lmlab0ayhw75b3ppbl";
         libName = "objc2_cloud_kit";
-        dependencies = [
-          {
-            name = "bitflags";
-            packageId = "bitflags 2.13.2";
-            optional = true;
-            usesDefaultFeatures = false;
-          }
-          {
-            name = "block2";
-            packageId = "block2 0.5.1";
-            optional = true;
-            usesDefaultFeatures = false;
-          }
-          {
-            name = "objc2";
-            packageId = "objc2 0.5.3";
-            usesDefaultFeatures = false;
-          }
-          {
-            name = "objc2-core-location";
-            packageId = "objc2-core-location";
-            optional = true;
-            usesDefaultFeatures = false;
-          }
-          {
-            name = "objc2-foundation";
-            packageId = "objc2-foundation 0.2.2";
-            usesDefaultFeatures = false;
-          }
-        ];
+        dependencies = [ { name = "bitflags"; packageId = "bitflags 2.13.2"; optional = true; usesDefaultFeatures = false; } { name = "block2"; packageId = "block2 0.5.1"; optional = true; usesDefaultFeatures = false; } { name = "objc2"; packageId = "objc2 0.5.3"; usesDefaultFeatures = false; } { name = "objc2-core-location"; packageId = "objc2-core-location"; optional = true; usesDefaultFeatures = false; } { name = "objc2-foundation"; packageId = "objc2-foundation 0.2.2"; usesDefaultFeatures = false; } ];
         features = {
           "CKAcceptSharesOperation" = [ "objc2-foundation/NSArray" "objc2-foundation/NSError" "objc2-foundation/NSOperation" ];
           "CKAllowedSharingOptions" = [ "bitflags" "objc2-foundation/NSObject" ];
@@ -17155,24 +8859,7 @@ rec {
         edition = "2021";
         sha256 = "12a8m927xrrxa54xhqhqnkkl1a6l07pyrpnqfk9jz09kkh755zx5";
         libName = "objc2_contacts";
-        dependencies = [
-          {
-            name = "block2";
-            packageId = "block2 0.5.1";
-            optional = true;
-            usesDefaultFeatures = false;
-          }
-          {
-            name = "objc2";
-            packageId = "objc2 0.5.3";
-            usesDefaultFeatures = false;
-          }
-          {
-            name = "objc2-foundation";
-            packageId = "objc2-foundation 0.2.2";
-            usesDefaultFeatures = false;
-          }
-        ];
+        dependencies = [ { name = "block2"; packageId = "block2 0.5.1"; optional = true; usesDefaultFeatures = false; } { name = "objc2"; packageId = "objc2 0.5.3"; usesDefaultFeatures = false; } { name = "objc2-foundation"; packageId = "objc2-foundation 0.2.2"; usesDefaultFeatures = false; } ];
         features = {
           "CNChangeHistoryEvent" = [ "objc2-foundation/NSObject" "objc2-foundation/NSString" ];
           "CNChangeHistoryFetchRequest" = [ "objc2-foundation/NSArray" "objc2-foundation/NSData" "objc2-foundation/NSObject" "objc2-foundation/NSString" ];
@@ -17216,30 +8903,7 @@ rec {
         edition = "2021";
         sha256 = "1vvk8zjylfjjj04dzawydmqqz5ajvdkhf22cnb07ihbiw14vyzv1";
         libName = "objc2_core_data";
-        dependencies = [
-          {
-            name = "bitflags";
-            packageId = "bitflags 2.13.2";
-            optional = true;
-            usesDefaultFeatures = false;
-          }
-          {
-            name = "block2";
-            packageId = "block2 0.5.1";
-            optional = true;
-            usesDefaultFeatures = false;
-          }
-          {
-            name = "objc2";
-            packageId = "objc2 0.5.3";
-            usesDefaultFeatures = false;
-          }
-          {
-            name = "objc2-foundation";
-            packageId = "objc2-foundation 0.2.2";
-            usesDefaultFeatures = false;
-          }
-        ];
+        dependencies = [ { name = "bitflags"; packageId = "bitflags 2.13.2"; optional = true; usesDefaultFeatures = false; } { name = "block2"; packageId = "block2 0.5.1"; optional = true; usesDefaultFeatures = false; } { name = "objc2"; packageId = "objc2 0.5.3"; usesDefaultFeatures = false; } { name = "objc2-foundation"; packageId = "objc2-foundation 0.2.2"; usesDefaultFeatures = false; } ];
         features = {
           "CoreDataErrors" = [ "objc2-foundation/NSString" ];
           "NSAtomicStore" = [ "objc2-foundation/NSDictionary" "objc2-foundation/NSError" "objc2-foundation/NSSet" "objc2-foundation/NSString" "objc2-foundation/NSURL" ];
@@ -17309,42 +8973,7 @@ rec {
         edition = "2021";
         sha256 = "0dnmg7606n4zifyjw4ff554xvjmi256cs8fpgpdmr91gckc0s61a";
         libName = "objc2_core_foundation";
-        dependencies = [
-          {
-            name = "bitflags";
-            packageId = "bitflags 2.13.2";
-            optional = true;
-            usesDefaultFeatures = false;
-            features = [ "std" ];
-          }
-          {
-            name = "block2";
-            packageId = "block2 0.6.2";
-            optional = true;
-            usesDefaultFeatures = false;
-            features = [ "alloc" ];
-          }
-          {
-            name = "dispatch2";
-            packageId = "dispatch2";
-            optional = true;
-            usesDefaultFeatures = false;
-            features = [ "alloc" ];
-          }
-          {
-            name = "libc";
-            packageId = "libc";
-            optional = true;
-            usesDefaultFeatures = false;
-          }
-          {
-            name = "objc2";
-            packageId = "objc2 0.6.5";
-            optional = true;
-            usesDefaultFeatures = false;
-            features = [ "std" ];
-          }
-        ];
+        dependencies = [ { name = "bitflags"; packageId = "bitflags 2.13.2"; optional = true; usesDefaultFeatures = false; features = [ "std" ]; } { name = "block2"; packageId = "block2 0.6.2"; optional = true; usesDefaultFeatures = false; features = [ "alloc" ]; } { name = "dispatch2"; packageId = "dispatch2"; optional = true; usesDefaultFeatures = false; features = [ "alloc" ]; } { name = "libc"; packageId = "libc"; optional = true; usesDefaultFeatures = false; } { name = "objc2"; packageId = "objc2 0.6.5"; optional = true; usesDefaultFeatures = false; features = [ "std" ]; } ];
         features = {
           "CFCalendar" = [ "bitflags" ];
           "CFData" = [ "bitflags" ];
@@ -17377,30 +9006,7 @@ rec {
         edition = "2021";
         sha256 = "102csfb82zi2sbzliwsfd589ckz0gysf7y6434c9zj97lmihj9jm";
         libName = "objc2_core_image";
-        dependencies = [
-          {
-            name = "block2";
-            packageId = "block2 0.5.1";
-            optional = true;
-            usesDefaultFeatures = false;
-          }
-          {
-            name = "objc2";
-            packageId = "objc2 0.5.3";
-            usesDefaultFeatures = false;
-          }
-          {
-            name = "objc2-foundation";
-            packageId = "objc2-foundation 0.2.2";
-            usesDefaultFeatures = false;
-          }
-          {
-            name = "objc2-metal";
-            packageId = "objc2-metal";
-            optional = true;
-            usesDefaultFeatures = false;
-          }
-        ];
+        dependencies = [ { name = "block2"; packageId = "block2 0.5.1"; optional = true; usesDefaultFeatures = false; } { name = "objc2"; packageId = "objc2 0.5.3"; usesDefaultFeatures = false; } { name = "objc2-foundation"; packageId = "objc2-foundation 0.2.2"; usesDefaultFeatures = false; } { name = "objc2-metal"; packageId = "objc2-metal"; optional = true; usesDefaultFeatures = false; } ];
         features = {
           "CIBarcodeDescriptor" = [ "objc2-foundation/NSData" "objc2-foundation/NSObject" "objc2-foundation/NSUserActivity" ];
           "CIColor" = [ "objc2-foundation/NSGeometry" "objc2-foundation/NSObject" "objc2-foundation/NSString" ];
@@ -17442,31 +9048,7 @@ rec {
         edition = "2021";
         sha256 = "10apgsrigqryvi4rcc0f6yfjflvrl83f4bi5hkr48ck89vizw300";
         libName = "objc2_core_location";
-        dependencies = [
-          {
-            name = "block2";
-            packageId = "block2 0.5.1";
-            optional = true;
-            usesDefaultFeatures = false;
-          }
-          {
-            name = "objc2";
-            packageId = "objc2 0.5.3";
-            usesDefaultFeatures = false;
-          }
-          {
-            name = "objc2-contacts";
-            packageId = "objc2-contacts";
-            optional = true;
-            usesDefaultFeatures = false;
-            target = { target, features }: (!("tvos" == target."os" or null));
-          }
-          {
-            name = "objc2-foundation";
-            packageId = "objc2-foundation 0.2.2";
-            usesDefaultFeatures = false;
-          }
-        ];
+        dependencies = [ { name = "block2"; packageId = "block2 0.5.1"; optional = true; usesDefaultFeatures = false; } { name = "objc2"; packageId = "objc2 0.5.3"; usesDefaultFeatures = false; } { name = "objc2-contacts"; packageId = "objc2-contacts"; optional = true; usesDefaultFeatures = false; target = { target, features }: (!("tvos" == target."os" or null)); } { name = "objc2-foundation"; packageId = "objc2-foundation 0.2.2"; usesDefaultFeatures = false; } ];
         features = {
           "CLBeaconIdentityCondition" = [ "objc2-foundation/NSObject" "objc2-foundation/NSUUID" "objc2-foundation/NSValue" ];
           "CLBeaconIdentityConstraint" = [ "objc2-foundation/NSObject" "objc2-foundation/NSUUID" ];
@@ -17505,48 +9087,7 @@ rec {
         edition = "2021";
         sha256 = "0j7ygwg50wba3laf0zs6hwsqm2h3alj704frh09p03dska8k87n7";
         libName = "objc2_core_wlan";
-        dependencies = [
-          {
-            name = "bitflags";
-            packageId = "bitflags 2.13.2";
-            optional = true;
-            usesDefaultFeatures = false;
-            features = [ "std" ];
-          }
-          {
-            name = "objc2";
-            packageId = "objc2 0.6.5";
-            usesDefaultFeatures = false;
-            features = [ "std" ];
-          }
-          {
-            name = "objc2-core-foundation";
-            packageId = "objc2-core-foundation";
-            optional = true;
-            usesDefaultFeatures = false;
-            features = [ "CFArray" "CFData" "objc2" ];
-          }
-          {
-            name = "objc2-foundation";
-            packageId = "objc2-foundation 0.3.2";
-            usesDefaultFeatures = false;
-            features = [ "alloc" ];
-          }
-          {
-            name = "objc2-security";
-            packageId = "objc2-security";
-            optional = true;
-            usesDefaultFeatures = false;
-            features = [ "SecBase" "objc2" ];
-          }
-          {
-            name = "objc2-security-foundation";
-            packageId = "objc2-security-foundation";
-            optional = true;
-            usesDefaultFeatures = false;
-            features = [ "SFAuthorization" ];
-          }
-        ];
+        dependencies = [ { name = "bitflags"; packageId = "bitflags 2.13.2"; optional = true; usesDefaultFeatures = false; features = [ "std" ]; } { name = "objc2"; packageId = "objc2 0.6.5"; usesDefaultFeatures = false; features = [ "std" ]; } { name = "objc2-core-foundation"; packageId = "objc2-core-foundation"; optional = true; usesDefaultFeatures = false; features = [ "CFArray" "CFData" "objc2" ]; } { name = "objc2-foundation"; packageId = "objc2-foundation 0.3.2"; usesDefaultFeatures = false; features = [ "alloc" ]; } { name = "objc2-security"; packageId = "objc2-security"; optional = true; usesDefaultFeatures = false; features = [ "SecBase" "objc2" ]; } { name = "objc2-security-foundation"; packageId = "objc2-security-foundation"; optional = true; usesDefaultFeatures = false; features = [ "SFAuthorization" ]; } ];
         features = {
           "CWChannel" = [ "objc2-foundation/NSObject" ];
           "CWConfiguration" = [ "objc2-foundation/NSObject" "objc2-foundation/NSOrderedSet" ];
@@ -17587,36 +9128,7 @@ rec {
         edition = "2021";
         sha256 = "1a6mi77jsig7950vmx9ydvsxaighzdiglk5d229k569pvajkirhf";
         libName = "objc2_foundation";
-        dependencies = [
-          {
-            name = "bitflags";
-            packageId = "bitflags 2.13.2";
-            optional = true;
-            usesDefaultFeatures = false;
-          }
-          {
-            name = "block2";
-            packageId = "block2 0.5.1";
-            optional = true;
-            usesDefaultFeatures = false;
-          }
-          {
-            name = "dispatch";
-            packageId = "dispatch";
-            optional = true;
-          }
-          {
-            name = "libc";
-            packageId = "libc";
-            optional = true;
-            usesDefaultFeatures = false;
-          }
-          {
-            name = "objc2";
-            packageId = "objc2 0.5.3";
-            usesDefaultFeatures = false;
-          }
-        ];
+        dependencies = [ { name = "bitflags"; packageId = "bitflags 2.13.2"; optional = true; usesDefaultFeatures = false; } { name = "block2"; packageId = "block2 0.5.1"; optional = true; usesDefaultFeatures = false; } { name = "dispatch"; packageId = "dispatch"; optional = true; } { name = "libc"; packageId = "libc"; optional = true; usesDefaultFeatures = false; } { name = "objc2"; packageId = "objc2 0.5.3"; usesDefaultFeatures = false; } ];
         features = {
           "NSAppleEventDescriptor" = [ "bitflags" ];
           "NSArray" = [ "bitflags" ];
@@ -17677,41 +9189,7 @@ rec {
         edition = "2021";
         sha256 = "0wijkxzzvw2xkzssds3fj8279cbykz2rz9agxf6qh7y2agpsvq73";
         libName = "objc2_foundation";
-        dependencies = [
-          {
-            name = "bitflags";
-            packageId = "bitflags 2.13.2";
-            optional = true;
-            usesDefaultFeatures = false;
-            features = [ "std" ];
-          }
-          {
-            name = "block2";
-            packageId = "block2 0.6.2";
-            optional = true;
-            usesDefaultFeatures = false;
-            features = [ "alloc" ];
-          }
-          {
-            name = "libc";
-            packageId = "libc";
-            optional = true;
-            usesDefaultFeatures = false;
-          }
-          {
-            name = "objc2";
-            packageId = "objc2 0.6.5";
-            usesDefaultFeatures = false;
-            features = [ "std" ];
-          }
-          {
-            name = "objc2-core-foundation";
-            packageId = "objc2-core-foundation";
-            optional = true;
-            usesDefaultFeatures = false;
-            features = [ "CFArray" "CFAttributedString" "CFCGTypes" "CFCalendar" "CFCharacterSet" "CFData" "CFDate" "CFDictionary" "CFError" "CFFileSecurity" "CFLocale" "CFMachPort" "CFMessagePort" "CFRunLoop" "CFSet" "CFStream" "CFURL" "objc2" ];
-          }
-        ];
+        dependencies = [ { name = "bitflags"; packageId = "bitflags 2.13.2"; optional = true; usesDefaultFeatures = false; features = [ "std" ]; } { name = "block2"; packageId = "block2 0.6.2"; optional = true; usesDefaultFeatures = false; features = [ "alloc" ]; } { name = "libc"; packageId = "libc"; optional = true; usesDefaultFeatures = false; } { name = "objc2"; packageId = "objc2 0.6.5"; usesDefaultFeatures = false; features = [ "std" ]; } { name = "objc2-core-foundation"; packageId = "objc2-core-foundation"; optional = true; usesDefaultFeatures = false; features = [ "CFArray" "CFAttributedString" "CFCGTypes" "CFCalendar" "CFCharacterSet" "CFData" "CFDate" "CFDictionary" "CFError" "CFFileSecurity" "CFLocale" "CFMachPort" "CFMessagePort" "CFRunLoop" "CFSet" "CFStream" "CFURL" "objc2" ]; } ];
         devDependencies = [
           {
             name = "objc2-core-foundation";
@@ -17781,20 +9259,7 @@ rec {
         edition = "2021";
         sha256 = "05dvfcf97w39daaj5qsbfc399lw9hbx3s4h9nwgxrmlpjnizpyik";
         libName = "objc2_io_kit";
-        dependencies = [
-          {
-            name = "libc";
-            packageId = "libc";
-            optional = true;
-            usesDefaultFeatures = false;
-          }
-          {
-            name = "objc2-core-foundation";
-            packageId = "objc2-core-foundation";
-            usesDefaultFeatures = false;
-            features = [ "CFArray" "CFData" "CFDictionary" "CFPlugInCOM" "CFRunLoop" "CFURL" "CFUUID" ];
-          }
-        ];
+        dependencies = [ { name = "libc"; packageId = "libc"; optional = true; usesDefaultFeatures = false; } { name = "objc2-core-foundation"; packageId = "objc2-core-foundation"; usesDefaultFeatures = false; features = [ "CFArray" "CFData" "CFDictionary" "CFPlugInCOM" "CFRunLoop" "CFURL" "CFUUID" ]; } ];
         features = {
           "IOUSBLib" = [ "objc2-core-foundation/CFPlugInCOM" "objc2-core-foundation/CFRunLoop" "objc2-core-foundation/CFUUID" ];
           "bitflags" = [ "dep:bitflags" ];
@@ -17818,31 +9283,7 @@ rec {
         edition = "2021";
         sha256 = "160k4qh00yrx57dabn3hzas4r98kmk9bc0qsy1jvwday3irax8d1";
         libName = "objc2_link_presentation";
-        dependencies = [
-          {
-            name = "block2";
-            packageId = "block2 0.5.1";
-            optional = true;
-            usesDefaultFeatures = false;
-          }
-          {
-            name = "objc2";
-            packageId = "objc2 0.5.3";
-            usesDefaultFeatures = false;
-          }
-          {
-            name = "objc2-app-kit";
-            packageId = "objc2-app-kit";
-            optional = true;
-            usesDefaultFeatures = false;
-            target = { target, features }: ("macos" == target."os" or null);
-          }
-          {
-            name = "objc2-foundation";
-            packageId = "objc2-foundation 0.2.2";
-            usesDefaultFeatures = false;
-          }
-        ];
+        dependencies = [ { name = "block2"; packageId = "block2 0.5.1"; optional = true; usesDefaultFeatures = false; } { name = "objc2"; packageId = "objc2 0.5.3"; usesDefaultFeatures = false; } { name = "objc2-app-kit"; packageId = "objc2-app-kit"; optional = true; usesDefaultFeatures = false; target = { target, features }: ("macos" == target."os" or null); } { name = "objc2-foundation"; packageId = "objc2-foundation 0.2.2"; usesDefaultFeatures = false; } ];
         features = {
           "LPError" = [ "objc2-foundation/NSError" "objc2-foundation/NSString" ];
           "LPLinkMetadata" = [ "objc2-foundation/NSItemProvider" "objc2-foundation/NSObject" "objc2-foundation/NSString" "objc2-foundation/NSURL" ];
@@ -17863,30 +9304,7 @@ rec {
         edition = "2021";
         sha256 = "1mmdga66qpxrcfq3gxxhysfx3zg1hpx4z886liv3j0pnfq9bl36x";
         libName = "objc2_metal";
-        dependencies = [
-          {
-            name = "bitflags";
-            packageId = "bitflags 2.13.2";
-            optional = true;
-            usesDefaultFeatures = false;
-          }
-          {
-            name = "block2";
-            packageId = "block2 0.5.1";
-            optional = true;
-            usesDefaultFeatures = false;
-          }
-          {
-            name = "objc2";
-            packageId = "objc2 0.5.3";
-            usesDefaultFeatures = false;
-          }
-          {
-            name = "objc2-foundation";
-            packageId = "objc2-foundation 0.2.2";
-            usesDefaultFeatures = false;
-          }
-        ];
+        dependencies = [ { name = "bitflags"; packageId = "bitflags 2.13.2"; optional = true; usesDefaultFeatures = false; } { name = "block2"; packageId = "block2 0.5.1"; optional = true; usesDefaultFeatures = false; } { name = "objc2"; packageId = "objc2 0.5.3"; usesDefaultFeatures = false; } { name = "objc2-foundation"; packageId = "objc2-foundation 0.2.2"; usesDefaultFeatures = false; } ];
         features = {
           "MTLAccelerationStructure" = [ "bitflags" "objc2-foundation/NSArray" "objc2-foundation/NSObject" "objc2-foundation/NSString" ];
           "MTLAccelerationStructureCommandEncoder" = [ "bitflags" "objc2-foundation/NSObject" ];
@@ -17950,36 +9368,7 @@ rec {
         edition = "2021";
         sha256 = "0ynw8819c36l11rim8n0yzk0fskbzrgaqayscyqi8swhzxxywaz4";
         libName = "objc2_quartz_core";
-        dependencies = [
-          {
-            name = "bitflags";
-            packageId = "bitflags 2.13.2";
-            optional = true;
-            usesDefaultFeatures = false;
-          }
-          {
-            name = "block2";
-            packageId = "block2 0.5.1";
-            optional = true;
-            usesDefaultFeatures = false;
-          }
-          {
-            name = "objc2";
-            packageId = "objc2 0.5.3";
-            usesDefaultFeatures = false;
-          }
-          {
-            name = "objc2-foundation";
-            packageId = "objc2-foundation 0.2.2";
-            usesDefaultFeatures = false;
-          }
-          {
-            name = "objc2-metal";
-            packageId = "objc2-metal";
-            optional = true;
-            usesDefaultFeatures = false;
-          }
-        ];
+        dependencies = [ { name = "bitflags"; packageId = "bitflags 2.13.2"; optional = true; usesDefaultFeatures = false; } { name = "block2"; packageId = "block2 0.5.1"; optional = true; usesDefaultFeatures = false; } { name = "objc2"; packageId = "objc2 0.5.3"; usesDefaultFeatures = false; } { name = "objc2-foundation"; packageId = "objc2-foundation 0.2.2"; usesDefaultFeatures = false; } { name = "objc2-metal"; packageId = "objc2-metal"; optional = true; usesDefaultFeatures = false; } ];
         features = {
           "CAAnimation" = [ "objc2-foundation/NSArray" "objc2-foundation/NSGeometry" "objc2-foundation/NSObject" "objc2-foundation/NSString" "objc2-foundation/NSValue" ];
           "CAConstraintLayoutManager" = [ "objc2-foundation/NSArray" "objc2-foundation/NSGeometry" "objc2-foundation/NSObject" "objc2-foundation/NSString" ];
@@ -18019,27 +9408,7 @@ rec {
         edition = "2021";
         sha256 = "0nl9dnnjj0z6yaw5s70szkd62acbgmxgg44km6syilcv20vy37vh";
         libName = "objc2_security";
-        dependencies = [
-          {
-            name = "bitflags";
-            packageId = "bitflags 2.13.2";
-            optional = true;
-            usesDefaultFeatures = false;
-            features = [ "std" ];
-          }
-          {
-            name = "objc2";
-            packageId = "objc2 0.6.5";
-            optional = true;
-            usesDefaultFeatures = false;
-            features = [ "std" ];
-          }
-          {
-            name = "objc2-core-foundation";
-            packageId = "objc2-core-foundation";
-            usesDefaultFeatures = false;
-          }
-        ];
+        dependencies = [ { name = "bitflags"; packageId = "bitflags 2.13.2"; optional = true; usesDefaultFeatures = false; features = [ "std" ]; } { name = "objc2"; packageId = "objc2 0.6.5"; optional = true; usesDefaultFeatures = false; features = [ "std" ]; } { name = "objc2-core-foundation"; packageId = "objc2-core-foundation"; usesDefaultFeatures = false; } ];
         features = {
           "AuthSession" = [ "bitflags" ];
           "Authorization" = [ "bitflags" ];
@@ -18094,20 +9463,7 @@ rec {
         edition = "2021";
         sha256 = "19a5ycpdysdb746lqzb3lgdq2gfc2n3n65wz14iq3lgdkhp3hxpg";
         libName = "objc2_security_foundation";
-        dependencies = [
-          {
-            name = "objc2";
-            packageId = "objc2 0.6.5";
-            usesDefaultFeatures = false;
-            features = [ "std" ];
-          }
-          {
-            name = "objc2-foundation";
-            packageId = "objc2-foundation 0.3.2";
-            usesDefaultFeatures = false;
-            features = [ "alloc" ];
-          }
-        ];
+        dependencies = [ { name = "objc2"; packageId = "objc2 0.6.5"; usesDefaultFeatures = false; features = [ "std" ]; } { name = "objc2-foundation"; packageId = "objc2-foundation 0.3.2"; usesDefaultFeatures = false; features = [ "alloc" ]; } ];
         features = {
           "SFAuthorization" = [ "objc2-foundation/NSError" "objc2-foundation/NSObject" ];
           "default" = [ "std" "SFAuthorization" "SFDefines" "objc2-security" ];
@@ -18122,18 +9478,7 @@ rec {
         edition = "2021";
         sha256 = "1p04hjkxan18g2b7h9n2n8xxsvazapv2h6mfmmdk06zc7pz4ws0a";
         libName = "objc2_symbols";
-        dependencies = [
-          {
-            name = "objc2";
-            packageId = "objc2 0.5.3";
-            usesDefaultFeatures = false;
-          }
-          {
-            name = "objc2-foundation";
-            packageId = "objc2-foundation 0.2.2";
-            usesDefaultFeatures = false;
-          }
-        ];
+        dependencies = [ { name = "objc2"; packageId = "objc2 0.5.3"; usesDefaultFeatures = false; } { name = "objc2-foundation"; packageId = "objc2-foundation 0.2.2"; usesDefaultFeatures = false; } ];
         features = {
           "NSSymbolEffect" = [ "objc2-foundation/NSObject" ];
           "all" = [ "NSSymbolEffect" ];
@@ -18149,48 +9494,7 @@ rec {
         edition = "2021";
         sha256 = "15m39m325yhkjpcagcygbv3qx19vr4ym4kdqramwqm6src8vs5kj";
         libName = "objc2_system_configuration";
-        dependencies = [
-          {
-            name = "bitflags";
-            packageId = "bitflags 2.13.2";
-            optional = true;
-            usesDefaultFeatures = false;
-            features = [ "std" ];
-          }
-          {
-            name = "dispatch2";
-            packageId = "dispatch2";
-            optional = true;
-            usesDefaultFeatures = false;
-            features = [ "alloc" ];
-          }
-          {
-            name = "libc";
-            packageId = "libc";
-            optional = true;
-            usesDefaultFeatures = false;
-          }
-          {
-            name = "objc2";
-            packageId = "objc2 0.6.5";
-            optional = true;
-            usesDefaultFeatures = false;
-            features = [ "std" ];
-          }
-          {
-            name = "objc2-core-foundation";
-            packageId = "objc2-core-foundation";
-            usesDefaultFeatures = false;
-            features = [ "CFError" ];
-          }
-          {
-            name = "objc2-security";
-            packageId = "objc2-security";
-            optional = true;
-            usesDefaultFeatures = false;
-            features = [ "Authorization" ];
-          }
-        ];
+        dependencies = [ { name = "bitflags"; packageId = "bitflags 2.13.2"; optional = true; usesDefaultFeatures = false; features = [ "std" ]; } { name = "dispatch2"; packageId = "dispatch2"; optional = true; usesDefaultFeatures = false; features = [ "alloc" ]; } { name = "libc"; packageId = "libc"; optional = true; usesDefaultFeatures = false; } { name = "objc2"; packageId = "objc2 0.6.5"; optional = true; usesDefaultFeatures = false; features = [ "std" ]; } { name = "objc2-core-foundation"; packageId = "objc2-core-foundation"; usesDefaultFeatures = false; features = [ "CFError" ]; } { name = "objc2-security"; packageId = "objc2-security"; optional = true; usesDefaultFeatures = false; features = [ "Authorization" ]; } ];
         features = {
           "CaptiveNetwork" = [ "objc2-core-foundation/CFArray" "objc2-core-foundation/CFDictionary" ];
           "SCDynamicStore" = [ "objc2-core-foundation/CFArray" "objc2-core-foundation/CFDictionary" "objc2-core-foundation/CFRunLoop" ];
@@ -18218,87 +9522,7 @@ rec {
         edition = "2021";
         sha256 = "0vrb5r8z658l8c19bx78qks8c5hg956544yirf8npk90idwldfxq";
         libName = "objc2_ui_kit";
-        dependencies = [
-          {
-            name = "bitflags";
-            packageId = "bitflags 2.13.2";
-            optional = true;
-            usesDefaultFeatures = false;
-          }
-          {
-            name = "block2";
-            packageId = "block2 0.5.1";
-            optional = true;
-            usesDefaultFeatures = false;
-          }
-          {
-            name = "objc2";
-            packageId = "objc2 0.5.3";
-            usesDefaultFeatures = false;
-          }
-          {
-            name = "objc2-cloud-kit";
-            packageId = "objc2-cloud-kit";
-            optional = true;
-            usesDefaultFeatures = false;
-          }
-          {
-            name = "objc2-core-data";
-            packageId = "objc2-core-data";
-            optional = true;
-            usesDefaultFeatures = false;
-          }
-          {
-            name = "objc2-core-image";
-            packageId = "objc2-core-image";
-            optional = true;
-            usesDefaultFeatures = false;
-            target = { target, features }: (!("watchos" == target."os" or null));
-          }
-          {
-            name = "objc2-core-location";
-            packageId = "objc2-core-location";
-            optional = true;
-            usesDefaultFeatures = false;
-          }
-          {
-            name = "objc2-foundation";
-            packageId = "objc2-foundation 0.2.2";
-            usesDefaultFeatures = false;
-          }
-          {
-            name = "objc2-link-presentation";
-            packageId = "objc2-link-presentation";
-            optional = true;
-            usesDefaultFeatures = false;
-            target = { target, features }: (!("watchos" == target."os" or null));
-          }
-          {
-            name = "objc2-quartz-core";
-            packageId = "objc2-quartz-core";
-            optional = true;
-            usesDefaultFeatures = false;
-            target = { target, features }: (!("watchos" == target."os" or null));
-          }
-          {
-            name = "objc2-symbols";
-            packageId = "objc2-symbols";
-            optional = true;
-            usesDefaultFeatures = false;
-          }
-          {
-            name = "objc2-uniform-type-identifiers";
-            packageId = "objc2-uniform-type-identifiers";
-            optional = true;
-            usesDefaultFeatures = false;
-          }
-          {
-            name = "objc2-user-notifications";
-            packageId = "objc2-user-notifications";
-            optional = true;
-            usesDefaultFeatures = false;
-          }
-        ];
+        dependencies = [ { name = "bitflags"; packageId = "bitflags 2.13.2"; optional = true; usesDefaultFeatures = false; } { name = "block2"; packageId = "block2 0.5.1"; optional = true; usesDefaultFeatures = false; } { name = "objc2"; packageId = "objc2 0.5.3"; usesDefaultFeatures = false; } { name = "objc2-cloud-kit"; packageId = "objc2-cloud-kit"; optional = true; usesDefaultFeatures = false; } { name = "objc2-core-data"; packageId = "objc2-core-data"; optional = true; usesDefaultFeatures = false; } { name = "objc2-core-image"; packageId = "objc2-core-image"; optional = true; usesDefaultFeatures = false; target = { target, features }: (!("watchos" == target."os" or null)); } { name = "objc2-core-location"; packageId = "objc2-core-location"; optional = true; usesDefaultFeatures = false; } { name = "objc2-foundation"; packageId = "objc2-foundation 0.2.2"; usesDefaultFeatures = false; } { name = "objc2-link-presentation"; packageId = "objc2-link-presentation"; optional = true; usesDefaultFeatures = false; target = { target, features }: (!("watchos" == target."os" or null)); } { name = "objc2-quartz-core"; packageId = "objc2-quartz-core"; optional = true; usesDefaultFeatures = false; target = { target, features }: (!("watchos" == target."os" or null)); } { name = "objc2-symbols"; packageId = "objc2-symbols"; optional = true; usesDefaultFeatures = false; } { name = "objc2-uniform-type-identifiers"; packageId = "objc2-uniform-type-identifiers"; optional = true; usesDefaultFeatures = false; } { name = "objc2-user-notifications"; packageId = "objc2-user-notifications"; optional = true; usesDefaultFeatures = false; } ];
         features = {
           "NSAttributedString" = [ "bitflags" "objc2-foundation/NSAttributedString" "objc2-foundation/NSData" "objc2-foundation/NSDictionary" "objc2-foundation/NSError" "objc2-foundation/NSFileWrapper" "objc2-foundation/NSRange" "objc2-foundation/NSString" "objc2-foundation/NSURL" ];
           "NSDataAsset" = [ "objc2-foundation/NSBundle" "objc2-foundation/NSData" "objc2-foundation/NSObject" "objc2-foundation/NSString" ];
@@ -18667,24 +9891,7 @@ rec {
         edition = "2021";
         sha256 = "1ziv4wkbxcaw015ypg0q49ycl7m14l3x56mpq2k1rznv92bmzyj4";
         libName = "objc2_uniform_type_identifiers";
-        dependencies = [
-          {
-            name = "block2";
-            packageId = "block2 0.5.1";
-            optional = true;
-            usesDefaultFeatures = false;
-          }
-          {
-            name = "objc2";
-            packageId = "objc2 0.5.3";
-            usesDefaultFeatures = false;
-          }
-          {
-            name = "objc2-foundation";
-            packageId = "objc2-foundation 0.2.2";
-            usesDefaultFeatures = false;
-          }
-        ];
+        dependencies = [ { name = "block2"; packageId = "block2 0.5.1"; optional = true; usesDefaultFeatures = false; } { name = "objc2"; packageId = "objc2 0.5.3"; usesDefaultFeatures = false; } { name = "objc2-foundation"; packageId = "objc2-foundation 0.2.2"; usesDefaultFeatures = false; } ];
         features = {
           "NSItemProvider_UTType" = [ "objc2-foundation/NSArray" "objc2-foundation/NSData" "objc2-foundation/NSError" "objc2-foundation/NSItemProvider" "objc2-foundation/NSProgress" "objc2-foundation/NSURL" ];
           "UTAdditions" = [ "objc2-foundation/NSString" "objc2-foundation/NSURL" ];
@@ -18704,36 +9911,7 @@ rec {
         edition = "2021";
         sha256 = "1cscv2w3vxzaslz101ddv0z9ycrrs4ayikk4my4qd3im8bvcpkvn";
         libName = "objc2_user_notifications";
-        dependencies = [
-          {
-            name = "bitflags";
-            packageId = "bitflags 2.13.2";
-            optional = true;
-            usesDefaultFeatures = false;
-          }
-          {
-            name = "block2";
-            packageId = "block2 0.5.1";
-            optional = true;
-            usesDefaultFeatures = false;
-          }
-          {
-            name = "objc2";
-            packageId = "objc2 0.5.3";
-            usesDefaultFeatures = false;
-          }
-          {
-            name = "objc2-core-location";
-            packageId = "objc2-core-location";
-            optional = true;
-            usesDefaultFeatures = false;
-          }
-          {
-            name = "objc2-foundation";
-            packageId = "objc2-foundation 0.2.2";
-            usesDefaultFeatures = false;
-          }
-        ];
+        dependencies = [ { name = "bitflags"; packageId = "bitflags 2.13.2"; optional = true; usesDefaultFeatures = false; } { name = "block2"; packageId = "block2 0.5.1"; optional = true; usesDefaultFeatures = false; } { name = "objc2"; packageId = "objc2 0.5.3"; usesDefaultFeatures = false; } { name = "objc2-core-location"; packageId = "objc2-core-location"; optional = true; usesDefaultFeatures = false; } { name = "objc2-foundation"; packageId = "objc2-foundation 0.2.2"; usesDefaultFeatures = false; } ];
         features = {
           "NSString_UserNotifications" = [ "objc2-foundation/NSArray" "objc2-foundation/NSString" ];
           "UNError" = [ "objc2-foundation/NSString" ];
@@ -18768,16 +9946,7 @@ rec {
         authors = [
           "Patrick Walton <pcwalton@mimiga.net>"
         ];
-        dependencies = [
-          {
-            name = "log";
-            packageId = "log";
-          }
-          {
-            name = "nonmax";
-            packageId = "nonmax";
-          }
-        ];
+        dependencies = [ { name = "log"; packageId = "log"; } { name = "nonmax"; packageId = "nonmax"; } ];
 
       };
       "once_cell" = rec {
@@ -18835,34 +10004,7 @@ rec {
         version = "0.32.0";
         edition = "2021";
         sha256 = "10ln14d1jgc8rvw97mblc9blzcgpg1bimim4d170b7ia4mijq55h";
-        dependencies = [
-          {
-            name = "futures-core";
-            packageId = "futures-core";
-            optional = true;
-          }
-          {
-            name = "futures-sink";
-            packageId = "futures-sink";
-            optional = true;
-          }
-          {
-            name = "js-sys";
-            packageId = "js-sys";
-            target = { target, features }: (("wasm32" == target."arch" or null) && (!("wasi" == target."os" or null)));
-          }
-          {
-            name = "pin-project-lite";
-            packageId = "pin-project-lite";
-            optional = true;
-          }
-          {
-            name = "thiserror";
-            packageId = "thiserror 2.0.21";
-            optional = true;
-            usesDefaultFeatures = false;
-          }
-        ];
+        dependencies = [ { name = "futures-core"; packageId = "futures-core"; optional = true; } { name = "futures-sink"; packageId = "futures-sink"; optional = true; } { name = "js-sys"; packageId = "js-sys"; target = { target, features }: (("wasm32" == target."arch" or null) && (!("wasi" == target."os" or null))); } { name = "pin-project-lite"; packageId = "pin-project-lite"; optional = true; } { name = "thiserror"; packageId = "thiserror 2.0.21"; optional = true; usesDefaultFeatures = false; } ];
         features = {
           "default" = [ "trace" "metrics" "logs" "internal-logs" "futures" ];
           "experimental_metrics_bound_instruments" = [ "metrics" ];
@@ -18896,18 +10038,7 @@ rec {
         authors = [
           "Jeremy Soller <jackpot51@gmail.com>"
         ];
-        dependencies = [
-          {
-            name = "libc";
-            packageId = "libc";
-            target = { target, features }: ("redox" == target."os" or null);
-          }
-          {
-            name = "libredox";
-            packageId = "libredox";
-            target = { target, features }: ("redox" == target."os" or null);
-          }
-        ];
+        dependencies = [ { name = "libc"; packageId = "libc"; target = { target, features }: ("redox" == target."os" or null); } { name = "libredox"; packageId = "libredox"; target = { target, features }: ("redox" == target."os" or null); } ];
         features = {
           "bundled" = [ "sdl" "sdl2/bundled" "sdl2/static-link" ];
           "default" = [ "std" "sdl" "unifont" ];
@@ -18926,13 +10057,7 @@ rec {
           "Jonathan Reem <jonathan.reem@gmail.com>"
           "Matt Brubeck <mbrubeck@limpet.net>"
         ];
-        dependencies = [
-          {
-            name = "num-traits";
-            packageId = "num-traits";
-            usesDefaultFeatures = false;
-          }
-        ];
+        dependencies = [ { name = "num-traits"; packageId = "num-traits"; usesDefaultFeatures = false; } ];
         features = {
           "arbitrary" = [ "dep:arbitrary" ];
           "borsh" = [ "dep:borsh" ];
@@ -18964,13 +10089,7 @@ rec {
         authors = [
           "Alex Butler <alexheretic@gmail.com>"
         ];
-        dependencies = [
-          {
-            name = "ttf-parser";
-            packageId = "ttf-parser";
-            usesDefaultFeatures = false;
-          }
-        ];
+        dependencies = [ { name = "ttf-parser"; packageId = "ttf-parser"; usesDefaultFeatures = false; } ];
         features = {
           "apple-layout" = [ "ttf-parser/apple-layout" ];
           "default" = [ "std" "opentype-layout" "apple-layout" "variable-fonts" "glyph-names" ];
@@ -19005,29 +10124,7 @@ rec {
         authors = [
           "Erik Hedvall <hello@erikhedvall.nu>"
         ];
-        dependencies = [
-          {
-            name = "approx";
-            packageId = "approx 0.5.1";
-            optional = true;
-            usesDefaultFeatures = false;
-          }
-          {
-            name = "libm";
-            packageId = "libm";
-            optional = true;
-            usesDefaultFeatures = false;
-          }
-          {
-            name = "palette_derive";
-            packageId = "palette_derive";
-          }
-          {
-            name = "palette_math";
-            packageId = "palette_math";
-            usesDefaultFeatures = false;
-          }
-        ];
+        dependencies = [ { name = "approx"; packageId = "approx 0.5.1"; optional = true; usesDefaultFeatures = false; } { name = "libm"; packageId = "libm"; optional = true; usesDefaultFeatures = false; } { name = "palette_derive"; packageId = "palette_derive"; } { name = "palette_math"; packageId = "palette_math"; usesDefaultFeatures = false; } ];
         features = {
           "alloc" = [ "palette_math/alloc" ];
           "approx" = [ "dep:approx" ];
@@ -19056,26 +10153,7 @@ rec {
         authors = [
           "Erik Hedvall <hello@erikhedvall.nu>"
         ];
-        dependencies = [
-          {
-            name = "by_address";
-            packageId = "by_address";
-          }
-          {
-            name = "proc-macro2";
-            packageId = "proc-macro2";
-          }
-          {
-            name = "quote";
-            packageId = "quote";
-          }
-          {
-            name = "syn";
-            packageId = "syn 2.0.119";
-            usesDefaultFeatures = false;
-            features = [ "derive" "parsing" "printing" "clone-impls" "extra-traits" "proc-macro" ];
-          }
-        ];
+        dependencies = [ { name = "by_address"; packageId = "by_address"; } { name = "proc-macro2"; packageId = "proc-macro2"; } { name = "quote"; packageId = "quote"; } { name = "syn"; packageId = "syn 2.0.119"; usesDefaultFeatures = false; features = [ "derive" "parsing" "printing" "clone-impls" "extra-traits" "proc-macro" ]; } ];
         features = {
           "find-crate" = [ "dep:find-crate" ];
         };
@@ -19088,14 +10166,7 @@ rec {
         authors = [
           "Erik Hedvall <hello@erikhedvall.nu>"
         ];
-        dependencies = [
-          {
-            name = "libm";
-            packageId = "libm";
-            optional = true;
-            usesDefaultFeatures = false;
-          }
-        ];
+        dependencies = [ { name = "libm"; packageId = "libm"; optional = true; usesDefaultFeatures = false; } ];
         features = {
           "default" = [ "std" ];
           "libm" = [ "dep:libm" ];
@@ -19112,17 +10183,7 @@ rec {
         authors = [
           "Ibraheem Ahmed <ibraheem@ibraheem.ca>"
         ];
-        dependencies = [
-          {
-            name = "equivalent";
-            packageId = "equivalent";
-          }
-          {
-            name = "seize";
-            packageId = "seize";
-            usesDefaultFeatures = false;
-          }
-        ];
+        dependencies = [ { name = "equivalent"; packageId = "equivalent"; } { name = "seize"; packageId = "seize"; usesDefaultFeatures = false; } ];
         features = {
           "default" = [ "fast-barrier" ];
           "fast-barrier" = [ "seize/fast-barrier" ];
@@ -19150,16 +10211,7 @@ rec {
         authors = [
           "Amanieu d'Antras <amanieu@gmail.com>"
         ];
-        dependencies = [
-          {
-            name = "lock_api";
-            packageId = "lock_api";
-          }
-          {
-            name = "parking_lot_core";
-            packageId = "parking_lot_core";
-          }
-        ];
+        dependencies = [ { name = "lock_api"; packageId = "lock_api"; } { name = "parking_lot_core"; packageId = "parking_lot_core"; } ];
         features = {
           "arc_lock" = [ "lock_api/arc_lock" ];
           "deadlock_detection" = [ "parking_lot_core/deadlock_detection" ];
@@ -19177,31 +10229,7 @@ rec {
         authors = [
           "Amanieu d'Antras <amanieu@gmail.com>"
         ];
-        dependencies = [
-          {
-            name = "cfg-if";
-            packageId = "cfg-if";
-          }
-          {
-            name = "libc";
-            packageId = "libc";
-            target = { target, features }: (target."unix" or false);
-          }
-          {
-            name = "redox_syscall";
-            packageId = "redox_syscall 0.5.18";
-            target = { target, features }: ("redox" == target."os" or null);
-          }
-          {
-            name = "smallvec";
-            packageId = "smallvec";
-          }
-          {
-            name = "windows-link";
-            packageId = "windows-link 0.2.1";
-            target = { target, features }: (target."windows" or false);
-          }
-        ];
+        dependencies = [ { name = "cfg-if"; packageId = "cfg-if"; } { name = "libc"; packageId = "libc"; target = { target, features }: (target."unix" or false); } { name = "redox_syscall"; packageId = "redox_syscall 0.5.18"; target = { target, features }: ("redox" == target."os" or null); } { name = "smallvec"; packageId = "smallvec"; } { name = "windows-link"; packageId = "windows-link 0.2.1"; target = { target, features }: (target."windows" or false); } ];
         features = {
           "backtrace" = [ "dep:backtrace" ];
           "deadlock_detection" = [ "petgraph" "backtrace" ];
@@ -19228,12 +10256,7 @@ rec {
         authors = [
           "RustCrypto Developers"
         ];
-        dependencies = [
-          {
-            name = "base64ct";
-            packageId = "base64ct";
-          }
-        ];
+        dependencies = [ { name = "base64ct"; packageId = "base64ct"; } ];
         features = {
           "alloc" = [ "base64ct/alloc" ];
           "std" = [ "alloc" "base64ct/std" ];
@@ -19263,28 +10286,7 @@ rec {
         authors = [
           "Dragoș Tiselice <dragostiselice@gmail.com>"
         ];
-        dependencies = [
-          {
-            name = "memchr";
-            packageId = "memchr";
-            optional = true;
-          }
-          {
-            name = "psm";
-            packageId = "psm";
-            optional = true;
-          }
-          {
-            name = "stacker";
-            packageId = "stacker";
-            optional = true;
-          }
-          {
-            name = "ucd-trie";
-            packageId = "ucd-trie";
-            usesDefaultFeatures = false;
-          }
-        ];
+        dependencies = [ { name = "memchr"; packageId = "memchr"; optional = true; } { name = "psm"; packageId = "psm"; optional = true; } { name = "stacker"; packageId = "stacker"; optional = true; } { name = "ucd-trie"; packageId = "ucd-trie"; usesDefaultFeatures = false; } ];
         features = {
           "default" = [ "std" "memchr" ];
           "memchr" = [ "dep:memchr" ];
@@ -19303,18 +10305,7 @@ rec {
         authors = [
           "Dragoș Tiselice <dragostiselice@gmail.com>"
         ];
-        dependencies = [
-          {
-            name = "pest";
-            packageId = "pest";
-            usesDefaultFeatures = false;
-          }
-          {
-            name = "pest_generator";
-            packageId = "pest_generator";
-            usesDefaultFeatures = false;
-          }
-        ];
+        dependencies = [ { name = "pest"; packageId = "pest"; usesDefaultFeatures = false; } { name = "pest_generator"; packageId = "pest_generator"; usesDefaultFeatures = false; } ];
         features = {
           "default" = [ "std" ];
           "grammar-extras" = [ "pest_generator/grammar-extras" ];
@@ -19330,29 +10321,7 @@ rec {
         authors = [
           "Dragoș Tiselice <dragostiselice@gmail.com>"
         ];
-        dependencies = [
-          {
-            name = "pest";
-            packageId = "pest";
-            usesDefaultFeatures = false;
-          }
-          {
-            name = "pest_meta";
-            packageId = "pest_meta";
-          }
-          {
-            name = "proc-macro2";
-            packageId = "proc-macro2";
-          }
-          {
-            name = "quote";
-            packageId = "quote";
-          }
-          {
-            name = "syn";
-            packageId = "syn 3.0.6";
-          }
-        ];
+        dependencies = [ { name = "pest"; packageId = "pest"; usesDefaultFeatures = false; } { name = "pest_meta"; packageId = "pest_meta"; } { name = "proc-macro2"; packageId = "proc-macro2"; } { name = "quote"; packageId = "quote"; } { name = "syn"; packageId = "syn 3.0.6"; } ];
         features = {
           "default" = [ "std" ];
           "grammar-extras" = [ "pest_meta/grammar-extras" ];
@@ -19368,12 +10337,7 @@ rec {
         authors = [
           "Dragoș Tiselice <dragostiselice@gmail.com>"
         ];
-        dependencies = [
-          {
-            name = "pest";
-            packageId = "pest";
-          }
-        ];
+        dependencies = [ { name = "pest"; packageId = "pest"; } ];
         features = {
         };
         resolvedDefaultFeatures = [ "default" ];
@@ -19387,17 +10351,7 @@ rec {
           "bluss"
           "mitchmindtree"
         ];
-        dependencies = [
-          {
-            name = "fixedbitset";
-            packageId = "fixedbitset 0.4.2";
-            usesDefaultFeatures = false;
-          }
-          {
-            name = "indexmap";
-            packageId = "indexmap";
-          }
-        ];
+        dependencies = [ { name = "fixedbitset"; packageId = "fixedbitset 0.4.2"; usesDefaultFeatures = false; } { name = "indexmap"; packageId = "indexmap"; } ];
         features = {
           "all" = [ "unstable" "quickcheck" "matrix_graph" "stable_graph" "graphmap" "rayon" ];
           "default" = [ "graphmap" "stable_graph" "matrix_graph" ];
@@ -19419,24 +10373,7 @@ rec {
           "bluss"
           "mitchmindtree"
         ];
-        dependencies = [
-          {
-            name = "fixedbitset";
-            packageId = "fixedbitset 0.5.7";
-            usesDefaultFeatures = false;
-          }
-          {
-            name = "hashbrown";
-            packageId = "hashbrown 0.15.5";
-            usesDefaultFeatures = false;
-            features = [ "default-hasher" "inline-more" ];
-          }
-          {
-            name = "indexmap";
-            packageId = "indexmap";
-            usesDefaultFeatures = false;
-          }
-        ];
+        dependencies = [ { name = "fixedbitset"; packageId = "fixedbitset 0.5.7"; usesDefaultFeatures = false; } { name = "hashbrown"; packageId = "hashbrown 0.15.5"; usesDefaultFeatures = false; features = [ "default-hasher" "inline-more" ]; } { name = "indexmap"; packageId = "indexmap"; usesDefaultFeatures = false; } ];
         features = {
           "all" = [ "unstable" "quickcheck" "matrix_graph" "stable_graph" "graphmap" "rayon" "dot_parser" ];
           "default" = [ "std" "graphmap" "stable_graph" "matrix_graph" ];
@@ -19460,14 +10397,7 @@ rec {
         authors = [
           "Naja Melan <najamelan@autistici.org>"
         ];
-        dependencies = [
-          {
-            name = "futures";
-            packageId = "futures";
-            usesDefaultFeatures = false;
-            features = [ "std" ];
-          }
-        ];
+        dependencies = [ { name = "futures"; packageId = "futures"; usesDefaultFeatures = false; features = [ "std" ]; } ];
         buildDependencies = [
           {
             name = "rustc_version";
@@ -19490,18 +10420,7 @@ rec {
         authors = [
           "Steven Fackler <sfackler@gmail.com>"
         ];
-        dependencies = [
-          {
-            name = "phf_macros";
-            packageId = "phf_macros";
-            optional = true;
-          }
-          {
-            name = "phf_shared";
-            packageId = "phf_shared";
-            usesDefaultFeatures = false;
-          }
-        ];
+        dependencies = [ { name = "phf_macros"; packageId = "phf_macros"; optional = true; } { name = "phf_shared"; packageId = "phf_shared"; usesDefaultFeatures = false; } ];
         features = {
           "default" = [ "std" ];
           "macros" = [ "phf_macros" ];
@@ -19521,16 +10440,7 @@ rec {
         authors = [
           "Steven Fackler <sfackler@gmail.com>"
         ];
-        dependencies = [
-          {
-            name = "phf_generator";
-            packageId = "phf_generator";
-          }
-          {
-            name = "phf_shared";
-            packageId = "phf_shared";
-          }
-        ];
+        dependencies = [ { name = "phf_generator"; packageId = "phf_generator"; } { name = "phf_shared"; packageId = "phf_shared"; } ];
 
       };
       "phf_generator" = rec {
@@ -19542,19 +10452,7 @@ rec {
         authors = [
           "Steven Fackler <sfackler@gmail.com>"
         ];
-        dependencies = [
-          {
-            name = "phf_shared";
-            packageId = "phf_shared";
-            usesDefaultFeatures = false;
-          }
-          {
-            name = "rand";
-            packageId = "rand 0.8.8";
-            usesDefaultFeatures = false;
-            features = [ "small_rng" ];
-          }
-        ];
+        dependencies = [ { name = "phf_shared"; packageId = "phf_shared"; usesDefaultFeatures = false; } { name = "rand"; packageId = "rand 0.8.8"; usesDefaultFeatures = false; features = [ "small_rng" ]; } ];
         features = {
           "criterion" = [ "dep:criterion" ];
         };
@@ -19568,30 +10466,7 @@ rec {
         authors = [
           "Steven Fackler <sfackler@gmail.com>"
         ];
-        dependencies = [
-          {
-            name = "phf_generator";
-            packageId = "phf_generator";
-          }
-          {
-            name = "phf_shared";
-            packageId = "phf_shared";
-            usesDefaultFeatures = false;
-          }
-          {
-            name = "proc-macro2";
-            packageId = "proc-macro2";
-          }
-          {
-            name = "quote";
-            packageId = "quote";
-          }
-          {
-            name = "syn";
-            packageId = "syn 2.0.119";
-            features = [ "full" ];
-          }
-        ];
+        dependencies = [ { name = "phf_generator"; packageId = "phf_generator"; } { name = "phf_shared"; packageId = "phf_shared"; usesDefaultFeatures = false; } { name = "proc-macro2"; packageId = "proc-macro2"; } { name = "quote"; packageId = "quote"; } { name = "syn"; packageId = "syn 2.0.119"; features = [ "full" ]; } ];
         features = {
           "unicase" = [ "unicase_" "phf_shared/unicase" ];
           "unicase_" = [ "dep:unicase_" ];
@@ -19605,12 +10480,7 @@ rec {
         authors = [
           "Steven Fackler <sfackler@gmail.com>"
         ];
-        dependencies = [
-          {
-            name = "siphasher";
-            packageId = "siphasher 1.0.4";
-          }
-        ];
+        dependencies = [ { name = "siphasher"; packageId = "siphasher 1.0.4"; } ];
         features = {
           "default" = [ "std" ];
           "uncased" = [ "dep:uncased" ];
@@ -19624,12 +10494,7 @@ rec {
         edition = "2021";
         sha256 = "09091qp946lpmjz4yp0xil1r5v4hgc91fi19dg5csayhdqrv4ri4";
         libName = "pin_project";
-        dependencies = [
-          {
-            name = "pin-project-internal";
-            packageId = "pin-project-internal";
-          }
-        ];
+        dependencies = [ { name = "pin-project-internal"; packageId = "pin-project-internal"; } ];
 
       };
       "pin-project-internal" = rec {
@@ -19639,22 +10504,7 @@ rec {
         sha256 = "12rzlh07i1sdgrvzj6wgkka5bjqyvbfsl8knq6qi7g16m7q9aqy9";
         procMacro = true;
         libName = "pin_project_internal";
-        dependencies = [
-          {
-            name = "proc-macro2";
-            packageId = "proc-macro2";
-          }
-          {
-            name = "quote";
-            packageId = "quote";
-          }
-          {
-            name = "syn";
-            packageId = "syn 2.0.119";
-            usesDefaultFeatures = false;
-            features = [ "parsing" "printing" "clone-impls" "proc-macro" "full" "visit-mut" ];
-          }
-        ];
+        dependencies = [ { name = "proc-macro2"; packageId = "proc-macro2"; } { name = "quote"; packageId = "quote"; } { name = "syn"; packageId = "syn 2.0.119"; usesDefaultFeatures = false; features = [ "parsing" "printing" "clone-impls" "proc-macro" "full" "visit-mut" ]; } ];
 
       };
       "pin-project-lite" = rec {
@@ -19674,22 +10524,7 @@ rec {
           "Stjepan Glavina <stjepang@gmail.com>"
           "John Nunley <dev@notgull.net>"
         ];
-        dependencies = [
-          {
-            name = "atomic-waker";
-            packageId = "atomic-waker";
-          }
-          {
-            name = "fastrand";
-            packageId = "fastrand";
-            usesDefaultFeatures = false;
-          }
-          {
-            name = "futures-io";
-            packageId = "futures-io";
-            optional = true;
-          }
-        ];
+        dependencies = [ { name = "atomic-waker"; packageId = "atomic-waker"; } { name = "fastrand"; packageId = "fastrand"; usesDefaultFeatures = false; } { name = "futures-io"; packageId = "futures-io"; optional = true; } ];
         features = {
           "default" = [ "std" ];
           "futures-io" = [ "dep:futures-io" ];
@@ -19710,33 +10545,7 @@ rec {
           rev = "39621df265ab6a9157c2f3408cab056e9e025691";
           sha256 = "1b2243l0flr3fg3bhp7wnajd4cy0b3zc81vzf7lfw2mby03ll72n";
         };
-        dependencies = [
-          {
-            name = "futures-channel";
-            packageId = "futures-channel";
-            usesDefaultFeatures = false;
-            features = [ "std" ];
-          }
-          {
-            name = "futures-core";
-            packageId = "futures-core";
-            usesDefaultFeatures = false;
-          }
-          {
-            name = "pixelforge-ash";
-            packageId = "pixelforge-ash";
-            rename = "ash";
-            features = [ "loaded" ];
-          }
-          {
-            name = "thiserror";
-            packageId = "thiserror 2.0.21";
-          }
-          {
-            name = "tracing";
-            packageId = "tracing";
-          }
-        ];
+        dependencies = [ { name = "futures-channel"; packageId = "futures-channel"; usesDefaultFeatures = false; features = [ "std" ]; } { name = "futures-core"; packageId = "futures-core"; usesDefaultFeatures = false; } { name = "pixelforge-ash"; packageId = "pixelforge-ash"; rename = "ash"; features = [ "loaded" ]; } { name = "thiserror"; packageId = "thiserror 2.0.21"; } { name = "tracing"; packageId = "tracing"; } ];
         features = {
         };
         resolvedDefaultFeatures = [ "default" "dmabuf" "pyrowave" ];
@@ -19752,13 +10561,7 @@ rec {
           "Benjamin Saunders <ben.e.saunders@gmail.com>"
           "Marijn Suijten <marijn@traverseresearch.nl>"
         ];
-        dependencies = [
-          {
-            name = "libloading";
-            packageId = "libloading 0.8.9";
-            optional = true;
-          }
-        ];
+        dependencies = [ { name = "libloading"; packageId = "libloading 0.8.9"; optional = true; } ];
         features = {
           "default" = [ "loaded" "debug" "std" ];
           "libloading" = [ "dep:libloading" ];
@@ -19774,25 +10577,7 @@ rec {
         authors = [
           "Christian Meissl <meissl.christian@gmail.com>"
         ];
-        dependencies = [
-          {
-            name = "drm-fourcc";
-            packageId = "drm-fourcc";
-            optional = true;
-          }
-          {
-            name = "paste";
-            packageId = "paste";
-          }
-          {
-            name = "pixman-sys";
-            packageId = "pixman-sys";
-          }
-          {
-            name = "thiserror";
-            packageId = "thiserror 1.0.69";
-          }
-        ];
+        dependencies = [ { name = "drm-fourcc"; packageId = "drm-fourcc"; optional = true; } { name = "paste"; packageId = "paste"; } { name = "pixman-sys"; packageId = "pixman-sys"; } { name = "thiserror"; packageId = "thiserror 1.0.69"; } ];
         features = {
           "drm-fourcc" = [ "dep:drm-fourcc" ];
         };
@@ -19817,17 +10602,7 @@ rec {
         authors = [
           "RustCrypto Developers"
         ];
-        dependencies = [
-          {
-            name = "der";
-            packageId = "der";
-            features = [ "oid" ];
-          }
-          {
-            name = "spki";
-            packageId = "spki";
-          }
-        ];
+        dependencies = [ { name = "der"; packageId = "der"; features = [ "oid" ]; } { name = "spki"; packageId = "spki"; } ];
         features = {
           "3des" = [ "encryption" "pkcs5/3des" ];
           "alloc" = [ "der/alloc" "der/zeroize" "spki/alloc" ];
@@ -19871,31 +10646,7 @@ rec {
         authors = [
           "Ed Barnard <eabarnard@gmail.com>"
         ];
-        dependencies = [
-          {
-            name = "base64";
-            packageId = "base64 0.23.1";
-          }
-          {
-            name = "indexmap";
-            packageId = "indexmap";
-          }
-          {
-            name = "quick-xml";
-            packageId = "quick-xml 0.42.0";
-            rename = "quick_xml";
-          }
-          {
-            name = "serde";
-            packageId = "serde";
-            optional = true;
-          }
-          {
-            name = "time";
-            packageId = "time";
-            features = [ "parsing" "formatting" ];
-          }
-        ];
+        dependencies = [ { name = "base64"; packageId = "base64 0.23.1"; } { name = "indexmap"; packageId = "indexmap"; } { name = "quick-xml"; packageId = "quick-xml 0.42.0"; rename = "quick_xml"; } { name = "serde"; packageId = "serde"; optional = true; } { name = "time"; packageId = "time"; features = [ "parsing" "formatting" ]; } ];
         features = {
           "default" = [ "serde" ];
           "serde" = [ "dep:serde" ];
@@ -19910,29 +10661,7 @@ rec {
         authors = [
           "The image-rs Developers"
         ];
-        dependencies = [
-          {
-            name = "bitflags";
-            packageId = "bitflags 2.13.2";
-          }
-          {
-            name = "crc32fast";
-            packageId = "crc32fast";
-          }
-          {
-            name = "fdeflate";
-            packageId = "fdeflate";
-          }
-          {
-            name = "flate2";
-            packageId = "flate2";
-          }
-          {
-            name = "miniz_oxide";
-            packageId = "miniz_oxide 0.8.9";
-            features = [ "simd" ];
-          }
-        ];
+        dependencies = [ { name = "bitflags"; packageId = "bitflags 2.13.2"; } { name = "crc32fast"; packageId = "crc32fast"; } { name = "fdeflate"; packageId = "fdeflate"; } { name = "flate2"; packageId = "flate2"; } { name = "miniz_oxide"; packageId = "miniz_oxide 0.8.9"; features = [ "simd" ]; } ];
         features = {
           "unstable" = [ "crc32fast/nightly" ];
           "zlib-rs" = [ "flate2/zlib-rs" ];
@@ -19947,40 +10676,7 @@ rec {
           "Stjepan Glavina <stjepang@gmail.com>"
           "John Nunley <dev@notgull.net>"
         ];
-        dependencies = [
-          {
-            name = "cfg-if";
-            packageId = "cfg-if";
-          }
-          {
-            name = "concurrent-queue";
-            packageId = "concurrent-queue";
-            target = { target, features }: (target."windows" or false);
-          }
-          {
-            name = "hermit-abi";
-            packageId = "hermit-abi";
-            target = { target, features }: ("hermit" == target."os" or null);
-          }
-          {
-            name = "pin-project-lite";
-            packageId = "pin-project-lite";
-            target = { target, features }: (target."windows" or false);
-          }
-          {
-            name = "rustix";
-            packageId = "rustix 1.1.5";
-            usesDefaultFeatures = false;
-            target = { target, features }: ((target."unix" or false) || ("fuchsia" == target."os" or null) || ("vxworks" == target."os" or null));
-            features = [ "event" "fs" "pipe" "process" "std" "time" ];
-          }
-          {
-            name = "windows-sys";
-            packageId = "windows-sys 0.61.2";
-            target = { target, features }: (target."windows" or false);
-            features = [ "Wdk_Foundation" "Wdk_Storage_FileSystem" "Win32_Foundation" "Win32_Networking_WinSock" "Win32_Security" "Win32_Storage_FileSystem" "Win32_System_IO" "Win32_System_LibraryLoader" "Win32_System_Threading" "Win32_System_WindowsProgramming" ];
-          }
-        ];
+        dependencies = [ { name = "cfg-if"; packageId = "cfg-if"; } { name = "concurrent-queue"; packageId = "concurrent-queue"; target = { target, features }: (target."windows" or false); } { name = "hermit-abi"; packageId = "hermit-abi"; target = { target, features }: ("hermit" == target."os" or null); } { name = "pin-project-lite"; packageId = "pin-project-lite"; target = { target, features }: (target."windows" or false); } { name = "rustix"; packageId = "rustix 1.1.5"; usesDefaultFeatures = false; target = { target, features }: ((target."unix" or false) || ("fuchsia" == target."os" or null) || ("vxworks" == target."os" or null)); features = [ "event" "fs" "pipe" "process" "std" "time" ]; } { name = "windows-sys"; packageId = "windows-sys 0.61.2"; target = { target, features }: (target."windows" or false); features = [ "Wdk_Foundation" "Wdk_Storage_FileSystem" "Win32_Foundation" "Win32_Networking_WinSock" "Win32_Security" "Win32_Storage_FileSystem" "Win32_System_IO" "Win32_System_LibraryLoader" "Win32_System_Threading" "Win32_System_WindowsProgramming" ]; } ];
         features = {
           "tracing" = [ "dep:tracing" ];
         };
@@ -20003,13 +10699,7 @@ rec {
         version = "0.4.0";
         edition = "2024";
         sha256 = "19m52bzlr779l2ci8vpqp9qxyrlfaq4h5m5cbkvxanpb17f6snah";
-        dependencies = [
-          {
-            name = "arrayvec";
-            packageId = "arrayvec";
-            usesDefaultFeatures = false;
-          }
-        ];
+        dependencies = [ { name = "arrayvec"; packageId = "arrayvec"; usesDefaultFeatures = false; } ];
         features = {
           "arbitrary" = [ "dep:arbitrary" ];
           "default" = [ "std" ];
@@ -20025,26 +10715,7 @@ rec {
         authors = [
           "RustCrypto Developers"
         ];
-        dependencies = [
-          {
-            name = "cfg-if";
-            packageId = "cfg-if";
-          }
-          {
-            name = "cpufeatures";
-            packageId = "cpufeatures 0.2.17";
-            target = { target, features }: (("aarch64" == target."arch" or null) || ("x86_64" == target."arch" or null) || ("x86" == target."arch" or null));
-          }
-          {
-            name = "opaque-debug";
-            packageId = "opaque-debug";
-          }
-          {
-            name = "universal-hash";
-            packageId = "universal-hash";
-            usesDefaultFeatures = false;
-          }
-        ];
+        dependencies = [ { name = "cfg-if"; packageId = "cfg-if"; } { name = "cpufeatures"; packageId = "cpufeatures 0.2.17"; target = { target, features }: (("aarch64" == target."arch" or null) || ("x86_64" == target."arch" or null) || ("x86" == target."arch" or null)); } { name = "opaque-debug"; packageId = "opaque-debug"; } { name = "universal-hash"; packageId = "universal-hash"; usesDefaultFeatures = false; } ];
         features = {
           "std" = [ "universal-hash/std" ];
           "zeroize" = [ "dep:zeroize" ];
@@ -20056,14 +10727,7 @@ rec {
         edition = "2018";
         sha256 = "11csag858ndk5w4yz17h91vy53ynh67r2903gwwdn2cnilzbdj05";
         libName = "portable_atomic";
-        dependencies = [
-          {
-            name = "serde";
-            packageId = "serde";
-            optional = true;
-            usesDefaultFeatures = false;
-          }
-        ];
+        dependencies = [ { name = "serde"; packageId = "serde"; optional = true; usesDefaultFeatures = false; } ];
         features = {
           "critical-section" = [ "dep:critical-section" ];
           "default" = [ "fallback" ];
@@ -20077,14 +10741,7 @@ rec {
         edition = "2018";
         sha256 = "059729m166s1ccvqfyj6lv0wz5kr4qh6yb2gphf3mk5yyfvkxaqh";
         libName = "portable_atomic_util";
-        dependencies = [
-          {
-            name = "portable-atomic";
-            packageId = "portable-atomic";
-            usesDefaultFeatures = false;
-            features = [ "require-cas" ];
-          }
-        ];
+        dependencies = [ { name = "portable-atomic"; packageId = "portable-atomic"; usesDefaultFeatures = false; features = [ "require-cas" ]; } ];
         features = {
           "serde" = [ "dep:serde" ];
           "std" = [ "alloc" ];
@@ -20100,67 +10757,7 @@ rec {
         authors = [
           "Wez Furlong"
         ];
-        dependencies = [
-          {
-            name = "anyhow";
-            packageId = "anyhow";
-          }
-          {
-            name = "bitflags";
-            packageId = "bitflags 1.3.2";
-            target = { target, features }: (target."windows" or false);
-          }
-          {
-            name = "downcast-rs";
-            packageId = "downcast-rs";
-          }
-          {
-            name = "filedescriptor";
-            packageId = "filedescriptor";
-          }
-          {
-            name = "lazy_static";
-            packageId = "lazy_static";
-            target = { target, features }: (target."windows" or false);
-          }
-          {
-            name = "libc";
-            packageId = "libc";
-          }
-          {
-            name = "log";
-            packageId = "log";
-          }
-          {
-            name = "nix";
-            packageId = "nix 0.28.0";
-            features = [ "term" "fs" ];
-          }
-          {
-            name = "serial2";
-            packageId = "serial2";
-          }
-          {
-            name = "shared_library";
-            packageId = "shared_library";
-            target = { target, features }: (target."windows" or false);
-          }
-          {
-            name = "shell-words";
-            packageId = "shell-words";
-          }
-          {
-            name = "winapi";
-            packageId = "winapi";
-            target = { target, features }: (target."windows" or false);
-            features = [ "winuser" "consoleapi" "handleapi" "fileapi" "namedpipeapi" "synchapi" ];
-          }
-          {
-            name = "winreg";
-            packageId = "winreg";
-            target = { target, features }: (target."windows" or false);
-          }
-        ];
+        dependencies = [ { name = "anyhow"; packageId = "anyhow"; } { name = "bitflags"; packageId = "bitflags 1.3.2"; target = { target, features }: (target."windows" or false); } { name = "downcast-rs"; packageId = "downcast-rs"; } { name = "filedescriptor"; packageId = "filedescriptor"; } { name = "lazy_static"; packageId = "lazy_static"; target = { target, features }: (target."windows" or false); } { name = "libc"; packageId = "libc"; } { name = "log"; packageId = "log"; } { name = "nix"; packageId = "nix 0.28.0"; features = [ "term" "fs" ]; } { name = "serial2"; packageId = "serial2"; } { name = "shared_library"; packageId = "shared_library"; target = { target, features }: (target."windows" or false); } { name = "shell-words"; packageId = "shell-words"; } { name = "winapi"; packageId = "winapi"; target = { target, features }: (target."windows" or false); features = [ "winuser" "consoleapi" "handleapi" "fileapi" "namedpipeapi" "synchapi" ]; } { name = "winreg"; packageId = "winreg"; target = { target, features }: (target."windows" or false); } ];
         features = {
           "serde" = [ "dep:serde" ];
           "serde_derive" = [ "dep:serde_derive" ];
@@ -20176,43 +10773,7 @@ rec {
         authors = [
           "James Munns <james@onevariable.com>"
         ];
-        dependencies = [
-          {
-            name = "cobs";
-            packageId = "cobs";
-            usesDefaultFeatures = false;
-          }
-          {
-            name = "embedded-io";
-            packageId = "embedded-io 0.4.0";
-            rename = "embedded-io-04";
-            optional = true;
-          }
-          {
-            name = "embedded-io";
-            packageId = "embedded-io 0.6.1";
-            rename = "embedded-io-06";
-            optional = true;
-          }
-          {
-            name = "heapless";
-            packageId = "heapless";
-            optional = true;
-            usesDefaultFeatures = false;
-            features = [ "serde" ];
-          }
-          {
-            name = "postcard-derive";
-            packageId = "postcard-derive";
-            optional = true;
-          }
-          {
-            name = "serde";
-            packageId = "serde";
-            usesDefaultFeatures = false;
-            features = [ "derive" ];
-          }
-        ];
+        dependencies = [ { name = "cobs"; packageId = "cobs"; usesDefaultFeatures = false; } { name = "embedded-io"; packageId = "embedded-io 0.4.0"; rename = "embedded-io-04"; optional = true; } { name = "embedded-io"; packageId = "embedded-io 0.6.1"; rename = "embedded-io-06"; optional = true; } { name = "heapless"; packageId = "heapless"; optional = true; usesDefaultFeatures = false; features = [ "serde" ]; } { name = "postcard-derive"; packageId = "postcard-derive"; optional = true; } { name = "serde"; packageId = "serde"; usesDefaultFeatures = false; features = [ "derive" ]; } ];
         features = {
           "alloc" = [ "serde/alloc" "embedded-io-04?/alloc" "embedded-io-06?/alloc" ];
           "crc" = [ "dep:crc" ];
@@ -20244,20 +10805,7 @@ rec {
           "Lachlan Sneff <lachlan.sneff@gmail.com>"
           "James Munns <james@onevariable.com>"
         ];
-        dependencies = [
-          {
-            name = "proc-macro2";
-            packageId = "proc-macro2";
-          }
-          {
-            name = "quote";
-            packageId = "quote";
-          }
-          {
-            name = "syn";
-            packageId = "syn 2.0.119";
-          }
-        ];
+        dependencies = [ { name = "proc-macro2"; packageId = "proc-macro2"; } { name = "quote"; packageId = "quote"; } { name = "syn"; packageId = "syn 2.0.119"; } ];
 
       };
       "potential_utf" = rec {
@@ -20268,26 +10816,7 @@ rec {
         authors = [
           "The ICU4X Project Developers"
         ];
-        dependencies = [
-          {
-            name = "serde_core";
-            packageId = "serde_core";
-            optional = true;
-            usesDefaultFeatures = false;
-          }
-          {
-            name = "writeable";
-            packageId = "writeable";
-            optional = true;
-            usesDefaultFeatures = false;
-          }
-          {
-            name = "zerovec";
-            packageId = "zerovec";
-            optional = true;
-            usesDefaultFeatures = false;
-          }
-        ];
+        dependencies = [ { name = "serde_core"; packageId = "serde_core"; optional = true; usesDefaultFeatures = false; } { name = "writeable"; packageId = "writeable"; optional = true; usesDefaultFeatures = false; } { name = "zerovec"; packageId = "zerovec"; optional = true; usesDefaultFeatures = false; } ];
         features = {
           "alloc" = [ "serde_core?/alloc" "writeable/alloc" "zerovec?/alloc" ];
           "databake" = [ "dep:databake" ];
@@ -20321,12 +10850,7 @@ rec {
         authors = [
           "pp-rs Developers"
         ];
-        dependencies = [
-          {
-            name = "unicode-xid";
-            packageId = "unicode-xid";
-          }
-        ];
+        dependencies = [ { name = "unicode-xid"; packageId = "unicode-xid"; } ];
 
       };
       "ppv-lite86" = rec {
@@ -20338,13 +10862,7 @@ rec {
         authors = [
           "The CryptoCorrosion Contributors"
         ];
-        dependencies = [
-          {
-            name = "zerocopy";
-            packageId = "zerocopy";
-            features = [ "simd" ];
-          }
-        ];
+        dependencies = [ { name = "zerocopy"; packageId = "zerocopy"; features = [ "simd" ]; } ];
         features = {
           "default" = [ "std" ];
         };
@@ -20373,19 +10891,7 @@ rec {
         authors = [
           "David Tolnay <dtolnay@gmail.com>"
         ];
-        dependencies = [
-          {
-            name = "proc-macro2";
-            packageId = "proc-macro2";
-            usesDefaultFeatures = false;
-          }
-          {
-            name = "syn";
-            packageId = "syn 2.0.119";
-            usesDefaultFeatures = false;
-            features = [ "full" ];
-          }
-        ];
+        dependencies = [ { name = "proc-macro2"; packageId = "proc-macro2"; usesDefaultFeatures = false; } { name = "syn"; packageId = "syn 2.0.119"; usesDefaultFeatures = false; features = [ "full" ]; } ];
         devDependencies = [
           {
             name = "proc-macro2";
@@ -20413,19 +10919,7 @@ rec {
         authors = [
           "David Tolnay <dtolnay@gmail.com>"
         ];
-        dependencies = [
-          {
-            name = "proc-macro2";
-            packageId = "proc-macro2";
-            usesDefaultFeatures = false;
-          }
-          {
-            name = "syn";
-            packageId = "syn 3.0.6";
-            usesDefaultFeatures = false;
-            features = [ "full" ];
-          }
-        ];
+        dependencies = [ { name = "proc-macro2"; packageId = "proc-macro2"; usesDefaultFeatures = false; } { name = "syn"; packageId = "syn 3.0.6"; usesDefaultFeatures = false; features = [ "full" ]; } ];
         devDependencies = [
           {
             name = "proc-macro2";
@@ -20452,14 +10946,7 @@ rec {
         authors = [
           "Bastian Köcher <git@kchr.de>"
         ];
-        dependencies = [
-          {
-            name = "toml_edit";
-            packageId = "toml_edit 0.25.18+spec-1.1.0";
-            usesDefaultFeatures = false;
-            features = [ "parse" ];
-          }
-        ];
+        dependencies = [ { name = "toml_edit"; packageId = "toml_edit 0.25.18+spec-1.1.0"; usesDefaultFeatures = false; features = [ "parse" ]; } ];
 
       };
       "proc-macro2" = rec {
@@ -20472,12 +10959,7 @@ rec {
           "David Tolnay <dtolnay@gmail.com>"
           "Alex Crichton <alex@alexcrichton.com>"
         ];
-        dependencies = [
-          {
-            name = "unicode-ident";
-            packageId = "unicode-ident";
-          }
-        ];
+        dependencies = [ { name = "unicode-ident"; packageId = "unicode-ident"; } ];
         features = {
           "default" = [ "proc-macro" ];
         };
@@ -20491,13 +10973,7 @@ rec {
         authors = [
           "Philip Degarmo <aclysma@gmail.com>"
         ];
-        dependencies = [
-          {
-            name = "profiling-procmacros";
-            packageId = "profiling-procmacros";
-            optional = true;
-          }
-        ];
+        dependencies = [ { name = "profiling-procmacros"; packageId = "profiling-procmacros"; optional = true; } ];
         features = {
           "default" = [ "procmacros" ];
           "optick" = [ "dep:optick" ];
@@ -20525,18 +11001,7 @@ rec {
         authors = [
           "Philip Degarmo <aclysma@gmail.com>"
         ];
-        dependencies = [
-          {
-            name = "quote";
-            packageId = "quote";
-            usesDefaultFeatures = false;
-          }
-          {
-            name = "syn";
-            packageId = "syn 2.0.119";
-            features = [ "full" ];
-          }
-        ];
+        dependencies = [ { name = "quote"; packageId = "quote"; usesDefaultFeatures = false; } { name = "syn"; packageId = "syn 2.0.119"; features = [ "full" ]; } ];
         features = {
         };
       };
@@ -20551,18 +11016,7 @@ rec {
           "Casper Meijn <casper@meijn.net>"
           "Tokio Contributors <team@tokio.rs>"
         ];
-        dependencies = [
-          {
-            name = "bytes";
-            packageId = "bytes";
-            usesDefaultFeatures = false;
-          }
-          {
-            name = "prost-derive";
-            packageId = "prost-derive";
-            optional = true;
-          }
-        ];
+        dependencies = [ { name = "bytes"; packageId = "bytes"; usesDefaultFeatures = false; } { name = "prost-derive"; packageId = "prost-derive"; optional = true; } ];
         features = {
           "default" = [ "derive" "std" ];
           "derive" = [ "dep:prost-derive" ];
@@ -20581,65 +11035,7 @@ rec {
           "Casper Meijn <casper@meijn.net>"
           "Tokio Contributors <team@tokio.rs>"
         ];
-        dependencies = [
-          {
-            name = "heck";
-            packageId = "heck";
-          }
-          {
-            name = "itertools";
-            packageId = "itertools 0.15.0";
-            usesDefaultFeatures = false;
-            features = [ "use_alloc" ];
-          }
-          {
-            name = "log";
-            packageId = "log";
-          }
-          {
-            name = "multimap";
-            packageId = "multimap";
-            usesDefaultFeatures = false;
-          }
-          {
-            name = "petgraph";
-            packageId = "petgraph 0.8.3";
-            usesDefaultFeatures = false;
-            features = [ "std" ];
-          }
-          {
-            name = "prettyplease";
-            packageId = "prettyplease 0.3.1";
-            optional = true;
-          }
-          {
-            name = "prost";
-            packageId = "prost";
-            usesDefaultFeatures = false;
-          }
-          {
-            name = "prost-types";
-            packageId = "prost-types";
-            usesDefaultFeatures = false;
-          }
-          {
-            name = "regex";
-            packageId = "regex";
-            usesDefaultFeatures = false;
-            features = [ "std" "unicode-bool" ];
-          }
-          {
-            name = "syn";
-            packageId = "syn 3.0.6";
-            optional = true;
-            features = [ "full" ];
-          }
-          {
-            name = "tempfile";
-            packageId = "tempfile";
-            usesDefaultFeatures = false;
-          }
-        ];
+        dependencies = [ { name = "heck"; packageId = "heck"; } { name = "itertools"; packageId = "itertools 0.15.0"; usesDefaultFeatures = false; features = [ "use_alloc" ]; } { name = "log"; packageId = "log"; } { name = "multimap"; packageId = "multimap"; usesDefaultFeatures = false; } { name = "petgraph"; packageId = "petgraph 0.8.3"; usesDefaultFeatures = false; features = [ "std" ]; } { name = "prettyplease"; packageId = "prettyplease 0.3.1"; optional = true; } { name = "prost"; packageId = "prost"; usesDefaultFeatures = false; } { name = "prost-types"; packageId = "prost-types"; usesDefaultFeatures = false; } { name = "regex"; packageId = "regex"; usesDefaultFeatures = false; features = [ "std" "unicode-bool" ]; } { name = "syn"; packageId = "syn 3.0.6"; optional = true; features = [ "full" ]; } { name = "tempfile"; packageId = "tempfile"; usesDefaultFeatures = false; } ];
         features = {
           "cleanup-markdown" = [ "dep:pulldown-cmark" "dep:pulldown-cmark-to-cmark" ];
           "default" = [ "format" ];
@@ -20660,29 +11056,7 @@ rec {
           "Casper Meijn <casper@meijn.net>"
           "Tokio Contributors <team@tokio.rs>"
         ];
-        dependencies = [
-          {
-            name = "anyhow";
-            packageId = "anyhow";
-          }
-          {
-            name = "itertools";
-            packageId = "itertools 0.15.0";
-          }
-          {
-            name = "proc-macro2";
-            packageId = "proc-macro2";
-          }
-          {
-            name = "quote";
-            packageId = "quote";
-          }
-          {
-            name = "syn";
-            packageId = "syn 2.0.119";
-            features = [ "extra-traits" ];
-          }
-        ];
+        dependencies = [ { name = "anyhow"; packageId = "anyhow"; } { name = "itertools"; packageId = "itertools 0.15.0"; } { name = "proc-macro2"; packageId = "proc-macro2"; } { name = "quote"; packageId = "quote"; } { name = "syn"; packageId = "syn 2.0.119"; features = [ "extra-traits" ]; } ];
 
       };
       "prost-types" = rec {
@@ -20697,14 +11071,7 @@ rec {
           "Casper Meijn <casper@meijn.net>"
           "Tokio Contributors <team@tokio.rs>"
         ];
-        dependencies = [
-          {
-            name = "prost";
-            packageId = "prost";
-            usesDefaultFeatures = false;
-            features = [ "derive" ];
-          }
-        ];
+        dependencies = [ { name = "prost"; packageId = "prost"; usesDefaultFeatures = false; features = [ "derive" ]; } ];
         features = {
           "arbitrary" = [ "dep:arbitrary" ];
           "chrono" = [ "dep:chrono" ];
@@ -20722,40 +11089,7 @@ rec {
         authors = [
           "Stepan Koltsov <stepan.koltsov@gmail.com>"
         ];
-        dependencies = [
-          {
-            name = "protoc-bin-vendored-linux-aarch_64";
-            packageId = "protoc-bin-vendored-linux-aarch_64";
-          }
-          {
-            name = "protoc-bin-vendored-linux-ppcle_64";
-            packageId = "protoc-bin-vendored-linux-ppcle_64";
-          }
-          {
-            name = "protoc-bin-vendored-linux-s390_64";
-            packageId = "protoc-bin-vendored-linux-s390_64";
-          }
-          {
-            name = "protoc-bin-vendored-linux-x86_32";
-            packageId = "protoc-bin-vendored-linux-x86_32";
-          }
-          {
-            name = "protoc-bin-vendored-linux-x86_64";
-            packageId = "protoc-bin-vendored-linux-x86_64";
-          }
-          {
-            name = "protoc-bin-vendored-macos-aarch_64";
-            packageId = "protoc-bin-vendored-macos-aarch_64";
-          }
-          {
-            name = "protoc-bin-vendored-macos-x86_64";
-            packageId = "protoc-bin-vendored-macos-x86_64";
-          }
-          {
-            name = "protoc-bin-vendored-win32";
-            packageId = "protoc-bin-vendored-win32";
-          }
-        ];
+        dependencies = [ { name = "protoc-bin-vendored-linux-aarch_64"; packageId = "protoc-bin-vendored-linux-aarch_64"; } { name = "protoc-bin-vendored-linux-ppcle_64"; packageId = "protoc-bin-vendored-linux-ppcle_64"; } { name = "protoc-bin-vendored-linux-s390_64"; packageId = "protoc-bin-vendored-linux-s390_64"; } { name = "protoc-bin-vendored-linux-x86_32"; packageId = "protoc-bin-vendored-linux-x86_32"; } { name = "protoc-bin-vendored-linux-x86_64"; packageId = "protoc-bin-vendored-linux-x86_64"; } { name = "protoc-bin-vendored-macos-aarch_64"; packageId = "protoc-bin-vendored-macos-aarch_64"; } { name = "protoc-bin-vendored-macos-x86_64"; packageId = "protoc-bin-vendored-macos-x86_64"; } { name = "protoc-bin-vendored-win32"; packageId = "protoc-bin-vendored-win32"; } ];
 
       };
       "protoc-bin-vendored-linux-aarch_64" = rec {
@@ -20878,12 +11212,7 @@ rec {
         edition = "2021";
         sha256 = "1h9y8zry34r3mxfd5vqfj50vvvzvri4kzbx5d657jkqjalg4aq76";
         libName = "quick_xml";
-        dependencies = [
-          {
-            name = "memchr";
-            packageId = "memchr";
-          }
-        ];
+        dependencies = [ { name = "memchr"; packageId = "memchr"; } ];
         features = {
           "arbitrary" = [ "dep:arbitrary" ];
           "async-tokio" = [ "tokio" ];
@@ -20903,12 +11232,7 @@ rec {
         edition = "2024";
         sha256 = "16syc42bb82hijgqg936mnwiz74x2m3zyipvschj77crvxzigca1";
         libName = "quick_xml";
-        dependencies = [
-          {
-            name = "memchr";
-            packageId = "memchr";
-          }
-        ];
+        dependencies = [ { name = "memchr"; packageId = "memchr"; } ];
         features = {
           "arbitrary" = [ "dep:arbitrary" ];
           "async-tokio" = [ "tokio" ];
@@ -20930,13 +11254,7 @@ rec {
         authors = [
           "David Tolnay <dtolnay@gmail.com>"
         ];
-        dependencies = [
-          {
-            name = "proc-macro2";
-            packageId = "proc-macro2";
-            usesDefaultFeatures = false;
-          }
-        ];
+        dependencies = [ { name = "proc-macro2"; packageId = "proc-macro2"; usesDefaultFeatures = false; } ];
         features = {
           "default" = [ "proc-macro" ];
           "proc-macro" = [ "proc-macro2/proc-macro" ];
@@ -20985,25 +11303,7 @@ rec {
           "The Rand Project Developers"
           "The Rust Project Developers"
         ];
-        dependencies = [
-          {
-            name = "chacha20";
-            packageId = "chacha20";
-            optional = true;
-            usesDefaultFeatures = false;
-            features = [ "rng" ];
-          }
-          {
-            name = "getrandom";
-            packageId = "getrandom 0.4.3";
-            optional = true;
-          }
-          {
-            name = "rand_core";
-            packageId = "rand_core 0.10.1";
-            usesDefaultFeatures = false;
-          }
-        ];
+        dependencies = [ { name = "chacha20"; packageId = "chacha20"; optional = true; usesDefaultFeatures = false; features = [ "rng" ]; } { name = "getrandom"; packageId = "getrandom 0.4.3"; optional = true; } { name = "rand_core"; packageId = "rand_core 0.10.1"; usesDefaultFeatures = false; } ];
         features = {
           "chacha" = [ "dep:chacha20" ];
           "default" = [ "std" "std_rng" "sys_rng" "thread_rng" ];
@@ -21024,25 +11324,7 @@ rec {
           "The Rand Project Developers"
           "The Rust Project Developers"
         ];
-        dependencies = [
-          {
-            name = "libc";
-            packageId = "libc";
-            optional = true;
-            usesDefaultFeatures = false;
-            target = { target, features }: (target."unix" or false);
-          }
-          {
-            name = "rand_chacha";
-            packageId = "rand_chacha 0.3.1";
-            optional = true;
-            usesDefaultFeatures = false;
-          }
-          {
-            name = "rand_core";
-            packageId = "rand_core 0.6.4";
-          }
-        ];
+        dependencies = [ { name = "libc"; packageId = "libc"; optional = true; usesDefaultFeatures = false; target = { target, features }: (target."unix" or false); } { name = "rand_chacha"; packageId = "rand_chacha 0.3.1"; optional = true; usesDefaultFeatures = false; } { name = "rand_core"; packageId = "rand_core 0.6.4"; } ];
         features = {
           "alloc" = [ "rand_core/alloc" ];
           "default" = [ "std" "std_rng" ];
@@ -21065,19 +11347,7 @@ rec {
           "The Rand Project Developers"
           "The Rust Project Developers"
         ];
-        dependencies = [
-          {
-            name = "rand_chacha";
-            packageId = "rand_chacha 0.9.0";
-            optional = true;
-            usesDefaultFeatures = false;
-          }
-          {
-            name = "rand_core";
-            packageId = "rand_core 0.9.5";
-            usesDefaultFeatures = false;
-          }
-        ];
+        dependencies = [ { name = "rand_chacha"; packageId = "rand_chacha 0.9.0"; optional = true; usesDefaultFeatures = false; } { name = "rand_core"; packageId = "rand_core 0.9.5"; usesDefaultFeatures = false; } ];
         features = {
           "default" = [ "std" "std_rng" "os_rng" "small_rng" "thread_rng" ];
           "os_rng" = [ "rand_core/os_rng" ];
@@ -21098,18 +11368,7 @@ rec {
           "The Rust Project Developers"
           "The CryptoCorrosion Contributors"
         ];
-        dependencies = [
-          {
-            name = "ppv-lite86";
-            packageId = "ppv-lite86";
-            usesDefaultFeatures = false;
-            features = [ "simd" ];
-          }
-          {
-            name = "rand_core";
-            packageId = "rand_core 0.6.4";
-          }
-        ];
+        dependencies = [ { name = "ppv-lite86"; packageId = "ppv-lite86"; usesDefaultFeatures = false; features = [ "simd" ]; } { name = "rand_core"; packageId = "rand_core 0.6.4"; } ];
         features = {
           "default" = [ "std" ];
           "serde" = [ "dep:serde" ];
@@ -21128,18 +11387,7 @@ rec {
           "The Rust Project Developers"
           "The CryptoCorrosion Contributors"
         ];
-        dependencies = [
-          {
-            name = "ppv-lite86";
-            packageId = "ppv-lite86";
-            usesDefaultFeatures = false;
-            features = [ "simd" ];
-          }
-          {
-            name = "rand_core";
-            packageId = "rand_core 0.9.5";
-          }
-        ];
+        dependencies = [ { name = "ppv-lite86"; packageId = "ppv-lite86"; usesDefaultFeatures = false; features = [ "simd" ]; } { name = "rand_core"; packageId = "rand_core 0.9.5"; } ];
         devDependencies = [
           {
             name = "rand_core";
@@ -21174,13 +11422,7 @@ rec {
           "The Rand Project Developers"
           "The Rust Project Developers"
         ];
-        dependencies = [
-          {
-            name = "getrandom";
-            packageId = "getrandom 0.2.17";
-            optional = true;
-          }
-        ];
+        dependencies = [ { name = "getrandom"; packageId = "getrandom 0.2.17"; optional = true; } ];
         features = {
           "getrandom" = [ "dep:getrandom" ];
           "serde" = [ "dep:serde" ];
@@ -21198,13 +11440,7 @@ rec {
           "The Rand Project Developers"
           "The Rust Project Developers"
         ];
-        dependencies = [
-          {
-            name = "getrandom";
-            packageId = "getrandom 0.3.4";
-            optional = true;
-          }
-        ];
+        dependencies = [ { name = "getrandom"; packageId = "getrandom 0.3.4"; optional = true; } ];
         features = {
           "os_rng" = [ "dep:getrandom" ];
           "serde" = [ "dep:serde" ];
@@ -21220,19 +11456,7 @@ rec {
         authors = [
           "The Rand Project Developers"
         ];
-        dependencies = [
-          {
-            name = "num-traits";
-            packageId = "num-traits";
-            usesDefaultFeatures = false;
-            features = [ "libm" ];
-          }
-          {
-            name = "rand";
-            packageId = "rand 0.8.8";
-            usesDefaultFeatures = false;
-          }
-        ];
+        dependencies = [ { name = "num-traits"; packageId = "num-traits"; usesDefaultFeatures = false; features = [ "libm" ]; } { name = "rand"; packageId = "rand 0.8.8"; usesDefaultFeatures = false; } ];
         devDependencies = [
           {
             name = "rand";
@@ -21259,12 +11483,7 @@ rec {
         authors = [
           "The Rand Project Developers"
         ];
-        dependencies = [
-          {
-            name = "rand_core";
-            packageId = "rand_core 0.10.1";
-          }
-        ];
+        dependencies = [ { name = "rand_core"; packageId = "rand_core 0.10.1"; } ];
         features = {
           "serde" = [ "dep:serde" ];
         };
@@ -21289,54 +11508,7 @@ rec {
           "Florian Dehau <work@fdehau.com>"
           "The Ratatui Developers"
         ];
-        dependencies = [
-          {
-            name = "instability";
-            packageId = "instability";
-          }
-          {
-            name = "ratatui-core";
-            packageId = "ratatui-core";
-          }
-          {
-            name = "ratatui-crossterm";
-            packageId = "ratatui-crossterm";
-            optional = true;
-          }
-          {
-            name = "ratatui-macros";
-            packageId = "ratatui-macros";
-            optional = true;
-          }
-          {
-            name = "ratatui-termina";
-            packageId = "ratatui-termina";
-            optional = true;
-          }
-          {
-            name = "ratatui-termion";
-            packageId = "ratatui-termion";
-            optional = true;
-            target = { target, features }: (!(target."windows" or false));
-          }
-          {
-            name = "ratatui-termwiz";
-            packageId = "ratatui-termwiz";
-            optional = true;
-          }
-          {
-            name = "ratatui-widgets";
-            packageId = "ratatui-widgets";
-            usesDefaultFeatures = false;
-          }
-          {
-            name = "serde";
-            packageId = "serde";
-            optional = true;
-            usesDefaultFeatures = false;
-            features = [ "derive" ];
-          }
-        ];
+        dependencies = [ { name = "instability"; packageId = "instability"; } { name = "ratatui-core"; packageId = "ratatui-core"; } { name = "ratatui-crossterm"; packageId = "ratatui-crossterm"; optional = true; } { name = "ratatui-macros"; packageId = "ratatui-macros"; optional = true; } { name = "ratatui-termina"; packageId = "ratatui-termina"; optional = true; } { name = "ratatui-termion"; packageId = "ratatui-termion"; optional = true; target = { target, features }: (!(target."windows" or false)); } { name = "ratatui-termwiz"; packageId = "ratatui-termwiz"; optional = true; } { name = "ratatui-widgets"; packageId = "ratatui-widgets"; usesDefaultFeatures = false; } { name = "serde"; packageId = "serde"; optional = true; usesDefaultFeatures = false; features = [ "derive" ]; } ];
         features = {
           "all-widgets" = [ "widget-calendar" ];
           "crossterm" = [ "dep:ratatui-crossterm" "std" ];
@@ -21372,79 +11544,7 @@ rec {
           "Florian Dehau <work@fdehau.com>"
           "The Ratatui Developers"
         ];
-        dependencies = [
-          {
-            name = "bitflags";
-            packageId = "bitflags 2.13.2";
-          }
-          {
-            name = "compact_str";
-            packageId = "compact_str";
-            usesDefaultFeatures = false;
-          }
-          {
-            name = "critical-section";
-            packageId = "critical-section";
-            optional = true;
-          }
-          {
-            name = "hashbrown";
-            packageId = "hashbrown 0.17.1";
-          }
-          {
-            name = "itertools";
-            packageId = "itertools 0.14.0";
-            usesDefaultFeatures = false;
-            features = [ "use_alloc" ];
-          }
-          {
-            name = "kasuari";
-            packageId = "kasuari";
-            usesDefaultFeatures = false;
-          }
-          {
-            name = "lru";
-            packageId = "lru";
-          }
-          {
-            name = "palette";
-            packageId = "palette";
-            optional = true;
-            usesDefaultFeatures = false;
-            features = [ "libm" ];
-          }
-          {
-            name = "serde";
-            packageId = "serde";
-            optional = true;
-            usesDefaultFeatures = false;
-            features = [ "derive" ];
-          }
-          {
-            name = "strum";
-            packageId = "strum";
-            usesDefaultFeatures = false;
-            features = [ "derive" ];
-          }
-          {
-            name = "thiserror";
-            packageId = "thiserror 2.0.21";
-            usesDefaultFeatures = false;
-          }
-          {
-            name = "unicode-segmentation";
-            packageId = "unicode-segmentation";
-          }
-          {
-            name = "unicode-truncate";
-            packageId = "unicode-truncate";
-            usesDefaultFeatures = false;
-          }
-          {
-            name = "unicode-width";
-            packageId = "unicode-width 0.2.2";
-          }
-        ];
+        dependencies = [ { name = "bitflags"; packageId = "bitflags 2.13.2"; } { name = "compact_str"; packageId = "compact_str"; usesDefaultFeatures = false; } { name = "critical-section"; packageId = "critical-section"; optional = true; } { name = "hashbrown"; packageId = "hashbrown 0.17.1"; } { name = "itertools"; packageId = "itertools 0.14.0"; usesDefaultFeatures = false; features = [ "use_alloc" ]; } { name = "kasuari"; packageId = "kasuari"; usesDefaultFeatures = false; } { name = "lru"; packageId = "lru"; } { name = "palette"; packageId = "palette"; optional = true; usesDefaultFeatures = false; features = [ "libm" ]; } { name = "serde"; packageId = "serde"; optional = true; usesDefaultFeatures = false; features = [ "derive" ]; } { name = "strum"; packageId = "strum"; usesDefaultFeatures = false; features = [ "derive" ]; } { name = "thiserror"; packageId = "thiserror 2.0.21"; usesDefaultFeatures = false; } { name = "unicode-segmentation"; packageId = "unicode-segmentation"; } { name = "unicode-truncate"; packageId = "unicode-truncate"; usesDefaultFeatures = false; } { name = "unicode-width"; packageId = "unicode-width 0.2.2"; } ];
         devDependencies = [
           {
             name = "critical-section";
@@ -21473,26 +11573,7 @@ rec {
           "Florian Dehau <work@fdehau.com>"
           "The Ratatui Developers"
         ];
-        dependencies = [
-          {
-            name = "cfg-if";
-            packageId = "cfg-if";
-          }
-          {
-            name = "crossterm";
-            packageId = "crossterm";
-            rename = "crossterm_0_29";
-            optional = true;
-          }
-          {
-            name = "instability";
-            packageId = "instability";
-          }
-          {
-            name = "ratatui-core";
-            packageId = "ratatui-core";
-          }
-        ];
+        dependencies = [ { name = "cfg-if"; packageId = "cfg-if"; } { name = "crossterm"; packageId = "crossterm"; rename = "crossterm_0_29"; optional = true; } { name = "instability"; packageId = "instability"; } { name = "ratatui-core"; packageId = "ratatui-core"; } ];
         features = {
           "crossterm_0_28" = [ "dep:crossterm_0_28" ];
           "crossterm_0_29" = [ "dep:crossterm_0_29" ];
@@ -21514,17 +11595,7 @@ rec {
         authors = [
           "The Ratatui Developers"
         ];
-        dependencies = [
-          {
-            name = "ratatui-core";
-            packageId = "ratatui-core";
-          }
-          {
-            name = "ratatui-widgets";
-            packageId = "ratatui-widgets";
-            usesDefaultFeatures = false;
-          }
-        ];
+        dependencies = [ { name = "ratatui-core"; packageId = "ratatui-core"; } { name = "ratatui-widgets"; packageId = "ratatui-widgets"; usesDefaultFeatures = false; } ];
 
       };
       "ratatui-notifications" = rec {
@@ -21533,29 +11604,7 @@ rec {
         edition = "2021";
         sha256 = "03ksy5p90fhlkwa6d71yy6j04dkm0k0wc0f3392pnnz7ikdhjikc";
         libName = "ratatui_notifications";
-        dependencies = [
-          {
-            name = "chrono";
-            packageId = "chrono";
-          }
-          {
-            name = "crossterm";
-            packageId = "crossterm";
-          }
-          {
-            name = "log";
-            packageId = "log";
-          }
-          {
-            name = "ratatui";
-            packageId = "ratatui";
-            features = [ "crossterm" ];
-          }
-          {
-            name = "thiserror";
-            packageId = "thiserror 2.0.21";
-          }
-        ];
+        dependencies = [ { name = "chrono"; packageId = "chrono"; } { name = "crossterm"; packageId = "crossterm"; } { name = "log"; packageId = "log"; } { name = "ratatui"; packageId = "ratatui"; features = [ "crossterm" ]; } { name = "thiserror"; packageId = "thiserror 2.0.21"; } ];
 
       };
       "ratatui-termina" = rec {
@@ -21568,20 +11617,7 @@ rec {
           "Florian Dehau <work@fdehau.com>"
           "The Ratatui Developers"
         ];
-        dependencies = [
-          {
-            name = "instability";
-            packageId = "instability";
-          }
-          {
-            name = "ratatui-core";
-            packageId = "ratatui-core";
-          }
-          {
-            name = "termina";
-            packageId = "termina 0.3.3";
-          }
-        ];
+        dependencies = [ { name = "instability"; packageId = "instability"; } { name = "ratatui-core"; packageId = "ratatui-core"; } { name = "termina"; packageId = "termina 0.3.3"; } ];
         features = {
           "default" = [ "underline-color" ];
           "document-features" = [ "dep:document-features" ];
@@ -21601,20 +11637,7 @@ rec {
           "Florian Dehau <work@fdehau.com>"
           "The Ratatui Developers"
         ];
-        dependencies = [
-          {
-            name = "instability";
-            packageId = "instability";
-          }
-          {
-            name = "ratatui-core";
-            packageId = "ratatui-core";
-          }
-          {
-            name = "termion";
-            packageId = "termion";
-          }
-        ];
+        dependencies = [ { name = "instability"; packageId = "instability"; } { name = "ratatui-core"; packageId = "ratatui-core"; } { name = "termion"; packageId = "termion"; } ];
         features = {
           "document-features" = [ "dep:document-features" ];
           "scrolling-regions" = [ "ratatui-core/scrolling-regions" ];
@@ -21633,16 +11656,7 @@ rec {
           "Florian Dehau <work@fdehau.com>"
           "The Ratatui Developers"
         ];
-        dependencies = [
-          {
-            name = "ratatui-core";
-            packageId = "ratatui-core";
-          }
-          {
-            name = "termwiz";
-            packageId = "termwiz";
-          }
-        ];
+        dependencies = [ { name = "ratatui-core"; packageId = "ratatui-core"; } { name = "termwiz"; packageId = "termwiz"; } ];
         features = {
           "document-features" = [ "dep:document-features" ];
           "scrolling-regions" = [ "ratatui-core/scrolling-regions" ];
@@ -21661,65 +11675,7 @@ rec {
           "Florian Dehau <work@fdehau.com>"
           "The Ratatui Developers"
         ];
-        dependencies = [
-          {
-            name = "bitflags";
-            packageId = "bitflags 2.13.2";
-          }
-          {
-            name = "hashbrown";
-            packageId = "hashbrown 0.17.1";
-          }
-          {
-            name = "indoc";
-            packageId = "indoc";
-          }
-          {
-            name = "instability";
-            packageId = "instability";
-          }
-          {
-            name = "itertools";
-            packageId = "itertools 0.14.0";
-            usesDefaultFeatures = false;
-            features = [ "use_alloc" ];
-          }
-          {
-            name = "line-clipping";
-            packageId = "line-clipping";
-          }
-          {
-            name = "ratatui-core";
-            packageId = "ratatui-core";
-          }
-          {
-            name = "serde";
-            packageId = "serde";
-            optional = true;
-            usesDefaultFeatures = false;
-            features = [ "derive" ];
-          }
-          {
-            name = "strum";
-            packageId = "strum";
-            usesDefaultFeatures = false;
-            features = [ "derive" ];
-          }
-          {
-            name = "time";
-            packageId = "time";
-            optional = true;
-            usesDefaultFeatures = false;
-          }
-          {
-            name = "unicode-segmentation";
-            packageId = "unicode-segmentation";
-          }
-          {
-            name = "unicode-width";
-            packageId = "unicode-width 0.2.2";
-          }
-        ];
+        dependencies = [ { name = "bitflags"; packageId = "bitflags 2.13.2"; } { name = "hashbrown"; packageId = "hashbrown 0.17.1"; } { name = "indoc"; packageId = "indoc"; } { name = "instability"; packageId = "instability"; } { name = "itertools"; packageId = "itertools 0.14.0"; usesDefaultFeatures = false; features = [ "use_alloc" ]; } { name = "line-clipping"; packageId = "line-clipping"; } { name = "ratatui-core"; packageId = "ratatui-core"; } { name = "serde"; packageId = "serde"; optional = true; usesDefaultFeatures = false; features = [ "derive" ]; } { name = "strum"; packageId = "strum"; usesDefaultFeatures = false; features = [ "derive" ]; } { name = "time"; packageId = "time"; optional = true; usesDefaultFeatures = false; } { name = "unicode-segmentation"; packageId = "unicode-segmentation"; } { name = "unicode-width"; packageId = "unicode-width 0.2.2"; } ];
         features = {
           "all-widgets" = [ "calendar" ];
           "calendar" = [ "dep:time" ];
@@ -21783,12 +11739,7 @@ rec {
         authors = [
           "Jeremy Soller <jackpot51@gmail.com>"
         ];
-        dependencies = [
-          {
-            name = "bitflags";
-            packageId = "bitflags 1.3.2";
-          }
-        ];
+        dependencies = [ { name = "bitflags"; packageId = "bitflags 1.3.2"; } ];
         features = {
           "core" = [ "dep:core" ];
           "rustc-dep-of-std" = [ "core" "bitflags/rustc-dep-of-std" ];
@@ -21803,12 +11754,7 @@ rec {
         authors = [
           "Jeremy Soller <jackpot51@gmail.com>"
         ];
-        dependencies = [
-          {
-            name = "bitflags";
-            packageId = "bitflags 2.13.2";
-          }
-        ];
+        dependencies = [ { name = "bitflags"; packageId = "bitflags 2.13.2"; } ];
         features = {
           "core" = [ "dep:core" ];
           "default" = [ "userspace" ];
@@ -21825,12 +11771,7 @@ rec {
         authors = [
           "Jeremy Soller <jackpot51@gmail.com>"
         ];
-        dependencies = [
-          {
-            name = "bitflags";
-            packageId = "bitflags 2.13.2";
-          }
-        ];
+        dependencies = [ { name = "bitflags"; packageId = "bitflags 2.13.2"; } ];
         features = {
           "core" = [ "dep:core" ];
           "default" = [ "userspace" ];
@@ -21847,31 +11788,7 @@ rec {
           "The Rust Project Developers"
           "Andrew Gallant <jamslam@gmail.com>"
         ];
-        dependencies = [
-          {
-            name = "aho-corasick";
-            packageId = "aho-corasick";
-            optional = true;
-            usesDefaultFeatures = false;
-          }
-          {
-            name = "memchr";
-            packageId = "memchr";
-            optional = true;
-            usesDefaultFeatures = false;
-          }
-          {
-            name = "regex-automata";
-            packageId = "regex-automata";
-            usesDefaultFeatures = false;
-            features = [ "alloc" "syntax" "meta" "nfa-pikevm" ];
-          }
-          {
-            name = "regex-syntax";
-            packageId = "regex-syntax";
-            usesDefaultFeatures = false;
-          }
-        ];
+        dependencies = [ { name = "aho-corasick"; packageId = "aho-corasick"; optional = true; usesDefaultFeatures = false; } { name = "memchr"; packageId = "memchr"; optional = true; usesDefaultFeatures = false; } { name = "regex-automata"; packageId = "regex-automata"; usesDefaultFeatures = false; features = [ "alloc" "syntax" "meta" "nfa-pikevm" ]; } { name = "regex-syntax"; packageId = "regex-syntax"; usesDefaultFeatures = false; } ];
         features = {
           "default" = [ "std" "perf" "unicode" "regex-syntax/default" ];
           "logging" = [ "aho-corasick?/logging" "memchr?/logging" "regex-automata/logging" ];
@@ -21906,26 +11823,7 @@ rec {
           "The Rust Project Developers"
           "Andrew Gallant <jamslam@gmail.com>"
         ];
-        dependencies = [
-          {
-            name = "aho-corasick";
-            packageId = "aho-corasick";
-            optional = true;
-            usesDefaultFeatures = false;
-          }
-          {
-            name = "memchr";
-            packageId = "memchr";
-            optional = true;
-            usesDefaultFeatures = false;
-          }
-          {
-            name = "regex-syntax";
-            packageId = "regex-syntax";
-            optional = true;
-            usesDefaultFeatures = false;
-          }
-        ];
+        dependencies = [ { name = "aho-corasick"; packageId = "aho-corasick"; optional = true; usesDefaultFeatures = false; } { name = "memchr"; packageId = "memchr"; optional = true; usesDefaultFeatures = false; } { name = "regex-syntax"; packageId = "regex-syntax"; optional = true; usesDefaultFeatures = false; } ];
         features = {
           "default" = [ "std" "syntax" "perf" "unicode" "meta" "nfa" "dfa" "hybrid" ];
           "dfa" = [ "dfa-build" "dfa-search" "dfa-onepass" ];
@@ -21993,175 +11891,7 @@ rec {
         authors = [
           "Sean McArthur <sean@seanmonstar.com>"
         ];
-        dependencies = [
-          {
-            name = "base64";
-            packageId = "base64 0.23.1";
-          }
-          {
-            name = "bytes";
-            packageId = "bytes";
-          }
-          {
-            name = "futures-core";
-            packageId = "futures-core";
-            usesDefaultFeatures = false;
-          }
-          {
-            name = "futures-util";
-            packageId = "futures-util";
-            optional = true;
-            usesDefaultFeatures = false;
-          }
-          {
-            name = "http";
-            packageId = "http";
-          }
-          {
-            name = "http-body";
-            packageId = "http-body";
-            target = { target, features }: (!(("wasm32" == target."arch" or null) && (("unknown" == target."os" or null) || ("none" == target."os" or null))));
-          }
-          {
-            name = "http-body-util";
-            packageId = "http-body-util";
-            target = { target, features }: (!(("wasm32" == target."arch" or null) && (("unknown" == target."os" or null) || ("none" == target."os" or null))));
-          }
-          {
-            name = "hyper";
-            packageId = "hyper";
-            target = { target, features }: (!(("wasm32" == target."arch" or null) && (("unknown" == target."os" or null) || ("none" == target."os" or null))));
-            features = [ "http1" "client" ];
-          }
-          {
-            name = "hyper-rustls";
-            packageId = "hyper-rustls";
-            optional = true;
-            usesDefaultFeatures = false;
-            target = { target, features }: (!(("wasm32" == target."arch" or null) && (("unknown" == target."os" or null) || ("none" == target."os" or null))));
-            features = [ "http1" "tls12" ];
-          }
-          {
-            name = "hyper-util";
-            packageId = "hyper-util";
-            target = { target, features }: (!(("wasm32" == target."arch" or null) && (("unknown" == target."os" or null) || ("none" == target."os" or null))));
-            features = [ "http1" "client" "client-legacy" "client-proxy" "tokio" ];
-          }
-          {
-            name = "js-sys";
-            packageId = "js-sys";
-            target = { target, features }: (("wasm32" == target."arch" or null) && (("unknown" == target."os" or null) || ("none" == target."os" or null)));
-          }
-          {
-            name = "log";
-            packageId = "log";
-            target = { target, features }: (!(("wasm32" == target."arch" or null) && (("unknown" == target."os" or null) || ("none" == target."os" or null))));
-          }
-          {
-            name = "percent-encoding";
-            packageId = "percent-encoding";
-            target = { target, features }: (!(("wasm32" == target."arch" or null) && (("unknown" == target."os" or null) || ("none" == target."os" or null))));
-          }
-          {
-            name = "pin-project-lite";
-            packageId = "pin-project-lite";
-            target = { target, features }: (!(("wasm32" == target."arch" or null) && (("unknown" == target."os" or null) || ("none" == target."os" or null))));
-          }
-          {
-            name = "rustls";
-            packageId = "rustls";
-            optional = true;
-            usesDefaultFeatures = false;
-            target = { target, features }: (!(("wasm32" == target."arch" or null) && (("unknown" == target."os" or null) || ("none" == target."os" or null))));
-            features = [ "std" "tls12" ];
-          }
-          {
-            name = "rustls-pki-types";
-            packageId = "rustls-pki-types";
-            optional = true;
-            target = { target, features }: (!(("wasm32" == target."arch" or null) && (("unknown" == target."os" or null) || ("none" == target."os" or null))));
-            features = [ "std" ];
-          }
-          {
-            name = "rustls-platform-verifier";
-            packageId = "rustls-platform-verifier";
-            optional = true;
-            target = { target, features }: (!(("wasm32" == target."arch" or null) && (("unknown" == target."os" or null) || ("none" == target."os" or null))));
-          }
-          {
-            name = "sync_wrapper";
-            packageId = "sync_wrapper";
-            features = [ "futures" ];
-          }
-          {
-            name = "tokio";
-            packageId = "tokio";
-            usesDefaultFeatures = false;
-            target = { target, features }: (!(("wasm32" == target."arch" or null) && (("unknown" == target."os" or null) || ("none" == target."os" or null))));
-            features = [ "net" "time" ];
-          }
-          {
-            name = "tokio-rustls";
-            packageId = "tokio-rustls";
-            optional = true;
-            usesDefaultFeatures = false;
-            target = { target, features }: (!(("wasm32" == target."arch" or null) && (("unknown" == target."os" or null) || ("none" == target."os" or null))));
-            features = [ "tls12" ];
-          }
-          {
-            name = "tokio-util";
-            packageId = "tokio-util";
-            optional = true;
-            usesDefaultFeatures = false;
-            target = { target, features }: (!(("wasm32" == target."arch" or null) && (("unknown" == target."os" or null) || ("none" == target."os" or null))));
-            features = [ "io" ];
-          }
-          {
-            name = "tower";
-            packageId = "tower";
-            usesDefaultFeatures = false;
-            target = { target, features }: (!(("wasm32" == target."arch" or null) && (("unknown" == target."os" or null) || ("none" == target."os" or null))));
-            features = [ "retry" "timeout" "util" ];
-          }
-          {
-            name = "tower-http";
-            packageId = "tower-http";
-            usesDefaultFeatures = false;
-            target = { target, features }: (!(("wasm32" == target."arch" or null) && (("unknown" == target."os" or null) || ("none" == target."os" or null))));
-            features = [ "follow-redirect" ];
-          }
-          {
-            name = "tower-service";
-            packageId = "tower-service";
-            target = { target, features }: (!(("wasm32" == target."arch" or null) && (("unknown" == target."os" or null) || ("none" == target."os" or null))));
-          }
-          {
-            name = "url";
-            packageId = "url";
-          }
-          {
-            name = "wasm-bindgen";
-            packageId = "wasm-bindgen";
-            target = { target, features }: (("wasm32" == target."arch" or null) && (("unknown" == target."os" or null) || ("none" == target."os" or null)));
-          }
-          {
-            name = "wasm-bindgen-futures";
-            packageId = "wasm-bindgen-futures";
-            target = { target, features }: (("wasm32" == target."arch" or null) && (("unknown" == target."os" or null) || ("none" == target."os" or null)));
-          }
-          {
-            name = "wasm-streams";
-            packageId = "wasm-streams";
-            optional = true;
-            target = { target, features }: (("wasm32" == target."arch" or null) && (("unknown" == target."os" or null) || ("none" == target."os" or null)));
-          }
-          {
-            name = "web-sys";
-            packageId = "web-sys";
-            target = { target, features }: (("wasm32" == target."arch" or null) && (("unknown" == target."os" or null) || ("none" == target."os" or null)));
-            features = [ "AbortController" "AbortSignal" "Headers" "Request" "RequestInit" "RequestMode" "Response" "Window" "FormData" "Blob" "BlobPropertyBag" "ServiceWorkerGlobalScope" "RequestCredentials" "File" "ReadableStream" "ReferrerPolicy" "RequestCache" ];
-          }
-        ];
+        dependencies = [ { name = "base64"; packageId = "base64 0.23.1"; } { name = "bytes"; packageId = "bytes"; } { name = "futures-core"; packageId = "futures-core"; usesDefaultFeatures = false; } { name = "futures-util"; packageId = "futures-util"; optional = true; usesDefaultFeatures = false; } { name = "http"; packageId = "http"; } { name = "http-body"; packageId = "http-body"; target = { target, features }: (!(("wasm32" == target."arch" or null) && (("unknown" == target."os" or null) || ("none" == target."os" or null)))); } { name = "http-body-util"; packageId = "http-body-util"; target = { target, features }: (!(("wasm32" == target."arch" or null) && (("unknown" == target."os" or null) || ("none" == target."os" or null)))); } { name = "hyper"; packageId = "hyper"; target = { target, features }: (!(("wasm32" == target."arch" or null) && (("unknown" == target."os" or null) || ("none" == target."os" or null)))); features = [ "http1" "client" ]; } { name = "hyper-rustls"; packageId = "hyper-rustls"; optional = true; usesDefaultFeatures = false; target = { target, features }: (!(("wasm32" == target."arch" or null) && (("unknown" == target."os" or null) || ("none" == target."os" or null)))); features = [ "http1" "tls12" ]; } { name = "hyper-util"; packageId = "hyper-util"; target = { target, features }: (!(("wasm32" == target."arch" or null) && (("unknown" == target."os" or null) || ("none" == target."os" or null)))); features = [ "http1" "client" "client-legacy" "client-proxy" "tokio" ]; } { name = "js-sys"; packageId = "js-sys"; target = { target, features }: (("wasm32" == target."arch" or null) && (("unknown" == target."os" or null) || ("none" == target."os" or null))); } { name = "log"; packageId = "log"; target = { target, features }: (!(("wasm32" == target."arch" or null) && (("unknown" == target."os" or null) || ("none" == target."os" or null)))); } { name = "percent-encoding"; packageId = "percent-encoding"; target = { target, features }: (!(("wasm32" == target."arch" or null) && (("unknown" == target."os" or null) || ("none" == target."os" or null)))); } { name = "pin-project-lite"; packageId = "pin-project-lite"; target = { target, features }: (!(("wasm32" == target."arch" or null) && (("unknown" == target."os" or null) || ("none" == target."os" or null)))); } { name = "rustls"; packageId = "rustls"; optional = true; usesDefaultFeatures = false; target = { target, features }: (!(("wasm32" == target."arch" or null) && (("unknown" == target."os" or null) || ("none" == target."os" or null)))); features = [ "std" "tls12" ]; } { name = "rustls-pki-types"; packageId = "rustls-pki-types"; optional = true; target = { target, features }: (!(("wasm32" == target."arch" or null) && (("unknown" == target."os" or null) || ("none" == target."os" or null)))); features = [ "std" ]; } { name = "rustls-platform-verifier"; packageId = "rustls-platform-verifier"; optional = true; target = { target, features }: (!(("wasm32" == target."arch" or null) && (("unknown" == target."os" or null) || ("none" == target."os" or null)))); } { name = "sync_wrapper"; packageId = "sync_wrapper"; features = [ "futures" ]; } { name = "tokio"; packageId = "tokio"; usesDefaultFeatures = false; target = { target, features }: (!(("wasm32" == target."arch" or null) && (("unknown" == target."os" or null) || ("none" == target."os" or null)))); features = [ "net" "time" ]; } { name = "tokio-rustls"; packageId = "tokio-rustls"; optional = true; usesDefaultFeatures = false; target = { target, features }: (!(("wasm32" == target."arch" or null) && (("unknown" == target."os" or null) || ("none" == target."os" or null)))); features = [ "tls12" ]; } { name = "tokio-util"; packageId = "tokio-util"; optional = true; usesDefaultFeatures = false; target = { target, features }: (!(("wasm32" == target."arch" or null) && (("unknown" == target."os" or null) || ("none" == target."os" or null)))); features = [ "io" ]; } { name = "tower"; packageId = "tower"; usesDefaultFeatures = false; target = { target, features }: (!(("wasm32" == target."arch" or null) && (("unknown" == target."os" or null) || ("none" == target."os" or null)))); features = [ "retry" "timeout" "util" ]; } { name = "tower-http"; packageId = "tower-http"; usesDefaultFeatures = false; target = { target, features }: (!(("wasm32" == target."arch" or null) && (("unknown" == target."os" or null) || ("none" == target."os" or null)))); features = [ "follow-redirect" ]; } { name = "tower-service"; packageId = "tower-service"; target = { target, features }: (!(("wasm32" == target."arch" or null) && (("unknown" == target."os" or null) || ("none" == target."os" or null)))); } { name = "url"; packageId = "url"; } { name = "wasm-bindgen"; packageId = "wasm-bindgen"; target = { target, features }: (("wasm32" == target."arch" or null) && (("unknown" == target."os" or null) || ("none" == target."os" or null))); } { name = "wasm-bindgen-futures"; packageId = "wasm-bindgen-futures"; target = { target, features }: (("wasm32" == target."arch" or null) && (("unknown" == target."os" or null) || ("none" == target."os" or null))); } { name = "wasm-streams"; packageId = "wasm-streams"; optional = true; target = { target, features }: (("wasm32" == target."arch" or null) && (("unknown" == target."os" or null) || ("none" == target."os" or null))); } { name = "web-sys"; packageId = "web-sys"; target = { target, features }: (("wasm32" == target."arch" or null) && (("unknown" == target."os" or null) || ("none" == target."os" or null))); features = [ "AbortController" "AbortSignal" "Headers" "Request" "RequestInit" "RequestMode" "Response" "Window" "FormData" "Blob" "BlobPropertyBag" "ServiceWorkerGlobalScope" "RequestCredentials" "File" "ReadableStream" "ReferrerPolicy" "RequestCache" ]; } ];
         devDependencies = [
           {
             name = "futures-util";
@@ -22242,39 +11972,7 @@ rec {
         edition = "2021";
         links = "ring_core_0_17_14_";
         sha256 = "1dw32gv19ccq4hsx3ribhpdzri1vnrlcfqb2vj41xn4l49n9ws54";
-        dependencies = [
-          {
-            name = "cfg-if";
-            packageId = "cfg-if";
-            usesDefaultFeatures = false;
-          }
-          {
-            name = "getrandom";
-            packageId = "getrandom 0.2.17";
-          }
-          {
-            name = "libc";
-            packageId = "libc";
-            usesDefaultFeatures = false;
-            target = { target, features }: ((("aarch64" == target."arch" or null) && ("little" == target."endian" or null)) && ("apple" == target."vendor" or null) && (("ios" == target."os" or null) || ("macos" == target."os" or null) || ("tvos" == target."os" or null) || ("visionos" == target."os" or null) || ("watchos" == target."os" or null)));
-          }
-          {
-            name = "libc";
-            packageId = "libc";
-            usesDefaultFeatures = false;
-            target = { target, features }: (((("aarch64" == target."arch" or null) && ("little" == target."endian" or null)) || (("arm" == target."arch" or null) && ("little" == target."endian" or null))) && (("android" == target."os" or null) || ("linux" == target."os" or null)));
-          }
-          {
-            name = "untrusted";
-            packageId = "untrusted";
-          }
-          {
-            name = "windows-sys";
-            packageId = "windows-sys 0.52.0";
-            target = { target, features }: ((("aarch64" == target."arch" or null) && ("little" == target."endian" or null)) && ("windows" == target."os" or null));
-            features = [ "Win32_Foundation" "Win32_System_Threading" ];
-          }
-        ];
+        dependencies = [ { name = "cfg-if"; packageId = "cfg-if"; usesDefaultFeatures = false; } { name = "getrandom"; packageId = "getrandom 0.2.17"; } { name = "libc"; packageId = "libc"; usesDefaultFeatures = false; target = { target, features }: ((("aarch64" == target."arch" or null) && ("little" == target."endian" or null)) && ("apple" == target."vendor" or null) && (("ios" == target."os" or null) || ("macos" == target."os" or null) || ("tvos" == target."os" or null) || ("visionos" == target."os" or null) || ("watchos" == target."os" or null))); } { name = "libc"; packageId = "libc"; usesDefaultFeatures = false; target = { target, features }: (((("aarch64" == target."arch" or null) && ("little" == target."endian" or null)) || (("arm" == target."arch" or null) && ("little" == target."endian" or null))) && (("android" == target."os" or null) || ("linux" == target."os" or null))); } { name = "untrusted"; packageId = "untrusted"; } { name = "windows-sys"; packageId = "windows-sys 0.52.0"; target = { target, features }: ((("aarch64" == target."arch" or null) && ("little" == target."endian" or null)) && ("windows" == target."os" or null)); features = [ "Win32_Foundation" "Win32_System_Threading" ]; } ];
         buildDependencies = [
           {
             name = "cc";
@@ -22305,25 +12003,7 @@ rec {
         authors = [
           "Alexey Gerasev <alexey.gerasev@gmail.com>"
         ];
-        dependencies = [
-          {
-            name = "crossbeam-utils";
-            packageId = "crossbeam-utils";
-            usesDefaultFeatures = false;
-          }
-          {
-            name = "portable-atomic";
-            packageId = "portable-atomic";
-            optional = true;
-            usesDefaultFeatures = false;
-          }
-          {
-            name = "portable-atomic-util";
-            packageId = "portable-atomic-util";
-            optional = true;
-            usesDefaultFeatures = false;
-          }
-        ];
+        dependencies = [ { name = "crossbeam-utils"; packageId = "crossbeam-utils"; usesDefaultFeatures = false; } { name = "portable-atomic"; packageId = "portable-atomic"; optional = true; usesDefaultFeatures = false; } { name = "portable-atomic-util"; packageId = "portable-atomic-util"; optional = true; usesDefaultFeatures = false; } ];
         features = {
           "alloc" = [ "portable-atomic-util?/alloc" ];
           "default" = [ "std" ];
@@ -22343,25 +12023,7 @@ rec {
           "Thomas Schaller <torkleyy@gmail.com>"
           "Juniper Tyree <juniper.tyree@helsinki.fi>"
         ];
-        dependencies = [
-          {
-            name = "base64";
-            packageId = "base64 0.21.7";
-          }
-          {
-            name = "bitflags";
-            packageId = "bitflags 2.13.2";
-            features = [ "serde" ];
-          }
-          {
-            name = "serde";
-            packageId = "serde";
-          }
-          {
-            name = "serde_derive";
-            packageId = "serde_derive";
-          }
-        ];
+        dependencies = [ { name = "base64"; packageId = "base64 0.21.7"; } { name = "bitflags"; packageId = "bitflags 2.13.2"; features = [ "serde" ]; } { name = "serde"; packageId = "serde"; } { name = "serde_derive"; packageId = "serde_derive"; } ];
         devDependencies = [
           {
             name = "serde";
@@ -22408,12 +12070,7 @@ rec {
         version = "0.4.1";
         edition = "2018";
         sha256 = "14lvdsmr5si5qbqzrajgb6vfn69k0sfygrvfvr2mps26xwi3mjyg";
-        dependencies = [
-          {
-            name = "semver";
-            packageId = "semver";
-          }
-        ];
+        dependencies = [ { name = "semver"; packageId = "semver"; } ];
 
       };
       "rustix 0.38.44" = rec {
@@ -22425,68 +12082,7 @@ rec {
           "Dan Gohman <dev@sunfishcode.online>"
           "Jakub Konka <kubkon@jakubkonka.com>"
         ];
-        dependencies = [
-          {
-            name = "bitflags";
-            packageId = "bitflags 2.13.2";
-            usesDefaultFeatures = false;
-          }
-          {
-            name = "errno";
-            packageId = "errno";
-            rename = "libc_errno";
-            optional = true;
-            usesDefaultFeatures = false;
-            target = { target, features }: ((!(target."rustix_use_libc" or false)) && (!(target."miri" or false)) && ("linux" == target."os" or null) && (("little" == target."endian" or null) || ("s390x" == target."arch" or null)) && (("arm" == target."arch" or null) || (("aarch64" == target."arch" or null) && ("64" == target."pointer_width" or null)) || ("riscv64" == target."arch" or null) || ((target."rustix_use_experimental_asm" or false) && ("powerpc64" == target."arch" or null)) || ((target."rustix_use_experimental_asm" or false) && ("s390x" == target."arch" or null)) || ((target."rustix_use_experimental_asm" or false) && ("mips" == target."arch" or null)) || ((target."rustix_use_experimental_asm" or false) && ("mips32r6" == target."arch" or null)) || ((target."rustix_use_experimental_asm" or false) && ("mips64" == target."arch" or null)) || ((target."rustix_use_experimental_asm" or false) && ("mips64r6" == target."arch" or null)) || ("x86" == target."arch" or null) || (("x86_64" == target."arch" or null) && ("64" == target."pointer_width" or null))));
-          }
-          {
-            name = "errno";
-            packageId = "errno";
-            rename = "libc_errno";
-            usesDefaultFeatures = false;
-            target = { target, features }: ((!(target."windows" or false)) && ((target."rustix_use_libc" or false) || (target."miri" or false) || (!(("linux" == target."os" or null) && (("little" == target."endian" or null) || ("s390x" == target."arch" or null)) && (("arm" == target."arch" or null) || (("aarch64" == target."arch" or null) && ("64" == target."pointer_width" or null)) || ("riscv64" == target."arch" or null) || ((target."rustix_use_experimental_asm" or false) && ("powerpc64" == target."arch" or null)) || ((target."rustix_use_experimental_asm" or false) && ("s390x" == target."arch" or null)) || ((target."rustix_use_experimental_asm" or false) && ("mips" == target."arch" or null)) || ((target."rustix_use_experimental_asm" or false) && ("mips32r6" == target."arch" or null)) || ((target."rustix_use_experimental_asm" or false) && ("mips64" == target."arch" or null)) || ((target."rustix_use_experimental_asm" or false) && ("mips64r6" == target."arch" or null)) || ("x86" == target."arch" or null) || (("x86_64" == target."arch" or null) && ("64" == target."pointer_width" or null)))))));
-          }
-          {
-            name = "errno";
-            packageId = "errno";
-            rename = "libc_errno";
-            usesDefaultFeatures = false;
-            target = { target, features }: (target."windows" or false);
-          }
-          {
-            name = "libc";
-            packageId = "libc";
-            optional = true;
-            usesDefaultFeatures = false;
-            target = { target, features }: ((!(target."rustix_use_libc" or false)) && (!(target."miri" or false)) && ("linux" == target."os" or null) && (("little" == target."endian" or null) || ("s390x" == target."arch" or null)) && (("arm" == target."arch" or null) || (("aarch64" == target."arch" or null) && ("64" == target."pointer_width" or null)) || ("riscv64" == target."arch" or null) || ((target."rustix_use_experimental_asm" or false) && ("powerpc64" == target."arch" or null)) || ((target."rustix_use_experimental_asm" or false) && ("s390x" == target."arch" or null)) || ((target."rustix_use_experimental_asm" or false) && ("mips" == target."arch" or null)) || ((target."rustix_use_experimental_asm" or false) && ("mips32r6" == target."arch" or null)) || ((target."rustix_use_experimental_asm" or false) && ("mips64" == target."arch" or null)) || ((target."rustix_use_experimental_asm" or false) && ("mips64r6" == target."arch" or null)) || ("x86" == target."arch" or null) || (("x86_64" == target."arch" or null) && ("64" == target."pointer_width" or null))));
-          }
-          {
-            name = "libc";
-            packageId = "libc";
-            usesDefaultFeatures = false;
-            target = { target, features }: ((!(target."windows" or false)) && ((target."rustix_use_libc" or false) || (target."miri" or false) || (!(("linux" == target."os" or null) && (("little" == target."endian" or null) || ("s390x" == target."arch" or null)) && (("arm" == target."arch" or null) || (("aarch64" == target."arch" or null) && ("64" == target."pointer_width" or null)) || ("riscv64" == target."arch" or null) || ((target."rustix_use_experimental_asm" or false) && ("powerpc64" == target."arch" or null)) || ((target."rustix_use_experimental_asm" or false) && ("s390x" == target."arch" or null)) || ((target."rustix_use_experimental_asm" or false) && ("mips" == target."arch" or null)) || ((target."rustix_use_experimental_asm" or false) && ("mips32r6" == target."arch" or null)) || ((target."rustix_use_experimental_asm" or false) && ("mips64" == target."arch" or null)) || ((target."rustix_use_experimental_asm" or false) && ("mips64r6" == target."arch" or null)) || ("x86" == target."arch" or null) || (("x86_64" == target."arch" or null) && ("64" == target."pointer_width" or null)))))));
-          }
-          {
-            name = "linux-raw-sys";
-            packageId = "linux-raw-sys 0.4.15";
-            usesDefaultFeatures = false;
-            target = { target, features }: ((("android" == target."os" or null) || ("linux" == target."os" or null)) && ((target."rustix_use_libc" or false) || (target."miri" or false) || (!(("linux" == target."os" or null) && (("little" == target."endian" or null) || ("s390x" == target."arch" or null)) && (("arm" == target."arch" or null) || (("aarch64" == target."arch" or null) && ("64" == target."pointer_width" or null)) || ("riscv64" == target."arch" or null) || ((target."rustix_use_experimental_asm" or false) && ("powerpc64" == target."arch" or null)) || ((target."rustix_use_experimental_asm" or false) && ("s390x" == target."arch" or null)) || ((target."rustix_use_experimental_asm" or false) && ("mips" == target."arch" or null)) || ((target."rustix_use_experimental_asm" or false) && ("mips32r6" == target."arch" or null)) || ((target."rustix_use_experimental_asm" or false) && ("mips64" == target."arch" or null)) || ((target."rustix_use_experimental_asm" or false) && ("mips64r6" == target."arch" or null)) || ("x86" == target."arch" or null) || (("x86_64" == target."arch" or null) && ("64" == target."pointer_width" or null)))))));
-            features = [ "general" "ioctl" "no_std" ];
-          }
-          {
-            name = "linux-raw-sys";
-            packageId = "linux-raw-sys 0.4.15";
-            usesDefaultFeatures = false;
-            target = { target, features }: ((!(target."rustix_use_libc" or false)) && (!(target."miri" or false)) && ("linux" == target."os" or null) && (("little" == target."endian" or null) || ("s390x" == target."arch" or null)) && (("arm" == target."arch" or null) || (("aarch64" == target."arch" or null) && ("64" == target."pointer_width" or null)) || ("riscv64" == target."arch" or null) || ((target."rustix_use_experimental_asm" or false) && ("powerpc64" == target."arch" or null)) || ((target."rustix_use_experimental_asm" or false) && ("s390x" == target."arch" or null)) || ((target."rustix_use_experimental_asm" or false) && ("mips" == target."arch" or null)) || ((target."rustix_use_experimental_asm" or false) && ("mips32r6" == target."arch" or null)) || ((target."rustix_use_experimental_asm" or false) && ("mips64" == target."arch" or null)) || ((target."rustix_use_experimental_asm" or false) && ("mips64r6" == target."arch" or null)) || ("x86" == target."arch" or null) || (("x86_64" == target."arch" or null) && ("64" == target."pointer_width" or null))));
-            features = [ "general" "errno" "ioctl" "no_std" "elf" ];
-          }
-          {
-            name = "windows-sys";
-            packageId = "windows-sys 0.52.0";
-            target = { target, features }: (target."windows" or false);
-            features = [ "Win32_Foundation" "Win32_Networking_WinSock" "Win32_NetworkManagement_IpHelper" "Win32_System_Threading" ];
-          }
-        ];
+        dependencies = [ { name = "bitflags"; packageId = "bitflags 2.13.2"; usesDefaultFeatures = false; } { name = "errno"; packageId = "errno"; rename = "libc_errno"; optional = true; usesDefaultFeatures = false; target = { target, features }: ((!(target."rustix_use_libc" or false)) && (!(target."miri" or false)) && ("linux" == target."os" or null) && (("little" == target."endian" or null) || ("s390x" == target."arch" or null)) && (("arm" == target."arch" or null) || (("aarch64" == target."arch" or null) && ("64" == target."pointer_width" or null)) || ("riscv64" == target."arch" or null) || ((target."rustix_use_experimental_asm" or false) && ("powerpc64" == target."arch" or null)) || ((target."rustix_use_experimental_asm" or false) && ("s390x" == target."arch" or null)) || ((target."rustix_use_experimental_asm" or false) && ("mips" == target."arch" or null)) || ((target."rustix_use_experimental_asm" or false) && ("mips32r6" == target."arch" or null)) || ((target."rustix_use_experimental_asm" or false) && ("mips64" == target."arch" or null)) || ((target."rustix_use_experimental_asm" or false) && ("mips64r6" == target."arch" or null)) || ("x86" == target."arch" or null) || (("x86_64" == target."arch" or null) && ("64" == target."pointer_width" or null)))); } { name = "errno"; packageId = "errno"; rename = "libc_errno"; usesDefaultFeatures = false; target = { target, features }: ((!(target."windows" or false)) && ((target."rustix_use_libc" or false) || (target."miri" or false) || (!(("linux" == target."os" or null) && (("little" == target."endian" or null) || ("s390x" == target."arch" or null)) && (("arm" == target."arch" or null) || (("aarch64" == target."arch" or null) && ("64" == target."pointer_width" or null)) || ("riscv64" == target."arch" or null) || ((target."rustix_use_experimental_asm" or false) && ("powerpc64" == target."arch" or null)) || ((target."rustix_use_experimental_asm" or false) && ("s390x" == target."arch" or null)) || ((target."rustix_use_experimental_asm" or false) && ("mips" == target."arch" or null)) || ((target."rustix_use_experimental_asm" or false) && ("mips32r6" == target."arch" or null)) || ((target."rustix_use_experimental_asm" or false) && ("mips64" == target."arch" or null)) || ((target."rustix_use_experimental_asm" or false) && ("mips64r6" == target."arch" or null)) || ("x86" == target."arch" or null) || (("x86_64" == target."arch" or null) && ("64" == target."pointer_width" or null))))))); } { name = "errno"; packageId = "errno"; rename = "libc_errno"; usesDefaultFeatures = false; target = { target, features }: (target."windows" or false); } { name = "libc"; packageId = "libc"; optional = true; usesDefaultFeatures = false; target = { target, features }: ((!(target."rustix_use_libc" or false)) && (!(target."miri" or false)) && ("linux" == target."os" or null) && (("little" == target."endian" or null) || ("s390x" == target."arch" or null)) && (("arm" == target."arch" or null) || (("aarch64" == target."arch" or null) && ("64" == target."pointer_width" or null)) || ("riscv64" == target."arch" or null) || ((target."rustix_use_experimental_asm" or false) && ("powerpc64" == target."arch" or null)) || ((target."rustix_use_experimental_asm" or false) && ("s390x" == target."arch" or null)) || ((target."rustix_use_experimental_asm" or false) && ("mips" == target."arch" or null)) || ((target."rustix_use_experimental_asm" or false) && ("mips32r6" == target."arch" or null)) || ((target."rustix_use_experimental_asm" or false) && ("mips64" == target."arch" or null)) || ((target."rustix_use_experimental_asm" or false) && ("mips64r6" == target."arch" or null)) || ("x86" == target."arch" or null) || (("x86_64" == target."arch" or null) && ("64" == target."pointer_width" or null)))); } { name = "libc"; packageId = "libc"; usesDefaultFeatures = false; target = { target, features }: ((!(target."windows" or false)) && ((target."rustix_use_libc" or false) || (target."miri" or false) || (!(("linux" == target."os" or null) && (("little" == target."endian" or null) || ("s390x" == target."arch" or null)) && (("arm" == target."arch" or null) || (("aarch64" == target."arch" or null) && ("64" == target."pointer_width" or null)) || ("riscv64" == target."arch" or null) || ((target."rustix_use_experimental_asm" or false) && ("powerpc64" == target."arch" or null)) || ((target."rustix_use_experimental_asm" or false) && ("s390x" == target."arch" or null)) || ((target."rustix_use_experimental_asm" or false) && ("mips" == target."arch" or null)) || ((target."rustix_use_experimental_asm" or false) && ("mips32r6" == target."arch" or null)) || ((target."rustix_use_experimental_asm" or false) && ("mips64" == target."arch" or null)) || ((target."rustix_use_experimental_asm" or false) && ("mips64r6" == target."arch" or null)) || ("x86" == target."arch" or null) || (("x86_64" == target."arch" or null) && ("64" == target."pointer_width" or null))))))); } { name = "linux-raw-sys"; packageId = "linux-raw-sys 0.4.15"; usesDefaultFeatures = false; target = { target, features }: ((("android" == target."os" or null) || ("linux" == target."os" or null)) && ((target."rustix_use_libc" or false) || (target."miri" or false) || (!(("linux" == target."os" or null) && (("little" == target."endian" or null) || ("s390x" == target."arch" or null)) && (("arm" == target."arch" or null) || (("aarch64" == target."arch" or null) && ("64" == target."pointer_width" or null)) || ("riscv64" == target."arch" or null) || ((target."rustix_use_experimental_asm" or false) && ("powerpc64" == target."arch" or null)) || ((target."rustix_use_experimental_asm" or false) && ("s390x" == target."arch" or null)) || ((target."rustix_use_experimental_asm" or false) && ("mips" == target."arch" or null)) || ((target."rustix_use_experimental_asm" or false) && ("mips32r6" == target."arch" or null)) || ((target."rustix_use_experimental_asm" or false) && ("mips64" == target."arch" or null)) || ((target."rustix_use_experimental_asm" or false) && ("mips64r6" == target."arch" or null)) || ("x86" == target."arch" or null) || (("x86_64" == target."arch" or null) && ("64" == target."pointer_width" or null))))))); features = [ "general" "ioctl" "no_std" ]; } { name = "linux-raw-sys"; packageId = "linux-raw-sys 0.4.15"; usesDefaultFeatures = false; target = { target, features }: ((!(target."rustix_use_libc" or false)) && (!(target."miri" or false)) && ("linux" == target."os" or null) && (("little" == target."endian" or null) || ("s390x" == target."arch" or null)) && (("arm" == target."arch" or null) || (("aarch64" == target."arch" or null) && ("64" == target."pointer_width" or null)) || ("riscv64" == target."arch" or null) || ((target."rustix_use_experimental_asm" or false) && ("powerpc64" == target."arch" or null)) || ((target."rustix_use_experimental_asm" or false) && ("s390x" == target."arch" or null)) || ((target."rustix_use_experimental_asm" or false) && ("mips" == target."arch" or null)) || ((target."rustix_use_experimental_asm" or false) && ("mips32r6" == target."arch" or null)) || ((target."rustix_use_experimental_asm" or false) && ("mips64" == target."arch" or null)) || ((target."rustix_use_experimental_asm" or false) && ("mips64r6" == target."arch" or null)) || ("x86" == target."arch" or null) || (("x86_64" == target."arch" or null) && ("64" == target."pointer_width" or null)))); features = [ "general" "errno" "ioctl" "no_std" "elf" ]; } { name = "windows-sys"; packageId = "windows-sys 0.52.0"; target = { target, features }: (target."windows" or false); features = [ "Win32_Foundation" "Win32_Networking_WinSock" "Win32_NetworkManagement_IpHelper" "Win32_System_Threading" ]; } ];
         devDependencies = [
           {
             name = "errno";
@@ -22536,68 +12132,7 @@ rec {
           "Dan Gohman <dev@sunfishcode.online>"
           "Jakub Konka <kubkon@jakubkonka.com>"
         ];
-        dependencies = [
-          {
-            name = "bitflags";
-            packageId = "bitflags 2.13.2";
-            usesDefaultFeatures = false;
-          }
-          {
-            name = "errno";
-            packageId = "errno";
-            rename = "libc_errno";
-            optional = true;
-            usesDefaultFeatures = false;
-            target = { target, features }: ((!(target."rustix_use_libc" or false)) && (!(target."miri" or false)) && ("linux" == target."os" or null) && (("little" == target."endian" or null) || (("s390x" == target."arch" or null) || ("powerpc" == target."arch" or null))) && (("arm" == target."arch" or null) || (("aarch64" == target."arch" or null) && ("64" == target."pointer_width" or null)) || ("riscv64" == target."arch" or null) || ((target."rustix_use_experimental_asm" or false) && ("powerpc" == target."arch" or null)) || ((target."rustix_use_experimental_asm" or false) && ("powerpc64" == target."arch" or null)) || ((target."rustix_use_experimental_asm" or false) && ("s390x" == target."arch" or null)) || ((target."rustix_use_experimental_asm" or false) && ("mips" == target."arch" or null)) || ((target."rustix_use_experimental_asm" or false) && ("mips32r6" == target."arch" or null)) || ((target."rustix_use_experimental_asm" or false) && ("mips64" == target."arch" or null)) || ((target."rustix_use_experimental_asm" or false) && ("mips64r6" == target."arch" or null)) || ("x86" == target."arch" or null) || (("x86_64" == target."arch" or null) && ("64" == target."pointer_width" or null))));
-          }
-          {
-            name = "errno";
-            packageId = "errno";
-            rename = "libc_errno";
-            usesDefaultFeatures = false;
-            target = { target, features }: ((!(target."windows" or false)) && ((target."rustix_use_libc" or false) || (target."miri" or false) || (!(("linux" == target."os" or null) && (("little" == target."endian" or null) || (("s390x" == target."arch" or null) || ("powerpc" == target."arch" or null))) && (("arm" == target."arch" or null) || (("aarch64" == target."arch" or null) && ("64" == target."pointer_width" or null)) || ("riscv64" == target."arch" or null) || ((target."rustix_use_experimental_asm" or false) && ("powerpc" == target."arch" or null)) || ((target."rustix_use_experimental_asm" or false) && ("powerpc64" == target."arch" or null)) || ((target."rustix_use_experimental_asm" or false) && ("s390x" == target."arch" or null)) || ((target."rustix_use_experimental_asm" or false) && ("mips" == target."arch" or null)) || ((target."rustix_use_experimental_asm" or false) && ("mips32r6" == target."arch" or null)) || ((target."rustix_use_experimental_asm" or false) && ("mips64" == target."arch" or null)) || ((target."rustix_use_experimental_asm" or false) && ("mips64r6" == target."arch" or null)) || ("x86" == target."arch" or null) || (("x86_64" == target."arch" or null) && ("64" == target."pointer_width" or null)))))));
-          }
-          {
-            name = "errno";
-            packageId = "errno";
-            rename = "libc_errno";
-            usesDefaultFeatures = false;
-            target = { target, features }: (target."windows" or false);
-          }
-          {
-            name = "libc";
-            packageId = "libc";
-            optional = true;
-            usesDefaultFeatures = false;
-            target = { target, features }: ((!(target."rustix_use_libc" or false)) && (!(target."miri" or false)) && ("linux" == target."os" or null) && (("little" == target."endian" or null) || (("s390x" == target."arch" or null) || ("powerpc" == target."arch" or null))) && (("arm" == target."arch" or null) || (("aarch64" == target."arch" or null) && ("64" == target."pointer_width" or null)) || ("riscv64" == target."arch" or null) || ((target."rustix_use_experimental_asm" or false) && ("powerpc" == target."arch" or null)) || ((target."rustix_use_experimental_asm" or false) && ("powerpc64" == target."arch" or null)) || ((target."rustix_use_experimental_asm" or false) && ("s390x" == target."arch" or null)) || ((target."rustix_use_experimental_asm" or false) && ("mips" == target."arch" or null)) || ((target."rustix_use_experimental_asm" or false) && ("mips32r6" == target."arch" or null)) || ((target."rustix_use_experimental_asm" or false) && ("mips64" == target."arch" or null)) || ((target."rustix_use_experimental_asm" or false) && ("mips64r6" == target."arch" or null)) || ("x86" == target."arch" or null) || (("x86_64" == target."arch" or null) && ("64" == target."pointer_width" or null))));
-          }
-          {
-            name = "libc";
-            packageId = "libc";
-            usesDefaultFeatures = false;
-            target = { target, features }: ((!(target."windows" or false)) && ((target."rustix_use_libc" or false) || (target."miri" or false) || (!(("linux" == target."os" or null) && (("little" == target."endian" or null) || (("s390x" == target."arch" or null) || ("powerpc" == target."arch" or null))) && (("arm" == target."arch" or null) || (("aarch64" == target."arch" or null) && ("64" == target."pointer_width" or null)) || ("riscv64" == target."arch" or null) || ((target."rustix_use_experimental_asm" or false) && ("powerpc" == target."arch" or null)) || ((target."rustix_use_experimental_asm" or false) && ("powerpc64" == target."arch" or null)) || ((target."rustix_use_experimental_asm" or false) && ("s390x" == target."arch" or null)) || ((target."rustix_use_experimental_asm" or false) && ("mips" == target."arch" or null)) || ((target."rustix_use_experimental_asm" or false) && ("mips32r6" == target."arch" or null)) || ((target."rustix_use_experimental_asm" or false) && ("mips64" == target."arch" or null)) || ((target."rustix_use_experimental_asm" or false) && ("mips64r6" == target."arch" or null)) || ("x86" == target."arch" or null) || (("x86_64" == target."arch" or null) && ("64" == target."pointer_width" or null)))))));
-          }
-          {
-            name = "linux-raw-sys";
-            packageId = "linux-raw-sys 0.12.1";
-            usesDefaultFeatures = false;
-            target = { target, features }: ((("linux" == target."os" or null) || ("android" == target."os" or null)) && ((target."rustix_use_libc" or false) || (target."miri" or false) || (!(("linux" == target."os" or null) && (("little" == target."endian" or null) || (("s390x" == target."arch" or null) || ("powerpc" == target."arch" or null))) && (("arm" == target."arch" or null) || (("aarch64" == target."arch" or null) && ("64" == target."pointer_width" or null)) || ("riscv64" == target."arch" or null) || ((target."rustix_use_experimental_asm" or false) && ("powerpc" == target."arch" or null)) || ((target."rustix_use_experimental_asm" or false) && ("powerpc64" == target."arch" or null)) || ((target."rustix_use_experimental_asm" or false) && ("s390x" == target."arch" or null)) || ((target."rustix_use_experimental_asm" or false) && ("mips" == target."arch" or null)) || ((target."rustix_use_experimental_asm" or false) && ("mips32r6" == target."arch" or null)) || ((target."rustix_use_experimental_asm" or false) && ("mips64" == target."arch" or null)) || ((target."rustix_use_experimental_asm" or false) && ("mips64r6" == target."arch" or null)) || ("x86" == target."arch" or null) || (("x86_64" == target."arch" or null) && ("64" == target."pointer_width" or null)))))));
-            features = [ "general" "ioctl" "no_std" ];
-          }
-          {
-            name = "linux-raw-sys";
-            packageId = "linux-raw-sys 0.12.1";
-            usesDefaultFeatures = false;
-            target = { target, features }: ((!(target."rustix_use_libc" or false)) && (!(target."miri" or false)) && ("linux" == target."os" or null) && (("little" == target."endian" or null) || (("s390x" == target."arch" or null) || ("powerpc" == target."arch" or null))) && (("arm" == target."arch" or null) || (("aarch64" == target."arch" or null) && ("64" == target."pointer_width" or null)) || ("riscv64" == target."arch" or null) || ((target."rustix_use_experimental_asm" or false) && ("powerpc" == target."arch" or null)) || ((target."rustix_use_experimental_asm" or false) && ("powerpc64" == target."arch" or null)) || ((target."rustix_use_experimental_asm" or false) && ("s390x" == target."arch" or null)) || ((target."rustix_use_experimental_asm" or false) && ("mips" == target."arch" or null)) || ((target."rustix_use_experimental_asm" or false) && ("mips32r6" == target."arch" or null)) || ((target."rustix_use_experimental_asm" or false) && ("mips64" == target."arch" or null)) || ((target."rustix_use_experimental_asm" or false) && ("mips64r6" == target."arch" or null)) || ("x86" == target."arch" or null) || (("x86_64" == target."arch" or null) && ("64" == target."pointer_width" or null))));
-            features = [ "auxvec" "general" "errno" "ioctl" "no_std" "elf" ];
-          }
-          {
-            name = "windows-sys";
-            packageId = "windows-sys 0.61.2";
-            target = { target, features }: (target."windows" or false);
-            features = [ "Win32_Foundation" "Win32_Networking_WinSock" ];
-          }
-        ];
+        dependencies = [ { name = "bitflags"; packageId = "bitflags 2.13.2"; usesDefaultFeatures = false; } { name = "errno"; packageId = "errno"; rename = "libc_errno"; optional = true; usesDefaultFeatures = false; target = { target, features }: ((!(target."rustix_use_libc" or false)) && (!(target."miri" or false)) && ("linux" == target."os" or null) && (("little" == target."endian" or null) || (("s390x" == target."arch" or null) || ("powerpc" == target."arch" or null))) && (("arm" == target."arch" or null) || (("aarch64" == target."arch" or null) && ("64" == target."pointer_width" or null)) || ("riscv64" == target."arch" or null) || ((target."rustix_use_experimental_asm" or false) && ("powerpc" == target."arch" or null)) || ((target."rustix_use_experimental_asm" or false) && ("powerpc64" == target."arch" or null)) || ((target."rustix_use_experimental_asm" or false) && ("s390x" == target."arch" or null)) || ((target."rustix_use_experimental_asm" or false) && ("mips" == target."arch" or null)) || ((target."rustix_use_experimental_asm" or false) && ("mips32r6" == target."arch" or null)) || ((target."rustix_use_experimental_asm" or false) && ("mips64" == target."arch" or null)) || ((target."rustix_use_experimental_asm" or false) && ("mips64r6" == target."arch" or null)) || ("x86" == target."arch" or null) || (("x86_64" == target."arch" or null) && ("64" == target."pointer_width" or null)))); } { name = "errno"; packageId = "errno"; rename = "libc_errno"; usesDefaultFeatures = false; target = { target, features }: ((!(target."windows" or false)) && ((target."rustix_use_libc" or false) || (target."miri" or false) || (!(("linux" == target."os" or null) && (("little" == target."endian" or null) || (("s390x" == target."arch" or null) || ("powerpc" == target."arch" or null))) && (("arm" == target."arch" or null) || (("aarch64" == target."arch" or null) && ("64" == target."pointer_width" or null)) || ("riscv64" == target."arch" or null) || ((target."rustix_use_experimental_asm" or false) && ("powerpc" == target."arch" or null)) || ((target."rustix_use_experimental_asm" or false) && ("powerpc64" == target."arch" or null)) || ((target."rustix_use_experimental_asm" or false) && ("s390x" == target."arch" or null)) || ((target."rustix_use_experimental_asm" or false) && ("mips" == target."arch" or null)) || ((target."rustix_use_experimental_asm" or false) && ("mips32r6" == target."arch" or null)) || ((target."rustix_use_experimental_asm" or false) && ("mips64" == target."arch" or null)) || ((target."rustix_use_experimental_asm" or false) && ("mips64r6" == target."arch" or null)) || ("x86" == target."arch" or null) || (("x86_64" == target."arch" or null) && ("64" == target."pointer_width" or null))))))); } { name = "errno"; packageId = "errno"; rename = "libc_errno"; usesDefaultFeatures = false; target = { target, features }: (target."windows" or false); } { name = "libc"; packageId = "libc"; optional = true; usesDefaultFeatures = false; target = { target, features }: ((!(target."rustix_use_libc" or false)) && (!(target."miri" or false)) && ("linux" == target."os" or null) && (("little" == target."endian" or null) || (("s390x" == target."arch" or null) || ("powerpc" == target."arch" or null))) && (("arm" == target."arch" or null) || (("aarch64" == target."arch" or null) && ("64" == target."pointer_width" or null)) || ("riscv64" == target."arch" or null) || ((target."rustix_use_experimental_asm" or false) && ("powerpc" == target."arch" or null)) || ((target."rustix_use_experimental_asm" or false) && ("powerpc64" == target."arch" or null)) || ((target."rustix_use_experimental_asm" or false) && ("s390x" == target."arch" or null)) || ((target."rustix_use_experimental_asm" or false) && ("mips" == target."arch" or null)) || ((target."rustix_use_experimental_asm" or false) && ("mips32r6" == target."arch" or null)) || ((target."rustix_use_experimental_asm" or false) && ("mips64" == target."arch" or null)) || ((target."rustix_use_experimental_asm" or false) && ("mips64r6" == target."arch" or null)) || ("x86" == target."arch" or null) || (("x86_64" == target."arch" or null) && ("64" == target."pointer_width" or null)))); } { name = "libc"; packageId = "libc"; usesDefaultFeatures = false; target = { target, features }: ((!(target."windows" or false)) && ((target."rustix_use_libc" or false) || (target."miri" or false) || (!(("linux" == target."os" or null) && (("little" == target."endian" or null) || (("s390x" == target."arch" or null) || ("powerpc" == target."arch" or null))) && (("arm" == target."arch" or null) || (("aarch64" == target."arch" or null) && ("64" == target."pointer_width" or null)) || ("riscv64" == target."arch" or null) || ((target."rustix_use_experimental_asm" or false) && ("powerpc" == target."arch" or null)) || ((target."rustix_use_experimental_asm" or false) && ("powerpc64" == target."arch" or null)) || ((target."rustix_use_experimental_asm" or false) && ("s390x" == target."arch" or null)) || ((target."rustix_use_experimental_asm" or false) && ("mips" == target."arch" or null)) || ((target."rustix_use_experimental_asm" or false) && ("mips32r6" == target."arch" or null)) || ((target."rustix_use_experimental_asm" or false) && ("mips64" == target."arch" or null)) || ((target."rustix_use_experimental_asm" or false) && ("mips64r6" == target."arch" or null)) || ("x86" == target."arch" or null) || (("x86_64" == target."arch" or null) && ("64" == target."pointer_width" or null))))))); } { name = "linux-raw-sys"; packageId = "linux-raw-sys 0.12.1"; usesDefaultFeatures = false; target = { target, features }: ((("linux" == target."os" or null) || ("android" == target."os" or null)) && ((target."rustix_use_libc" or false) || (target."miri" or false) || (!(("linux" == target."os" or null) && (("little" == target."endian" or null) || (("s390x" == target."arch" or null) || ("powerpc" == target."arch" or null))) && (("arm" == target."arch" or null) || (("aarch64" == target."arch" or null) && ("64" == target."pointer_width" or null)) || ("riscv64" == target."arch" or null) || ((target."rustix_use_experimental_asm" or false) && ("powerpc" == target."arch" or null)) || ((target."rustix_use_experimental_asm" or false) && ("powerpc64" == target."arch" or null)) || ((target."rustix_use_experimental_asm" or false) && ("s390x" == target."arch" or null)) || ((target."rustix_use_experimental_asm" or false) && ("mips" == target."arch" or null)) || ((target."rustix_use_experimental_asm" or false) && ("mips32r6" == target."arch" or null)) || ((target."rustix_use_experimental_asm" or false) && ("mips64" == target."arch" or null)) || ((target."rustix_use_experimental_asm" or false) && ("mips64r6" == target."arch" or null)) || ("x86" == target."arch" or null) || (("x86_64" == target."arch" or null) && ("64" == target."pointer_width" or null))))))); features = [ "general" "ioctl" "no_std" ]; } { name = "linux-raw-sys"; packageId = "linux-raw-sys 0.12.1"; usesDefaultFeatures = false; target = { target, features }: ((!(target."rustix_use_libc" or false)) && (!(target."miri" or false)) && ("linux" == target."os" or null) && (("little" == target."endian" or null) || (("s390x" == target."arch" or null) || ("powerpc" == target."arch" or null))) && (("arm" == target."arch" or null) || (("aarch64" == target."arch" or null) && ("64" == target."pointer_width" or null)) || ("riscv64" == target."arch" or null) || ((target."rustix_use_experimental_asm" or false) && ("powerpc" == target."arch" or null)) || ((target."rustix_use_experimental_asm" or false) && ("powerpc64" == target."arch" or null)) || ((target."rustix_use_experimental_asm" or false) && ("s390x" == target."arch" or null)) || ((target."rustix_use_experimental_asm" or false) && ("mips" == target."arch" or null)) || ((target."rustix_use_experimental_asm" or false) && ("mips32r6" == target."arch" or null)) || ((target."rustix_use_experimental_asm" or false) && ("mips64" == target."arch" or null)) || ((target."rustix_use_experimental_asm" or false) && ("mips64r6" == target."arch" or null)) || ("x86" == target."arch" or null) || (("x86_64" == target."arch" or null) && ("64" == target."pointer_width" or null)))); features = [ "auxvec" "general" "errno" "ioctl" "no_std" "elf" ]; } { name = "windows-sys"; packageId = "windows-sys 0.61.2"; target = { target, features }: (target."windows" or false); features = [ "Win32_Foundation" "Win32_Networking_WinSock" ]; } ];
         devDependencies = [
           {
             name = "errno";
@@ -22639,47 +12174,7 @@ rec {
         version = "0.23.46";
         edition = "2021";
         sha256 = "1pwg7i8drr70374amj96952cils9mpwyijd5rx1mqdp9q3c3pqa8";
-        dependencies = [
-          {
-            name = "aws-lc-rs";
-            packageId = "aws-lc-rs";
-            optional = true;
-            usesDefaultFeatures = false;
-          }
-          {
-            name = "log";
-            packageId = "log";
-            optional = true;
-          }
-          {
-            name = "once_cell";
-            packageId = "once_cell";
-            usesDefaultFeatures = false;
-            features = [ "alloc" "race" ];
-          }
-          {
-            name = "rustls-pki-types";
-            packageId = "rustls-pki-types";
-            rename = "pki-types";
-            features = [ "alloc" ];
-          }
-          {
-            name = "rustls-webpki";
-            packageId = "rustls-webpki";
-            rename = "webpki";
-            usesDefaultFeatures = false;
-            features = [ "alloc" ];
-          }
-          {
-            name = "subtle";
-            packageId = "subtle";
-            usesDefaultFeatures = false;
-          }
-          {
-            name = "zeroize";
-            packageId = "zeroize";
-          }
-        ];
+        dependencies = [ { name = "aws-lc-rs"; packageId = "aws-lc-rs"; optional = true; usesDefaultFeatures = false; } { name = "log"; packageId = "log"; optional = true; } { name = "once_cell"; packageId = "once_cell"; usesDefaultFeatures = false; features = [ "alloc" "race" ]; } { name = "rustls-pki-types"; packageId = "rustls-pki-types"; rename = "pki-types"; features = [ "alloc" ]; } { name = "rustls-webpki"; packageId = "rustls-webpki"; rename = "webpki"; usesDefaultFeatures = false; features = [ "alloc" ]; } { name = "subtle"; packageId = "subtle"; usesDefaultFeatures = false; } { name = "zeroize"; packageId = "zeroize"; } ];
         devDependencies = [
           {
             name = "log";
@@ -22710,29 +12205,7 @@ rec {
         edition = "2021";
         sha256 = "1i5f916arhb4gc5qipmn6d8p81q87fv549xda969i7s6qxfky1sa";
         libName = "rustls_native_certs";
-        dependencies = [
-          {
-            name = "openssl-probe";
-            packageId = "openssl-probe";
-            target = { target, features }: ((target."unix" or false) && (!("macos" == target."os" or null)));
-          }
-          {
-            name = "rustls-pki-types";
-            packageId = "rustls-pki-types";
-            rename = "pki-types";
-            features = [ "std" ];
-          }
-          {
-            name = "schannel";
-            packageId = "schannel";
-            target = { target, features }: (target."windows" or false);
-          }
-          {
-            name = "security-framework";
-            packageId = "security-framework";
-            target = { target, features }: ("macos" == target."os" or null);
-          }
-        ];
+        dependencies = [ { name = "openssl-probe"; packageId = "openssl-probe"; target = { target, features }: ((target."unix" or false) && (!("macos" == target."os" or null))); } { name = "rustls-pki-types"; packageId = "rustls-pki-types"; rename = "pki-types"; features = [ "std" ]; } { name = "schannel"; packageId = "schannel"; target = { target, features }: (target."windows" or false); } { name = "security-framework"; packageId = "security-framework"; target = { target, features }: ("macos" == target."os" or null); } ];
 
       };
       "rustls-pki-types" = rec {
@@ -22741,19 +12214,7 @@ rec {
         edition = "2021";
         sha256 = "15hakk4pcvr5278cazgw9qf2r7gdg09rg5pivbyd3dbyih12aj9g";
         libName = "rustls_pki_types";
-        dependencies = [
-          {
-            name = "web-time";
-            packageId = "web-time";
-            optional = true;
-            target = { target, features }: ((builtins.elem "wasm" target."family") && ("unknown" == target."os" or null));
-          }
-          {
-            name = "zeroize";
-            packageId = "zeroize";
-            optional = true;
-          }
-        ];
+        dependencies = [ { name = "web-time"; packageId = "web-time"; optional = true; target = { target, features }: ((builtins.elem "wasm" target."family") && ("unknown" == target."os" or null)); } { name = "zeroize"; packageId = "zeroize"; optional = true; } ];
         features = {
           "alloc" = [ "dep:zeroize" ];
           "default" = [ "alloc" ];
@@ -22769,103 +12230,7 @@ rec {
         edition = "2021";
         sha256 = "164gb7kn9a8c0yrpqv879wf20z611qcfi4xjzf5qpcg2j5j5hrqi";
         libName = "rustls_platform_verifier";
-        dependencies = [
-          {
-            name = "core-foundation";
-            packageId = "core-foundation 0.10.1";
-            target = { target, features }: (("apple" == target."vendor" or null));
-          }
-          {
-            name = "core-foundation-sys";
-            packageId = "core-foundation-sys";
-            target = { target, features }: (("apple" == target."vendor" or null));
-          }
-          {
-            name = "jni";
-            packageId = "jni 0.22.4";
-            optional = true;
-            usesDefaultFeatures = false;
-          }
-          {
-            name = "jni";
-            packageId = "jni 0.22.4";
-            usesDefaultFeatures = false;
-            target = { target, features }: ("android" == target."os" or null);
-          }
-          {
-            name = "log";
-            packageId = "log";
-          }
-          {
-            name = "once_cell";
-            packageId = "once_cell";
-            optional = true;
-          }
-          {
-            name = "once_cell";
-            packageId = "once_cell";
-            target = { target, features }: ("android" == target."os" or null);
-          }
-          {
-            name = "rustls";
-            packageId = "rustls";
-            usesDefaultFeatures = false;
-            features = [ "std" ];
-          }
-          {
-            name = "rustls-native-certs";
-            packageId = "rustls-native-certs";
-            target = { target, features }: ((target."unix" or false) && (!("android" == target."os" or null)) && (!("apple" == target."vendor" or null)) && (!("wasm32" == target."arch" or null)));
-          }
-          {
-            name = "rustls-platform-verifier-android";
-            packageId = "rustls-platform-verifier-android";
-            target = { target, features }: ("android" == target."os" or null);
-          }
-          {
-            name = "rustls-webpki";
-            packageId = "rustls-webpki";
-            rename = "webpki";
-            usesDefaultFeatures = false;
-            target = { target, features }: ((target."unix" or false) && (!("android" == target."os" or null)) && (!("apple" == target."vendor" or null)) && (!("wasm32" == target."arch" or null)));
-          }
-          {
-            name = "rustls-webpki";
-            packageId = "rustls-webpki";
-            rename = "webpki";
-            usesDefaultFeatures = false;
-            target = { target, features }: ("wasm32" == target."arch" or null);
-          }
-          {
-            name = "rustls-webpki";
-            packageId = "rustls-webpki";
-            rename = "webpki";
-            usesDefaultFeatures = false;
-            target = { target, features }: ("android" == target."os" or null);
-          }
-          {
-            name = "security-framework";
-            packageId = "security-framework";
-            target = { target, features }: (("apple" == target."vendor" or null));
-          }
-          {
-            name = "security-framework-sys";
-            packageId = "security-framework-sys";
-            target = { target, features }: (("apple" == target."vendor" or null));
-          }
-          {
-            name = "webpki-root-certs";
-            packageId = "webpki-root-certs";
-            target = { target, features }: ("wasm32" == target."arch" or null);
-          }
-          {
-            name = "windows-sys";
-            packageId = "windows-sys 0.61.2";
-            usesDefaultFeatures = false;
-            target = { target, features }: (target."windows" or false);
-            features = [ "Win32_Foundation" "Win32_Security_Cryptography" ];
-          }
-        ];
+        dependencies = [ { name = "core-foundation"; packageId = "core-foundation 0.10.1"; target = { target, features }: (("apple" == target."vendor" or null)); } { name = "core-foundation-sys"; packageId = "core-foundation-sys"; target = { target, features }: (("apple" == target."vendor" or null)); } { name = "jni"; packageId = "jni 0.22.4"; optional = true; usesDefaultFeatures = false; } { name = "jni"; packageId = "jni 0.22.4"; usesDefaultFeatures = false; target = { target, features }: ("android" == target."os" or null); } { name = "log"; packageId = "log"; } { name = "once_cell"; packageId = "once_cell"; optional = true; } { name = "once_cell"; packageId = "once_cell"; target = { target, features }: ("android" == target."os" or null); } { name = "rustls"; packageId = "rustls"; usesDefaultFeatures = false; features = [ "std" ]; } { name = "rustls-native-certs"; packageId = "rustls-native-certs"; target = { target, features }: ((target."unix" or false) && (!("android" == target."os" or null)) && (!("apple" == target."vendor" or null)) && (!("wasm32" == target."arch" or null))); } { name = "rustls-platform-verifier-android"; packageId = "rustls-platform-verifier-android"; target = { target, features }: ("android" == target."os" or null); } { name = "rustls-webpki"; packageId = "rustls-webpki"; rename = "webpki"; usesDefaultFeatures = false; target = { target, features }: ((target."unix" or false) && (!("android" == target."os" or null)) && (!("apple" == target."vendor" or null)) && (!("wasm32" == target."arch" or null))); } { name = "rustls-webpki"; packageId = "rustls-webpki"; rename = "webpki"; usesDefaultFeatures = false; target = { target, features }: ("wasm32" == target."arch" or null); } { name = "rustls-webpki"; packageId = "rustls-webpki"; rename = "webpki"; usesDefaultFeatures = false; target = { target, features }: ("android" == target."os" or null); } { name = "security-framework"; packageId = "security-framework"; target = { target, features }: (("apple" == target."vendor" or null)); } { name = "security-framework-sys"; packageId = "security-framework-sys"; target = { target, features }: (("apple" == target."vendor" or null)); } { name = "webpki-root-certs"; packageId = "webpki-root-certs"; target = { target, features }: ("wasm32" == target."arch" or null); } { name = "windows-sys"; packageId = "windows-sys 0.61.2"; usesDefaultFeatures = false; target = { target, features }: (target."windows" or false); features = [ "Win32_Foundation" "Win32_Security_Cryptography" ]; } ];
         devDependencies = [
           {
             name = "rustls";
@@ -22902,30 +12267,7 @@ rec {
         edition = "2021";
         sha256 = "10djm2f00xzi5qlbcfqjhhn2smk2h9aw8b4l74qncz4xsfvb2hs4";
         libName = "webpki";
-        dependencies = [
-          {
-            name = "aws-lc-rs";
-            packageId = "aws-lc-rs";
-            optional = true;
-            usesDefaultFeatures = false;
-          }
-          {
-            name = "ring";
-            packageId = "ring";
-            optional = true;
-            usesDefaultFeatures = false;
-          }
-          {
-            name = "rustls-pki-types";
-            packageId = "rustls-pki-types";
-            rename = "pki-types";
-            usesDefaultFeatures = false;
-          }
-          {
-            name = "untrusted";
-            packageId = "untrusted";
-          }
-        ];
+        dependencies = [ { name = "aws-lc-rs"; packageId = "aws-lc-rs"; optional = true; usesDefaultFeatures = false; } { name = "ring"; packageId = "ring"; optional = true; usesDefaultFeatures = false; } { name = "rustls-pki-types"; packageId = "rustls-pki-types"; rename = "pki-types"; usesDefaultFeatures = false; } { name = "untrusted"; packageId = "untrusted"; } ];
         features = {
           "alloc" = [ "ring?/alloc" "pki-types/alloc" ];
           "aws-lc-rs" = [ "dep:aws-lc-rs" "aws-lc-rs/aws-lc-sys" "aws-lc-rs/prebuilt-nasm" ];
@@ -22970,13 +12312,7 @@ rec {
         authors = [
           "Andrew Gallant <jamslam@gmail.com>"
         ];
-        dependencies = [
-          {
-            name = "winapi-util";
-            packageId = "winapi-util";
-            target = { target, features }: (target."windows" or false);
-          }
-        ];
+        dependencies = [ { name = "winapi-util"; packageId = "winapi-util"; target = { target, features }: (target."windows" or false); } ];
 
       };
       "schannel" = rec {
@@ -22988,13 +12324,7 @@ rec {
           "Steven Fackler <sfackler@gmail.com>"
           "Steffen Butzer <steffen.butzer@outlook.com>"
         ];
-        dependencies = [
-          {
-            name = "windows-sys";
-            packageId = "windows-sys 0.61.2";
-            features = [ "Win32_Foundation" "Win32_Security_Cryptography" "Win32_Security_Authentication_Identity" "Win32_Security_Credentials" "Win32_System_LibraryLoader" "Win32_System_Memory" "Win32_System_SystemInformation" ];
-          }
-        ];
+        dependencies = [ { name = "windows-sys"; packageId = "windows-sys 0.61.2"; features = [ "Win32_Foundation" "Win32_Security_Cryptography" "Win32_Security_Authentication_Identity" "Win32_Security_Credentials" "Win32_System_LibraryLoader" "Win32_System_Memory" "Win32_System_SystemInformation" ]; } ];
         devDependencies = [
           {
             name = "windows-sys";
@@ -23037,40 +12367,7 @@ rec {
         authors = [
           "Alexander Kenji Berthold"
         ];
-        dependencies = [
-          {
-            name = "clap";
-            packageId = "clap";
-            usesDefaultFeatures = false;
-            features = [ "derive" "std" "help" "usage" "error-context" ];
-          }
-          {
-            name = "clap_complete";
-            packageId = "clap_complete";
-          }
-          {
-            name = "nix";
-            packageId = "nix 0.31.3";
-            features = [ "term" "poll" "signal" ];
-          }
-          {
-            name = "serde";
-            packageId = "serde";
-            features = [ "derive" ];
-          }
-          {
-            name = "serde_json";
-            packageId = "serde_json";
-          }
-          {
-            name = "thiserror";
-            packageId = "thiserror 2.0.21";
-          }
-          {
-            name = "vte";
-            packageId = "vte";
-          }
-        ];
+        dependencies = [ { name = "clap"; packageId = "clap"; usesDefaultFeatures = false; features = [ "derive" "std" "help" "usage" "error-context" ]; } { name = "clap_complete"; packageId = "clap_complete"; } { name = "nix"; packageId = "nix 0.31.3"; features = [ "term" "poll" "signal" ]; } { name = "serde"; packageId = "serde"; features = [ "derive" ]; } { name = "serde_json"; packageId = "serde_json"; } { name = "thiserror"; packageId = "thiserror 2.0.21"; } { name = "vte"; packageId = "vte"; } ];
 
       };
       "sctk-adwaita" = rec {
@@ -23082,33 +12379,7 @@ rec {
         authors = [
           "Poly <marynczak.bartlomiej@gmail.com>"
         ];
-        dependencies = [
-          {
-            name = "ab_glyph";
-            packageId = "ab_glyph";
-            optional = true;
-          }
-          {
-            name = "log";
-            packageId = "log";
-          }
-          {
-            name = "memmap2";
-            packageId = "memmap2";
-            optional = true;
-          }
-          {
-            name = "smithay-client-toolkit";
-            packageId = "smithay-client-toolkit";
-            usesDefaultFeatures = false;
-          }
-          {
-            name = "tiny-skia";
-            packageId = "tiny-skia";
-            usesDefaultFeatures = false;
-            features = [ "std" "simd" ];
-          }
-        ];
+        dependencies = [ { name = "ab_glyph"; packageId = "ab_glyph"; optional = true; } { name = "log"; packageId = "log"; } { name = "memmap2"; packageId = "memmap2"; optional = true; } { name = "smithay-client-toolkit"; packageId = "smithay-client-toolkit"; usesDefaultFeatures = false; } { name = "tiny-skia"; packageId = "tiny-skia"; usesDefaultFeatures = false; features = [ "std" "simd" ]; } ];
         features = {
           "ab_glyph" = [ "dep:ab_glyph" "memmap2" ];
           "crossfont" = [ "dep:crossfont" ];
@@ -23127,29 +12398,7 @@ rec {
           "Steven Fackler <sfackler@gmail.com>"
           "Kornel <kornel@geekhood.net>"
         ];
-        dependencies = [
-          {
-            name = "bitflags";
-            packageId = "bitflags 2.13.2";
-          }
-          {
-            name = "core-foundation";
-            packageId = "core-foundation 0.10.1";
-          }
-          {
-            name = "core-foundation-sys";
-            packageId = "core-foundation-sys";
-          }
-          {
-            name = "libc";
-            packageId = "libc";
-          }
-          {
-            name = "security-framework-sys";
-            packageId = "security-framework-sys";
-            usesDefaultFeatures = false;
-          }
-        ];
+        dependencies = [ { name = "bitflags"; packageId = "bitflags 2.13.2"; } { name = "core-foundation"; packageId = "core-foundation 0.10.1"; } { name = "core-foundation-sys"; packageId = "core-foundation-sys"; } { name = "libc"; packageId = "libc"; } { name = "security-framework-sys"; packageId = "security-framework-sys"; usesDefaultFeatures = false; } ];
         features = {
           "OSX_10_15" = [ "security-framework-sys/OSX_10_15" ];
           "default" = [ "OSX_10_14" "alpn" "session-tickets" ];
@@ -23169,16 +12418,7 @@ rec {
           "Steven Fackler <sfackler@gmail.com>"
           "Kornel <kornel@geekhood.net>"
         ];
-        dependencies = [
-          {
-            name = "core-foundation-sys";
-            packageId = "core-foundation-sys";
-          }
-          {
-            name = "libc";
-            packageId = "libc";
-          }
-        ];
+        dependencies = [ { name = "core-foundation-sys"; packageId = "core-foundation-sys"; } { name = "libc"; packageId = "libc"; } ];
         features = {
           "default" = [ "OSX_10_13" ];
         };
@@ -23235,19 +12475,7 @@ rec {
           "Erick Tryzelaar <erick.tryzelaar@gmail.com>"
           "David Tolnay <dtolnay@gmail.com>"
         ];
-        dependencies = [
-          {
-            name = "serde_core";
-            packageId = "serde_core";
-            usesDefaultFeatures = false;
-            features = [ "result" ];
-          }
-          {
-            name = "serde_derive";
-            packageId = "serde_derive";
-            optional = true;
-          }
-        ];
+        dependencies = [ { name = "serde_core"; packageId = "serde_core"; usesDefaultFeatures = false; features = [ "result" ]; } { name = "serde_derive"; packageId = "serde_derive"; optional = true; } ];
         features = {
           "alloc" = [ "serde_core/alloc" ];
           "default" = [ "std" ];
@@ -23267,19 +12495,7 @@ rec {
         authors = [
           "David Tolnay <dtolnay@gmail.com>"
         ];
-        dependencies = [
-          {
-            name = "serde";
-            packageId = "serde";
-            usesDefaultFeatures = false;
-            target = { target, features }: false;
-          }
-          {
-            name = "serde_core";
-            packageId = "serde_core";
-            usesDefaultFeatures = false;
-          }
-        ];
+        dependencies = [ { name = "serde"; packageId = "serde"; usesDefaultFeatures = false; target = { target, features }: false; } { name = "serde_core"; packageId = "serde_core"; usesDefaultFeatures = false; } ];
         devDependencies = [
           {
             name = "serde";
@@ -23302,13 +12518,7 @@ rec {
           "Erick Tryzelaar <erick.tryzelaar@gmail.com>"
           "David Tolnay <dtolnay@gmail.com>"
         ];
-        dependencies = [
-          {
-            name = "serde_derive";
-            packageId = "serde_derive";
-            target = { target, features }: false;
-          }
-        ];
+        dependencies = [ { name = "serde_derive"; packageId = "serde_derive"; target = { target, features }: false; } ];
         devDependencies = [
           {
             name = "serde_derive";
@@ -23330,26 +12540,7 @@ rec {
           "Erick Tryzelaar <erick.tryzelaar@gmail.com>"
           "David Tolnay <dtolnay@gmail.com>"
         ];
-        dependencies = [
-          {
-            name = "proc-macro2";
-            packageId = "proc-macro2";
-            usesDefaultFeatures = false;
-            features = [ "proc-macro" ];
-          }
-          {
-            name = "quote";
-            packageId = "quote";
-            usesDefaultFeatures = false;
-            features = [ "proc-macro" ];
-          }
-          {
-            name = "syn";
-            packageId = "syn 3.0.6";
-            usesDefaultFeatures = false;
-            features = [ "clone-impls" "derive" "parsing" "printing" "proc-macro" ];
-          }
-        ];
+        dependencies = [ { name = "proc-macro2"; packageId = "proc-macro2"; usesDefaultFeatures = false; features = [ "proc-macro" ]; } { name = "quote"; packageId = "quote"; usesDefaultFeatures = false; features = [ "proc-macro" ]; } { name = "syn"; packageId = "syn 3.0.6"; usesDefaultFeatures = false; features = [ "clone-impls" "derive" "parsing" "printing" "proc-macro" ]; } ];
         features = {
         };
         resolvedDefaultFeatures = [ "default" ];
@@ -23359,32 +12550,7 @@ rec {
         version = "1.0.154";
         edition = "2021";
         sha256 = "1mjby21g8fxhrsfp73yz8wg6n2f4h23ah0nczds409l53f5wrsg7";
-        dependencies = [
-          {
-            name = "itoa";
-            packageId = "itoa";
-          }
-          {
-            name = "memchr";
-            packageId = "memchr";
-            usesDefaultFeatures = false;
-          }
-          {
-            name = "serde";
-            packageId = "serde";
-            usesDefaultFeatures = false;
-            target = { target, features }: false;
-          }
-          {
-            name = "serde_core";
-            packageId = "serde_core";
-            usesDefaultFeatures = false;
-          }
-          {
-            name = "zmij";
-            packageId = "zmij";
-          }
-        ];
+        dependencies = [ { name = "itoa"; packageId = "itoa"; } { name = "memchr"; packageId = "memchr"; usesDefaultFeatures = false; } { name = "serde"; packageId = "serde"; usesDefaultFeatures = false; target = { target, features }: false; } { name = "serde_core"; packageId = "serde_core"; usesDefaultFeatures = false; } { name = "zmij"; packageId = "zmij"; } ];
         devDependencies = [
           {
             name = "serde";
@@ -23409,33 +12575,7 @@ rec {
         authors = [
           "Serde YML Contributors"
         ];
-        dependencies = [
-          {
-            name = "indexmap";
-            packageId = "indexmap";
-          }
-          {
-            name = "itoa";
-            packageId = "itoa";
-          }
-          {
-            name = "libyml";
-            packageId = "libyml";
-          }
-          {
-            name = "memchr";
-            packageId = "memchr";
-            usesDefaultFeatures = false;
-          }
-          {
-            name = "ryu";
-            packageId = "ryu";
-          }
-          {
-            name = "serde";
-            packageId = "serde";
-          }
-        ];
+        dependencies = [ { name = "indexmap"; packageId = "indexmap"; } { name = "itoa"; packageId = "itoa"; } { name = "libyml"; packageId = "libyml"; } { name = "memchr"; packageId = "memchr"; usesDefaultFeatures = false; } { name = "ryu"; packageId = "ryu"; } { name = "serde"; packageId = "serde"; } ];
         buildDependencies = [
           {
             name = "version_check";
@@ -23461,18 +12601,7 @@ rec {
         authors = [
           "RustCrypto Developers"
         ];
-        dependencies = [
-          {
-            name = "base16ct";
-            packageId = "base16ct";
-            usesDefaultFeatures = false;
-          }
-          {
-            name = "serde";
-            packageId = "serde";
-            usesDefaultFeatures = false;
-          }
-        ];
+        dependencies = [ { name = "base16ct"; packageId = "base16ct"; usesDefaultFeatures = false; } { name = "serde"; packageId = "serde"; usesDefaultFeatures = false; } ];
         devDependencies = [
           {
             name = "serde";
@@ -23493,24 +12622,7 @@ rec {
         version = "0.2.39";
         edition = "2021";
         sha256 = "1rr7l6swpw4981a1kr6ixm0rh14yiarvjrfbzqf79yyib3pwf969";
-        dependencies = [
-          {
-            name = "cfg-if";
-            packageId = "cfg-if";
-            target = { target, features }: (target."unix" or false);
-          }
-          {
-            name = "libc";
-            packageId = "libc";
-            target = { target, features }: (target."unix" or false);
-          }
-          {
-            name = "windows-sys";
-            packageId = "windows-sys 0.61.2";
-            target = { target, features }: (target."windows" or false);
-            features = [ "Win32_Devices_Communication" "Win32_System_Registry" "Win32_System_IO" "Win32_System_Threading" "Win32_Storage_FileSystem" "Win32_System_WindowsProgramming" "Win32_Security" ];
-          }
-        ];
+        dependencies = [ { name = "cfg-if"; packageId = "cfg-if"; target = { target, features }: (target."unix" or false); } { name = "libc"; packageId = "libc"; target = { target, features }: (target."unix" or false); } { name = "windows-sys"; packageId = "windows-sys 0.61.2"; target = { target, features }: (target."windows" or false); features = [ "Win32_Devices_Communication" "Win32_System_Registry" "Win32_System_IO" "Win32_System_Threading" "Win32_Storage_FileSystem" "Win32_System_WindowsProgramming" "Win32_Security" ]; } ];
         features = {
           "serde" = [ "dep:serde" ];
         };
@@ -23536,21 +12648,7 @@ rec {
         authors = [
           "RustCrypto Developers"
         ];
-        dependencies = [
-          {
-            name = "cfg-if";
-            packageId = "cfg-if";
-          }
-          {
-            name = "cpufeatures";
-            packageId = "cpufeatures 0.2.17";
-            target = { target, features }: (("aarch64" == target."arch" or null) || ("x86_64" == target."arch" or null) || ("x86" == target."arch" or null));
-          }
-          {
-            name = "digest";
-            packageId = "digest 0.10.7";
-          }
-        ];
+        dependencies = [ { name = "cfg-if"; packageId = "cfg-if"; } { name = "cpufeatures"; packageId = "cpufeatures 0.2.17"; target = { target, features }: (("aarch64" == target."arch" or null) || ("x86_64" == target."arch" or null) || ("x86" == target."arch" or null)); } { name = "digest"; packageId = "digest 0.10.7"; } ];
         devDependencies = [
           {
             name = "digest";
@@ -23576,21 +12674,7 @@ rec {
         authors = [
           "RustCrypto Developers"
         ];
-        dependencies = [
-          {
-            name = "cfg-if";
-            packageId = "cfg-if";
-          }
-          {
-            name = "cpufeatures";
-            packageId = "cpufeatures 0.3.1";
-            target = { target, features }: (("aarch64" == target."arch" or null) || ("x86_64" == target."arch" or null) || ("x86" == target."arch" or null));
-          }
-          {
-            name = "digest";
-            packageId = "digest 0.11.3";
-          }
-        ];
+        dependencies = [ { name = "cfg-if"; packageId = "cfg-if"; } { name = "cpufeatures"; packageId = "cpufeatures 0.3.1"; target = { target, features }: (("aarch64" == target."arch" or null) || ("x86_64" == target."arch" or null) || ("x86" == target."arch" or null)); } { name = "digest"; packageId = "digest 0.11.3"; } ];
         devDependencies = [
           {
             name = "digest";
@@ -23614,12 +12698,7 @@ rec {
         authors = [
           "Eliza Weisman <eliza@buoyant.io>"
         ];
-        dependencies = [
-          {
-            name = "lazy_static";
-            packageId = "lazy_static";
-          }
-        ];
+        dependencies = [ { name = "lazy_static"; packageId = "lazy_static"; } ];
         features = {
           "loom" = [ "dep:loom" ];
         };
@@ -23632,16 +12711,7 @@ rec {
         authors = [
           "Pierre Krieger <pierre.krieger1708@gmail.com>"
         ];
-        dependencies = [
-          {
-            name = "lazy_static";
-            packageId = "lazy_static";
-          }
-          {
-            name = "libc";
-            packageId = "libc";
-          }
-        ];
+        dependencies = [ { name = "lazy_static"; packageId = "lazy_static"; } { name = "libc"; packageId = "libc"; } ];
 
       };
       "shared_utils" = rec {
@@ -23649,38 +12719,7 @@ rec {
         version = "0.1.0";
         edition = "2021";
         src = lib.cleanSourceWith { filter = sourceFilter;  src = ./crates/shared_utils; };
-        dependencies = [
-          {
-            name = "miette";
-            packageId = "miette";
-            usesDefaultFeatures = false;
-            features = [ "derive" "fancy-no-syscall" ];
-          }
-          {
-            name = "ratatui";
-            packageId = "ratatui";
-            features = [ "scrolling-regions" ];
-          }
-          {
-            name = "rustix";
-            packageId = "rustix 1.1.5";
-            features = [ "fs" "termios" "process" "pty" "net" "event" "stdio" ];
-          }
-          {
-            name = "termina";
-            packageId = "termina 0.4.0";
-          }
-          {
-            name = "tokio";
-            packageId = "tokio";
-            features = [ "rt-multi-thread" "io-util" "net" "process" "sync" "time" "macros" "signal" "fs" ];
-          }
-          {
-            name = "tracing";
-            packageId = "tracing";
-            features = [ "log" ];
-          }
-        ];
+        dependencies = [ { name = "miette"; packageId = "miette"; usesDefaultFeatures = false; features = [ "derive" "fancy-no-syscall" ]; } { name = "ratatui"; packageId = "ratatui"; features = [ "scrolling-regions" ]; } { name = "rustix"; packageId = "rustix 1.1.5"; features = [ "fs" "termios" "process" "pty" "net" "event" "stdio" ]; } { name = "termina"; packageId = "termina 0.4.0"; } { name = "tokio"; packageId = "tokio"; features = [ "rt-multi-thread" "io-util" "net" "process" "sync" "time" "macros" "signal" "fs" ]; } { name = "tracing"; packageId = "tracing"; features = [ "log" ]; } ];
         devDependencies = [
           {
             name = "insta";
@@ -23755,16 +12794,7 @@ rec {
           "Michal 'vorner' Vaner <vorner@vorner.cz>"
           "Thomas Himmelstoss <thimm@posteo.de>"
         ];
-        dependencies = [
-          {
-            name = "libc";
-            packageId = "libc";
-          }
-          {
-            name = "signal-hook-registry";
-            packageId = "signal-hook-registry";
-          }
-        ];
+        dependencies = [ { name = "libc"; packageId = "libc"; } { name = "signal-hook-registry"; packageId = "signal-hook-registry"; } ];
         features = {
           "cc" = [ "dep:cc" ];
           "default" = [ "channel" "iterator" ];
@@ -23784,23 +12814,7 @@ rec {
           "Michal 'vorner' Vaner <vorner@vorner.cz>"
           "Thomas Himmelstoss <thimm@posteo.de>"
         ];
-        dependencies = [
-          {
-            name = "libc";
-            packageId = "libc";
-          }
-          {
-            name = "mio";
-            packageId = "mio";
-            rename = "mio-1_0";
-            optional = true;
-            features = [ "net" "os-ext" ];
-          }
-          {
-            name = "signal-hook";
-            packageId = "signal-hook";
-          }
-        ];
+        dependencies = [ { name = "libc"; packageId = "libc"; } { name = "mio"; packageId = "mio"; rename = "mio-1_0"; optional = true; features = [ "net" "os-ext" ]; } { name = "signal-hook"; packageId = "signal-hook"; } ];
         features = {
           "mio-0_6" = [ "dep:mio-0_6" ];
           "mio-0_7" = [ "dep:mio-0_7" ];
@@ -23824,16 +12838,7 @@ rec {
           "Michal 'vorner' Vaner <vorner@vorner.cz>"
           "Masaki Hara <ackie.h.gmai@gmail.com>"
         ];
-        dependencies = [
-          {
-            name = "errno";
-            packageId = "errno";
-          }
-          {
-            name = "libc";
-            packageId = "libc";
-          }
-        ];
+        dependencies = [ { name = "errno"; packageId = "errno"; } { name = "libc"; packageId = "libc"; } ];
 
       };
       "signature" = rec {
@@ -23844,14 +12849,7 @@ rec {
         authors = [
           "RustCrypto Developers"
         ];
-        dependencies = [
-          {
-            name = "rand_core";
-            packageId = "rand_core 0.10.1";
-            optional = true;
-            usesDefaultFeatures = false;
-          }
-        ];
+        dependencies = [ { name = "rand_core"; packageId = "rand_core 0.10.1"; optional = true; usesDefaultFeatures = false; } ];
         features = {
           "digest" = [ "dep:digest" ];
           "rand_core" = [ "dep:rand_core" ];
@@ -23880,13 +12878,7 @@ rec {
         authors = [
           "Sean C. Roach <me@seancroach.dev>"
         ];
-        dependencies = [
-          {
-            name = "simdutf8";
-            packageId = "simdutf8";
-            usesDefaultFeatures = false;
-          }
-        ];
+        dependencies = [ { name = "simdutf8"; packageId = "simdutf8"; usesDefaultFeatures = false; } ];
         buildDependencies = [
           {
             name = "rustc_version";
@@ -23944,12 +12936,7 @@ rec {
         authors = [
           "Ilson Roberto Balliego Junior <ilson.balliego@gmail.com>"
         ];
-        dependencies = [
-          {
-            name = "bitflags";
-            packageId = "bitflags 2.13.2";
-          }
-        ];
+        dependencies = [ { name = "bitflags"; packageId = "bitflags 2.13.2"; } ];
         features = {
           "default" = [ "std" ];
         };
@@ -24052,146 +13039,7 @@ rec {
           "Victor Berger <victor.berger@m4x.org>"
           "Drakulix (Victoria Brekenfeld)"
         ];
-        dependencies = [
-          {
-            name = "appendlist";
-            packageId = "appendlist";
-          }
-          {
-            name = "atomic_float";
-            packageId = "atomic_float";
-          }
-          {
-            name = "bitflags";
-            packageId = "bitflags 2.13.2";
-          }
-          {
-            name = "calloop";
-            packageId = "calloop 0.14.5";
-          }
-          {
-            name = "cgmath";
-            packageId = "cgmath";
-          }
-          {
-            name = "cursor-icon";
-            packageId = "cursor-icon";
-          }
-          {
-            name = "downcast-rs";
-            packageId = "downcast-rs";
-          }
-          {
-            name = "drm";
-            packageId = "drm";
-            optional = true;
-          }
-          {
-            name = "drm-ffi";
-            packageId = "drm-ffi";
-            optional = true;
-          }
-          {
-            name = "drm-fourcc";
-            packageId = "drm-fourcc";
-          }
-          {
-            name = "encoding_rs";
-            packageId = "encoding_rs";
-            optional = true;
-          }
-          {
-            name = "errno";
-            packageId = "errno";
-          }
-          {
-            name = "indexmap";
-            packageId = "indexmap";
-          }
-          {
-            name = "libc";
-            packageId = "libc";
-          }
-          {
-            name = "pixman";
-            packageId = "pixman";
-            optional = true;
-            features = [ "drm-fourcc" "sync" ];
-          }
-          {
-            name = "profiling";
-            packageId = "profiling";
-          }
-          {
-            name = "rand";
-            packageId = "rand 0.9.5";
-          }
-          {
-            name = "rustix";
-            packageId = "rustix 1.1.5";
-            features = [ "event" "fs" "mm" "net" "pipe" "process" "shm" "time" ];
-          }
-          {
-            name = "scopeguard";
-            packageId = "scopeguard";
-            optional = true;
-          }
-          {
-            name = "sha2";
-            packageId = "sha2 0.10.9";
-          }
-          {
-            name = "smallvec";
-            packageId = "smallvec";
-          }
-          {
-            name = "tempfile";
-            packageId = "tempfile";
-            optional = true;
-          }
-          {
-            name = "thiserror";
-            packageId = "thiserror 2.0.21";
-          }
-          {
-            name = "tracing";
-            packageId = "tracing";
-          }
-          {
-            name = "wayland-protocols";
-            packageId = "wayland-protocols";
-            optional = true;
-            features = [ "unstable" "staging" "server" ];
-          }
-          {
-            name = "wayland-protocols-misc";
-            packageId = "wayland-protocols-misc";
-            optional = true;
-            features = [ "server" ];
-          }
-          {
-            name = "wayland-protocols-wlr";
-            packageId = "wayland-protocols-wlr";
-            optional = true;
-            features = [ "server" ];
-          }
-          {
-            name = "wayland-server";
-            packageId = "wayland-server";
-            optional = true;
-          }
-          {
-            name = "x11rb";
-            packageId = "x11rb";
-            optional = true;
-            features = [ "res" ];
-          }
-          {
-            name = "xkbcommon";
-            packageId = "xkbcommon";
-            features = [ "wayland" ];
-          }
-        ];
+        dependencies = [ { name = "appendlist"; packageId = "appendlist"; } { name = "atomic_float"; packageId = "atomic_float"; } { name = "bitflags"; packageId = "bitflags 2.13.2"; } { name = "calloop"; packageId = "calloop 0.14.5"; } { name = "cgmath"; packageId = "cgmath"; } { name = "cursor-icon"; packageId = "cursor-icon"; } { name = "downcast-rs"; packageId = "downcast-rs"; } { name = "drm"; packageId = "drm"; optional = true; } { name = "drm-ffi"; packageId = "drm-ffi"; optional = true; } { name = "drm-fourcc"; packageId = "drm-fourcc"; } { name = "encoding_rs"; packageId = "encoding_rs"; optional = true; } { name = "errno"; packageId = "errno"; } { name = "indexmap"; packageId = "indexmap"; } { name = "libc"; packageId = "libc"; } { name = "pixman"; packageId = "pixman"; optional = true; features = [ "drm-fourcc" "sync" ]; } { name = "profiling"; packageId = "profiling"; } { name = "rand"; packageId = "rand 0.9.5"; } { name = "rustix"; packageId = "rustix 1.1.5"; features = [ "event" "fs" "mm" "net" "pipe" "process" "shm" "time" ]; } { name = "scopeguard"; packageId = "scopeguard"; optional = true; } { name = "sha2"; packageId = "sha2 0.10.9"; } { name = "smallvec"; packageId = "smallvec"; } { name = "tempfile"; packageId = "tempfile"; optional = true; } { name = "thiserror"; packageId = "thiserror 2.0.21"; } { name = "tracing"; packageId = "tracing"; } { name = "wayland-protocols"; packageId = "wayland-protocols"; optional = true; features = [ "unstable" "staging" "server" ]; } { name = "wayland-protocols-misc"; packageId = "wayland-protocols-misc"; optional = true; features = [ "server" ]; } { name = "wayland-protocols-wlr"; packageId = "wayland-protocols-wlr"; optional = true; features = [ "server" ]; } { name = "wayland-server"; packageId = "wayland-server"; optional = true; } { name = "x11rb"; packageId = "x11rb"; optional = true; features = [ "res" ]; } { name = "xkbcommon"; packageId = "xkbcommon"; features = [ "wayland" ]; } ];
         features = {
           "aliasable" = [ "dep:aliasable" ];
           "ash" = [ "dep:ash" ];
@@ -24255,81 +13103,7 @@ rec {
           "i509VCB <mail@i509.me>"
           "Ashley Wulber <ashley@system76.com>"
         ];
-        dependencies = [
-          {
-            name = "bitflags";
-            packageId = "bitflags 2.13.2";
-          }
-          {
-            name = "calloop";
-            packageId = "calloop 0.13.0";
-            optional = true;
-          }
-          {
-            name = "calloop-wayland-source";
-            packageId = "calloop-wayland-source";
-            optional = true;
-          }
-          {
-            name = "cursor-icon";
-            packageId = "cursor-icon";
-          }
-          {
-            name = "libc";
-            packageId = "libc";
-          }
-          {
-            name = "log";
-            packageId = "log";
-          }
-          {
-            name = "memmap2";
-            packageId = "memmap2";
-          }
-          {
-            name = "rustix";
-            packageId = "rustix 0.38.44";
-            features = [ "fs" "pipe" "shm" ];
-          }
-          {
-            name = "thiserror";
-            packageId = "thiserror 1.0.69";
-          }
-          {
-            name = "wayland-backend";
-            packageId = "wayland-backend";
-          }
-          {
-            name = "wayland-client";
-            packageId = "wayland-client";
-          }
-          {
-            name = "wayland-csd-frame";
-            packageId = "wayland-csd-frame";
-          }
-          {
-            name = "wayland-cursor";
-            packageId = "wayland-cursor";
-          }
-          {
-            name = "wayland-protocols";
-            packageId = "wayland-protocols";
-            features = [ "client" "staging" "unstable" ];
-          }
-          {
-            name = "wayland-protocols-wlr";
-            packageId = "wayland-protocols-wlr";
-            features = [ "client" ];
-          }
-          {
-            name = "wayland-scanner";
-            packageId = "wayland-scanner";
-          }
-          {
-            name = "xkeysym";
-            packageId = "xkeysym";
-          }
-        ];
+        dependencies = [ { name = "bitflags"; packageId = "bitflags 2.13.2"; } { name = "calloop"; packageId = "calloop 0.13.0"; optional = true; } { name = "calloop-wayland-source"; packageId = "calloop-wayland-source"; optional = true; } { name = "cursor-icon"; packageId = "cursor-icon"; } { name = "libc"; packageId = "libc"; } { name = "log"; packageId = "log"; } { name = "memmap2"; packageId = "memmap2"; } { name = "rustix"; packageId = "rustix 0.38.44"; features = [ "fs" "pipe" "shm" ]; } { name = "thiserror"; packageId = "thiserror 1.0.69"; } { name = "wayland-backend"; packageId = "wayland-backend"; } { name = "wayland-client"; packageId = "wayland-client"; } { name = "wayland-csd-frame"; packageId = "wayland-csd-frame"; } { name = "wayland-cursor"; packageId = "wayland-cursor"; } { name = "wayland-protocols"; packageId = "wayland-protocols"; features = [ "client" "staging" "unstable" ]; } { name = "wayland-protocols-wlr"; packageId = "wayland-protocols-wlr"; features = [ "client" ]; } { name = "wayland-scanner"; packageId = "wayland-scanner"; } { name = "xkeysym"; packageId = "xkeysym"; } ];
         features = {
           "bytemuck" = [ "dep:bytemuck" ];
           "calloop" = [ "dep:calloop" "calloop-wayland-source" ];
@@ -24348,14 +13122,7 @@ rec {
         authors = [
           "Aleksey Kladov <aleksey.kladov@gmail.com>"
         ];
-        dependencies = [
-          {
-            name = "serde";
-            packageId = "serde";
-            optional = true;
-            usesDefaultFeatures = false;
-          }
-        ];
+        dependencies = [ { name = "serde"; packageId = "serde"; optional = true; usesDefaultFeatures = false; } ];
         devDependencies = [
           {
             name = "serde";
@@ -24380,19 +13147,7 @@ rec {
           "Alex Crichton <alex@alexcrichton.com>"
           "Thomas de Zeeuw <thomasdezeeuw@gmail.com>"
         ];
-        dependencies = [
-          {
-            name = "libc";
-            packageId = "libc";
-            target = { target, features }: ((target."unix" or false) || ("wasi" == target."os" or null));
-          }
-          {
-            name = "windows-sys";
-            packageId = "windows-sys 0.61.2";
-            target = { target, features }: (target."windows" or false);
-            features = [ "Win32_Foundation" "Win32_Networking_WinSock" "Win32_System_IO" "Win32_System_Threading" "Win32_System_WindowsProgramming" ];
-          }
-        ];
+        dependencies = [ { name = "libc"; packageId = "libc"; target = { target, features }: ((target."unix" or false) || ("wasi" == target."os" or null)); } { name = "windows-sys"; packageId = "windows-sys 0.61.2"; target = { target, features }: (target."windows" or false); features = [ "Win32_Foundation" "Win32_Networking_WinSock" "Win32_System_IO" "Win32_System_Threading" "Win32_System_WindowsProgramming" ]; } ];
         features = {
         };
         resolvedDefaultFeatures = [ "all" ];
@@ -24418,21 +13173,7 @@ rec {
         authors = [
           "Mara Bos <m-ou.se@m-ou.se>"
         ];
-        dependencies = [
-          {
-            name = "proc-macro2";
-            packageId = "proc-macro2";
-          }
-          {
-            name = "quote";
-            packageId = "quote";
-          }
-          {
-            name = "syn";
-            packageId = "syn 2.0.119";
-            features = [ "full" ];
-          }
-        ];
+        dependencies = [ { name = "proc-macro2"; packageId = "proc-macro2"; } { name = "quote"; packageId = "quote"; } { name = "syn"; packageId = "syn 2.0.119"; features = [ "full" ]; } ];
 
       };
       "spin 0.10.1" = rec {
@@ -24469,14 +13210,7 @@ rec {
           "John Ericson <git@JohnEricson.me>"
           "Joshua Barretto <joshua.s.barretto@gmail.com>"
         ];
-        dependencies = [
-          {
-            name = "lock_api";
-            packageId = "lock_api";
-            rename = "lock_api_crate";
-            optional = true;
-          }
-        ];
+        dependencies = [ { name = "lock_api"; packageId = "lock_api"; rename = "lock_api_crate"; optional = true; } ];
         features = {
           "barrier" = [ "mutex" ];
           "default" = [ "lock_api" "mutex" "spin_mutex" "rwlock" "once" "lazy" "barrier" ];
@@ -24501,12 +13235,7 @@ rec {
         authors = [
           "Lei Zhang <antiagainst@gmail.com>"
         ];
-        dependencies = [
-          {
-            name = "bitflags";
-            packageId = "bitflags 2.13.2";
-          }
-        ];
+        dependencies = [ { name = "bitflags"; packageId = "bitflags 2.13.2"; } ];
         features = {
           "deserialize" = [ "serde" "bitflags/serde" ];
           "serde" = [ "dep:serde" ];
@@ -24521,19 +13250,7 @@ rec {
         authors = [
           "RustCrypto Developers"
         ];
-        dependencies = [
-          {
-            name = "base64ct";
-            packageId = "base64ct";
-            optional = true;
-            usesDefaultFeatures = false;
-          }
-          {
-            name = "der";
-            packageId = "der";
-            features = [ "oid" ];
-          }
-        ];
+        dependencies = [ { name = "base64ct"; packageId = "base64ct"; optional = true; usesDefaultFeatures = false; } { name = "der"; packageId = "der"; features = [ "oid" ]; } ];
         features = {
           "alloc" = [ "base64ct?/alloc" "der/alloc" ];
           "arbitrary" = [ "std" "dep:arbitrary" "der/arbitrary" ];
@@ -24569,32 +13286,7 @@ rec {
           "Alex Crichton <alex@alexcrichton.com>"
           "Simonas Kazlauskas <stacker@kazlauskas.me>"
         ];
-        dependencies = [
-          {
-            name = "cfg-if";
-            packageId = "cfg-if";
-          }
-          {
-            name = "libc";
-            packageId = "libc";
-          }
-          {
-            name = "psm";
-            packageId = "psm";
-          }
-          {
-            name = "windows-sys";
-            packageId = "windows-sys 0.61.2";
-            target = { target, features }: (target.name == "arm64ec-pc-windows-msvc");
-            features = [ "Win32_System_Memory" "Win32_System_Threading" "Win32_Foundation" ];
-          }
-          {
-            name = "windows-sys";
-            packageId = "windows-sys 0.61.2";
-            target = { target, features }: ((target."windows" or false) && (!("arm64ec" == target."arch" or null)));
-            features = [ "Win32_System_Memory" "Win32_System_Threading" "Win32_Foundation" ];
-          }
-        ];
+        dependencies = [ { name = "cfg-if"; packageId = "cfg-if"; } { name = "libc"; packageId = "libc"; } { name = "psm"; packageId = "psm"; } { name = "windows-sys"; packageId = "windows-sys 0.61.2"; target = { target, features }: (target.name == "arm64ec-pc-windows-msvc"); features = [ "Win32_System_Memory" "Win32_System_Threading" "Win32_Foundation" ]; } { name = "windows-sys"; packageId = "windows-sys 0.61.2"; target = { target, features }: ((target."windows" or false) && (!("arm64ec" == target."arch" or null))); features = [ "Win32_System_Memory" "Win32_System_Threading" "Win32_Foundation" ]; } ];
         buildDependencies = [
           {
             name = "cc";
@@ -24611,12 +13303,7 @@ rec {
         authors = [
           "Microsoft"
         ];
-        dependencies = [
-          {
-            name = "const_panic";
-            packageId = "const_panic";
-          }
-        ];
+        dependencies = [ { name = "const_panic"; packageId = "const_panic"; } ];
         features = {
           "default" = [ "alloc" ];
         };
@@ -24641,54 +13328,7 @@ rec {
         authors = [
           "Olivier Kannengieser <okannen@gmail.com>"
         ];
-        dependencies = [
-          {
-            name = "bitflags";
-            packageId = "bitflags 1.3.2";
-          }
-          {
-            name = "libc";
-            packageId = "libc";
-            usesDefaultFeatures = false;
-            target = { target, features }: ("android" == target."os" or null);
-          }
-          {
-            name = "libc";
-            packageId = "libc";
-            usesDefaultFeatures = false;
-            target = { target, features }: ("linux" == target."os" or null);
-          }
-          {
-            name = "parking_lot";
-            packageId = "parking_lot";
-            optional = true;
-          }
-          {
-            name = "parking_lot";
-            packageId = "parking_lot";
-            target = { target, features }: (!(("linux" == target."os" or null) || ("android" == target."os" or null)));
-          }
-          {
-            name = "parking_lot_core";
-            packageId = "parking_lot_core";
-            optional = true;
-          }
-          {
-            name = "parking_lot_core";
-            packageId = "parking_lot_core";
-            target = { target, features }: (!(("linux" == target."os" or null) || ("android" == target."os" or null)));
-          }
-          {
-            name = "static_init_macro";
-            packageId = "static_init_macro";
-          }
-          {
-            name = "winapi";
-            packageId = "winapi";
-            target = { target, features }: ("windows" == target."os" or null);
-            features = [ "minwindef" "winnt" "winbase" "synchapi" ];
-          }
-        ];
+        dependencies = [ { name = "bitflags"; packageId = "bitflags 1.3.2"; } { name = "libc"; packageId = "libc"; usesDefaultFeatures = false; target = { target, features }: ("android" == target."os" or null); } { name = "libc"; packageId = "libc"; usesDefaultFeatures = false; target = { target, features }: ("linux" == target."os" or null); } { name = "parking_lot"; packageId = "parking_lot"; optional = true; } { name = "parking_lot"; packageId = "parking_lot"; target = { target, features }: (!(("linux" == target."os" or null) || ("android" == target."os" or null))); } { name = "parking_lot_core"; packageId = "parking_lot_core"; optional = true; } { name = "parking_lot_core"; packageId = "parking_lot_core"; target = { target, features }: (!(("linux" == target."os" or null) || ("android" == target."os" or null))); } { name = "static_init_macro"; packageId = "static_init_macro"; } { name = "winapi"; packageId = "winapi"; target = { target, features }: ("windows" == target."os" or null); features = [ "minwindef" "winnt" "winbase" "synchapi" ]; } ];
         buildDependencies = [
           {
             name = "cfg_aliases";
@@ -24723,25 +13363,7 @@ rec {
         authors = [
           "Olivier Kannengieser <okannen@gmail.com>"
         ];
-        dependencies = [
-          {
-            name = "memchr";
-            packageId = "memchr";
-          }
-          {
-            name = "proc-macro2";
-            packageId = "proc-macro2";
-          }
-          {
-            name = "quote";
-            packageId = "quote";
-          }
-          {
-            name = "syn";
-            packageId = "syn 1.0.109";
-            features = [ "full" ];
-          }
-        ];
+        dependencies = [ { name = "memchr"; packageId = "memchr"; } { name = "proc-macro2"; packageId = "proc-macro2"; } { name = "quote"; packageId = "quote"; } { name = "syn"; packageId = "syn 1.0.109"; features = [ "full" ]; } ];
         buildDependencies = [
           {
             name = "cfg_aliases";
@@ -24785,13 +13407,7 @@ rec {
         authors = [
           "Peter Glotfelty <peter.glotfelty@microsoft.com>"
         ];
-        dependencies = [
-          {
-            name = "strum_macros";
-            packageId = "strum_macros";
-            optional = true;
-          }
-        ];
+        dependencies = [ { name = "strum_macros"; packageId = "strum_macros"; optional = true; } ];
         features = {
           "default" = [ "std" ];
           "derive" = [ "strum_macros" ];
@@ -24809,25 +13425,7 @@ rec {
         authors = [
           "Peter Glotfelty <peter.glotfelty@microsoft.com>"
         ];
-        dependencies = [
-          {
-            name = "heck";
-            packageId = "heck";
-          }
-          {
-            name = "proc-macro2";
-            packageId = "proc-macro2";
-          }
-          {
-            name = "quote";
-            packageId = "quote";
-          }
-          {
-            name = "syn";
-            packageId = "syn 2.0.119";
-            features = [ "parsing" ];
-          }
-        ];
+        dependencies = [ { name = "heck"; packageId = "heck"; } { name = "proc-macro2"; packageId = "proc-macro2"; } { name = "quote"; packageId = "quote"; } { name = "syn"; packageId = "syn 2.0.119"; features = [ "parsing" ]; } ];
 
       };
       "subtle" = rec {
@@ -24862,23 +13460,7 @@ rec {
         authors = [
           "David Tolnay <dtolnay@gmail.com>"
         ];
-        dependencies = [
-          {
-            name = "proc-macro2";
-            packageId = "proc-macro2";
-            usesDefaultFeatures = false;
-          }
-          {
-            name = "quote";
-            packageId = "quote";
-            optional = true;
-            usesDefaultFeatures = false;
-          }
-          {
-            name = "unicode-ident";
-            packageId = "unicode-ident";
-          }
-        ];
+        dependencies = [ { name = "proc-macro2"; packageId = "proc-macro2"; usesDefaultFeatures = false; } { name = "quote"; packageId = "quote"; optional = true; usesDefaultFeatures = false; } { name = "unicode-ident"; packageId = "unicode-ident"; } ];
         features = {
           "default" = [ "derive" "parsing" "printing" "clone-impls" "proc-macro" ];
           "printing" = [ "quote" ];
@@ -24896,23 +13478,7 @@ rec {
         authors = [
           "David Tolnay <dtolnay@gmail.com>"
         ];
-        dependencies = [
-          {
-            name = "proc-macro2";
-            packageId = "proc-macro2";
-            usesDefaultFeatures = false;
-          }
-          {
-            name = "quote";
-            packageId = "quote";
-            optional = true;
-            usesDefaultFeatures = false;
-          }
-          {
-            name = "unicode-ident";
-            packageId = "unicode-ident";
-          }
-        ];
+        dependencies = [ { name = "proc-macro2"; packageId = "proc-macro2"; usesDefaultFeatures = false; } { name = "quote"; packageId = "quote"; optional = true; usesDefaultFeatures = false; } { name = "unicode-ident"; packageId = "unicode-ident"; } ];
         features = {
           "default" = [ "derive" "parsing" "printing" "clone-impls" "proc-macro" ];
           "printing" = [ "dep:quote" ];
@@ -24929,23 +13495,7 @@ rec {
         authors = [
           "David Tolnay <dtolnay@gmail.com>"
         ];
-        dependencies = [
-          {
-            name = "proc-macro2";
-            packageId = "proc-macro2";
-            usesDefaultFeatures = false;
-          }
-          {
-            name = "quote";
-            packageId = "quote";
-            optional = true;
-            usesDefaultFeatures = false;
-          }
-          {
-            name = "unicode-ident";
-            packageId = "unicode-ident";
-          }
-        ];
+        dependencies = [ { name = "proc-macro2"; packageId = "proc-macro2"; usesDefaultFeatures = false; } { name = "quote"; packageId = "quote"; optional = true; usesDefaultFeatures = false; } { name = "unicode-ident"; packageId = "unicode-ident"; } ];
         features = {
           "default" = [ "derive" "parsing" "printing" "clone-impls" "proc-macro" ];
           "printing" = [ "dep:quote" ];
@@ -24962,14 +13512,7 @@ rec {
         authors = [
           "Actyx AG <developer@actyx.io>"
         ];
-        dependencies = [
-          {
-            name = "futures-core";
-            packageId = "futures-core";
-            optional = true;
-            usesDefaultFeatures = false;
-          }
-        ];
+        dependencies = [ { name = "futures-core"; packageId = "futures-core"; optional = true; usesDefaultFeatures = false; } ];
         features = {
           "futures" = [ "futures-core" ];
           "futures-core" = [ "dep:futures-core" ];
@@ -24984,24 +13527,7 @@ rec {
         authors = [
           "Nika Layzell <nika@thelayzells.com>"
         ];
-        dependencies = [
-          {
-            name = "proc-macro2";
-            packageId = "proc-macro2";
-            usesDefaultFeatures = false;
-          }
-          {
-            name = "quote";
-            packageId = "quote";
-            usesDefaultFeatures = false;
-          }
-          {
-            name = "syn";
-            packageId = "syn 3.0.6";
-            usesDefaultFeatures = false;
-            features = [ "derive" "parsing" "printing" "clone-impls" "visit" "extra-traits" ];
-          }
-        ];
+        dependencies = [ { name = "proc-macro2"; packageId = "proc-macro2"; usesDefaultFeatures = false; } { name = "quote"; packageId = "quote"; usesDefaultFeatures = false; } { name = "syn"; packageId = "syn 3.0.6"; usesDefaultFeatures = false; features = [ "derive" "parsing" "printing" "clone-impls" "visit" "extra-traits" ]; } ];
         features = {
           "default" = [ "proc-macro" ];
           "proc-macro" = [ "proc-macro2/proc-macro" "syn/proc-macro" "quote/proc-macro" ];
@@ -25016,46 +13542,7 @@ rec {
         authors = [
           "Guillaume Gomez <guillaume1.gomez@gmail.com>"
         ];
-        dependencies = [
-          {
-            name = "libc";
-            packageId = "libc";
-            target = { target, features }: (!(("unknown" == target."os" or null) || ("wasm32" == target."arch" or null)));
-          }
-          {
-            name = "memchr";
-            packageId = "memchr";
-            optional = true;
-          }
-          {
-            name = "ntapi";
-            packageId = "ntapi";
-            optional = true;
-            target = { target, features }: (target."windows" or false);
-          }
-          {
-            name = "objc2-core-foundation";
-            packageId = "objc2-core-foundation";
-            optional = true;
-            usesDefaultFeatures = false;
-            target = { target, features }: (("macos" == target."os" or null) || ("ios" == target."os" or null));
-            features = [ "std" ];
-          }
-          {
-            name = "objc2-io-kit";
-            packageId = "objc2-io-kit";
-            optional = true;
-            usesDefaultFeatures = false;
-            target = { target, features }: (("macos" == target."os" or null) || ("ios" == target."os" or null));
-            features = [ "std" "libc" ];
-          }
-          {
-            name = "windows";
-            packageId = "windows 0.61.3";
-            optional = true;
-            target = { target, features }: (target."windows" or false);
-          }
-        ];
+        dependencies = [ { name = "libc"; packageId = "libc"; target = { target, features }: (!(("unknown" == target."os" or null) || ("wasm32" == target."arch" or null))); } { name = "memchr"; packageId = "memchr"; optional = true; } { name = "ntapi"; packageId = "ntapi"; optional = true; target = { target, features }: (target."windows" or false); } { name = "objc2-core-foundation"; packageId = "objc2-core-foundation"; optional = true; usesDefaultFeatures = false; target = { target, features }: (("macos" == target."os" or null) || ("ios" == target."os" or null)); features = [ "std" ]; } { name = "objc2-io-kit"; packageId = "objc2-io-kit"; optional = true; usesDefaultFeatures = false; target = { target, features }: (("macos" == target."os" or null) || ("ios" == target."os" or null)); features = [ "std" "libc" ]; } { name = "windows"; packageId = "windows 0.61.3"; optional = true; target = { target, features }: (target."windows" or false); } ];
         features = {
           "apple-app-store" = [ "apple-sandbox" ];
           "c-interface" = [ "default" ];
@@ -25083,20 +13570,7 @@ rec {
         authors = [
           "Mullvad VPN"
         ];
-        dependencies = [
-          {
-            name = "bitflags";
-            packageId = "bitflags 2.13.2";
-          }
-          {
-            name = "core-foundation";
-            packageId = "core-foundation 0.10.1";
-          }
-          {
-            name = "system-configuration-sys";
-            packageId = "system-configuration-sys";
-          }
-        ];
+        dependencies = [ { name = "bitflags"; packageId = "bitflags 2.13.2"; } { name = "core-foundation"; packageId = "core-foundation 0.10.1"; } { name = "system-configuration-sys"; packageId = "system-configuration-sys"; } ];
 
       };
       "system-configuration-sys" = rec {
@@ -25108,16 +13582,7 @@ rec {
         authors = [
           "Mullvad VPN"
         ];
-        dependencies = [
-          {
-            name = "core-foundation-sys";
-            packageId = "core-foundation-sys";
-          }
-          {
-            name = "libc";
-            packageId = "libc";
-          }
-        ];
+        dependencies = [ { name = "core-foundation-sys"; packageId = "core-foundation-sys"; } { name = "libc"; packageId = "libc"; } ];
 
       };
       "tarpc" = rec {
@@ -25129,81 +13594,7 @@ rec {
           "Adam Wright <adam.austin.wright@gmail.com>"
           "Tim Kuehn <timothy.j.kuehn@gmail.com>"
         ];
-        dependencies = [
-          {
-            name = "fnv";
-            packageId = "fnv";
-          }
-          {
-            name = "futures";
-            packageId = "futures";
-          }
-          {
-            name = "humantime";
-            packageId = "humantime";
-          }
-          {
-            name = "opentelemetry";
-            packageId = "opentelemetry";
-            usesDefaultFeatures = false;
-          }
-          {
-            name = "opentelemetry-semantic-conventions";
-            packageId = "opentelemetry-semantic-conventions";
-          }
-          {
-            name = "pin-project";
-            packageId = "pin-project";
-          }
-          {
-            name = "rand";
-            packageId = "rand 0.10.3";
-          }
-          {
-            name = "serde";
-            packageId = "serde";
-            optional = true;
-            features = [ "derive" ];
-          }
-          {
-            name = "static_assertions";
-            packageId = "static_assertions";
-          }
-          {
-            name = "tarpc-plugins";
-            packageId = "tarpc-plugins";
-          }
-          {
-            name = "thiserror";
-            packageId = "thiserror 2.0.21";
-          }
-          {
-            name = "tokio";
-            packageId = "tokio";
-            features = [ "time" ];
-          }
-          {
-            name = "tokio-serde";
-            packageId = "tokio-serde";
-            optional = true;
-          }
-          {
-            name = "tokio-util";
-            packageId = "tokio-util";
-            features = [ "time" ];
-          }
-          {
-            name = "tracing";
-            packageId = "tracing";
-            usesDefaultFeatures = false;
-            features = [ "attributes" "log" ];
-          }
-          {
-            name = "tracing-opentelemetry";
-            packageId = "tracing-opentelemetry";
-            usesDefaultFeatures = false;
-          }
-        ];
+        dependencies = [ { name = "fnv"; packageId = "fnv"; } { name = "futures"; packageId = "futures"; } { name = "humantime"; packageId = "humantime"; } { name = "opentelemetry"; packageId = "opentelemetry"; usesDefaultFeatures = false; } { name = "opentelemetry-semantic-conventions"; packageId = "opentelemetry-semantic-conventions"; } { name = "pin-project"; packageId = "pin-project"; } { name = "rand"; packageId = "rand 0.10.3"; } { name = "serde"; packageId = "serde"; optional = true; features = [ "derive" ]; } { name = "static_assertions"; packageId = "static_assertions"; } { name = "tarpc-plugins"; packageId = "tarpc-plugins"; } { name = "thiserror"; packageId = "thiserror 2.0.21"; } { name = "tokio"; packageId = "tokio"; features = [ "time" ]; } { name = "tokio-serde"; packageId = "tokio-serde"; optional = true; } { name = "tokio-util"; packageId = "tokio-util"; features = [ "time" ]; } { name = "tracing"; packageId = "tracing"; usesDefaultFeatures = false; features = [ "attributes" "log" ]; } { name = "tracing-opentelemetry"; packageId = "tracing-opentelemetry"; usesDefaultFeatures = false; } ];
         devDependencies = [
           {
             name = "opentelemetry";
@@ -25246,21 +13637,7 @@ rec {
           "Adam Wright <adam.austin.wright@gmail.com>"
           "Tim Kuehn <timothy.j.kuehn@gmail.com>"
         ];
-        dependencies = [
-          {
-            name = "proc-macro2";
-            packageId = "proc-macro2";
-          }
-          {
-            name = "quote";
-            packageId = "quote";
-          }
-          {
-            name = "syn";
-            packageId = "syn 3.0.6";
-            features = [ "full" "extra-traits" ];
-          }
-        ];
+        dependencies = [ { name = "proc-macro2"; packageId = "proc-macro2"; } { name = "quote"; packageId = "quote"; } { name = "syn"; packageId = "syn 3.0.6"; features = [ "full" "extra-traits" ]; } ];
         features = {
         };
         resolvedDefaultFeatures = [ "serde1" ];
@@ -25276,37 +13653,7 @@ rec {
           "Ashley Mannix <ashleymannix@live.com.au>"
           "Jason White <me@jasonwhite.io>"
         ];
-        dependencies = [
-          {
-            name = "fastrand";
-            packageId = "fastrand";
-          }
-          {
-            name = "getrandom";
-            packageId = "getrandom 0.4.3";
-            optional = true;
-            usesDefaultFeatures = false;
-            target = { target, features }: ((target."unix" or false) || (target."windows" or false) || ("wasi" == target."os" or null));
-          }
-          {
-            name = "once_cell";
-            packageId = "once_cell";
-            usesDefaultFeatures = false;
-            features = [ "std" ];
-          }
-          {
-            name = "rustix";
-            packageId = "rustix 1.1.5";
-            target = { target, features }: ((target."unix" or false) || ("wasi" == target."os" or null));
-            features = [ "fs" ];
-          }
-          {
-            name = "windows-sys";
-            packageId = "windows-sys 0.61.2";
-            target = { target, features }: (target."windows" or false);
-            features = [ "Win32_Storage_FileSystem" "Win32_Foundation" ];
-          }
-        ];
+        dependencies = [ { name = "fastrand"; packageId = "fastrand"; } { name = "getrandom"; packageId = "getrandom 0.4.3"; optional = true; usesDefaultFeatures = false; target = { target, features }: ((target."unix" or false) || (target."windows" or false) || ("wasi" == target."os" or null)); } { name = "once_cell"; packageId = "once_cell"; usesDefaultFeatures = false; features = [ "std" ]; } { name = "rustix"; packageId = "rustix 1.1.5"; target = { target, features }: ((target."unix" or false) || ("wasi" == target."os" or null)); features = [ "fs" ]; } { name = "windows-sys"; packageId = "windows-sys 0.61.2"; target = { target, features }: (target."windows" or false); features = [ "Win32_Storage_FileSystem" "Win32_Foundation" ]; } ];
         features = {
           "default" = [ "getrandom" ];
           "getrandom" = [ "dep:getrandom" ];
@@ -25321,13 +13668,7 @@ rec {
         authors = [
           "Andrew Gallant <jamslam@gmail.com>"
         ];
-        dependencies = [
-          {
-            name = "winapi-util";
-            packageId = "winapi-util";
-            target = { target, features }: (target."windows" or false);
-          }
-        ];
+        dependencies = [ { name = "winapi-util"; packageId = "winapi-util"; target = { target, features }: (target."windows" or false); } ];
 
       };
       "termina 0.3.3" = rec {
@@ -25338,35 +13679,7 @@ rec {
         authors = [
           "Michael Davis <mcarsondavis@gmail.com>"
         ];
-        dependencies = [
-          {
-            name = "bitflags";
-            packageId = "bitflags 2.13.2";
-          }
-          {
-            name = "parking_lot";
-            packageId = "parking_lot";
-          }
-          {
-            name = "rustix";
-            packageId = "rustix 1.1.5";
-            usesDefaultFeatures = false;
-            target = { target, features }: (target."unix" or false);
-            features = [ "std" "stdio" "termios" "event" ];
-          }
-          {
-            name = "signal-hook";
-            packageId = "signal-hook";
-            target = { target, features }: (target."unix" or false);
-          }
-          {
-            name = "windows-sys";
-            packageId = "windows-sys 0.61.2";
-            usesDefaultFeatures = false;
-            target = { target, features }: (target."windows" or false);
-            features = [ "Win32_System_Console" "Win32_Storage_FileSystem" "Win32_System_IO" "Win32_System_Threading" "Win32_Security" ];
-          }
-        ];
+        dependencies = [ { name = "bitflags"; packageId = "bitflags 2.13.2"; } { name = "parking_lot"; packageId = "parking_lot"; } { name = "rustix"; packageId = "rustix 1.1.5"; usesDefaultFeatures = false; target = { target, features }: (target."unix" or false); features = [ "std" "stdio" "termios" "event" ]; } { name = "signal-hook"; packageId = "signal-hook"; target = { target, features }: (target."unix" or false); } { name = "windows-sys"; packageId = "windows-sys 0.61.2"; usesDefaultFeatures = false; target = { target, features }: (target."windows" or false); features = [ "Win32_System_Console" "Win32_Storage_FileSystem" "Win32_System_IO" "Win32_System_Threading" "Win32_Security" ]; } ];
         features = {
           "event-stream" = [ "dep:futures-core" ];
           "windows-legacy" = [ "windows-sys/Win32_UI_Input_KeyboardAndMouse" "windows-sys/Win32_UI_WindowsAndMessaging" ];
@@ -25381,35 +13694,7 @@ rec {
         authors = [
           "Michael Davis <mcarsondavis@gmail.com>"
         ];
-        dependencies = [
-          {
-            name = "bitflags";
-            packageId = "bitflags 2.13.2";
-          }
-          {
-            name = "parking_lot";
-            packageId = "parking_lot";
-          }
-          {
-            name = "rustix";
-            packageId = "rustix 1.1.5";
-            usesDefaultFeatures = false;
-            target = { target, features }: (target."unix" or false);
-            features = [ "std" "stdio" "termios" "event" ];
-          }
-          {
-            name = "signal-hook";
-            packageId = "signal-hook";
-            target = { target, features }: (target."unix" or false);
-          }
-          {
-            name = "windows-sys";
-            packageId = "windows-sys 0.61.2";
-            usesDefaultFeatures = false;
-            target = { target, features }: (target."windows" or false);
-            features = [ "Win32_System_Console" "Win32_Storage_FileSystem" "Win32_System_IO" "Win32_System_Threading" "Win32_Security" ];
-          }
-        ];
+        dependencies = [ { name = "bitflags"; packageId = "bitflags 2.13.2"; } { name = "parking_lot"; packageId = "parking_lot"; } { name = "rustix"; packageId = "rustix 1.1.5"; usesDefaultFeatures = false; target = { target, features }: (target."unix" or false); features = [ "std" "stdio" "termios" "event" ]; } { name = "signal-hook"; packageId = "signal-hook"; target = { target, features }: (target."unix" or false); } { name = "windows-sys"; packageId = "windows-sys 0.61.2"; usesDefaultFeatures = false; target = { target, features }: (target."windows" or false); features = [ "Win32_System_Console" "Win32_Storage_FileSystem" "Win32_System_IO" "Win32_System_Threading" "Win32_Security" ]; } ];
         features = {
           "event-stream" = [ "dep:futures-core" ];
           "windows-legacy" = [ "windows-sys/Win32_UI_Input_KeyboardAndMouse" "windows-sys/Win32_UI_WindowsAndMessaging" ];
@@ -25424,22 +13709,7 @@ rec {
         authors = [
           "meh. <meh@schizofreni.co>"
         ];
-        dependencies = [
-          {
-            name = "fnv";
-            packageId = "fnv";
-          }
-          {
-            name = "nom";
-            packageId = "nom";
-            usesDefaultFeatures = false;
-            features = [ "std" ];
-          }
-          {
-            name = "phf";
-            packageId = "phf";
-          }
-        ];
+        dependencies = [ { name = "fnv"; packageId = "fnv"; } { name = "nom"; packageId = "nom"; usesDefaultFeatures = false; features = [ "std" ]; } { name = "phf"; packageId = "phf"; } ];
         buildDependencies = [
           {
             name = "phf_codegen";
@@ -25459,16 +13729,7 @@ rec {
           "IGI-111 <igi-111@protonmail.com>"
           "Jeremy Soller <jackpot51@gmail.com>"
         ];
-        dependencies = [
-          {
-            name = "libc";
-            packageId = "libc";
-          }
-          {
-            name = "numtoa";
-            packageId = "numtoa";
-          }
-        ];
+        dependencies = [ { name = "libc"; packageId = "libc"; } { name = "numtoa"; packageId = "numtoa"; } ];
         features = {
           "serde" = [ "dep:serde" ];
         };
@@ -25481,12 +13742,7 @@ rec {
         authors = [
           "David Cuddeback <david.cuddeback@gmail.com>"
         ];
-        dependencies = [
-          {
-            name = "libc";
-            packageId = "libc";
-          }
-        ];
+        dependencies = [ { name = "libc"; packageId = "libc"; } ];
 
       };
       "termlens" = rec {
@@ -25497,39 +13753,7 @@ rec {
         authors = [
           "Vyncint Ng <vyncint@icloud.com>"
         ];
-        dependencies = [
-          {
-            name = "insta";
-            packageId = "insta";
-            optional = true;
-            features = [ "json" ];
-          }
-          {
-            name = "libc";
-            packageId = "libc";
-            target = { target, features }: (target."unix" or false);
-          }
-          {
-            name = "portable-pty";
-            packageId = "portable-pty";
-          }
-          {
-            name = "thiserror";
-            packageId = "thiserror 2.0.21";
-          }
-          {
-            name = "unicode-normalization";
-            packageId = "unicode-normalization";
-          }
-          {
-            name = "unicode-width";
-            packageId = "unicode-width 0.2.2";
-          }
-          {
-            name = "vt100";
-            packageId = "vt100";
-          }
-        ];
+        dependencies = [ { name = "insta"; packageId = "insta"; optional = true; features = [ "json" ]; } { name = "libc"; packageId = "libc"; target = { target, features }: (target."unix" or false); } { name = "portable-pty"; packageId = "portable-pty"; } { name = "thiserror"; packageId = "thiserror 2.0.21"; } { name = "unicode-normalization"; packageId = "unicode-normalization"; } { name = "unicode-width"; packageId = "unicode-width 0.2.2"; } { name = "vt100"; packageId = "vt100"; } ];
         devDependencies = [
           {
             name = "insta";
@@ -25554,151 +13778,7 @@ rec {
         authors = [
           "Wez Furlong"
         ];
-        dependencies = [
-          {
-            name = "anyhow";
-            packageId = "anyhow";
-          }
-          {
-            name = "base64";
-            packageId = "base64 0.21.7";
-          }
-          {
-            name = "bitflags";
-            packageId = "bitflags 2.13.2";
-          }
-          {
-            name = "fancy-regex";
-            packageId = "fancy-regex";
-          }
-          {
-            name = "filedescriptor";
-            packageId = "filedescriptor";
-          }
-          {
-            name = "finl_unicode";
-            packageId = "finl_unicode";
-          }
-          {
-            name = "fixedbitset";
-            packageId = "fixedbitset 0.4.2";
-          }
-          {
-            name = "hex";
-            packageId = "hex";
-          }
-          {
-            name = "lazy_static";
-            packageId = "lazy_static";
-          }
-          {
-            name = "libc";
-            packageId = "libc";
-          }
-          {
-            name = "log";
-            packageId = "log";
-          }
-          {
-            name = "memmem";
-            packageId = "memmem";
-          }
-          {
-            name = "nix";
-            packageId = "nix 0.28.0";
-            target = { target, features }: (target."unix" or false);
-            features = [ "mman" "fs" ];
-          }
-          {
-            name = "num-derive";
-            packageId = "num-derive";
-          }
-          {
-            name = "num-traits";
-            packageId = "num-traits";
-          }
-          {
-            name = "ordered-float";
-            packageId = "ordered-float";
-          }
-          {
-            name = "pest";
-            packageId = "pest";
-          }
-          {
-            name = "pest_derive";
-            packageId = "pest_derive";
-          }
-          {
-            name = "phf";
-            packageId = "phf";
-          }
-          {
-            name = "sha2";
-            packageId = "sha2 0.10.9";
-          }
-          {
-            name = "signal-hook";
-            packageId = "signal-hook";
-            target = { target, features }: (target."unix" or false);
-          }
-          {
-            name = "siphasher";
-            packageId = "siphasher 0.3.11";
-          }
-          {
-            name = "terminfo";
-            packageId = "terminfo";
-          }
-          {
-            name = "termios";
-            packageId = "termios";
-            target = { target, features }: (target."unix" or false);
-          }
-          {
-            name = "thiserror";
-            packageId = "thiserror 1.0.69";
-          }
-          {
-            name = "ucd-trie";
-            packageId = "ucd-trie";
-          }
-          {
-            name = "unicode-segmentation";
-            packageId = "unicode-segmentation";
-          }
-          {
-            name = "vtparse";
-            packageId = "vtparse";
-          }
-          {
-            name = "wezterm-bidi";
-            packageId = "wezterm-bidi";
-          }
-          {
-            name = "wezterm-blob-leases";
-            packageId = "wezterm-blob-leases";
-          }
-          {
-            name = "wezterm-color-types";
-            packageId = "wezterm-color-types";
-          }
-          {
-            name = "wezterm-dynamic";
-            packageId = "wezterm-dynamic";
-          }
-          {
-            name = "wezterm-input-types";
-            packageId = "wezterm-input-types";
-            usesDefaultFeatures = false;
-          }
-          {
-            name = "winapi";
-            packageId = "winapi";
-            target = { target, features }: (target."windows" or false);
-            features = [ "winbase" "winerror" "winnls" "winuser" "consoleapi" "handleapi" "fileapi" "synchapi" "memoryapi" "winnt" "impl-default" ];
-          }
-        ];
+        dependencies = [ { name = "anyhow"; packageId = "anyhow"; } { name = "base64"; packageId = "base64 0.21.7"; } { name = "bitflags"; packageId = "bitflags 2.13.2"; } { name = "fancy-regex"; packageId = "fancy-regex"; } { name = "filedescriptor"; packageId = "filedescriptor"; } { name = "finl_unicode"; packageId = "finl_unicode"; } { name = "fixedbitset"; packageId = "fixedbitset 0.4.2"; } { name = "hex"; packageId = "hex"; } { name = "lazy_static"; packageId = "lazy_static"; } { name = "libc"; packageId = "libc"; } { name = "log"; packageId = "log"; } { name = "memmem"; packageId = "memmem"; } { name = "nix"; packageId = "nix 0.28.0"; target = { target, features }: (target."unix" or false); features = [ "mman" "fs" ]; } { name = "num-derive"; packageId = "num-derive"; } { name = "num-traits"; packageId = "num-traits"; } { name = "ordered-float"; packageId = "ordered-float"; } { name = "pest"; packageId = "pest"; } { name = "pest_derive"; packageId = "pest_derive"; } { name = "phf"; packageId = "phf"; } { name = "sha2"; packageId = "sha2 0.10.9"; } { name = "signal-hook"; packageId = "signal-hook"; target = { target, features }: (target."unix" or false); } { name = "siphasher"; packageId = "siphasher 0.3.11"; } { name = "terminfo"; packageId = "terminfo"; } { name = "termios"; packageId = "termios"; target = { target, features }: (target."unix" or false); } { name = "thiserror"; packageId = "thiserror 1.0.69"; } { name = "ucd-trie"; packageId = "ucd-trie"; } { name = "unicode-segmentation"; packageId = "unicode-segmentation"; } { name = "vtparse"; packageId = "vtparse"; } { name = "wezterm-bidi"; packageId = "wezterm-bidi"; } { name = "wezterm-blob-leases"; packageId = "wezterm-blob-leases"; } { name = "wezterm-color-types"; packageId = "wezterm-color-types"; } { name = "wezterm-dynamic"; packageId = "wezterm-dynamic"; } { name = "wezterm-input-types"; packageId = "wezterm-input-types"; usesDefaultFeatures = false; } { name = "winapi"; packageId = "winapi"; target = { target, features }: (target."windows" or false); features = [ "winbase" "winerror" "winnls" "winuser" "consoleapi" "handleapi" "fileapi" "synchapi" "memoryapi" "winnt" "impl-default" ]; } ];
         features = {
           "cassowary" = [ "dep:cassowary" ];
           "docs" = [ "widgets" "use_serde" ];
@@ -25715,21 +13795,7 @@ rec {
         version = "0.16.4";
         edition = "2021";
         sha256 = "0jfdxds0k50c3cy5a2s31l37lzp55r0iw75ry9vsb05w79navkvf";
-        dependencies = [
-          {
-            name = "icu_segmenter";
-            packageId = "icu_segmenter";
-            optional = true;
-            usesDefaultFeatures = false;
-            features = [ "compiled_data" ];
-          }
-          {
-            name = "unicode-width";
-            packageId = "unicode-width 0.2.2";
-            optional = true;
-            usesDefaultFeatures = false;
-          }
-        ];
+        dependencies = [ { name = "icu_segmenter"; packageId = "icu_segmenter"; optional = true; usesDefaultFeatures = false; features = [ "compiled_data" ]; } { name = "unicode-width"; packageId = "unicode-width 0.2.2"; optional = true; usesDefaultFeatures = false; } ];
         features = {
           "default" = [ "std" "unicode-linebreak" "unicode-width" "smawk" ];
           "hyphenation" = [ "std" "dep:hyphenation" ];
@@ -25751,12 +13817,7 @@ rec {
         authors = [
           "David Tolnay <dtolnay@gmail.com>"
         ];
-        dependencies = [
-          {
-            name = "thiserror-impl";
-            packageId = "thiserror-impl 1.0.69";
-          }
-        ];
+        dependencies = [ { name = "thiserror-impl"; packageId = "thiserror-impl 1.0.69"; } ];
 
       };
       "thiserror 2.0.21" = rec {
@@ -25767,12 +13828,7 @@ rec {
         authors = [
           "David Tolnay <dtolnay@gmail.com>"
         ];
-        dependencies = [
-          {
-            name = "thiserror-impl";
-            packageId = "thiserror-impl 2.0.21";
-          }
-        ];
+        dependencies = [ { name = "thiserror-impl"; packageId = "thiserror-impl 2.0.21"; } ];
         features = {
           "default" = [ "std" ];
         };
@@ -25788,20 +13844,7 @@ rec {
         authors = [
           "David Tolnay <dtolnay@gmail.com>"
         ];
-        dependencies = [
-          {
-            name = "proc-macro2";
-            packageId = "proc-macro2";
-          }
-          {
-            name = "quote";
-            packageId = "quote";
-          }
-          {
-            name = "syn";
-            packageId = "syn 2.0.119";
-          }
-        ];
+        dependencies = [ { name = "proc-macro2"; packageId = "proc-macro2"; } { name = "quote"; packageId = "quote"; } { name = "syn"; packageId = "syn 2.0.119"; } ];
 
       };
       "thiserror-impl 2.0.21" = rec {
@@ -25814,20 +13857,7 @@ rec {
         authors = [
           "David Tolnay <dtolnay@gmail.com>"
         ];
-        dependencies = [
-          {
-            name = "proc-macro2";
-            packageId = "proc-macro2";
-          }
-          {
-            name = "quote";
-            packageId = "quote";
-          }
-          {
-            name = "syn";
-            packageId = "syn 3.0.6";
-          }
-        ];
+        dependencies = [ { name = "proc-macro2"; packageId = "proc-macro2"; } { name = "quote"; packageId = "quote"; } { name = "syn"; packageId = "syn 3.0.6"; } ];
 
       };
       "thread_local" = rec {
@@ -25838,12 +13868,7 @@ rec {
         authors = [
           "Amanieu d'Antras <amanieu@gmail.com>"
         ];
-        dependencies = [
-          {
-            name = "cfg-if";
-            packageId = "cfg-if";
-          }
-        ];
+        dependencies = [ { name = "cfg-if"; packageId = "cfg-if"; } ];
         features = {
         };
       };
@@ -25856,54 +13881,7 @@ rec {
           "Jacob Pratt <open-source@jhpratt.dev>"
           "Time contributors"
         ];
-        dependencies = [
-          {
-            name = "deranged";
-            packageId = "deranged";
-          }
-          {
-            name = "js-sys";
-            packageId = "js-sys";
-            optional = true;
-            target = { target, features }: ((builtins.elem "wasm" target."family") && (!(("emscripten" == target."os" or null) || ("wasi" == target."os" or null))));
-          }
-          {
-            name = "libc";
-            packageId = "libc";
-            optional = true;
-            target = { target, features }: (builtins.elem "unix" target."family");
-          }
-          {
-            name = "num-conv";
-            packageId = "num-conv";
-          }
-          {
-            name = "num_threads";
-            packageId = "num_threads";
-            optional = true;
-            target = { target, features }: (builtins.elem "unix" target."family");
-          }
-          {
-            name = "powerfmt";
-            packageId = "powerfmt";
-            usesDefaultFeatures = false;
-          }
-          {
-            name = "serde_core";
-            packageId = "serde_core";
-            optional = true;
-            usesDefaultFeatures = false;
-          }
-          {
-            name = "time-core";
-            packageId = "time-core";
-          }
-          {
-            name = "time-macros";
-            packageId = "time-macros";
-            optional = true;
-          }
-        ];
+        dependencies = [ { name = "deranged"; packageId = "deranged"; } { name = "js-sys"; packageId = "js-sys"; optional = true; target = { target, features }: ((builtins.elem "wasm" target."family") && (!(("emscripten" == target."os" or null) || ("wasi" == target."os" or null)))); } { name = "libc"; packageId = "libc"; optional = true; target = { target, features }: (builtins.elem "unix" target."family"); } { name = "num-conv"; packageId = "num-conv"; } { name = "num_threads"; packageId = "num_threads"; optional = true; target = { target, features }: (builtins.elem "unix" target."family"); } { name = "powerfmt"; packageId = "powerfmt"; usesDefaultFeatures = false; } { name = "serde_core"; packageId = "serde_core"; optional = true; usesDefaultFeatures = false; } { name = "time-core"; packageId = "time-core"; } { name = "time-macros"; packageId = "time-macros"; optional = true; } ];
         devDependencies = [
           {
             name = "num-conv";
@@ -25959,16 +13937,7 @@ rec {
           "Jacob Pratt <open-source@jhpratt.dev>"
           "Time contributors"
         ];
-        dependencies = [
-          {
-            name = "num-conv";
-            packageId = "num-conv";
-          }
-          {
-            name = "time-core";
-            packageId = "time-core";
-          }
-        ];
+        dependencies = [ { name = "num-conv"; packageId = "num-conv"; } { name = "time-core"; packageId = "time-core"; } ];
         features = {
         };
         resolvedDefaultFeatures = [ "formatting" "parsing" ];
@@ -25982,12 +13951,7 @@ rec {
         authors = [
           "debris <marek.kotewicz@gmail.com>"
         ];
-        dependencies = [
-          {
-            name = "crunchy";
-            packageId = "crunchy";
-          }
-        ];
+        dependencies = [ { name = "crunchy"; packageId = "crunchy"; } ];
         features = {
           "fips202" = [ "keccak" "shake" "sha3" ];
           "kmac" = [ "cshake" ];
@@ -26006,35 +13970,7 @@ rec {
         authors = [
           "Yevhenii Reizner <razrfalcon@gmail.com>"
         ];
-        dependencies = [
-          {
-            name = "arrayref";
-            packageId = "arrayref";
-          }
-          {
-            name = "arrayvec";
-            packageId = "arrayvec";
-            usesDefaultFeatures = false;
-          }
-          {
-            name = "bytemuck";
-            packageId = "bytemuck";
-            features = [ "aarch64_simd" ];
-          }
-          {
-            name = "cfg-if";
-            packageId = "cfg-if";
-          }
-          {
-            name = "log";
-            packageId = "log";
-          }
-          {
-            name = "tiny-skia-path";
-            packageId = "tiny-skia-path";
-            usesDefaultFeatures = false;
-          }
-        ];
+        dependencies = [ { name = "arrayref"; packageId = "arrayref"; } { name = "arrayvec"; packageId = "arrayvec"; usesDefaultFeatures = false; } { name = "bytemuck"; packageId = "bytemuck"; features = [ "aarch64_simd" ]; } { name = "cfg-if"; packageId = "cfg-if"; } { name = "log"; packageId = "log"; } { name = "tiny-skia-path"; packageId = "tiny-skia-path"; usesDefaultFeatures = false; } ];
         features = {
           "default" = [ "std" "simd" "png-format" ];
           "no-std-float" = [ "tiny-skia-path/no-std-float" ];
@@ -26053,21 +13989,7 @@ rec {
         authors = [
           "Yevhenii Reizner <razrfalcon@gmail.com>"
         ];
-        dependencies = [
-          {
-            name = "arrayref";
-            packageId = "arrayref";
-          }
-          {
-            name = "bytemuck";
-            packageId = "bytemuck";
-          }
-          {
-            name = "strict-num";
-            packageId = "strict-num";
-            usesDefaultFeatures = false;
-          }
-        ];
+        dependencies = [ { name = "arrayref"; packageId = "arrayref"; } { name = "bytemuck"; packageId = "bytemuck"; } { name = "strict-num"; packageId = "strict-num"; usesDefaultFeatures = false; } ];
         features = {
           "default" = [ "std" ];
           "libm" = [ "dep:libm" ];
@@ -26083,25 +14005,7 @@ rec {
         authors = [
           "The ICU4X Project Developers"
         ];
-        dependencies = [
-          {
-            name = "displaydoc";
-            packageId = "displaydoc";
-            usesDefaultFeatures = false;
-          }
-          {
-            name = "serde_core";
-            packageId = "serde_core";
-            optional = true;
-            usesDefaultFeatures = false;
-          }
-          {
-            name = "zerovec";
-            packageId = "zerovec";
-            optional = true;
-            usesDefaultFeatures = false;
-          }
-        ];
+        dependencies = [ { name = "displaydoc"; packageId = "displaydoc"; usesDefaultFeatures = false; } { name = "serde_core"; packageId = "serde_core"; optional = true; usesDefaultFeatures = false; } { name = "zerovec"; packageId = "zerovec"; optional = true; usesDefaultFeatures = false; } ];
         features = {
           "alloc" = [ "serde_core?/alloc" "zerovec?/alloc" ];
           "databake" = [ "dep:databake" ];
@@ -26142,73 +14046,7 @@ rec {
         authors = [
           "Tokio Contributors <team@tokio.rs>"
         ];
-        dependencies = [
-          {
-            name = "bytes";
-            packageId = "bytes";
-            optional = true;
-          }
-          {
-            name = "libc";
-            packageId = "libc";
-            optional = true;
-            target = { target, features }: ((target."tokio_unstable" or false) && ("linux" == target."os" or null));
-          }
-          {
-            name = "libc";
-            packageId = "libc";
-            optional = true;
-            target = { target, features }: ("wasi" == target."os" or null);
-          }
-          {
-            name = "libc";
-            packageId = "libc";
-            optional = true;
-            target = { target, features }: (target."unix" or false);
-          }
-          {
-            name = "mio";
-            packageId = "mio";
-            optional = true;
-            usesDefaultFeatures = false;
-          }
-          {
-            name = "mio";
-            packageId = "mio";
-            optional = true;
-            usesDefaultFeatures = false;
-            target = { target, features }: ((target."tokio_unstable" or false) && ("linux" == target."os" or null));
-            features = [ "os-poll" "os-ext" ];
-          }
-          {
-            name = "pin-project-lite";
-            packageId = "pin-project-lite";
-          }
-          {
-            name = "signal-hook-registry";
-            packageId = "signal-hook-registry";
-            optional = true;
-            target = { target, features }: (target."unix" or false);
-          }
-          {
-            name = "socket2";
-            packageId = "socket2";
-            optional = true;
-            target = { target, features }: ((!(builtins.elem "wasm" target."family")) || (("wasi" == target."os" or null) && (!("p1" == target."env" or null))));
-            features = [ "all" ];
-          }
-          {
-            name = "tokio-macros";
-            packageId = "tokio-macros";
-            optional = true;
-          }
-          {
-            name = "windows-sys";
-            packageId = "windows-sys 0.61.2";
-            optional = true;
-            target = { target, features }: (target."windows" or false);
-          }
-        ];
+        dependencies = [ { name = "bytes"; packageId = "bytes"; optional = true; } { name = "libc"; packageId = "libc"; optional = true; target = { target, features }: ((target."tokio_unstable" or false) && ("linux" == target."os" or null)); } { name = "libc"; packageId = "libc"; optional = true; target = { target, features }: ("wasi" == target."os" or null); } { name = "libc"; packageId = "libc"; optional = true; target = { target, features }: (target."unix" or false); } { name = "mio"; packageId = "mio"; optional = true; usesDefaultFeatures = false; } { name = "mio"; packageId = "mio"; optional = true; usesDefaultFeatures = false; target = { target, features }: ((target."tokio_unstable" or false) && ("linux" == target."os" or null)); features = [ "os-poll" "os-ext" ]; } { name = "pin-project-lite"; packageId = "pin-project-lite"; } { name = "signal-hook-registry"; packageId = "signal-hook-registry"; optional = true; target = { target, features }: (target."unix" or false); } { name = "socket2"; packageId = "socket2"; optional = true; target = { target, features }: ((!(builtins.elem "wasm" target."family")) || (("wasi" == target."os" or null) && (!("p1" == target."env" or null)))); features = [ "all" ]; } { name = "tokio-macros"; packageId = "tokio-macros"; optional = true; } { name = "windows-sys"; packageId = "windows-sys 0.61.2"; optional = true; target = { target, features }: (target."windows" or false); } ];
         devDependencies = [
           {
             name = "libc";
@@ -26260,21 +14098,7 @@ rec {
         authors = [
           "Tokio Contributors <team@tokio.rs>"
         ];
-        dependencies = [
-          {
-            name = "proc-macro2";
-            packageId = "proc-macro2";
-          }
-          {
-            name = "quote";
-            packageId = "quote";
-          }
-          {
-            name = "syn";
-            packageId = "syn 3.0.6";
-            features = [ "full" ];
-          }
-        ];
+        dependencies = [ { name = "proc-macro2"; packageId = "proc-macro2"; } { name = "quote"; packageId = "quote"; } { name = "syn"; packageId = "syn 3.0.6"; features = [ "full" ]; } ];
 
       };
       "tokio-rustls" = rec {
@@ -26283,18 +14107,7 @@ rec {
         edition = "2021";
         sha256 = "1nq5s413p6hkwrgjrpag1gi2mnjajpbszqhmhbpnkmfdq9w2dk69";
         libName = "tokio_rustls";
-        dependencies = [
-          {
-            name = "rustls";
-            packageId = "rustls";
-            usesDefaultFeatures = false;
-            features = [ "std" ];
-          }
-          {
-            name = "tokio";
-            packageId = "tokio";
-          }
-        ];
+        dependencies = [ { name = "rustls"; packageId = "rustls"; usesDefaultFeatures = false; features = [ "std" ]; } { name = "tokio"; packageId = "tokio"; } ];
         devDependencies = [
           {
             name = "tokio";
@@ -26326,41 +14139,7 @@ rec {
           "Artem Vorotnikov <artem@vorotnikov.me>"
           "Bastian Köcher <git@kchr.de>"
         ];
-        dependencies = [
-          {
-            name = "bincode";
-            packageId = "bincode";
-            rename = "bincode-crate";
-            optional = true;
-          }
-          {
-            name = "bytes";
-            packageId = "bytes";
-          }
-          {
-            name = "educe";
-            packageId = "educe";
-            optional = true;
-            usesDefaultFeatures = false;
-          }
-          {
-            name = "futures-core";
-            packageId = "futures-core";
-          }
-          {
-            name = "futures-sink";
-            packageId = "futures-sink";
-          }
-          {
-            name = "pin-project";
-            packageId = "pin-project";
-          }
-          {
-            name = "serde";
-            packageId = "serde";
-            optional = true;
-          }
-        ];
+        dependencies = [ { name = "bincode"; packageId = "bincode"; rename = "bincode-crate"; optional = true; } { name = "bytes"; packageId = "bytes"; } { name = "educe"; packageId = "educe"; optional = true; usesDefaultFeatures = false; } { name = "futures-core"; packageId = "futures-core"; } { name = "futures-sink"; packageId = "futures-sink"; } { name = "pin-project"; packageId = "pin-project"; } { name = "serde"; packageId = "serde"; optional = true; } ];
         features = {
           "bincode" = [ "educe/Debug" "serde" "bincode-crate" ];
           "bincode-crate" = [ "dep:bincode-crate" ];
@@ -26384,26 +14163,7 @@ rec {
         authors = [
           "Tokio Contributors <team@tokio.rs>"
         ];
-        dependencies = [
-          {
-            name = "futures-core";
-            packageId = "futures-core";
-          }
-          {
-            name = "pin-project-lite";
-            packageId = "pin-project-lite";
-          }
-          {
-            name = "tokio";
-            packageId = "tokio";
-            features = [ "sync" ];
-          }
-          {
-            name = "tokio-util";
-            packageId = "tokio-util";
-            optional = true;
-          }
-        ];
+        dependencies = [ { name = "futures-core"; packageId = "futures-core"; } { name = "pin-project-lite"; packageId = "pin-project-lite"; } { name = "tokio"; packageId = "tokio"; features = [ "sync" ]; } { name = "tokio-util"; packageId = "tokio-util"; optional = true; } ];
         devDependencies = [
           {
             name = "tokio";
@@ -26434,45 +14194,7 @@ rec {
         authors = [
           "Tokio Contributors <team@tokio.rs>"
         ];
-        dependencies = [
-          {
-            name = "bytes";
-            packageId = "bytes";
-          }
-          {
-            name = "futures-core";
-            packageId = "futures-core";
-          }
-          {
-            name = "futures-sink";
-            packageId = "futures-sink";
-          }
-          {
-            name = "futures-util";
-            packageId = "futures-util";
-            optional = true;
-          }
-          {
-            name = "libc";
-            packageId = "libc";
-            optional = true;
-            target = { target, features }: (target."unix" or false);
-          }
-          {
-            name = "pin-project-lite";
-            packageId = "pin-project-lite";
-          }
-          {
-            name = "slab";
-            packageId = "slab";
-            optional = true;
-          }
-          {
-            name = "tokio";
-            packageId = "tokio";
-            features = [ "sync" ];
-          }
-        ];
+        dependencies = [ { name = "bytes"; packageId = "bytes"; } { name = "futures-core"; packageId = "futures-core"; } { name = "futures-sink"; packageId = "futures-sink"; } { name = "futures-util"; packageId = "futures-util"; optional = true; } { name = "libc"; packageId = "libc"; optional = true; target = { target, features }: (target."unix" or false); } { name = "pin-project-lite"; packageId = "pin-project-lite"; } { name = "slab"; packageId = "slab"; optional = true; } { name = "tokio"; packageId = "tokio"; features = [ "sync" ]; } ];
         devDependencies = [
           {
             name = "tokio";
@@ -26505,88 +14227,7 @@ rec {
         edition = "2024";
         sha256 = "19bakkhl5vf6l4dh99br3gzh3h0r5hynyb76p2nwd9s4jdiznbnm";
         libName = "tokio_websockets";
-        dependencies = [
-          {
-            name = "aws-lc-rs";
-            packageId = "aws-lc-rs";
-            optional = true;
-            usesDefaultFeatures = false;
-            features = [ "aws-lc-sys" ];
-          }
-          {
-            name = "base64";
-            packageId = "base64 0.22.1";
-            optional = true;
-          }
-          {
-            name = "bytes";
-            packageId = "bytes";
-          }
-          {
-            name = "futures-core";
-            packageId = "futures-core";
-          }
-          {
-            name = "futures-sink";
-            packageId = "futures-sink";
-          }
-          {
-            name = "getrandom";
-            packageId = "getrandom 0.4.3";
-            optional = true;
-            usesDefaultFeatures = false;
-          }
-          {
-            name = "http";
-            packageId = "http";
-            optional = true;
-            usesDefaultFeatures = false;
-            features = [ "std" ];
-          }
-          {
-            name = "httparse";
-            packageId = "httparse";
-            optional = true;
-          }
-          {
-            name = "rand";
-            packageId = "rand 0.10.3";
-            optional = true;
-            usesDefaultFeatures = false;
-            features = [ "thread_rng" ];
-          }
-          {
-            name = "rustls-pki-types";
-            packageId = "rustls-pki-types";
-            optional = true;
-          }
-          {
-            name = "sha1_smol";
-            packageId = "sha1_smol";
-            optional = true;
-          }
-          {
-            name = "simdutf8";
-            packageId = "simdutf8";
-            usesDefaultFeatures = false;
-            features = [ "std" "aarch64_neon" ];
-          }
-          {
-            name = "tokio";
-            packageId = "tokio";
-          }
-          {
-            name = "tokio-rustls";
-            packageId = "tokio-rustls";
-            optional = true;
-            usesDefaultFeatures = false;
-          }
-          {
-            name = "tokio-util";
-            packageId = "tokio-util";
-            features = [ "codec" "io" ];
-          }
-        ];
+        dependencies = [ { name = "aws-lc-rs"; packageId = "aws-lc-rs"; optional = true; usesDefaultFeatures = false; features = [ "aws-lc-sys" ]; } { name = "base64"; packageId = "base64 0.22.1"; optional = true; } { name = "bytes"; packageId = "bytes"; } { name = "futures-core"; packageId = "futures-core"; } { name = "futures-sink"; packageId = "futures-sink"; } { name = "getrandom"; packageId = "getrandom 0.4.3"; optional = true; usesDefaultFeatures = false; } { name = "http"; packageId = "http"; optional = true; usesDefaultFeatures = false; features = [ "std" ]; } { name = "httparse"; packageId = "httparse"; optional = true; } { name = "rand"; packageId = "rand 0.10.3"; optional = true; usesDefaultFeatures = false; features = [ "thread_rng" ]; } { name = "rustls-pki-types"; packageId = "rustls-pki-types"; optional = true; } { name = "sha1_smol"; packageId = "sha1_smol"; optional = true; } { name = "simdutf8"; packageId = "simdutf8"; usesDefaultFeatures = false; features = [ "std" "aarch64_neon" ]; } { name = "tokio"; packageId = "tokio"; } { name = "tokio-rustls"; packageId = "tokio-rustls"; optional = true; usesDefaultFeatures = false; } { name = "tokio-util"; packageId = "tokio-util"; features = [ "codec" "io" ]; } ];
         devDependencies = [
           {
             name = "rustls-pki-types";
@@ -26639,14 +14280,7 @@ rec {
         version = "1.1.2+spec-1.1.0";
         edition = "2024";
         sha256 = "0lrhcmqvhjr259w4f2kijya7fgi0kpmhg9fb3m144v3cj1kxg1ib";
-        dependencies = [
-          {
-            name = "serde_core";
-            packageId = "serde_core";
-            optional = true;
-            usesDefaultFeatures = false;
-          }
-        ];
+        dependencies = [ { name = "serde_core"; packageId = "serde_core"; optional = true; usesDefaultFeatures = false; } ];
         features = {
           "alloc" = [ "serde_core?/alloc" ];
           "default" = [ "std" ];
@@ -26660,22 +14294,7 @@ rec {
         version = "0.22.27";
         edition = "2021";
         sha256 = "16l15xm40404asih8vyjvnka9g0xs9i4hfb6ry3ph9g419k8rzj1";
-        dependencies = [
-          {
-            name = "indexmap";
-            packageId = "indexmap";
-            features = [ "std" ];
-          }
-          {
-            name = "toml_datetime";
-            packageId = "toml_datetime 0.6.11";
-          }
-          {
-            name = "winnow";
-            packageId = "winnow 0.7.15";
-            optional = true;
-          }
-        ];
+        dependencies = [ { name = "indexmap"; packageId = "indexmap"; features = [ "std" ]; } { name = "toml_datetime"; packageId = "toml_datetime 0.6.11"; } { name = "winnow"; packageId = "winnow 0.7.15"; optional = true; } ];
         features = {
           "default" = [ "parse" "display" ];
           "display" = [ "dep:toml_write" ];
@@ -26691,27 +14310,7 @@ rec {
         version = "0.25.18+spec-1.1.0";
         edition = "2024";
         sha256 = "15hkw83x94drmc7d1xgg3j5485pijzfajbr1il6l5f8dsy5ygihy";
-        dependencies = [
-          {
-            name = "indexmap";
-            packageId = "indexmap";
-            features = [ "std" ];
-          }
-          {
-            name = "toml_datetime";
-            packageId = "toml_datetime 1.1.2+spec-1.1.0";
-          }
-          {
-            name = "toml_parser";
-            packageId = "toml_parser";
-            optional = true;
-          }
-          {
-            name = "winnow";
-            packageId = "winnow 1.0.5";
-            optional = true;
-          }
-        ];
+        dependencies = [ { name = "indexmap"; packageId = "indexmap"; features = [ "std" ]; } { name = "toml_datetime"; packageId = "toml_datetime 1.1.2+spec-1.1.0"; } { name = "toml_parser"; packageId = "toml_parser"; optional = true; } { name = "winnow"; packageId = "winnow 1.0.5"; optional = true; } ];
         features = {
           "debug" = [ "toml_parser?/debug" "dep:anstream" "dep:anstyle" "display" ];
           "default" = [ "parse" "display" ];
@@ -26726,13 +14325,7 @@ rec {
         version = "1.1.5+spec-1.1.0";
         edition = "2024";
         sha256 = "0k3lljyi4zxchdklaqghkwbl7wkd2ab1w16hlyniqzid0fl979ms";
-        dependencies = [
-          {
-            name = "winnow";
-            packageId = "winnow 1.0.5";
-            usesDefaultFeatures = false;
-          }
-        ];
+        dependencies = [ { name = "winnow"; packageId = "winnow 1.0.5"; usesDefaultFeatures = false; } ];
         features = {
           "debug" = [ "std" "dep:anstream" "dep:anstyle" ];
           "default" = [ "std" ];
@@ -26749,43 +14342,7 @@ rec {
         authors = [
           "Tower Maintainers <team@tower-rs.com>"
         ];
-        dependencies = [
-          {
-            name = "futures-core";
-            packageId = "futures-core";
-            optional = true;
-          }
-          {
-            name = "futures-util";
-            packageId = "futures-util";
-            optional = true;
-            usesDefaultFeatures = false;
-            features = [ "alloc" ];
-          }
-          {
-            name = "pin-project-lite";
-            packageId = "pin-project-lite";
-            optional = true;
-          }
-          {
-            name = "sync_wrapper";
-            packageId = "sync_wrapper";
-            optional = true;
-          }
-          {
-            name = "tokio";
-            packageId = "tokio";
-            optional = true;
-          }
-          {
-            name = "tower-layer";
-            packageId = "tower-layer";
-          }
-          {
-            name = "tower-service";
-            packageId = "tower-service";
-          }
-        ];
+        dependencies = [ { name = "futures-core"; packageId = "futures-core"; optional = true; } { name = "futures-util"; packageId = "futures-util"; optional = true; usesDefaultFeatures = false; features = [ "alloc" ]; } { name = "pin-project-lite"; packageId = "pin-project-lite"; optional = true; } { name = "sync_wrapper"; packageId = "sync_wrapper"; optional = true; } { name = "tokio"; packageId = "tokio"; optional = true; } { name = "tower-layer"; packageId = "tower-layer"; } { name = "tower-service"; packageId = "tower-service"; } ];
         devDependencies = [
           {
             name = "futures-util";
@@ -26839,53 +14396,7 @@ rec {
         authors = [
           "Tower Maintainers <team@tower-rs.com>"
         ];
-        dependencies = [
-          {
-            name = "bitflags";
-            packageId = "bitflags 2.13.2";
-          }
-          {
-            name = "bytes";
-            packageId = "bytes";
-          }
-          {
-            name = "futures-util";
-            packageId = "futures-util";
-            optional = true;
-            usesDefaultFeatures = false;
-          }
-          {
-            name = "http";
-            packageId = "http";
-          }
-          {
-            name = "http-body";
-            packageId = "http-body";
-            optional = true;
-          }
-          {
-            name = "pin-project-lite";
-            packageId = "pin-project-lite";
-          }
-          {
-            name = "tower";
-            packageId = "tower";
-            optional = true;
-          }
-          {
-            name = "tower-layer";
-            packageId = "tower-layer";
-          }
-          {
-            name = "tower-service";
-            packageId = "tower-service";
-          }
-          {
-            name = "url";
-            packageId = "url";
-            optional = true;
-          }
-        ];
+        dependencies = [ { name = "bitflags"; packageId = "bitflags 2.13.2"; } { name = "bytes"; packageId = "bytes"; } { name = "futures-util"; packageId = "futures-util"; optional = true; usesDefaultFeatures = false; } { name = "http"; packageId = "http"; } { name = "http-body"; packageId = "http-body"; optional = true; } { name = "pin-project-lite"; packageId = "pin-project-lite"; } { name = "tower"; packageId = "tower"; optional = true; } { name = "tower-layer"; packageId = "tower-layer"; } { name = "tower-service"; packageId = "tower-service"; } { name = "url"; packageId = "url"; optional = true; } ];
         devDependencies = [
           {
             name = "bytes";
@@ -26974,27 +14485,7 @@ rec {
           "Eliza Weisman <eliza@buoyant.io>"
           "Tokio Contributors <team@tokio.rs>"
         ];
-        dependencies = [
-          {
-            name = "log";
-            packageId = "log";
-            optional = true;
-          }
-          {
-            name = "pin-project-lite";
-            packageId = "pin-project-lite";
-          }
-          {
-            name = "tracing-attributes";
-            packageId = "tracing-attributes";
-            optional = true;
-          }
-          {
-            name = "tracing-core";
-            packageId = "tracing-core";
-            usesDefaultFeatures = false;
-          }
-        ];
+        dependencies = [ { name = "log"; packageId = "log"; optional = true; } { name = "pin-project-lite"; packageId = "pin-project-lite"; } { name = "tracing-attributes"; packageId = "tracing-attributes"; optional = true; } { name = "tracing-core"; packageId = "tracing-core"; usesDefaultFeatures = false; } ];
         devDependencies = [
           {
             name = "log";
@@ -27024,22 +14515,7 @@ rec {
           "Eliza Weisman <eliza@buoyant.io>"
           "David Barsky <dbarsky@amazon.com>"
         ];
-        dependencies = [
-          {
-            name = "proc-macro2";
-            packageId = "proc-macro2";
-          }
-          {
-            name = "quote";
-            packageId = "quote";
-          }
-          {
-            name = "syn";
-            packageId = "syn 2.0.119";
-            usesDefaultFeatures = false;
-            features = [ "full" "parsing" "printing" "visit-mut" "clone-impls" "extra-traits" "proc-macro" ];
-          }
-        ];
+        dependencies = [ { name = "proc-macro2"; packageId = "proc-macro2"; } { name = "quote"; packageId = "quote"; } { name = "syn"; packageId = "syn 2.0.119"; usesDefaultFeatures = false; features = [ "full" "parsing" "printing" "visit-mut" "clone-impls" "extra-traits" "proc-macro" ]; } ];
         features = {
         };
       };
@@ -27052,20 +14528,7 @@ rec {
         authors = [
           "Tokio Contributors <team@tokio.rs>"
         ];
-        dependencies = [
-          {
-            name = "once_cell";
-            packageId = "once_cell";
-            optional = true;
-          }
-          {
-            name = "valuable";
-            packageId = "valuable";
-            optional = true;
-            usesDefaultFeatures = false;
-            target = { target, features }: (target."tracing_unstable" or false);
-          }
-        ];
+        dependencies = [ { name = "once_cell"; packageId = "once_cell"; optional = true; } { name = "valuable"; packageId = "valuable"; optional = true; usesDefaultFeatures = false; target = { target, features }: (target."tracing_unstable" or false); } ];
         features = {
           "default" = [ "std" "valuable?/std" ];
           "once_cell" = [ "dep:once_cell" ];
@@ -27083,20 +14546,7 @@ rec {
         authors = [
           "Tokio Contributors <team@tokio.rs>"
         ];
-        dependencies = [
-          {
-            name = "log";
-            packageId = "log";
-          }
-          {
-            name = "once_cell";
-            packageId = "once_cell";
-          }
-          {
-            name = "tracing-core";
-            packageId = "tracing-core";
-          }
-        ];
+        dependencies = [ { name = "log"; packageId = "log"; } { name = "once_cell"; packageId = "once_cell"; } { name = "tracing-core"; packageId = "tracing-core"; } ];
         features = {
           "ahash" = [ "dep:ahash" ];
           "default" = [ "log-tracer" "std" ];
@@ -27112,40 +14562,7 @@ rec {
         edition = "2021";
         sha256 = "09nvxy5m7nxmifz4b6szdcyczapp2jcgxcac0jw4ax8klz5n9g5d";
         libName = "tracing_opentelemetry";
-        dependencies = [
-          {
-            name = "js-sys";
-            packageId = "js-sys";
-            target = { target, features }: (("wasm32" == target."arch" or null) && (!("wasi" == target."os" or null)));
-          }
-          {
-            name = "opentelemetry";
-            packageId = "opentelemetry";
-            usesDefaultFeatures = false;
-            features = [ "trace" ];
-          }
-          {
-            name = "tracing";
-            packageId = "tracing";
-            usesDefaultFeatures = false;
-            features = [ "std" ];
-          }
-          {
-            name = "tracing-core";
-            packageId = "tracing-core";
-          }
-          {
-            name = "tracing-subscriber";
-            packageId = "tracing-subscriber";
-            usesDefaultFeatures = false;
-            features = [ "registry" "std" ];
-          }
-          {
-            name = "web-time";
-            packageId = "web-time";
-            target = { target, features }: (("wasm32" == target."arch" or null) && (!("wasi" == target."os" or null)));
-          }
-        ];
+        dependencies = [ { name = "js-sys"; packageId = "js-sys"; target = { target, features }: (("wasm32" == target."arch" or null) && (!("wasi" == target."os" or null))); } { name = "opentelemetry"; packageId = "opentelemetry"; usesDefaultFeatures = false; features = [ "trace" ]; } { name = "tracing"; packageId = "tracing"; usesDefaultFeatures = false; features = [ "std" ]; } { name = "tracing-core"; packageId = "tracing-core"; } { name = "tracing-subscriber"; packageId = "tracing-subscriber"; usesDefaultFeatures = false; features = [ "registry" "std" ]; } { name = "web-time"; packageId = "web-time"; target = { target, features }: (("wasm32" == target."arch" or null) && (!("wasi" == target."os" or null))); } ];
         devDependencies = [
           {
             name = "opentelemetry";
@@ -27182,30 +14599,7 @@ rec {
         authors = [
           "Lucy <lucy@absolucy.moe>"
         ];
-        dependencies = [
-          {
-            name = "cfg-if";
-            packageId = "cfg-if";
-          }
-          {
-            name = "once_cell";
-            packageId = "once_cell";
-          }
-          {
-            name = "parking_lot";
-            packageId = "parking_lot";
-          }
-          {
-            name = "tracing-core";
-            packageId = "tracing-core";
-          }
-          {
-            name = "tracing-subscriber";
-            packageId = "tracing-subscriber";
-            usesDefaultFeatures = false;
-            features = [ "std" "registry" ];
-          }
-        ];
+        dependencies = [ { name = "cfg-if"; packageId = "cfg-if"; } { name = "once_cell"; packageId = "once_cell"; } { name = "parking_lot"; packageId = "parking_lot"; } { name = "tracing-core"; packageId = "tracing-core"; } { name = "tracing-subscriber"; packageId = "tracing-subscriber"; usesDefaultFeatures = false; features = [ "std" "registry" ]; } ];
         buildDependencies = [
           {
             name = "bindgen";
@@ -27229,63 +14623,7 @@ rec {
           "David Barsky <me@davidbarsky.com>"
           "Tokio Contributors <team@tokio.rs>"
         ];
-        dependencies = [
-          {
-            name = "matchers";
-            packageId = "matchers";
-            optional = true;
-          }
-          {
-            name = "nu-ansi-term";
-            packageId = "nu-ansi-term";
-            optional = true;
-          }
-          {
-            name = "once_cell";
-            packageId = "once_cell";
-            optional = true;
-          }
-          {
-            name = "regex-automata";
-            packageId = "regex-automata";
-            optional = true;
-            usesDefaultFeatures = false;
-            features = [ "std" ];
-          }
-          {
-            name = "sharded-slab";
-            packageId = "sharded-slab";
-            optional = true;
-          }
-          {
-            name = "smallvec";
-            packageId = "smallvec";
-            optional = true;
-          }
-          {
-            name = "thread_local";
-            packageId = "thread_local";
-            optional = true;
-          }
-          {
-            name = "tracing";
-            packageId = "tracing";
-            optional = true;
-            usesDefaultFeatures = false;
-          }
-          {
-            name = "tracing-core";
-            packageId = "tracing-core";
-            usesDefaultFeatures = false;
-          }
-          {
-            name = "tracing-log";
-            packageId = "tracing-log";
-            optional = true;
-            usesDefaultFeatures = false;
-            features = [ "log-tracer" "std" ];
-          }
-        ];
+        dependencies = [ { name = "matchers"; packageId = "matchers"; optional = true; } { name = "nu-ansi-term"; packageId = "nu-ansi-term"; optional = true; } { name = "once_cell"; packageId = "once_cell"; optional = true; } { name = "regex-automata"; packageId = "regex-automata"; optional = true; usesDefaultFeatures = false; features = [ "std" ]; } { name = "sharded-slab"; packageId = "sharded-slab"; optional = true; } { name = "smallvec"; packageId = "smallvec"; optional = true; } { name = "thread_local"; packageId = "thread_local"; optional = true; } { name = "tracing"; packageId = "tracing"; optional = true; usesDefaultFeatures = false; } { name = "tracing-core"; packageId = "tracing-core"; usesDefaultFeatures = false; } { name = "tracing-log"; packageId = "tracing-log"; optional = true; usesDefaultFeatures = false; features = [ "log-tracer" "std" ]; } ];
         devDependencies = [
           {
             name = "tracing";
@@ -27334,26 +14672,7 @@ rec {
         authors = [
           "Simonas Kazlauskas <tracing-tracy@kazlauskas.me>"
         ];
-        dependencies = [
-          {
-            name = "tracing-core";
-            packageId = "tracing-core";
-            usesDefaultFeatures = false;
-            features = [ "std" ];
-          }
-          {
-            name = "tracing-subscriber";
-            packageId = "tracing-subscriber";
-            usesDefaultFeatures = false;
-            features = [ "fmt" "registry" ];
-          }
-          {
-            name = "tracy-client";
-            packageId = "tracy-client";
-            rename = "client";
-            usesDefaultFeatures = false;
-          }
-        ];
+        dependencies = [ { name = "tracing-core"; packageId = "tracing-core"; usesDefaultFeatures = false; features = [ "std" ]; } { name = "tracing-subscriber"; packageId = "tracing-subscriber"; usesDefaultFeatures = false; features = [ "fmt" "registry" ]; } { name = "tracy-client"; packageId = "tracy-client"; rename = "client"; usesDefaultFeatures = false; } ];
         features = {
           "broadcast" = [ "client/broadcast" ];
           "callstack-inlines" = [ "client/callstack-inlines" ];
@@ -27387,24 +14706,7 @@ rec {
           "Cole Lawrence <cole@colelawrence.com>"
           "Story.ai Team <team@story.ai>"
         ];
-        dependencies = [
-          {
-            name = "tracing";
-            packageId = "tracing";
-            usesDefaultFeatures = false;
-            features = [ "attributes" ];
-          }
-          {
-            name = "tracing-subscriber";
-            packageId = "tracing-subscriber";
-            usesDefaultFeatures = false;
-            features = [ "registry" ];
-          }
-          {
-            name = "wasm-bindgen";
-            packageId = "wasm-bindgen";
-          }
-        ];
+        dependencies = [ { name = "tracing"; packageId = "tracing"; usesDefaultFeatures = false; features = [ "attributes" ]; } { name = "tracing-subscriber"; packageId = "tracing-subscriber"; usesDefaultFeatures = false; features = [ "registry" ]; } { name = "wasm-bindgen"; packageId = "wasm-bindgen"; } ];
         features = {
           "mark-with-rayon-thread-index" = [ "rayon" ];
           "rayon" = [ "dep:rayon" ];
@@ -27419,23 +14721,7 @@ rec {
         authors = [
           "Simonas Kazlauskas <tracy-client@kazlauskas.me>"
         ];
-        dependencies = [
-          {
-            name = "loom";
-            packageId = "loom";
-            target = { target, features }: (target."loom" or false);
-          }
-          {
-            name = "once_cell";
-            packageId = "once_cell";
-          }
-          {
-            name = "tracy-client-sys";
-            packageId = "tracy-client-sys";
-            rename = "sys";
-            usesDefaultFeatures = false;
-          }
-        ];
+        dependencies = [ { name = "loom"; packageId = "loom"; target = { target, features }: (target."loom" or false); } { name = "once_cell"; packageId = "once_cell"; } { name = "tracy-client-sys"; packageId = "tracy-client-sys"; rename = "sys"; usesDefaultFeatures = false; } ];
         features = {
           "broadcast" = [ "sys/broadcast" ];
           "callstack-inlines" = [ "sys/callstack-inlines" ];
@@ -27469,13 +14755,7 @@ rec {
         authors = [
           "Simonas Kazlauskas <tracy-client-sys@kazlauskas.me>"
         ];
-        dependencies = [
-          {
-            name = "windows-targets";
-            packageId = "windows-targets 0.52.6";
-            target = { target, features }: (target."windows" or false);
-          }
-        ];
+        dependencies = [ { name = "windows-targets"; packageId = "windows-targets 0.52.6"; target = { target, features }: (target."windows" or false); } ];
         buildDependencies = [
           {
             name = "cc";
@@ -27532,112 +14812,7 @@ rec {
           }
         ];
         src = lib.cleanSourceWith { filter = sourceFilter;  src = ./crates/tui; };
-        dependencies = [
-          {
-            name = "arc-swap";
-            packageId = "arc-swap";
-          }
-          {
-            name = "better_default";
-            packageId = "better_default";
-          }
-          {
-            name = "cell_map";
-            packageId = "cell_map";
-          }
-          {
-            name = "cellcode";
-            packageId = "cellcode";
-          }
-          {
-            name = "clap";
-            packageId = "clap";
-            features = [ "derive" "env" ];
-          }
-          {
-            name = "codecs";
-            packageId = "codecs";
-          }
-          {
-            name = "easytgp";
-            packageId = "easytgp";
-          }
-          {
-            name = "futures-retry";
-            packageId = "futures-retry";
-          }
-          {
-            name = "futures-util";
-            packageId = "futures-util";
-            features = [ "alloc" ];
-          }
-          {
-            name = "image";
-            packageId = "image";
-            usesDefaultFeatures = false;
-            features = [ "png" ];
-          }
-          {
-            name = "log";
-            packageId = "log";
-            features = [ "std" ];
-          }
-          {
-            name = "miette";
-            packageId = "miette";
-            usesDefaultFeatures = false;
-            features = [ "derive" "fancy-no-syscall" ];
-          }
-          {
-            name = "rustix";
-            packageId = "rustix 1.1.5";
-            features = [ "fs" "termios" "process" "pty" "net" "event" "stdio" ];
-          }
-          {
-            name = "shared_utils";
-            packageId = "shared_utils";
-          }
-          {
-            name = "thiserror";
-            packageId = "thiserror 2.0.21";
-          }
-          {
-            name = "tokio";
-            packageId = "tokio";
-            features = [ "rt-multi-thread" "io-util" "net" "process" "sync" "time" "macros" "signal" "fs" ];
-          }
-          {
-            name = "tokio-util";
-            packageId = "tokio-util";
-            usesDefaultFeatures = false;
-            features = [ "io" "time" ];
-          }
-          {
-            name = "tracing";
-            packageId = "tracing";
-            features = [ "log" ];
-          }
-          {
-            name = "tracing-subscriber";
-            packageId = "tracing-subscriber";
-            optional = true;
-          }
-          {
-            name = "tracing-tracy";
-            packageId = "tracing-tracy";
-            optional = true;
-            usesDefaultFeatures = false;
-            features = [ "enable" "broadcast" "callstack-inlines" ];
-          }
-          {
-            name = "vt100";
-            packageId = "vt100";
-          }
-          {
-            name = "wire";
-            packageId = "wire";
-          }
-        ];
+        dependencies = [ { name = "arc-swap"; packageId = "arc-swap"; } { name = "better_default"; packageId = "better_default"; } { name = "cell_map"; packageId = "cell_map"; } { name = "cellcode"; packageId = "cellcode"; } { name = "clap"; packageId = "clap"; features = [ "derive" "env" ]; } { name = "codecs"; packageId = "codecs"; } { name = "easytgp"; packageId = "easytgp"; } { name = "futures-retry"; packageId = "futures-retry"; } { name = "futures-util"; packageId = "futures-util"; features = [ "alloc" ]; } { name = "image"; packageId = "image"; usesDefaultFeatures = false; features = [ "png" ]; } { name = "log"; packageId = "log"; features = [ "std" ]; } { name = "miette"; packageId = "miette"; usesDefaultFeatures = false; features = [ "derive" "fancy-no-syscall" ]; } { name = "rustix"; packageId = "rustix 1.1.5"; features = [ "fs" "termios" "process" "pty" "net" "event" "stdio" ]; } { name = "shared_utils"; packageId = "shared_utils"; } { name = "thiserror"; packageId = "thiserror 2.0.21"; } { name = "tokio"; packageId = "tokio"; features = [ "rt-multi-thread" "io-util" "net" "process" "sync" "time" "macros" "signal" "fs" ]; } { name = "tokio-util"; packageId = "tokio-util"; usesDefaultFeatures = false; features = [ "io" "time" ]; } { name = "tracing"; packageId = "tracing"; features = [ "log" ]; } { name = "tracing-subscriber"; packageId = "tracing-subscriber"; optional = true; } { name = "tracing-tracy"; packageId = "tracing-tracy"; optional = true; usesDefaultFeatures = false; features = [ "enable" "broadcast" "callstack-inlines" ]; } { name = "vt100"; packageId = "vt100"; } { name = "wire"; packageId = "wire"; } ];
         devDependencies = [
           {
             name = "insta";
@@ -27666,53 +14841,7 @@ rec {
           }
         ];
         src = lib.cleanSourceWith { filter = sourceFilter;  src = ./.; };
-        dependencies = [
-          {
-            name = "clap";
-            packageId = "clap";
-            features = [ "derive" "env" ];
-          }
-          {
-            name = "gui";
-            packageId = "gui";
-          }
-          {
-            name = "log";
-            packageId = "log";
-            optional = true;
-            features = [ "std" ];
-          }
-          {
-            name = "miette";
-            packageId = "miette";
-            usesDefaultFeatures = false;
-            features = [ "derive" "fancy-no-syscall" ];
-          }
-          {
-            name = "rustix";
-            packageId = "rustix 1.1.5";
-            optional = true;
-            features = [ "fs" "termios" "process" "pty" "net" "event" "stdio" "thread" ];
-          }
-          {
-            name = "shared_utils";
-            packageId = "shared_utils";
-          }
-          {
-            name = "tokio";
-            packageId = "tokio";
-            features = [ "rt-multi-thread" "io-util" "net" "process" "sync" "time" "macros" "signal" "fs" ];
-          }
-          {
-            name = "tracing";
-            packageId = "tracing";
-            features = [ "log" ];
-          }
-          {
-            name = "tui";
-            packageId = "tui";
-          }
-        ];
+        dependencies = [ { name = "clap"; packageId = "clap"; features = [ "derive" "env" ]; } { name = "gui"; packageId = "gui"; } { name = "log"; packageId = "log"; optional = true; features = [ "std" ]; } { name = "miette"; packageId = "miette"; usesDefaultFeatures = false; features = [ "derive" "fancy-no-syscall" ]; } { name = "rustix"; packageId = "rustix 1.1.5"; optional = true; features = [ "fs" "termios" "process" "pty" "net" "event" "stdio" "thread" ]; } { name = "shared_utils"; packageId = "shared_utils"; } { name = "tokio"; packageId = "tokio"; features = [ "rt-multi-thread" "io-util" "net" "process" "sync" "time" "macros" "signal" "fs" ]; } { name = "tracing"; packageId = "tracing"; features = [ "log" ]; } { name = "tui"; packageId = "tui"; } ];
         devDependencies = [
           {
             name = "compositor";
@@ -27742,31 +14871,7 @@ rec {
           }
         ];
         src = lib.cleanSourceWith { filter = sourceFilter;  src = ./crates/tuigui_components; };
-        dependencies = [
-          {
-            name = "ratatui";
-            packageId = "ratatui";
-            features = [ "scrolling-regions" ];
-          }
-          {
-            name = "rustix";
-            packageId = "rustix 1.1.5";
-            features = [ "fs" "termios" "process" "pty" "net" "event" "stdio" ];
-          }
-          {
-            name = "shared_utils";
-            packageId = "shared_utils";
-          }
-          {
-            name = "termina";
-            packageId = "termina 0.4.0";
-          }
-          {
-            name = "tracing";
-            packageId = "tracing";
-            features = [ "log" ];
-          }
-        ];
+        dependencies = [ { name = "ratatui"; packageId = "ratatui"; features = [ "scrolling-regions" ]; } { name = "rustix"; packageId = "rustix 1.1.5"; features = [ "fs" "termios" "process" "pty" "net" "event" "stdio" ]; } { name = "shared_utils"; packageId = "shared_utils"; } { name = "termina"; packageId = "termina 0.4.0"; } { name = "tracing"; packageId = "tracing"; features = [ "log" ]; } ];
         devDependencies = [
           {
             name = "termlens";
@@ -27785,25 +14890,7 @@ rec {
         authors = [
           "Jan Špaček <patek.mail@gmail.com>"
         ];
-        dependencies = [
-          {
-            name = "gcd";
-            packageId = "gcd";
-          }
-          {
-            name = "libc";
-            packageId = "libc";
-          }
-          {
-            name = "thiserror";
-            packageId = "thiserror 1.0.69";
-          }
-          {
-            name = "turbojpeg-sys";
-            packageId = "turbojpeg-sys";
-            usesDefaultFeatures = false;
-          }
-        ];
+        dependencies = [ { name = "gcd"; packageId = "gcd"; } { name = "libc"; packageId = "libc"; } { name = "thiserror"; packageId = "thiserror 1.0.69"; } { name = "turbojpeg-sys"; packageId = "turbojpeg-sys"; usesDefaultFeatures = false; } ];
         features = {
           "bindgen" = [ "turbojpeg-sys/bindgen" ];
           "cmake" = [ "turbojpeg-sys/cmake" ];
@@ -27824,12 +14911,7 @@ rec {
         authors = [
           "Jan Špaček <patek.mail@gmail.com>"
         ];
-        dependencies = [
-          {
-            name = "libc";
-            packageId = "libc";
-          }
-        ];
+        dependencies = [ { name = "libc"; packageId = "libc"; } ];
         buildDependencies = [
           {
             name = "anyhow";
@@ -27918,24 +15000,7 @@ rec {
         edition = "2024";
         sha256 = "0wgfl907mpzl5dn0f85zp29ihp1dga8wb4fixnadb24q34z9xqp3";
         libName = "ui_events";
-        dependencies = [
-          {
-            name = "dpi";
-            packageId = "dpi";
-            usesDefaultFeatures = false;
-          }
-          {
-            name = "keyboard-types";
-            packageId = "keyboard-types";
-            usesDefaultFeatures = false;
-          }
-          {
-            name = "kurbo";
-            packageId = "kurbo";
-            optional = true;
-            usesDefaultFeatures = false;
-          }
-        ];
+        dependencies = [ { name = "dpi"; packageId = "dpi"; usesDefaultFeatures = false; } { name = "keyboard-types"; packageId = "keyboard-types"; usesDefaultFeatures = false; } { name = "kurbo"; packageId = "kurbo"; optional = true; usesDefaultFeatures = false; } ];
         features = {
           "default" = [ "std" ];
           "kurbo" = [ "dep:kurbo" ];
@@ -27965,13 +15030,7 @@ rec {
           "kwantam <kwantam@gmail.com>"
           "Manish Goregaokar <manishsmail@gmail.com>"
         ];
-        dependencies = [
-          {
-            name = "tinyvec";
-            packageId = "tinyvec";
-            features = [ "alloc" ];
-          }
-        ];
+        dependencies = [ { name = "tinyvec"; packageId = "tinyvec"; features = [ "alloc" ]; } ];
         features = {
           "default" = [ "std" ];
         };
@@ -27999,22 +15058,7 @@ rec {
         authors = [
           "Aetf <aetf@unlimitedcodeworks.xyz>"
         ];
-        dependencies = [
-          {
-            name = "itertools";
-            packageId = "itertools 0.14.0";
-            usesDefaultFeatures = false;
-          }
-          {
-            name = "unicode-segmentation";
-            packageId = "unicode-segmentation";
-            usesDefaultFeatures = false;
-          }
-          {
-            name = "unicode-width";
-            packageId = "unicode-width 0.2.2";
-          }
-        ];
+        dependencies = [ { name = "itertools"; packageId = "itertools 0.14.0"; usesDefaultFeatures = false; } { name = "unicode-segmentation"; packageId = "unicode-segmentation"; usesDefaultFeatures = false; } { name = "unicode-width"; packageId = "unicode-width 0.2.2"; } ];
         features = {
           "default" = [ "std" ];
         };
@@ -28081,17 +15125,7 @@ rec {
         authors = [
           "RustCrypto Developers"
         ];
-        dependencies = [
-          {
-            name = "crypto-common";
-            packageId = "crypto-common 0.1.7";
-          }
-          {
-            name = "subtle";
-            packageId = "subtle";
-            usesDefaultFeatures = false;
-          }
-        ];
+        dependencies = [ { name = "crypto-common"; packageId = "crypto-common 0.1.7"; } { name = "subtle"; packageId = "subtle"; usesDefaultFeatures = false; } ];
         features = {
           "std" = [ "crypto-common/std" ];
         };
@@ -28114,38 +15148,7 @@ rec {
         authors = [
           "The rust-url developers"
         ];
-        dependencies = [
-          {
-            name = "form_urlencoded";
-            packageId = "form_urlencoded";
-            usesDefaultFeatures = false;
-            features = [ "alloc" ];
-          }
-          {
-            name = "idna";
-            packageId = "idna";
-            usesDefaultFeatures = false;
-            features = [ "alloc" "compiled_data" ];
-          }
-          {
-            name = "percent-encoding";
-            packageId = "percent-encoding";
-            usesDefaultFeatures = false;
-            features = [ "alloc" ];
-          }
-          {
-            name = "serde";
-            packageId = "serde";
-            optional = true;
-            usesDefaultFeatures = false;
-          }
-          {
-            name = "serde_derive";
-            packageId = "serde_derive";
-            optional = true;
-            usesDefaultFeatures = false;
-          }
-        ];
+        dependencies = [ { name = "form_urlencoded"; packageId = "form_urlencoded"; usesDefaultFeatures = false; features = [ "alloc" ]; } { name = "idna"; packageId = "idna"; usesDefaultFeatures = false; features = [ "alloc" "compiled_data" ]; } { name = "percent-encoding"; packageId = "percent-encoding"; usesDefaultFeatures = false; features = [ "alloc" ]; } { name = "serde"; packageId = "serde"; optional = true; usesDefaultFeatures = false; } { name = "serde_derive"; packageId = "serde_derive"; optional = true; usesDefaultFeatures = false; } ];
         devDependencies = [
           {
             name = "serde";
@@ -28171,12 +15174,7 @@ rec {
         authors = [
           "Henri Sivonen <hsivonen@hsivonen.fi>"
         ];
-        dependencies = [
-          {
-            name = "utf_types";
-            packageId = "utf_types";
-          }
-        ];
+        dependencies = [ { name = "utf_types"; packageId = "utf_types"; } ];
 
       };
       "utf8parse" = rec {
@@ -28212,25 +15210,7 @@ rec {
           "Dylan DPC<dylan.dpc@gmail.com>"
           "Hunar Roop Kahlon<hunar.roop@gmail.com>"
         ];
-        dependencies = [
-          {
-            name = "atomic";
-            packageId = "atomic";
-            optional = true;
-            usesDefaultFeatures = false;
-          }
-          {
-            name = "getrandom";
-            packageId = "getrandom 0.2.17";
-            optional = true;
-          }
-          {
-            name = "serde";
-            packageId = "serde";
-            optional = true;
-            usesDefaultFeatures = false;
-          }
-        ];
+        dependencies = [ { name = "atomic"; packageId = "atomic"; optional = true; usesDefaultFeatures = false; } { name = "getrandom"; packageId = "getrandom 0.2.17"; optional = true; } { name = "serde"; packageId = "serde"; optional = true; usesDefaultFeatures = false; } ];
         features = {
           "arbitrary" = [ "dep:arbitrary" ];
           "atomic" = [ "dep:atomic" ];
@@ -28296,21 +15276,7 @@ rec {
         authors = [
           "Jesse Luehrs <doy@tozt.net>"
         ];
-        dependencies = [
-          {
-            name = "itoa";
-            packageId = "itoa";
-          }
-          {
-            name = "unicode-width";
-            packageId = "unicode-width 0.2.2";
-          }
-          {
-            name = "vte";
-            packageId = "vte";
-            usesDefaultFeatures = false;
-          }
-        ];
+        dependencies = [ { name = "itoa"; packageId = "itoa"; } { name = "unicode-width"; packageId = "unicode-width 0.2.2"; } { name = "vte"; packageId = "vte"; usesDefaultFeatures = false; } ];
         features = {
           "default" = [ "std" ];
           "embedded-io" = [ "dep:embedded-io" ];
@@ -28327,18 +15293,7 @@ rec {
           "Joe Wilm <joe@jwilm.com>"
           "Christian Duerr <contact@christianduerr.com>"
         ];
-        dependencies = [
-          {
-            name = "arrayvec";
-            packageId = "arrayvec";
-            usesDefaultFeatures = false;
-          }
-          {
-            name = "memchr";
-            packageId = "memchr";
-            usesDefaultFeatures = false;
-          }
-        ];
+        dependencies = [ { name = "arrayvec"; packageId = "arrayvec"; usesDefaultFeatures = false; } { name = "memchr"; packageId = "memchr"; usesDefaultFeatures = false; } ];
         features = {
           "ansi" = [ "log" "cursor-icon" "bitflags" ];
           "bitflags" = [ "dep:bitflags" ];
@@ -28358,12 +15313,7 @@ rec {
         authors = [
           "Wez Furlong <wez@wezfurlong.org>"
         ];
-        dependencies = [
-          {
-            name = "utf8parse";
-            packageId = "utf8parse";
-          }
-        ];
+        dependencies = [ { name = "utf8parse"; packageId = "utf8parse"; } ];
 
       };
       "walkdir" = rec {
@@ -28374,17 +15324,7 @@ rec {
         authors = [
           "Andrew Gallant <jamslam@gmail.com>"
         ];
-        dependencies = [
-          {
-            name = "same-file";
-            packageId = "same-file";
-          }
-          {
-            name = "winapi-util";
-            packageId = "winapi-util";
-            target = { target, features }: (target."windows" or false);
-          }
-        ];
+        dependencies = [ { name = "same-file"; packageId = "same-file"; } { name = "winapi-util"; packageId = "winapi-util"; target = { target, features }: (target."windows" or false); } ];
 
       };
       "want" = rec {
@@ -28395,12 +15335,7 @@ rec {
         authors = [
           "Sean McArthur <sean@seanmonstar.com>"
         ];
-        dependencies = [
-          {
-            name = "try-lock";
-            packageId = "try-lock";
-          }
-        ];
+        dependencies = [ { name = "try-lock"; packageId = "try-lock"; } ];
 
       };
       "wasi" = rec {
@@ -28424,13 +15359,7 @@ rec {
         version = "1.0.4+wasi-0.2.12";
         edition = "2021";
         sha256 = "11wl7lqwq4pbmlmzr6n7bwz0hzy1z6sxc4554bkmrr86w4vznzmn";
-        dependencies = [
-          {
-            name = "wit-bindgen";
-            packageId = "wit-bindgen";
-            usesDefaultFeatures = false;
-          }
-        ];
+        dependencies = [ { name = "wit-bindgen"; packageId = "wit-bindgen"; usesDefaultFeatures = false; } ];
         features = {
           "alloc" = [ "dep:alloc" ];
           "bitflags" = [ "wit-bindgen/bitflags" ];
@@ -28448,25 +15377,7 @@ rec {
         authors = [
           "The wasm-bindgen Developers"
         ];
-        dependencies = [
-          {
-            name = "cfg-if";
-            packageId = "cfg-if";
-          }
-          {
-            name = "once_cell";
-            packageId = "once_cell";
-            usesDefaultFeatures = false;
-          }
-          {
-            name = "wasm-bindgen-macro";
-            packageId = "wasm-bindgen-macro";
-          }
-          {
-            name = "wasm-bindgen-shared";
-            packageId = "wasm-bindgen-shared";
-          }
-        ];
+        dependencies = [ { name = "cfg-if"; packageId = "cfg-if"; } { name = "once_cell"; packageId = "once_cell"; usesDefaultFeatures = false; } { name = "wasm-bindgen-macro"; packageId = "wasm-bindgen-macro"; } { name = "wasm-bindgen-shared"; packageId = "wasm-bindgen-shared"; } ];
         buildDependencies = [
           {
             name = "rustversion";
@@ -28493,25 +15404,7 @@ rec {
         authors = [
           "The wasm-bindgen Developers"
         ];
-        dependencies = [
-          {
-            name = "js-sys";
-            packageId = "js-sys";
-            usesDefaultFeatures = false;
-          }
-          {
-            name = "tokio";
-            packageId = "tokio";
-            usesDefaultFeatures = false;
-            target = { target, features }: (("emscripten" == target."os" or null) && (target."wasm_bindgen_unstable_tokio" or false));
-            features = [ "rt" "time" ];
-          }
-          {
-            name = "wasm-bindgen";
-            packageId = "wasm-bindgen";
-            usesDefaultFeatures = false;
-          }
-        ];
+        dependencies = [ { name = "js-sys"; packageId = "js-sys"; usesDefaultFeatures = false; } { name = "tokio"; packageId = "tokio"; usesDefaultFeatures = false; target = { target, features }: (("emscripten" == target."os" or null) && (target."wasm_bindgen_unstable_tokio" or false)); features = [ "rt" "time" ]; } { name = "wasm-bindgen"; packageId = "wasm-bindgen"; usesDefaultFeatures = false; } ];
         features = {
           "default" = [ "std" ];
           "futures-core-03-stream" = [ "js-sys/futures-core-03-stream" ];
@@ -28529,16 +15422,7 @@ rec {
         authors = [
           "The wasm-bindgen Developers"
         ];
-        dependencies = [
-          {
-            name = "quote";
-            packageId = "quote";
-          }
-          {
-            name = "wasm-bindgen-macro-support";
-            packageId = "wasm-bindgen-macro-support";
-          }
-        ];
+        dependencies = [ { name = "quote"; packageId = "quote"; } { name = "wasm-bindgen-macro-support"; packageId = "wasm-bindgen-macro-support"; } ];
         features = {
           "strict-macro" = [ "wasm-bindgen-macro-support/strict-macro" ];
         };
@@ -28552,29 +15436,7 @@ rec {
         authors = [
           "The wasm-bindgen Developers"
         ];
-        dependencies = [
-          {
-            name = "bumpalo";
-            packageId = "bumpalo";
-          }
-          {
-            name = "proc-macro2";
-            packageId = "proc-macro2";
-          }
-          {
-            name = "quote";
-            packageId = "quote";
-          }
-          {
-            name = "syn";
-            packageId = "syn 3.0.6";
-            features = [ "visit" "visit-mut" "full" "extra-traits" ];
-          }
-          {
-            name = "wasm-bindgen-shared";
-            packageId = "wasm-bindgen-shared";
-          }
-        ];
+        dependencies = [ { name = "bumpalo"; packageId = "bumpalo"; } { name = "proc-macro2"; packageId = "proc-macro2"; } { name = "quote"; packageId = "quote"; } { name = "syn"; packageId = "syn 3.0.6"; features = [ "visit" "visit-mut" "full" "extra-traits" ]; } { name = "wasm-bindgen-shared"; packageId = "wasm-bindgen-shared"; } ];
         features = {
           "extra-traits" = [ "syn/extra-traits" ];
         };
@@ -28589,12 +15451,7 @@ rec {
         authors = [
           "The wasm-bindgen Developers"
         ];
-        dependencies = [
-          {
-            name = "unicode-ident";
-            packageId = "unicode-ident";
-          }
-        ];
+        dependencies = [ { name = "unicode-ident"; packageId = "unicode-ident"; } ];
 
       };
       "wasm-streams" = rec {
@@ -28606,30 +15463,7 @@ rec {
         authors = [
           "Mattias Buelens <mattias@buelens.com>"
         ];
-        dependencies = [
-          {
-            name = "futures-util";
-            packageId = "futures-util";
-            features = [ "io" "sink" ];
-          }
-          {
-            name = "js-sys";
-            packageId = "js-sys";
-          }
-          {
-            name = "wasm-bindgen";
-            packageId = "wasm-bindgen";
-          }
-          {
-            name = "wasm-bindgen-futures";
-            packageId = "wasm-bindgen-futures";
-          }
-          {
-            name = "web-sys";
-            packageId = "web-sys";
-            features = [ "AbortSignal" "QueuingStrategy" "ReadableStream" "ReadableStreamType" "ReadableWritablePair" "ReadableStreamByobReader" "ReadableStreamReaderMode" "ReadableStreamReadResult" "ReadableStreamByobRequest" "ReadableStreamDefaultReader" "ReadableByteStreamController" "ReadableStreamGetReaderOptions" "ReadableStreamDefaultController" "StreamPipeOptions" "TransformStream" "TransformStreamDefaultController" "Transformer" "UnderlyingSink" "UnderlyingSource" "WritableStream" "WritableStreamDefaultController" "WritableStreamDefaultWriter" ];
-          }
-        ];
+        dependencies = [ { name = "futures-util"; packageId = "futures-util"; features = [ "io" "sink" ]; } { name = "js-sys"; packageId = "js-sys"; } { name = "wasm-bindgen"; packageId = "wasm-bindgen"; } { name = "wasm-bindgen-futures"; packageId = "wasm-bindgen-futures"; } { name = "web-sys"; packageId = "web-sys"; features = [ "AbortSignal" "QueuingStrategy" "ReadableStream" "ReadableStreamType" "ReadableWritablePair" "ReadableStreamByobReader" "ReadableStreamReaderMode" "ReadableStreamReadResult" "ReadableStreamByobRequest" "ReadableStreamDefaultReader" "ReadableByteStreamController" "ReadableStreamGetReaderOptions" "ReadableStreamDefaultController" "StreamPipeOptions" "TransformStream" "TransformStreamDefaultController" "Transformer" "UnderlyingSink" "UnderlyingSource" "WritableStream" "WritableStreamDefaultController" "WritableStreamDefaultWriter" ]; } ];
         devDependencies = [
           {
             name = "web-sys";
@@ -28651,112 +15485,7 @@ rec {
           }
         ];
         src = lib.cleanSourceWith { filter = sourceFilter;  src = ./crates/wayland; };
-        dependencies = [
-          {
-            name = "derive-getters";
-            packageId = "derive-getters";
-            target = { target, features }: ("linux" == target."os" or null);
-          }
-          {
-            name = "derive_setters";
-            packageId = "derive_setters";
-            target = { target, features }: ("linux" == target."os" or null);
-          }
-          {
-            name = "flume";
-            packageId = "flume";
-            target = { target, features }: ("linux" == target."os" or null);
-          }
-          {
-            name = "keycode";
-            packageId = "keycode";
-            target = { target, features }: ("linux" == target."os" or null);
-          }
-          {
-            name = "libc";
-            packageId = "libc";
-            target = { target, features }: ("linux" == target."os" or null);
-          }
-          {
-            name = "log";
-            packageId = "log";
-            target = { target, features }: ("linux" == target."os" or null);
-            features = [ "std" ];
-          }
-          {
-            name = "memmap2";
-            packageId = "memmap2";
-            target = { target, features }: ("linux" == target."os" or null);
-          }
-          {
-            name = "ratatui";
-            packageId = "ratatui";
-            target = { target, features }: ("linux" == target."os" or null);
-            features = [ "scrolling-regions" ];
-          }
-          {
-            name = "rustix";
-            packageId = "rustix 1.1.5";
-            target = { target, features }: ("linux" == target."os" or null);
-            features = [ "fs" "termios" "process" "pty" "net" "event" "stdio" ];
-          }
-          {
-            name = "smithay";
-            packageId = "smithay";
-            usesDefaultFeatures = false;
-            target = { target, features }: ("linux" == target."os" or null);
-            features = [ "wayland_frontend" "renderer_pixman" "desktop" "xwayland" "backend_drm" ];
-          }
-          {
-            name = "sysinfo";
-            packageId = "sysinfo";
-            target = { target, features }: ("linux" == target."os" or null);
-          }
-          {
-            name = "thiserror";
-            packageId = "thiserror 2.0.21";
-            target = { target, features }: ("linux" == target."os" or null);
-          }
-          {
-            name = "tokio";
-            packageId = "tokio";
-            target = { target, features }: ("linux" == target."os" or null);
-            features = [ "rt-multi-thread" "io-util" "net" "process" "sync" "time" "macros" "signal" "fs" ];
-          }
-          {
-            name = "tracing";
-            packageId = "tracing";
-            target = { target, features }: ("linux" == target."os" or null);
-            features = [ "log" ];
-          }
-          {
-            name = "ui-events";
-            packageId = "ui-events";
-            target = { target, features }: ("linux" == target."os" or null);
-          }
-          {
-            name = "wayland-client";
-            packageId = "wayland-client";
-            target = { target, features }: ("linux" == target."os" or null);
-          }
-          {
-            name = "wayland-protocols";
-            packageId = "wayland-protocols";
-            target = { target, features }: ("linux" == target."os" or null);
-            features = [ "client" ];
-          }
-          {
-            name = "wire";
-            packageId = "wire";
-            target = { target, features }: ("linux" == target."os" or null);
-          }
-          {
-            name = "yuvutils-rs";
-            packageId = "yuvutils-rs";
-            rename = "yuv";
-            target = { target, features }: ("linux" == target."os" or null);
-          }
-        ];
+        dependencies = [ { name = "derive-getters"; packageId = "derive-getters"; target = { target, features }: ("linux" == target."os" or null); } { name = "derive_setters"; packageId = "derive_setters"; target = { target, features }: ("linux" == target."os" or null); } { name = "flume"; packageId = "flume"; target = { target, features }: ("linux" == target."os" or null); } { name = "keycode"; packageId = "keycode"; target = { target, features }: ("linux" == target."os" or null); } { name = "libc"; packageId = "libc"; target = { target, features }: ("linux" == target."os" or null); } { name = "log"; packageId = "log"; target = { target, features }: ("linux" == target."os" or null); features = [ "std" ]; } { name = "memmap2"; packageId = "memmap2"; target = { target, features }: ("linux" == target."os" or null); } { name = "ratatui"; packageId = "ratatui"; target = { target, features }: ("linux" == target."os" or null); features = [ "scrolling-regions" ]; } { name = "rustix"; packageId = "rustix 1.1.5"; target = { target, features }: ("linux" == target."os" or null); features = [ "fs" "termios" "process" "pty" "net" "event" "stdio" ]; } { name = "smithay"; packageId = "smithay"; usesDefaultFeatures = false; target = { target, features }: ("linux" == target."os" or null); features = [ "wayland_frontend" "renderer_pixman" "desktop" "xwayland" "backend_drm" ]; } { name = "sysinfo"; packageId = "sysinfo"; target = { target, features }: ("linux" == target."os" or null); } { name = "thiserror"; packageId = "thiserror 2.0.21"; target = { target, features }: ("linux" == target."os" or null); } { name = "tokio"; packageId = "tokio"; target = { target, features }: ("linux" == target."os" or null); features = [ "rt-multi-thread" "io-util" "net" "process" "sync" "time" "macros" "signal" "fs" ]; } { name = "tracing"; packageId = "tracing"; target = { target, features }: ("linux" == target."os" or null); features = [ "log" ]; } { name = "ui-events"; packageId = "ui-events"; target = { target, features }: ("linux" == target."os" or null); } { name = "wayland-client"; packageId = "wayland-client"; target = { target, features }: ("linux" == target."os" or null); } { name = "wayland-protocols"; packageId = "wayland-protocols"; target = { target, features }: ("linux" == target."os" or null); features = [ "client" ]; } { name = "wire"; packageId = "wire"; target = { target, features }: ("linux" == target."os" or null); } { name = "yuvutils-rs"; packageId = "yuvutils-rs"; rename = "yuv"; target = { target, features }: ("linux" == target."os" or null); } ];
         devDependencies = [
           {
             name = "codecs";
@@ -28790,31 +15519,7 @@ rec {
         authors = [
           "Elinor Berger <elinor@safaradeg.net>"
         ];
-        dependencies = [
-          {
-            name = "downcast-rs";
-            packageId = "downcast-rs";
-          }
-          {
-            name = "rustix";
-            packageId = "rustix 1.1.5";
-            features = [ "event" "fs" "net" "process" ];
-          }
-          {
-            name = "scoped-tls";
-            packageId = "scoped-tls";
-            optional = true;
-          }
-          {
-            name = "smallvec";
-            packageId = "smallvec";
-            features = [ "union" "const_generics" "const_new" ];
-          }
-          {
-            name = "wayland-sys";
-            packageId = "wayland-sys";
-          }
-        ];
+        dependencies = [ { name = "downcast-rs"; packageId = "downcast-rs"; } { name = "rustix"; packageId = "rustix 1.1.5"; features = [ "event" "fs" "net" "process" ]; } { name = "scoped-tls"; packageId = "scoped-tls"; optional = true; } { name = "smallvec"; packageId = "smallvec"; features = [ "union" "const_generics" "const_new" ]; } { name = "wayland-sys"; packageId = "wayland-sys"; } ];
         buildDependencies = [
           {
             name = "cc";
@@ -28849,25 +15554,7 @@ rec {
         authors = [
           "Elinor Berger <elinor@safaradeg.net>"
         ];
-        dependencies = [
-          {
-            name = "bitflags";
-            packageId = "bitflags 2.13.2";
-          }
-          {
-            name = "rustix";
-            packageId = "rustix 1.1.5";
-            features = [ "event" ];
-          }
-          {
-            name = "wayland-backend";
-            packageId = "wayland-backend";
-          }
-          {
-            name = "wayland-scanner";
-            packageId = "wayland-scanner";
-          }
-        ];
+        dependencies = [ { name = "bitflags"; packageId = "bitflags 2.13.2"; } { name = "rustix"; packageId = "rustix 1.1.5"; features = [ "event" ]; } { name = "wayland-backend"; packageId = "wayland-backend"; } { name = "wayland-scanner"; packageId = "wayland-scanner"; } ];
         features = {
           "dlopen" = [ "wayland-backend/dlopen" ];
           "libwayland_1_23" = [ "wayland-backend/libwayland_client_1_23" ];
@@ -28885,21 +15572,7 @@ rec {
         authors = [
           "Kirill Chibisov <contact@kchibisov.com>"
         ];
-        dependencies = [
-          {
-            name = "bitflags";
-            packageId = "bitflags 2.13.2";
-          }
-          {
-            name = "cursor-icon";
-            packageId = "cursor-icon";
-          }
-          {
-            name = "wayland-backend";
-            packageId = "wayland-backend";
-            usesDefaultFeatures = false;
-          }
-        ];
+        dependencies = [ { name = "bitflags"; packageId = "bitflags 2.13.2"; } { name = "cursor-icon"; packageId = "cursor-icon"; } { name = "wayland-backend"; packageId = "wayland-backend"; usesDefaultFeatures = false; } ];
 
       };
       "wayland-cursor" = rec {
@@ -28911,21 +15584,7 @@ rec {
         authors = [
           "Elinor Berger <elinor@safaradeg.net>"
         ];
-        dependencies = [
-          {
-            name = "rustix";
-            packageId = "rustix 1.1.5";
-            features = [ "shm" ];
-          }
-          {
-            name = "wayland-client";
-            packageId = "wayland-client";
-          }
-          {
-            name = "xcursor";
-            packageId = "xcursor";
-          }
-        ];
+        dependencies = [ { name = "rustix"; packageId = "rustix 1.1.5"; features = [ "shm" ]; } { name = "wayland-client"; packageId = "wayland-client"; } { name = "xcursor"; packageId = "xcursor"; } ];
 
       };
       "wayland-protocols" = rec {
@@ -28937,30 +15596,7 @@ rec {
         authors = [
           "Elinor Berger <elinor@safaradeg.net>"
         ];
-        dependencies = [
-          {
-            name = "bitflags";
-            packageId = "bitflags 2.13.2";
-          }
-          {
-            name = "wayland-backend";
-            packageId = "wayland-backend";
-          }
-          {
-            name = "wayland-client";
-            packageId = "wayland-client";
-            optional = true;
-          }
-          {
-            name = "wayland-scanner";
-            packageId = "wayland-scanner";
-          }
-          {
-            name = "wayland-server";
-            packageId = "wayland-server";
-            optional = true;
-          }
-        ];
+        dependencies = [ { name = "bitflags"; packageId = "bitflags 2.13.2"; } { name = "wayland-backend"; packageId = "wayland-backend"; } { name = "wayland-client"; packageId = "wayland-client"; optional = true; } { name = "wayland-scanner"; packageId = "wayland-scanner"; } { name = "wayland-server"; packageId = "wayland-server"; optional = true; } ];
         features = {
           "client" = [ "wayland-client" ];
           "server" = [ "wayland-server" ];
@@ -28978,30 +15614,7 @@ rec {
         authors = [
           "Elinor Berger <elinor@safaradeg.net>"
         ];
-        dependencies = [
-          {
-            name = "bitflags";
-            packageId = "bitflags 2.13.2";
-          }
-          {
-            name = "wayland-backend";
-            packageId = "wayland-backend";
-          }
-          {
-            name = "wayland-protocols";
-            packageId = "wayland-protocols";
-            features = [ "unstable" ];
-          }
-          {
-            name = "wayland-scanner";
-            packageId = "wayland-scanner";
-          }
-          {
-            name = "wayland-server";
-            packageId = "wayland-server";
-            optional = true;
-          }
-        ];
+        dependencies = [ { name = "bitflags"; packageId = "bitflags 2.13.2"; } { name = "wayland-backend"; packageId = "wayland-backend"; } { name = "wayland-protocols"; packageId = "wayland-protocols"; features = [ "unstable" ]; } { name = "wayland-scanner"; packageId = "wayland-scanner"; } { name = "wayland-server"; packageId = "wayland-server"; optional = true; } ];
         features = {
           "client" = [ "wayland-client" "wayland-protocols/client" ];
           "server" = [ "wayland-server" "wayland-protocols/server" ];
@@ -29019,29 +15632,7 @@ rec {
         authors = [
           "Elinor Berger <elinor@safaradeg.net>"
         ];
-        dependencies = [
-          {
-            name = "bitflags";
-            packageId = "bitflags 2.13.2";
-          }
-          {
-            name = "wayland-backend";
-            packageId = "wayland-backend";
-          }
-          {
-            name = "wayland-client";
-            packageId = "wayland-client";
-            optional = true;
-          }
-          {
-            name = "wayland-protocols";
-            packageId = "wayland-protocols";
-          }
-          {
-            name = "wayland-scanner";
-            packageId = "wayland-scanner";
-          }
-        ];
+        dependencies = [ { name = "bitflags"; packageId = "bitflags 2.13.2"; } { name = "wayland-backend"; packageId = "wayland-backend"; } { name = "wayland-client"; packageId = "wayland-client"; optional = true; } { name = "wayland-protocols"; packageId = "wayland-protocols"; } { name = "wayland-scanner"; packageId = "wayland-scanner"; } ];
         features = {
           "client" = [ "wayland-client" "wayland-protocols/client" ];
           "server" = [ "wayland-server" "wayland-protocols/server" ];
@@ -29059,34 +15650,7 @@ rec {
         authors = [
           "Elinor Berger <elinor@safaradeg.net>"
         ];
-        dependencies = [
-          {
-            name = "bitflags";
-            packageId = "bitflags 2.13.2";
-          }
-          {
-            name = "wayland-backend";
-            packageId = "wayland-backend";
-          }
-          {
-            name = "wayland-client";
-            packageId = "wayland-client";
-            optional = true;
-          }
-          {
-            name = "wayland-protocols";
-            packageId = "wayland-protocols";
-          }
-          {
-            name = "wayland-scanner";
-            packageId = "wayland-scanner";
-          }
-          {
-            name = "wayland-server";
-            packageId = "wayland-server";
-            optional = true;
-          }
-        ];
+        dependencies = [ { name = "bitflags"; packageId = "bitflags 2.13.2"; } { name = "wayland-backend"; packageId = "wayland-backend"; } { name = "wayland-client"; packageId = "wayland-client"; optional = true; } { name = "wayland-protocols"; packageId = "wayland-protocols"; } { name = "wayland-scanner"; packageId = "wayland-scanner"; } { name = "wayland-server"; packageId = "wayland-server"; optional = true; } ];
         features = {
           "client" = [ "wayland-client" "wayland-protocols/client" ];
           "server" = [ "wayland-server" "wayland-protocols/server" ];
@@ -29105,20 +15669,7 @@ rec {
         authors = [
           "Elinor Berger <elinor@safaradeg.net>"
         ];
-        dependencies = [
-          {
-            name = "proc-macro2";
-            packageId = "proc-macro2";
-          }
-          {
-            name = "quick-xml";
-            packageId = "quick-xml 0.41.0";
-          }
-          {
-            name = "quote";
-            packageId = "quote";
-          }
-        ];
+        dependencies = [ { name = "proc-macro2"; packageId = "proc-macro2"; } { name = "quick-xml"; packageId = "quick-xml 0.41.0"; } { name = "quote"; packageId = "quote"; } ];
 
       };
       "wayland-server" = rec {
@@ -29130,29 +15681,7 @@ rec {
         authors = [
           "Elinor Berger <elinor@safaradeg.net>"
         ];
-        dependencies = [
-          {
-            name = "bitflags";
-            packageId = "bitflags 2.13.2";
-          }
-          {
-            name = "downcast-rs";
-            packageId = "downcast-rs";
-          }
-          {
-            name = "rustix";
-            packageId = "rustix 1.1.5";
-            features = [ "fs" ];
-          }
-          {
-            name = "wayland-backend";
-            packageId = "wayland-backend";
-          }
-          {
-            name = "wayland-scanner";
-            packageId = "wayland-scanner";
-          }
-        ];
+        dependencies = [ { name = "bitflags"; packageId = "bitflags 2.13.2"; } { name = "downcast-rs"; packageId = "downcast-rs"; } { name = "rustix"; packageId = "rustix 1.1.5"; features = [ "fs" ]; } { name = "wayland-backend"; packageId = "wayland-backend"; } { name = "wayland-scanner"; packageId = "wayland-scanner"; } ];
         features = {
           "dlopen" = [ "wayland-backend/dlopen" ];
           "libwayland_1_22" = [ "wayland-backend/libwayland_server_1_22" ];
@@ -29170,18 +15699,7 @@ rec {
         authors = [
           "Elinor Berger <elinor@safaradeg.net>"
         ];
-        dependencies = [
-          {
-            name = "dlib";
-            packageId = "dlib";
-            optional = true;
-          }
-          {
-            name = "log";
-            packageId = "log";
-            optional = true;
-          }
-        ];
+        dependencies = [ { name = "dlib"; packageId = "dlib"; optional = true; } { name = "log"; packageId = "log"; optional = true; } ];
         buildDependencies = [
           {
             name = "pkg-config";
@@ -29210,18 +15728,7 @@ rec {
         authors = [
           "The wasm-bindgen Developers"
         ];
-        dependencies = [
-          {
-            name = "js-sys";
-            packageId = "js-sys";
-            usesDefaultFeatures = false;
-          }
-          {
-            name = "wasm-bindgen";
-            packageId = "wasm-bindgen";
-            usesDefaultFeatures = false;
-          }
-        ];
+        dependencies = [ { name = "js-sys"; packageId = "js-sys"; usesDefaultFeatures = false; } { name = "wasm-bindgen"; packageId = "wasm-bindgen"; usesDefaultFeatures = false; } ];
         features = {
           "AbortSignal" = [ "EventTarget" ];
           "AnalyserNode" = [ "AudioNode" "EventTarget" ];
@@ -29708,19 +16215,7 @@ rec {
         edition = "2021";
         sha256 = "1fx05yqx83dhx628wb70fyy10yjfq1jpl20qfqhdkymi13rq0ras";
         libName = "web_time";
-        dependencies = [
-          {
-            name = "js-sys";
-            packageId = "js-sys";
-            target = { target, features }: ((builtins.elem "wasm" target."family") && ("unknown" == target."os" or null));
-          }
-          {
-            name = "wasm-bindgen";
-            packageId = "wasm-bindgen";
-            usesDefaultFeatures = false;
-            target = { target, features }: ((builtins.elem "wasm" target."family") && ("unknown" == target."os" or null));
-          }
-        ];
+        dependencies = [ { name = "js-sys"; packageId = "js-sys"; target = { target, features }: ((builtins.elem "wasm" target."family") && ("unknown" == target."os" or null)); } { name = "wasm-bindgen"; packageId = "wasm-bindgen"; usesDefaultFeatures = false; target = { target, features }: ((builtins.elem "wasm" target."family") && ("unknown" == target."os" or null)); } ];
         features = {
           "serde" = [ "dep:serde" ];
         };
@@ -29731,14 +16226,7 @@ rec {
         edition = "2021";
         sha256 = "0apn96djpc8yj1cp9scvqd8a5wd93ncxla4liwp18360mdjhx7g4";
         libName = "webpki_root_certs";
-        dependencies = [
-          {
-            name = "rustls-pki-types";
-            packageId = "rustls-pki-types";
-            rename = "pki-types";
-            usesDefaultFeatures = false;
-          }
-        ];
+        dependencies = [ { name = "rustls-pki-types"; packageId = "rustls-pki-types"; rename = "pki-types"; usesDefaultFeatures = false; } ];
 
       };
       "webpki-roots" = rec {
@@ -29747,14 +16235,7 @@ rec {
         edition = "2021";
         sha256 = "0wgidma8qmksdhmx8pnbpg8m1zx08llqbqz7gn7br1xjnaxq1wpm";
         libName = "webpki_roots";
-        dependencies = [
-          {
-            name = "rustls-pki-types";
-            packageId = "rustls-pki-types";
-            rename = "pki-types";
-            usesDefaultFeatures = false;
-          }
-        ];
+        dependencies = [ { name = "rustls-pki-types"; packageId = "rustls-pki-types"; rename = "pki-types"; usesDefaultFeatures = false; } ];
 
       };
       "wezterm-bidi" = rec {
@@ -29763,16 +16244,7 @@ rec {
         edition = "2021";
         sha256 = "1v7kwmnxfplv9kgdmamn6csbn2ag5xjr0y6gs797slk0alsnw2hc";
         libName = "wezterm_bidi";
-        dependencies = [
-          {
-            name = "log";
-            packageId = "log";
-          }
-          {
-            name = "wezterm-dynamic";
-            packageId = "wezterm-dynamic";
-          }
-        ];
+        dependencies = [ { name = "log"; packageId = "log"; } { name = "wezterm-dynamic"; packageId = "wezterm-dynamic"; } ];
 
       };
       "wezterm-blob-leases" = rec {
@@ -29781,33 +16253,7 @@ rec {
         edition = "2021";
         sha256 = "02z6m7p9vf4wvr9g2qv1kxp6zaxxli4ziphhcjbnivbyvw55wnlf";
         libName = "wezterm_blob_leases";
-        dependencies = [
-          {
-            name = "getrandom";
-            packageId = "getrandom 0.2.17";
-          }
-          {
-            name = "mac_address";
-            packageId = "mac_address";
-          }
-          {
-            name = "once_cell";
-            packageId = "once_cell";
-          }
-          {
-            name = "sha2";
-            packageId = "sha2 0.10.9";
-          }
-          {
-            name = "thiserror";
-            packageId = "thiserror 1.0.69";
-          }
-          {
-            name = "uuid";
-            packageId = "uuid";
-            features = [ "v1" "rng" ];
-          }
-        ];
+        dependencies = [ { name = "getrandom"; packageId = "getrandom 0.2.17"; } { name = "mac_address"; packageId = "mac_address"; } { name = "once_cell"; packageId = "once_cell"; } { name = "sha2"; packageId = "sha2 0.10.9"; } { name = "thiserror"; packageId = "thiserror 1.0.69"; } { name = "uuid"; packageId = "uuid"; features = [ "v1" "rng" ]; } ];
         features = {
           "serde" = [ "dep:serde" "uuid/serde" ];
           "simple_tempdir" = [ "dep:tempfile" ];
@@ -29823,25 +16269,7 @@ rec {
         authors = [
           "Wez Furlong"
         ];
-        dependencies = [
-          {
-            name = "csscolorparser";
-            packageId = "csscolorparser";
-            features = [ "lab" ];
-          }
-          {
-            name = "deltae";
-            packageId = "deltae";
-          }
-          {
-            name = "lazy_static";
-            packageId = "lazy_static";
-          }
-          {
-            name = "wezterm-dynamic";
-            packageId = "wezterm-dynamic";
-          }
-        ];
+        dependencies = [ { name = "csscolorparser"; packageId = "csscolorparser"; features = [ "lab" ]; } { name = "deltae"; packageId = "deltae"; } { name = "lazy_static"; packageId = "lazy_static"; } { name = "wezterm-dynamic"; packageId = "wezterm-dynamic"; } ];
         features = {
           "serde" = [ "dep:serde" ];
           "use_serde" = [ "serde" ];
@@ -29853,28 +16281,7 @@ rec {
         edition = "2021";
         sha256 = "1b6mrk09xxiz66dj3912kmiq8rl7dqig6rwminkfmmhg287bcajz";
         libName = "wezterm_dynamic";
-        dependencies = [
-          {
-            name = "log";
-            packageId = "log";
-          }
-          {
-            name = "ordered-float";
-            packageId = "ordered-float";
-          }
-          {
-            name = "strsim";
-            packageId = "strsim";
-          }
-          {
-            name = "thiserror";
-            packageId = "thiserror 1.0.69";
-          }
-          {
-            name = "wezterm-dynamic-derive";
-            packageId = "wezterm-dynamic-derive";
-          }
-        ];
+        dependencies = [ { name = "log"; packageId = "log"; } { name = "ordered-float"; packageId = "ordered-float"; } { name = "strsim"; packageId = "strsim"; } { name = "thiserror"; packageId = "thiserror 1.0.69"; } { name = "wezterm-dynamic-derive"; packageId = "wezterm-dynamic-derive"; } ];
 
       };
       "wezterm-dynamic-derive" = rec {
@@ -29884,21 +16291,7 @@ rec {
         sha256 = "0nspip7gwzmfn66fbnbpa2yik2sb97nckzmgir25nr4wacnwzh26";
         procMacro = true;
         libName = "wezterm_dynamic_derive";
-        dependencies = [
-          {
-            name = "proc-macro2";
-            packageId = "proc-macro2";
-          }
-          {
-            name = "quote";
-            packageId = "quote";
-          }
-          {
-            name = "syn";
-            packageId = "syn 1.0.109";
-            features = [ "extra-traits" ];
-          }
-        ];
+        dependencies = [ { name = "proc-macro2"; packageId = "proc-macro2"; } { name = "quote"; packageId = "quote"; } { name = "syn"; packageId = "syn 1.0.109"; features = [ "extra-traits" ]; } ];
 
       };
       "wezterm-input-types" = rec {
@@ -29910,24 +16303,7 @@ rec {
         authors = [
           "Wez Furlong <wez@wezfurlong.org>"
         ];
-        dependencies = [
-          {
-            name = "bitflags";
-            packageId = "bitflags 1.3.2";
-          }
-          {
-            name = "euclid";
-            packageId = "euclid";
-          }
-          {
-            name = "lazy_static";
-            packageId = "lazy_static";
-          }
-          {
-            name = "wezterm-dynamic";
-            packageId = "wezterm-dynamic";
-          }
-        ];
+        dependencies = [ { name = "bitflags"; packageId = "bitflags 1.3.2"; } { name = "euclid"; packageId = "euclid"; } { name = "lazy_static"; packageId = "lazy_static"; } { name = "wezterm-dynamic"; packageId = "wezterm-dynamic"; } ];
         features = {
           "default" = [ "serde" ];
           "serde" = [ "dep:serde" ];
@@ -29941,153 +16317,7 @@ rec {
         authors = [
           "gfx-rs developers"
         ];
-        dependencies = [
-          {
-            name = "arrayvec";
-            packageId = "arrayvec";
-          }
-          {
-            name = "document-features";
-            packageId = "document-features";
-          }
-          {
-            name = "js-sys";
-            packageId = "js-sys";
-            target = { target, features }: ("wasm32" == target."arch" or null);
-          }
-          {
-            name = "log";
-            packageId = "log";
-          }
-          {
-            name = "naga";
-            packageId = "naga";
-            optional = true;
-          }
-          {
-            name = "parking_lot";
-            packageId = "parking_lot";
-          }
-          {
-            name = "parking_lot";
-            packageId = "parking_lot";
-            target = { target, features }: ("wasm32" == target."arch" or null);
-          }
-          {
-            name = "profiling";
-            packageId = "profiling";
-            usesDefaultFeatures = false;
-          }
-          {
-            name = "raw-window-handle";
-            packageId = "raw-window-handle";
-            features = [ "std" ];
-          }
-          {
-            name = "smallvec";
-            packageId = "smallvec";
-          }
-          {
-            name = "static_assertions";
-            packageId = "static_assertions";
-          }
-          {
-            name = "wasm-bindgen";
-            packageId = "wasm-bindgen";
-            target = { target, features }: ("wasm32" == target."arch" or null);
-          }
-          {
-            name = "wasm-bindgen-futures";
-            packageId = "wasm-bindgen-futures";
-            target = { target, features }: ("wasm32" == target."arch" or null);
-          }
-          {
-            name = "web-sys";
-            packageId = "web-sys";
-            target = { target, features }: ("wasm32" == target."arch" or null);
-            features = [ "Document" "Navigator" "Node" "NodeList" "HtmlCanvasElement" "OffscreenCanvas" "ImageBitmap" "ImageBitmapRenderingContext" "Window" "WorkerGlobalScope" "WorkerNavigator" "Event" "EventTarget" ];
-          }
-          {
-            name = "wgpu-core";
-            packageId = "wgpu-core";
-            rename = "wgc";
-            optional = true;
-            features = [ "raw-window-handle" ];
-          }
-          {
-            name = "wgpu-core";
-            packageId = "wgpu-core";
-            rename = "wgc";
-            target = { target, features }: ((target."unix" or false) && (!("ios" == target."os" or null)) && (!("macos" == target."os" or null)));
-            features = [ "gles" ];
-          }
-          {
-            name = "wgpu-core";
-            packageId = "wgpu-core";
-            rename = "wgc";
-            target = { target, features }: ((!("wasm32" == target."arch" or null)) || ("emscripten" == target."os" or null));
-            features = [ "raw-window-handle" ];
-          }
-          {
-            name = "wgpu-core";
-            packageId = "wgpu-core";
-            rename = "wgc";
-            target = { target, features }: (("macos" == target."os" or null) || ("ios" == target."os" or null));
-          }
-          {
-            name = "wgpu-core";
-            packageId = "wgpu-core";
-            rename = "wgc";
-            target = { target, features }: ((target."windows" or false) || ((target."unix" or false) && (!("emscripten" == target."os" or null)) && (!("ios" == target."os" or null)) && (!("macos" == target."os" or null))));
-            features = [ "vulkan" ];
-          }
-          {
-            name = "wgpu-core";
-            packageId = "wgpu-core";
-            rename = "wgc";
-            target = { target, features }: (!("wasm32" == target."arch" or null));
-            features = [ "indirect-validation" ];
-          }
-          {
-            name = "wgpu-core";
-            packageId = "wgpu-core";
-            rename = "wgc";
-            target = { target, features }: (target."windows" or false);
-            features = [ "gles" ];
-          }
-          {
-            name = "wgpu-hal";
-            packageId = "wgpu-hal";
-            rename = "hal";
-            target = { target, features }: ((!("wasm32" == target."arch" or null)) && (target."unix" or false) && (!("ios" == target."os" or null)) && (!("macos" == target."os" or null)));
-            features = [ "renderdoc" ];
-          }
-          {
-            name = "wgpu-hal";
-            packageId = "wgpu-hal";
-            rename = "hal";
-            target = { target, features }: ((!("wasm32" == target."arch" or null)) || ("emscripten" == target."os" or null));
-          }
-          {
-            name = "wgpu-hal";
-            packageId = "wgpu-hal";
-            rename = "hal";
-            optional = true;
-            target = { target, features }: ("wasm32" == target."arch" or null);
-          }
-          {
-            name = "wgpu-hal";
-            packageId = "wgpu-hal";
-            rename = "hal";
-            target = { target, features }: (target."windows" or false);
-            features = [ "renderdoc" ];
-          }
-          {
-            name = "wgpu-types";
-            packageId = "wgpu-types";
-            rename = "wgt";
-          }
-        ];
+        dependencies = [ { name = "arrayvec"; packageId = "arrayvec"; } { name = "document-features"; packageId = "document-features"; } { name = "js-sys"; packageId = "js-sys"; target = { target, features }: ("wasm32" == target."arch" or null); } { name = "log"; packageId = "log"; } { name = "naga"; packageId = "naga"; optional = true; } { name = "parking_lot"; packageId = "parking_lot"; } { name = "parking_lot"; packageId = "parking_lot"; target = { target, features }: ("wasm32" == target."arch" or null); } { name = "profiling"; packageId = "profiling"; usesDefaultFeatures = false; } { name = "raw-window-handle"; packageId = "raw-window-handle"; features = [ "std" ]; } { name = "smallvec"; packageId = "smallvec"; } { name = "static_assertions"; packageId = "static_assertions"; } { name = "wasm-bindgen"; packageId = "wasm-bindgen"; target = { target, features }: ("wasm32" == target."arch" or null); } { name = "wasm-bindgen-futures"; packageId = "wasm-bindgen-futures"; target = { target, features }: ("wasm32" == target."arch" or null); } { name = "web-sys"; packageId = "web-sys"; target = { target, features }: ("wasm32" == target."arch" or null); features = [ "Document" "Navigator" "Node" "NodeList" "HtmlCanvasElement" "OffscreenCanvas" "ImageBitmap" "ImageBitmapRenderingContext" "Window" "WorkerGlobalScope" "WorkerNavigator" "Event" "EventTarget" ]; } { name = "wgpu-core"; packageId = "wgpu-core"; rename = "wgc"; optional = true; features = [ "raw-window-handle" ]; } { name = "wgpu-core"; packageId = "wgpu-core"; rename = "wgc"; target = { target, features }: ((target."unix" or false) && (!("ios" == target."os" or null)) && (!("macos" == target."os" or null))); features = [ "gles" ]; } { name = "wgpu-core"; packageId = "wgpu-core"; rename = "wgc"; target = { target, features }: ((!("wasm32" == target."arch" or null)) || ("emscripten" == target."os" or null)); features = [ "raw-window-handle" ]; } { name = "wgpu-core"; packageId = "wgpu-core"; rename = "wgc"; target = { target, features }: (("macos" == target."os" or null) || ("ios" == target."os" or null)); } { name = "wgpu-core"; packageId = "wgpu-core"; rename = "wgc"; target = { target, features }: ((target."windows" or false) || ((target."unix" or false) && (!("emscripten" == target."os" or null)) && (!("ios" == target."os" or null)) && (!("macos" == target."os" or null)))); features = [ "vulkan" ]; } { name = "wgpu-core"; packageId = "wgpu-core"; rename = "wgc"; target = { target, features }: (!("wasm32" == target."arch" or null)); features = [ "indirect-validation" ]; } { name = "wgpu-core"; packageId = "wgpu-core"; rename = "wgc"; target = { target, features }: (target."windows" or false); features = [ "gles" ]; } { name = "wgpu-hal"; packageId = "wgpu-hal"; rename = "hal"; target = { target, features }: ((!("wasm32" == target."arch" or null)) && (target."unix" or false) && (!("ios" == target."os" or null)) && (!("macos" == target."os" or null))); features = [ "renderdoc" ]; } { name = "wgpu-hal"; packageId = "wgpu-hal"; rename = "hal"; target = { target, features }: ((!("wasm32" == target."arch" or null)) || ("emscripten" == target."os" or null)); } { name = "wgpu-hal"; packageId = "wgpu-hal"; rename = "hal"; optional = true; target = { target, features }: ("wasm32" == target."arch" or null); } { name = "wgpu-hal"; packageId = "wgpu-hal"; rename = "hal"; target = { target, features }: (target."windows" or false); features = [ "renderdoc" ]; } { name = "wgpu-types"; packageId = "wgpu-types"; rename = "wgt"; } ];
         buildDependencies = [
           {
             name = "cfg_aliases";
@@ -30131,77 +16361,7 @@ rec {
         authors = [
           "gfx-rs developers"
         ];
-        dependencies = [
-          {
-            name = "arrayvec";
-            packageId = "arrayvec";
-          }
-          {
-            name = "bit-vec";
-            packageId = "bit-vec 0.8.0";
-          }
-          {
-            name = "bitflags";
-            packageId = "bitflags 2.13.2";
-          }
-          {
-            name = "document-features";
-            packageId = "document-features";
-          }
-          {
-            name = "indexmap";
-            packageId = "indexmap";
-          }
-          {
-            name = "log";
-            packageId = "log";
-          }
-          {
-            name = "naga";
-            packageId = "naga";
-          }
-          {
-            name = "once_cell";
-            packageId = "once_cell";
-          }
-          {
-            name = "parking_lot";
-            packageId = "parking_lot";
-          }
-          {
-            name = "profiling";
-            packageId = "profiling";
-            usesDefaultFeatures = false;
-          }
-          {
-            name = "raw-window-handle";
-            packageId = "raw-window-handle";
-            optional = true;
-          }
-          {
-            name = "rustc-hash";
-            packageId = "rustc-hash 1.1.0";
-          }
-          {
-            name = "smallvec";
-            packageId = "smallvec";
-          }
-          {
-            name = "thiserror";
-            packageId = "thiserror 1.0.69";
-          }
-          {
-            name = "wgpu-hal";
-            packageId = "wgpu-hal";
-            rename = "hal";
-            usesDefaultFeatures = false;
-          }
-          {
-            name = "wgpu-types";
-            packageId = "wgpu-types";
-            rename = "wgt";
-          }
-        ];
+        dependencies = [ { name = "arrayvec"; packageId = "arrayvec"; } { name = "bit-vec"; packageId = "bit-vec 0.8.0"; } { name = "bitflags"; packageId = "bitflags 2.13.2"; } { name = "document-features"; packageId = "document-features"; } { name = "indexmap"; packageId = "indexmap"; } { name = "log"; packageId = "log"; } { name = "naga"; packageId = "naga"; } { name = "once_cell"; packageId = "once_cell"; } { name = "parking_lot"; packageId = "parking_lot"; } { name = "profiling"; packageId = "profiling"; usesDefaultFeatures = false; } { name = "raw-window-handle"; packageId = "raw-window-handle"; optional = true; } { name = "rustc-hash"; packageId = "rustc-hash 1.1.0"; } { name = "smallvec"; packageId = "smallvec"; } { name = "thiserror"; packageId = "thiserror 1.0.69"; } { name = "wgpu-hal"; packageId = "wgpu-hal"; rename = "hal"; usesDefaultFeatures = false; } { name = "wgpu-types"; packageId = "wgpu-types"; rename = "wgt"; } ];
         buildDependencies = [
           {
             name = "cfg_aliases";
@@ -30238,213 +16398,7 @@ rec {
         authors = [
           "gfx-rs developers"
         ];
-        dependencies = [
-          {
-            name = "android_system_properties";
-            packageId = "android_system_properties";
-            optional = true;
-            target = { target, features }: ("android" == target."os" or null);
-          }
-          {
-            name = "arrayvec";
-            packageId = "arrayvec";
-          }
-          {
-            name = "ash";
-            packageId = "ash";
-            optional = true;
-            target = { target, features }: (!("wasm32" == target."arch" or null));
-          }
-          {
-            name = "bit-set";
-            packageId = "bit-set 0.8.0";
-            optional = true;
-            target = { target, features }: (target."windows" or false);
-          }
-          {
-            name = "bitflags";
-            packageId = "bitflags 2.13.2";
-          }
-          {
-            name = "block";
-            packageId = "block";
-            optional = true;
-            target = { target, features }: (("macos" == target."os" or null) || ("ios" == target."os" or null));
-          }
-          {
-            name = "bytemuck";
-            packageId = "bytemuck";
-            optional = true;
-          }
-          {
-            name = "core-graphics-types";
-            packageId = "core-graphics-types";
-            target = { target, features }: (("macos" == target."os" or null) || ("ios" == target."os" or null));
-          }
-          {
-            name = "glow";
-            packageId = "glow 0.14.2";
-            optional = true;
-          }
-          {
-            name = "glutin_wgl_sys";
-            packageId = "glutin_wgl_sys";
-            optional = true;
-            target = { target, features }: (target."windows" or false);
-          }
-          {
-            name = "gpu-alloc";
-            packageId = "gpu-alloc";
-            optional = true;
-            target = { target, features }: (!("wasm32" == target."arch" or null));
-          }
-          {
-            name = "gpu-allocator";
-            packageId = "gpu-allocator";
-            optional = true;
-            usesDefaultFeatures = false;
-            target = { target, features }: (target."windows" or false);
-          }
-          {
-            name = "gpu-descriptor";
-            packageId = "gpu-descriptor";
-            optional = true;
-            target = { target, features }: (!("wasm32" == target."arch" or null));
-          }
-          {
-            name = "js-sys";
-            packageId = "js-sys";
-            target = { target, features }: (("wasm32" == target."arch" or null) && (!("emscripten" == target."os" or null)));
-          }
-          {
-            name = "khronos-egl";
-            packageId = "khronos-egl";
-            optional = true;
-            target = { target, features }: (!("wasm32" == target."arch" or null));
-            features = [ "dynamic" ];
-          }
-          {
-            name = "khronos-egl";
-            packageId = "khronos-egl";
-            target = { target, features }: ("emscripten" == target."os" or null);
-            features = [ "static" "no-pkg-config" ];
-          }
-          {
-            name = "libc";
-            packageId = "libc";
-            target = { target, features }: (target."unix" or false);
-          }
-          {
-            name = "libloading";
-            packageId = "libloading 0.8.9";
-            optional = true;
-            target = { target, features }: (!("wasm32" == target."arch" or null));
-          }
-          {
-            name = "libloading";
-            packageId = "libloading 0.8.9";
-            optional = true;
-            target = { target, features }: ("emscripten" == target."os" or null);
-          }
-          {
-            name = "log";
-            packageId = "log";
-          }
-          {
-            name = "metal";
-            packageId = "metal";
-            target = { target, features }: (("macos" == target."os" or null) || ("ios" == target."os" or null));
-          }
-          {
-            name = "naga";
-            packageId = "naga";
-          }
-          {
-            name = "ndk-sys";
-            packageId = "ndk-sys 0.5.0+25.2.9519653";
-            optional = true;
-            target = { target, features }: ("android" == target."os" or null);
-          }
-          {
-            name = "objc";
-            packageId = "objc";
-            target = { target, features }: (("macos" == target."os" or null) || ("ios" == target."os" or null));
-          }
-          {
-            name = "once_cell";
-            packageId = "once_cell";
-          }
-          {
-            name = "parking_lot";
-            packageId = "parking_lot";
-          }
-          {
-            name = "profiling";
-            packageId = "profiling";
-            usesDefaultFeatures = false;
-          }
-          {
-            name = "range-alloc";
-            packageId = "range-alloc";
-            optional = true;
-            target = { target, features }: (target."windows" or false);
-          }
-          {
-            name = "raw-window-handle";
-            packageId = "raw-window-handle";
-          }
-          {
-            name = "renderdoc-sys";
-            packageId = "renderdoc-sys";
-            optional = true;
-            target = { target, features }: (!("wasm32" == target."arch" or null));
-          }
-          {
-            name = "rustc-hash";
-            packageId = "rustc-hash 1.1.0";
-          }
-          {
-            name = "smallvec";
-            packageId = "smallvec";
-            optional = true;
-            target = { target, features }: (!("wasm32" == target."arch" or null));
-            features = [ "union" ];
-          }
-          {
-            name = "thiserror";
-            packageId = "thiserror 1.0.69";
-          }
-          {
-            name = "wasm-bindgen";
-            packageId = "wasm-bindgen";
-            target = { target, features }: (("wasm32" == target."arch" or null) && (!("emscripten" == target."os" or null)));
-          }
-          {
-            name = "web-sys";
-            packageId = "web-sys";
-            target = { target, features }: (("wasm32" == target."arch" or null) && (!("emscripten" == target."os" or null)));
-            features = [ "Window" "HtmlCanvasElement" "WebGl2RenderingContext" "OffscreenCanvas" ];
-          }
-          {
-            name = "wgpu-types";
-            packageId = "wgpu-types";
-            rename = "wgt";
-          }
-          {
-            name = "windows";
-            packageId = "windows 0.58.0";
-            optional = true;
-            usesDefaultFeatures = false;
-            target = { target, features }: (target."windows" or false);
-          }
-          {
-            name = "windows-core";
-            packageId = "windows-core 0.58.0";
-            optional = true;
-            usesDefaultFeatures = false;
-            target = { target, features }: (target."windows" or false);
-          }
-        ];
+        dependencies = [ { name = "android_system_properties"; packageId = "android_system_properties"; optional = true; target = { target, features }: ("android" == target."os" or null); } { name = "arrayvec"; packageId = "arrayvec"; } { name = "ash"; packageId = "ash"; optional = true; target = { target, features }: (!("wasm32" == target."arch" or null)); } { name = "bit-set"; packageId = "bit-set 0.8.0"; optional = true; target = { target, features }: (target."windows" or false); } { name = "bitflags"; packageId = "bitflags 2.13.2"; } { name = "block"; packageId = "block"; optional = true; target = { target, features }: (("macos" == target."os" or null) || ("ios" == target."os" or null)); } { name = "bytemuck"; packageId = "bytemuck"; optional = true; } { name = "core-graphics-types"; packageId = "core-graphics-types"; target = { target, features }: (("macos" == target."os" or null) || ("ios" == target."os" or null)); } { name = "glow"; packageId = "glow 0.14.2"; optional = true; } { name = "glutin_wgl_sys"; packageId = "glutin_wgl_sys"; optional = true; target = { target, features }: (target."windows" or false); } { name = "gpu-alloc"; packageId = "gpu-alloc"; optional = true; target = { target, features }: (!("wasm32" == target."arch" or null)); } { name = "gpu-allocator"; packageId = "gpu-allocator"; optional = true; usesDefaultFeatures = false; target = { target, features }: (target."windows" or false); } { name = "gpu-descriptor"; packageId = "gpu-descriptor"; optional = true; target = { target, features }: (!("wasm32" == target."arch" or null)); } { name = "js-sys"; packageId = "js-sys"; target = { target, features }: (("wasm32" == target."arch" or null) && (!("emscripten" == target."os" or null))); } { name = "khronos-egl"; packageId = "khronos-egl"; optional = true; target = { target, features }: (!("wasm32" == target."arch" or null)); features = [ "dynamic" ]; } { name = "khronos-egl"; packageId = "khronos-egl"; target = { target, features }: ("emscripten" == target."os" or null); features = [ "static" "no-pkg-config" ]; } { name = "libc"; packageId = "libc"; target = { target, features }: (target."unix" or false); } { name = "libloading"; packageId = "libloading 0.8.9"; optional = true; target = { target, features }: (!("wasm32" == target."arch" or null)); } { name = "libloading"; packageId = "libloading 0.8.9"; optional = true; target = { target, features }: ("emscripten" == target."os" or null); } { name = "log"; packageId = "log"; } { name = "metal"; packageId = "metal"; target = { target, features }: (("macos" == target."os" or null) || ("ios" == target."os" or null)); } { name = "naga"; packageId = "naga"; } { name = "ndk-sys"; packageId = "ndk-sys 0.5.0+25.2.9519653"; optional = true; target = { target, features }: ("android" == target."os" or null); } { name = "objc"; packageId = "objc"; target = { target, features }: (("macos" == target."os" or null) || ("ios" == target."os" or null)); } { name = "once_cell"; packageId = "once_cell"; } { name = "parking_lot"; packageId = "parking_lot"; } { name = "profiling"; packageId = "profiling"; usesDefaultFeatures = false; } { name = "range-alloc"; packageId = "range-alloc"; optional = true; target = { target, features }: (target."windows" or false); } { name = "raw-window-handle"; packageId = "raw-window-handle"; } { name = "renderdoc-sys"; packageId = "renderdoc-sys"; optional = true; target = { target, features }: (!("wasm32" == target."arch" or null)); } { name = "rustc-hash"; packageId = "rustc-hash 1.1.0"; } { name = "smallvec"; packageId = "smallvec"; optional = true; target = { target, features }: (!("wasm32" == target."arch" or null)); features = [ "union" ]; } { name = "thiserror"; packageId = "thiserror 1.0.69"; } { name = "wasm-bindgen"; packageId = "wasm-bindgen"; target = { target, features }: (("wasm32" == target."arch" or null) && (!("emscripten" == target."os" or null))); } { name = "web-sys"; packageId = "web-sys"; target = { target, features }: (("wasm32" == target."arch" or null) && (!("emscripten" == target."os" or null))); features = [ "Window" "HtmlCanvasElement" "WebGl2RenderingContext" "OffscreenCanvas" ]; } { name = "wgpu-types"; packageId = "wgpu-types"; rename = "wgt"; } { name = "windows"; packageId = "windows 0.58.0"; optional = true; usesDefaultFeatures = false; target = { target, features }: (target."windows" or false); } { name = "windows-core"; packageId = "windows-core 0.58.0"; optional = true; usesDefaultFeatures = false; target = { target, features }: (target."windows" or false); } ];
         buildDependencies = [
           {
             name = "cfg_aliases";
@@ -30479,23 +16433,7 @@ rec {
         authors = [
           "gfx-rs developers"
         ];
-        dependencies = [
-          {
-            name = "bitflags";
-            packageId = "bitflags 2.13.2";
-          }
-          {
-            name = "js-sys";
-            packageId = "js-sys";
-            target = { target, features }: ("wasm32" == target."arch" or null);
-          }
-          {
-            name = "web-sys";
-            packageId = "web-sys";
-            target = { target, features }: ("wasm32" == target."arch" or null);
-            features = [ "ImageBitmap" "ImageData" "HtmlImageElement" "HtmlVideoElement" "HtmlCanvasElement" "OffscreenCanvas" "VideoFrame" ];
-          }
-        ];
+        dependencies = [ { name = "bitflags"; packageId = "bitflags 2.13.2"; } { name = "js-sys"; packageId = "js-sys"; target = { target, features }: ("wasm32" == target."arch" or null); } { name = "web-sys"; packageId = "web-sys"; target = { target, features }: ("wasm32" == target."arch" or null); features = [ "ImageBitmap" "ImageData" "HtmlImageElement" "HtmlVideoElement" "HtmlCanvasElement" "OffscreenCanvas" "VideoFrame" ]; } ];
         features = {
           "serde" = [ "dep:serde" ];
         };
@@ -30521,18 +16459,7 @@ rec {
         authors = [
           "Peter Atashian <retep998@gmail.com>"
         ];
-        dependencies = [
-          {
-            name = "winapi-i686-pc-windows-gnu";
-            packageId = "winapi-i686-pc-windows-gnu";
-            target = { target, features }: (target.name == "i686-pc-windows-gnu");
-          }
-          {
-            name = "winapi-x86_64-pc-windows-gnu";
-            packageId = "winapi-x86_64-pc-windows-gnu";
-            target = { target, features }: (target.name == "x86_64-pc-windows-gnu");
-          }
-        ];
+        dependencies = [ { name = "winapi-i686-pc-windows-gnu"; packageId = "winapi-i686-pc-windows-gnu"; target = { target, features }: (target.name == "i686-pc-windows-gnu"); } { name = "winapi-x86_64-pc-windows-gnu"; packageId = "winapi-x86_64-pc-windows-gnu"; target = { target, features }: (target.name == "x86_64-pc-windows-gnu"); } ];
         features = {
           "debug" = [ "impl-debug" ];
         };
@@ -30558,14 +16485,7 @@ rec {
         authors = [
           "Andrew Gallant <jamslam@gmail.com>"
         ];
-        dependencies = [
-          {
-            name = "windows-sys";
-            packageId = "windows-sys 0.61.2";
-            target = { target, features }: (target."windows" or false);
-            features = [ "Win32_Foundation" "Win32_Storage_FileSystem" "Win32_System_Console" "Win32_System_SystemInformation" ];
-          }
-        ];
+        dependencies = [ { name = "windows-sys"; packageId = "windows-sys 0.61.2"; target = { target, features }: (target."windows" or false); features = [ "Win32_Foundation" "Win32_Storage_FileSystem" "Win32_System_Console" "Win32_System_SystemInformation" ]; } ];
 
       };
       "winapi-x86_64-pc-windows-gnu" = rec {
@@ -30587,16 +16507,7 @@ rec {
         authors = [
           "Microsoft"
         ];
-        dependencies = [
-          {
-            name = "windows-core";
-            packageId = "windows-core 0.58.0";
-          }
-          {
-            name = "windows-targets";
-            packageId = "windows-targets 0.52.6";
-          }
-        ];
+        dependencies = [ { name = "windows-core"; packageId = "windows-core 0.58.0"; } { name = "windows-targets"; packageId = "windows-targets 0.52.6"; } ];
         features = {
           "AI" = [ "Foundation" ];
           "AI_MachineLearning" = [ "AI" ];
@@ -31296,33 +17207,7 @@ rec {
         authors = [
           "Microsoft"
         ];
-        dependencies = [
-          {
-            name = "windows-collections";
-            packageId = "windows-collections 0.2.0";
-            usesDefaultFeatures = false;
-          }
-          {
-            name = "windows-core";
-            packageId = "windows-core 0.61.2";
-            usesDefaultFeatures = false;
-          }
-          {
-            name = "windows-future";
-            packageId = "windows-future 0.2.1";
-            usesDefaultFeatures = false;
-          }
-          {
-            name = "windows-link";
-            packageId = "windows-link 0.1.3";
-            usesDefaultFeatures = false;
-          }
-          {
-            name = "windows-numerics";
-            packageId = "windows-numerics 0.2.0";
-            usesDefaultFeatures = false;
-          }
-        ];
+        dependencies = [ { name = "windows-collections"; packageId = "windows-collections 0.2.0"; usesDefaultFeatures = false; } { name = "windows-core"; packageId = "windows-core 0.61.2"; usesDefaultFeatures = false; } { name = "windows-future"; packageId = "windows-future 0.2.1"; usesDefaultFeatures = false; } { name = "windows-link"; packageId = "windows-link 0.1.3"; usesDefaultFeatures = false; } { name = "windows-numerics"; packageId = "windows-numerics 0.2.0"; usesDefaultFeatures = false; } ];
         features = {
           "AI" = [ "Foundation" ];
           "AI_MachineLearning" = [ "AI" ];
@@ -32024,28 +17909,7 @@ rec {
         version = "0.62.2";
         edition = "2021";
         sha256 = "10457l9ihrbw8j79z2v4plyjxkf6xvb5npd0lqwmkh702gpaszsj";
-        dependencies = [
-          {
-            name = "windows-collections";
-            packageId = "windows-collections 0.3.2";
-            usesDefaultFeatures = false;
-          }
-          {
-            name = "windows-core";
-            packageId = "windows-core 0.62.2";
-            usesDefaultFeatures = false;
-          }
-          {
-            name = "windows-future";
-            packageId = "windows-future 0.3.2";
-            usesDefaultFeatures = false;
-          }
-          {
-            name = "windows-numerics";
-            packageId = "windows-numerics 0.3.1";
-            usesDefaultFeatures = false;
-          }
-        ];
+        dependencies = [ { name = "windows-collections"; packageId = "windows-collections 0.3.2"; usesDefaultFeatures = false; } { name = "windows-core"; packageId = "windows-core 0.62.2"; usesDefaultFeatures = false; } { name = "windows-future"; packageId = "windows-future 0.3.2"; usesDefaultFeatures = false; } { name = "windows-numerics"; packageId = "windows-numerics 0.3.1"; usesDefaultFeatures = false; } ];
         features = {
           "AI" = [ "Foundation" ];
           "AI_Actions" = [ "AI" ];
@@ -32728,13 +18592,7 @@ rec {
         edition = "2021";
         sha256 = "1s65anr609qvsjga7w971p6iq964h87670dkfqfypnfgwnswxviv";
         libName = "windows_collections";
-        dependencies = [
-          {
-            name = "windows-core";
-            packageId = "windows-core 0.61.2";
-            usesDefaultFeatures = false;
-          }
-        ];
+        dependencies = [ { name = "windows-core"; packageId = "windows-core 0.61.2"; usesDefaultFeatures = false; } ];
         features = {
           "default" = [ "std" ];
         };
@@ -32745,13 +18603,7 @@ rec {
         edition = "2021";
         sha256 = "0436rjbkqn3j9m2v2lcmwwk0l3n2r57yvqb7fcy4m8d8y5ddkci3";
         libName = "windows_collections";
-        dependencies = [
-          {
-            name = "windows-core";
-            packageId = "windows-core 0.62.2";
-            usesDefaultFeatures = false;
-          }
-        ];
+        dependencies = [ { name = "windows-core"; packageId = "windows-core 0.62.2"; usesDefaultFeatures = false; } ];
         features = {
           "default" = [ "std" ];
           "std" = [ "windows-core/std" ];
@@ -32767,28 +18619,7 @@ rec {
         authors = [
           "Microsoft"
         ];
-        dependencies = [
-          {
-            name = "windows-implement";
-            packageId = "windows-implement 0.58.0";
-          }
-          {
-            name = "windows-interface";
-            packageId = "windows-interface 0.58.0";
-          }
-          {
-            name = "windows-result";
-            packageId = "windows-result 0.2.0";
-          }
-          {
-            name = "windows-strings";
-            packageId = "windows-strings 0.1.0";
-          }
-          {
-            name = "windows-targets";
-            packageId = "windows-targets 0.52.6";
-          }
-        ];
+        dependencies = [ { name = "windows-implement"; packageId = "windows-implement 0.58.0"; } { name = "windows-interface"; packageId = "windows-interface 0.58.0"; } { name = "windows-result"; packageId = "windows-result 0.2.0"; } { name = "windows-strings"; packageId = "windows-strings 0.1.0"; } { name = "windows-targets"; packageId = "windows-targets 0.52.6"; } ];
         features = {
           "default" = [ "std" ];
         };
@@ -32803,33 +18634,7 @@ rec {
         authors = [
           "Microsoft"
         ];
-        dependencies = [
-          {
-            name = "windows-implement";
-            packageId = "windows-implement 0.60.2";
-            usesDefaultFeatures = false;
-          }
-          {
-            name = "windows-interface";
-            packageId = "windows-interface 0.59.3";
-            usesDefaultFeatures = false;
-          }
-          {
-            name = "windows-link";
-            packageId = "windows-link 0.1.3";
-            usesDefaultFeatures = false;
-          }
-          {
-            name = "windows-result";
-            packageId = "windows-result 0.3.4";
-            usesDefaultFeatures = false;
-          }
-          {
-            name = "windows-strings";
-            packageId = "windows-strings 0.4.2";
-            usesDefaultFeatures = false;
-          }
-        ];
+        dependencies = [ { name = "windows-implement"; packageId = "windows-implement 0.60.2"; usesDefaultFeatures = false; } { name = "windows-interface"; packageId = "windows-interface 0.59.3"; usesDefaultFeatures = false; } { name = "windows-link"; packageId = "windows-link 0.1.3"; usesDefaultFeatures = false; } { name = "windows-result"; packageId = "windows-result 0.3.4"; usesDefaultFeatures = false; } { name = "windows-strings"; packageId = "windows-strings 0.4.2"; usesDefaultFeatures = false; } ];
         features = {
           "default" = [ "std" ];
           "std" = [ "windows-result/std" "windows-strings/std" ];
@@ -32842,33 +18647,7 @@ rec {
         edition = "2021";
         sha256 = "1swxpv1a8qvn3bkxv8cn663238h2jccq35ff3nsj61jdsca3ms5q";
         libName = "windows_core";
-        dependencies = [
-          {
-            name = "windows-implement";
-            packageId = "windows-implement 0.60.2";
-            usesDefaultFeatures = false;
-          }
-          {
-            name = "windows-interface";
-            packageId = "windows-interface 0.59.3";
-            usesDefaultFeatures = false;
-          }
-          {
-            name = "windows-link";
-            packageId = "windows-link 0.2.1";
-            usesDefaultFeatures = false;
-          }
-          {
-            name = "windows-result";
-            packageId = "windows-result 0.4.1";
-            usesDefaultFeatures = false;
-          }
-          {
-            name = "windows-strings";
-            packageId = "windows-strings 0.5.1";
-            usesDefaultFeatures = false;
-          }
-        ];
+        dependencies = [ { name = "windows-implement"; packageId = "windows-implement 0.60.2"; usesDefaultFeatures = false; } { name = "windows-interface"; packageId = "windows-interface 0.59.3"; usesDefaultFeatures = false; } { name = "windows-link"; packageId = "windows-link 0.2.1"; usesDefaultFeatures = false; } { name = "windows-result"; packageId = "windows-result 0.4.1"; usesDefaultFeatures = false; } { name = "windows-strings"; packageId = "windows-strings 0.5.1"; usesDefaultFeatures = false; } ];
         features = {
           "default" = [ "std" ];
           "std" = [ "windows-result/std" "windows-strings/std" ];
@@ -32881,23 +18660,7 @@ rec {
         edition = "2021";
         sha256 = "13mdzcdn51ckpzp3frb8glnmkyjr1c30ym9wnzj9zc97hkll2spw";
         libName = "windows_future";
-        dependencies = [
-          {
-            name = "windows-core";
-            packageId = "windows-core 0.61.2";
-            usesDefaultFeatures = false;
-          }
-          {
-            name = "windows-link";
-            packageId = "windows-link 0.1.3";
-            usesDefaultFeatures = false;
-          }
-          {
-            name = "windows-threading";
-            packageId = "windows-threading 0.1.0";
-            usesDefaultFeatures = false;
-          }
-        ];
+        dependencies = [ { name = "windows-core"; packageId = "windows-core 0.61.2"; usesDefaultFeatures = false; } { name = "windows-link"; packageId = "windows-link 0.1.3"; usesDefaultFeatures = false; } { name = "windows-threading"; packageId = "windows-threading 0.1.0"; usesDefaultFeatures = false; } ];
         features = {
           "default" = [ "std" ];
         };
@@ -32908,23 +18671,7 @@ rec {
         edition = "2021";
         sha256 = "1jq5qs2dwzf6rl60f8gr49z2mifxsrdh4y4yfdws467ya41gkmp1";
         libName = "windows_future";
-        dependencies = [
-          {
-            name = "windows-core";
-            packageId = "windows-core 0.62.2";
-            usesDefaultFeatures = false;
-          }
-          {
-            name = "windows-link";
-            packageId = "windows-link 0.2.1";
-            usesDefaultFeatures = false;
-          }
-          {
-            name = "windows-threading";
-            packageId = "windows-threading 0.2.1";
-            usesDefaultFeatures = false;
-          }
-        ];
+        dependencies = [ { name = "windows-core"; packageId = "windows-core 0.62.2"; usesDefaultFeatures = false; } { name = "windows-link"; packageId = "windows-link 0.2.1"; usesDefaultFeatures = false; } { name = "windows-threading"; packageId = "windows-threading 0.2.1"; usesDefaultFeatures = false; } ];
         features = {
           "default" = [ "std" ];
           "std" = [ "windows-core/std" ];
@@ -32941,22 +18688,7 @@ rec {
         authors = [
           "Microsoft"
         ];
-        dependencies = [
-          {
-            name = "proc-macro2";
-            packageId = "proc-macro2";
-          }
-          {
-            name = "quote";
-            packageId = "quote";
-          }
-          {
-            name = "syn";
-            packageId = "syn 2.0.119";
-            usesDefaultFeatures = false;
-            features = [ "parsing" "proc-macro" "printing" "full" "derive" ];
-          }
-        ];
+        dependencies = [ { name = "proc-macro2"; packageId = "proc-macro2"; } { name = "quote"; packageId = "quote"; } { name = "syn"; packageId = "syn 2.0.119"; usesDefaultFeatures = false; features = [ "parsing" "proc-macro" "printing" "full" "derive" ]; } ];
 
       };
       "windows-implement 0.60.2" = rec {
@@ -32966,24 +18698,7 @@ rec {
         sha256 = "1psxhmklzcf3wjs4b8qb42qb6znvc142cb5pa74rsyxm1822wgh5";
         procMacro = true;
         libName = "windows_implement";
-        dependencies = [
-          {
-            name = "proc-macro2";
-            packageId = "proc-macro2";
-            usesDefaultFeatures = false;
-          }
-          {
-            name = "quote";
-            packageId = "quote";
-            usesDefaultFeatures = false;
-          }
-          {
-            name = "syn";
-            packageId = "syn 2.0.119";
-            usesDefaultFeatures = false;
-            features = [ "parsing" "proc-macro" "printing" "full" "clone-impls" ];
-          }
-        ];
+        dependencies = [ { name = "proc-macro2"; packageId = "proc-macro2"; usesDefaultFeatures = false; } { name = "quote"; packageId = "quote"; usesDefaultFeatures = false; } { name = "syn"; packageId = "syn 2.0.119"; usesDefaultFeatures = false; features = [ "parsing" "proc-macro" "printing" "full" "clone-impls" ]; } ];
 
       };
       "windows-interface 0.58.0" = rec {
@@ -32996,22 +18711,7 @@ rec {
         authors = [
           "Microsoft"
         ];
-        dependencies = [
-          {
-            name = "proc-macro2";
-            packageId = "proc-macro2";
-          }
-          {
-            name = "quote";
-            packageId = "quote";
-          }
-          {
-            name = "syn";
-            packageId = "syn 2.0.119";
-            usesDefaultFeatures = false;
-            features = [ "parsing" "proc-macro" "printing" "full" "derive" "clone-impls" ];
-          }
-        ];
+        dependencies = [ { name = "proc-macro2"; packageId = "proc-macro2"; } { name = "quote"; packageId = "quote"; } { name = "syn"; packageId = "syn 2.0.119"; usesDefaultFeatures = false; features = [ "parsing" "proc-macro" "printing" "full" "derive" "clone-impls" ]; } ];
 
       };
       "windows-interface 0.59.3" = rec {
@@ -33021,24 +18721,7 @@ rec {
         sha256 = "0n73cwrn4247d0axrk7gjp08p34x1723483jxjxjdfkh4m56qc9z";
         procMacro = true;
         libName = "windows_interface";
-        dependencies = [
-          {
-            name = "proc-macro2";
-            packageId = "proc-macro2";
-            usesDefaultFeatures = false;
-          }
-          {
-            name = "quote";
-            packageId = "quote";
-            usesDefaultFeatures = false;
-          }
-          {
-            name = "syn";
-            packageId = "syn 2.0.119";
-            usesDefaultFeatures = false;
-            features = [ "parsing" "proc-macro" "printing" "full" "clone-impls" ];
-          }
-        ];
+        dependencies = [ { name = "proc-macro2"; packageId = "proc-macro2"; usesDefaultFeatures = false; } { name = "quote"; packageId = "quote"; usesDefaultFeatures = false; } { name = "syn"; packageId = "syn 2.0.119"; usesDefaultFeatures = false; features = [ "parsing" "proc-macro" "printing" "full" "clone-impls" ]; } ];
 
       };
       "windows-link 0.1.3" = rec {
@@ -33066,18 +18749,7 @@ rec {
         edition = "2021";
         sha256 = "1cf2j8nbqf0hqqa7chnyid91wxsl2m131kn0vl3mqk3c0rlayl4i";
         libName = "windows_numerics";
-        dependencies = [
-          {
-            name = "windows-core";
-            packageId = "windows-core 0.61.2";
-            usesDefaultFeatures = false;
-          }
-          {
-            name = "windows-link";
-            packageId = "windows-link 0.1.3";
-            usesDefaultFeatures = false;
-          }
-        ];
+        dependencies = [ { name = "windows-core"; packageId = "windows-core 0.61.2"; usesDefaultFeatures = false; } { name = "windows-link"; packageId = "windows-link 0.1.3"; usesDefaultFeatures = false; } ];
         features = {
           "default" = [ "std" ];
         };
@@ -33088,18 +18760,7 @@ rec {
         edition = "2021";
         sha256 = "09hgbg8pf89r4090yyhh9q29ppi7yyxkgmga9ascshy19a240bkf";
         libName = "windows_numerics";
-        dependencies = [
-          {
-            name = "windows-core";
-            packageId = "windows-core 0.62.2";
-            usesDefaultFeatures = false;
-          }
-          {
-            name = "windows-link";
-            packageId = "windows-link 0.2.1";
-            usesDefaultFeatures = false;
-          }
-        ];
+        dependencies = [ { name = "windows-core"; packageId = "windows-core 0.62.2"; usesDefaultFeatures = false; } { name = "windows-link"; packageId = "windows-link 0.2.1"; usesDefaultFeatures = false; } ];
         features = {
           "default" = [ "std" ];
           "std" = [ "windows-core/std" ];
@@ -33112,23 +18773,7 @@ rec {
         edition = "2021";
         sha256 = "082p7l615qk8a4g8g15yipc5lghga6cgfhm74wm7zknwzgvjnx82";
         libName = "windows_registry";
-        dependencies = [
-          {
-            name = "windows-link";
-            packageId = "windows-link 0.2.1";
-            usesDefaultFeatures = false;
-          }
-          {
-            name = "windows-result";
-            packageId = "windows-result 0.4.1";
-            usesDefaultFeatures = false;
-          }
-          {
-            name = "windows-strings";
-            packageId = "windows-strings 0.5.1";
-            usesDefaultFeatures = false;
-          }
-        ];
+        dependencies = [ { name = "windows-link"; packageId = "windows-link 0.2.1"; usesDefaultFeatures = false; } { name = "windows-result"; packageId = "windows-result 0.4.1"; usesDefaultFeatures = false; } { name = "windows-strings"; packageId = "windows-strings 0.5.1"; usesDefaultFeatures = false; } ];
         features = {
           "default" = [ "std" ];
           "std" = [ "windows-result/std" "windows-strings/std" ];
@@ -33144,12 +18789,7 @@ rec {
         authors = [
           "Microsoft"
         ];
-        dependencies = [
-          {
-            name = "windows-targets";
-            packageId = "windows-targets 0.52.6";
-          }
-        ];
+        dependencies = [ { name = "windows-targets"; packageId = "windows-targets 0.52.6"; } ];
         features = {
           "default" = [ "std" ];
         };
@@ -33164,13 +18804,7 @@ rec {
         authors = [
           "Microsoft"
         ];
-        dependencies = [
-          {
-            name = "windows-link";
-            packageId = "windows-link 0.1.3";
-            usesDefaultFeatures = false;
-          }
-        ];
+        dependencies = [ { name = "windows-link"; packageId = "windows-link 0.1.3"; usesDefaultFeatures = false; } ];
         features = {
           "default" = [ "std" ];
         };
@@ -33182,13 +18816,7 @@ rec {
         edition = "2021";
         sha256 = "1d9yhmrmmfqh56zlj751s5wfm9a2aa7az9rd7nn5027nxa4zm0bp";
         libName = "windows_result";
-        dependencies = [
-          {
-            name = "windows-link";
-            packageId = "windows-link 0.2.1";
-            usesDefaultFeatures = false;
-          }
-        ];
+        dependencies = [ { name = "windows-link"; packageId = "windows-link 0.2.1"; usesDefaultFeatures = false; } ];
         features = {
           "default" = [ "std" ];
         };
@@ -33203,17 +18831,7 @@ rec {
         authors = [
           "Microsoft"
         ];
-        dependencies = [
-          {
-            name = "windows-result";
-            packageId = "windows-result 0.2.0";
-            usesDefaultFeatures = false;
-          }
-          {
-            name = "windows-targets";
-            packageId = "windows-targets 0.52.6";
-          }
-        ];
+        dependencies = [ { name = "windows-result"; packageId = "windows-result 0.2.0"; usesDefaultFeatures = false; } { name = "windows-targets"; packageId = "windows-targets 0.52.6"; } ];
         features = {
           "default" = [ "std" ];
         };
@@ -33228,13 +18846,7 @@ rec {
         authors = [
           "Microsoft"
         ];
-        dependencies = [
-          {
-            name = "windows-link";
-            packageId = "windows-link 0.1.3";
-            usesDefaultFeatures = false;
-          }
-        ];
+        dependencies = [ { name = "windows-link"; packageId = "windows-link 0.1.3"; usesDefaultFeatures = false; } ];
         features = {
           "default" = [ "std" ];
         };
@@ -33246,13 +18858,7 @@ rec {
         edition = "2021";
         sha256 = "14bhng9jqv4fyl7lqjz3az7vzh8pw0w4am49fsqgcz67d67x0dvq";
         libName = "windows_strings";
-        dependencies = [
-          {
-            name = "windows-link";
-            packageId = "windows-link 0.2.1";
-            usesDefaultFeatures = false;
-          }
-        ];
+        dependencies = [ { name = "windows-link"; packageId = "windows-link 0.2.1"; usesDefaultFeatures = false; } ];
         features = {
           "default" = [ "std" ];
         };
@@ -33267,13 +18873,7 @@ rec {
         authors = [
           "Microsoft"
         ];
-        dependencies = [
-          {
-            name = "windows-targets";
-            packageId = "windows-targets 0.42.2";
-            target = { target, features }: (!(target."windows_raw_dylib" or false));
-          }
-        ];
+        dependencies = [ { name = "windows-targets"; packageId = "windows-targets 0.42.2"; target = { target, features }: (!(target."windows_raw_dylib" or false)); } ];
         features = {
           "Win32_Data" = [ "Win32" ];
           "Win32_Data_HtmlHelp" = [ "Win32_Data" ];
@@ -33554,12 +19154,7 @@ rec {
         authors = [
           "Microsoft"
         ];
-        dependencies = [
-          {
-            name = "windows-targets";
-            packageId = "windows-targets 0.52.6";
-          }
-        ];
+        dependencies = [ { name = "windows-targets"; packageId = "windows-targets 0.52.6"; } ];
         features = {
           "Wdk_Foundation" = [ "Wdk" ];
           "Wdk_Graphics" = [ "Wdk" ];
@@ -33799,13 +19394,7 @@ rec {
         edition = "2021";
         sha256 = "1z7k3y9b6b5h52kid57lvmvm05362zv1v8w0gc7xyv5xphlp44xf";
         libName = "windows_sys";
-        dependencies = [
-          {
-            name = "windows-link";
-            packageId = "windows-link 0.2.1";
-            usesDefaultFeatures = false;
-          }
-        ];
+        dependencies = [ { name = "windows-link"; packageId = "windows-link 0.2.1"; usesDefaultFeatures = false; } ];
         features = {
           "Wdk" = [ "Win32_Foundation" ];
           "Wdk_Devices" = [ "Wdk" ];
@@ -34064,68 +19653,7 @@ rec {
         authors = [
           "Microsoft"
         ];
-        dependencies = [
-          {
-            name = "windows_aarch64_gnullvm";
-            packageId = "windows_aarch64_gnullvm 0.42.2";
-            target = { target, features }: (target.name == "aarch64-pc-windows-gnullvm");
-          }
-          {
-            name = "windows_aarch64_msvc";
-            packageId = "windows_aarch64_msvc 0.42.2";
-            target = { target, features }: (target.name == "aarch64-pc-windows-msvc");
-          }
-          {
-            name = "windows_aarch64_msvc";
-            packageId = "windows_aarch64_msvc 0.42.2";
-            target = { target, features }: (target.name == "aarch64-uwp-windows-msvc");
-          }
-          {
-            name = "windows_i686_gnu";
-            packageId = "windows_i686_gnu 0.42.2";
-            target = { target, features }: (target.name == "i686-pc-windows-gnu");
-          }
-          {
-            name = "windows_i686_gnu";
-            packageId = "windows_i686_gnu 0.42.2";
-            target = { target, features }: (target.name == "i686-uwp-windows-gnu");
-          }
-          {
-            name = "windows_i686_msvc";
-            packageId = "windows_i686_msvc 0.42.2";
-            target = { target, features }: (target.name == "i686-pc-windows-msvc");
-          }
-          {
-            name = "windows_i686_msvc";
-            packageId = "windows_i686_msvc 0.42.2";
-            target = { target, features }: (target.name == "i686-uwp-windows-msvc");
-          }
-          {
-            name = "windows_x86_64_gnu";
-            packageId = "windows_x86_64_gnu 0.42.2";
-            target = { target, features }: (target.name == "x86_64-pc-windows-gnu");
-          }
-          {
-            name = "windows_x86_64_gnu";
-            packageId = "windows_x86_64_gnu 0.42.2";
-            target = { target, features }: (target.name == "x86_64-uwp-windows-gnu");
-          }
-          {
-            name = "windows_x86_64_gnullvm";
-            packageId = "windows_x86_64_gnullvm 0.42.2";
-            target = { target, features }: (target.name == "x86_64-pc-windows-gnullvm");
-          }
-          {
-            name = "windows_x86_64_msvc";
-            packageId = "windows_x86_64_msvc 0.42.2";
-            target = { target, features }: (target.name == "x86_64-pc-windows-msvc");
-          }
-          {
-            name = "windows_x86_64_msvc";
-            packageId = "windows_x86_64_msvc 0.42.2";
-            target = { target, features }: (target.name == "x86_64-uwp-windows-msvc");
-          }
-        ];
+        dependencies = [ { name = "windows_aarch64_gnullvm"; packageId = "windows_aarch64_gnullvm 0.42.2"; target = { target, features }: (target.name == "aarch64-pc-windows-gnullvm"); } { name = "windows_aarch64_msvc"; packageId = "windows_aarch64_msvc 0.42.2"; target = { target, features }: (target.name == "aarch64-pc-windows-msvc"); } { name = "windows_aarch64_msvc"; packageId = "windows_aarch64_msvc 0.42.2"; target = { target, features }: (target.name == "aarch64-uwp-windows-msvc"); } { name = "windows_i686_gnu"; packageId = "windows_i686_gnu 0.42.2"; target = { target, features }: (target.name == "i686-pc-windows-gnu"); } { name = "windows_i686_gnu"; packageId = "windows_i686_gnu 0.42.2"; target = { target, features }: (target.name == "i686-uwp-windows-gnu"); } { name = "windows_i686_msvc"; packageId = "windows_i686_msvc 0.42.2"; target = { target, features }: (target.name == "i686-pc-windows-msvc"); } { name = "windows_i686_msvc"; packageId = "windows_i686_msvc 0.42.2"; target = { target, features }: (target.name == "i686-uwp-windows-msvc"); } { name = "windows_x86_64_gnu"; packageId = "windows_x86_64_gnu 0.42.2"; target = { target, features }: (target.name == "x86_64-pc-windows-gnu"); } { name = "windows_x86_64_gnu"; packageId = "windows_x86_64_gnu 0.42.2"; target = { target, features }: (target.name == "x86_64-uwp-windows-gnu"); } { name = "windows_x86_64_gnullvm"; packageId = "windows_x86_64_gnullvm 0.42.2"; target = { target, features }: (target.name == "x86_64-pc-windows-gnullvm"); } { name = "windows_x86_64_msvc"; packageId = "windows_x86_64_msvc 0.42.2"; target = { target, features }: (target.name == "x86_64-pc-windows-msvc"); } { name = "windows_x86_64_msvc"; packageId = "windows_x86_64_msvc 0.42.2"; target = { target, features }: (target.name == "x86_64-uwp-windows-msvc"); } ];
 
       };
       "windows-targets 0.52.6" = rec {
@@ -34137,48 +19665,7 @@ rec {
         authors = [
           "Microsoft"
         ];
-        dependencies = [
-          {
-            name = "windows_aarch64_gnullvm";
-            packageId = "windows_aarch64_gnullvm 0.52.6";
-            target = { target, features }: (target.name == "aarch64-pc-windows-gnullvm");
-          }
-          {
-            name = "windows_aarch64_msvc";
-            packageId = "windows_aarch64_msvc 0.52.6";
-            target = { target, features }: (("aarch64" == target."arch" or null) && ("msvc" == target."env" or null) && (!(target."windows_raw_dylib" or false)));
-          }
-          {
-            name = "windows_i686_gnu";
-            packageId = "windows_i686_gnu 0.52.6";
-            target = { target, features }: (("x86" == target."arch" or null) && ("gnu" == target."env" or null) && (!("llvm" == target."abi" or null)) && (!(target."windows_raw_dylib" or false)));
-          }
-          {
-            name = "windows_i686_gnullvm";
-            packageId = "windows_i686_gnullvm";
-            target = { target, features }: (target.name == "i686-pc-windows-gnullvm");
-          }
-          {
-            name = "windows_i686_msvc";
-            packageId = "windows_i686_msvc 0.52.6";
-            target = { target, features }: (("x86" == target."arch" or null) && ("msvc" == target."env" or null) && (!(target."windows_raw_dylib" or false)));
-          }
-          {
-            name = "windows_x86_64_gnu";
-            packageId = "windows_x86_64_gnu 0.52.6";
-            target = { target, features }: (("x86_64" == target."arch" or null) && ("gnu" == target."env" or null) && (!("llvm" == target."abi" or null)) && (!(target."windows_raw_dylib" or false)));
-          }
-          {
-            name = "windows_x86_64_gnullvm";
-            packageId = "windows_x86_64_gnullvm 0.52.6";
-            target = { target, features }: (target.name == "x86_64-pc-windows-gnullvm");
-          }
-          {
-            name = "windows_x86_64_msvc";
-            packageId = "windows_x86_64_msvc 0.52.6";
-            target = { target, features }: ((("x86_64" == target."arch" or null) || ("arm64ec" == target."arch" or null)) && ("msvc" == target."env" or null) && (!(target."windows_raw_dylib" or false)));
-          }
-        ];
+        dependencies = [ { name = "windows_aarch64_gnullvm"; packageId = "windows_aarch64_gnullvm 0.52.6"; target = { target, features }: (target.name == "aarch64-pc-windows-gnullvm"); } { name = "windows_aarch64_msvc"; packageId = "windows_aarch64_msvc 0.52.6"; target = { target, features }: (("aarch64" == target."arch" or null) && ("msvc" == target."env" or null) && (!(target."windows_raw_dylib" or false))); } { name = "windows_i686_gnu"; packageId = "windows_i686_gnu 0.52.6"; target = { target, features }: (("x86" == target."arch" or null) && ("gnu" == target."env" or null) && (!("llvm" == target."abi" or null)) && (!(target."windows_raw_dylib" or false))); } { name = "windows_i686_gnullvm"; packageId = "windows_i686_gnullvm"; target = { target, features }: (target.name == "i686-pc-windows-gnullvm"); } { name = "windows_i686_msvc"; packageId = "windows_i686_msvc 0.52.6"; target = { target, features }: (("x86" == target."arch" or null) && ("msvc" == target."env" or null) && (!(target."windows_raw_dylib" or false))); } { name = "windows_x86_64_gnu"; packageId = "windows_x86_64_gnu 0.52.6"; target = { target, features }: (("x86_64" == target."arch" or null) && ("gnu" == target."env" or null) && (!("llvm" == target."abi" or null)) && (!(target."windows_raw_dylib" or false))); } { name = "windows_x86_64_gnullvm"; packageId = "windows_x86_64_gnullvm 0.52.6"; target = { target, features }: (target.name == "x86_64-pc-windows-gnullvm"); } { name = "windows_x86_64_msvc"; packageId = "windows_x86_64_msvc 0.52.6"; target = { target, features }: ((("x86_64" == target."arch" or null) || ("arm64ec" == target."arch" or null)) && ("msvc" == target."env" or null) && (!(target."windows_raw_dylib" or false))); } ];
 
       };
       "windows-threading 0.1.0" = rec {
@@ -34190,13 +19677,7 @@ rec {
         authors = [
           "Microsoft"
         ];
-        dependencies = [
-          {
-            name = "windows-link";
-            packageId = "windows-link 0.1.3";
-            usesDefaultFeatures = false;
-          }
-        ];
+        dependencies = [ { name = "windows-link"; packageId = "windows-link 0.1.3"; usesDefaultFeatures = false; } ];
 
       };
       "windows-threading 0.2.1" = rec {
@@ -34205,13 +19686,7 @@ rec {
         edition = "2021";
         sha256 = "0dsvsy33vxs0153z4n39sqkzx382cjjkrd46rb3z3zfak5dvsj9r";
         libName = "windows_threading";
-        dependencies = [
-          {
-            name = "windows-link";
-            packageId = "windows-link 0.2.1";
-            usesDefaultFeatures = false;
-          }
-        ];
+        dependencies = [ { name = "windows-link"; packageId = "windows-link 0.2.1"; usesDefaultFeatures = false; } ];
 
       };
       "windows_aarch64_gnullvm 0.42.2" = rec {
@@ -34373,236 +19848,7 @@ rec {
           "The winit contributors"
           "Pierre Krieger <pierre.krieger1708@gmail.com>"
         ];
-        dependencies = [
-          {
-            name = "ahash";
-            packageId = "ahash";
-            optional = true;
-            target = { target, features }: ((target."unix" or false) && (!(("redox" == target."os" or null) || (builtins.elem "wasm" target."family") || ("android" == target."os" or null) || ("ios" == target."os" or null) || ("macos" == target."os" or null))));
-            features = [ "no-rng" ];
-          }
-          {
-            name = "android-activity";
-            packageId = "android-activity";
-            target = { target, features }: ("android" == target."os" or null);
-          }
-          {
-            name = "atomic-waker";
-            packageId = "atomic-waker";
-            target = { target, features }: ((builtins.elem "wasm" target."family") && (builtins.elem "atomics" targetFeatures));
-          }
-          {
-            name = "bitflags";
-            packageId = "bitflags 2.13.2";
-          }
-          {
-            name = "block2";
-            packageId = "block2 0.5.1";
-            target = { target, features }: (("ios" == target."os" or null) || ("macos" == target."os" or null));
-          }
-          {
-            name = "calloop";
-            packageId = "calloop 0.13.0";
-            target = { target, features }: ((target."unix" or false) && (!(("redox" == target."os" or null) || (builtins.elem "wasm" target."family") || ("android" == target."os" or null) || ("ios" == target."os" or null) || ("macos" == target."os" or null))));
-          }
-          {
-            name = "concurrent-queue";
-            packageId = "concurrent-queue";
-            usesDefaultFeatures = false;
-            target = { target, features }: ((builtins.elem "wasm" target."family") && (builtins.elem "atomics" targetFeatures));
-          }
-          {
-            name = "core-foundation";
-            packageId = "core-foundation 0.9.4";
-            target = { target, features }: (("ios" == target."os" or null) || ("macos" == target."os" or null));
-          }
-          {
-            name = "core-graphics";
-            packageId = "core-graphics";
-            target = { target, features }: ("macos" == target."os" or null);
-          }
-          {
-            name = "cursor-icon";
-            packageId = "cursor-icon";
-          }
-          {
-            name = "dpi";
-            packageId = "dpi";
-          }
-          {
-            name = "js-sys";
-            packageId = "js-sys";
-            target = { target, features }: (builtins.elem "wasm" target."family");
-          }
-          {
-            name = "libc";
-            packageId = "libc";
-            target = { target, features }: ((target."unix" or false) && (!(("redox" == target."os" or null) || (builtins.elem "wasm" target."family") || ("android" == target."os" or null) || ("ios" == target."os" or null) || ("macos" == target."os" or null))));
-          }
-          {
-            name = "memmap2";
-            packageId = "memmap2";
-            optional = true;
-            target = { target, features }: ((target."unix" or false) && (!(("redox" == target."os" or null) || (builtins.elem "wasm" target."family") || ("android" == target."os" or null) || ("ios" == target."os" or null) || ("macos" == target."os" or null))));
-          }
-          {
-            name = "ndk";
-            packageId = "ndk";
-            usesDefaultFeatures = false;
-            target = { target, features }: ("android" == target."os" or null);
-          }
-          {
-            name = "objc2";
-            packageId = "objc2 0.5.3";
-            target = { target, features }: (("ios" == target."os" or null) || ("macos" == target."os" or null));
-            features = [ "relax-sign-encoding" ];
-          }
-          {
-            name = "objc2-app-kit";
-            packageId = "objc2-app-kit";
-            target = { target, features }: ("macos" == target."os" or null);
-            features = [ "NSAppearance" "NSApplication" "NSBitmapImageRep" "NSButton" "NSColor" "NSControl" "NSCursor" "NSDragging" "NSEvent" "NSGraphics" "NSGraphicsContext" "NSImage" "NSImageRep" "NSMenu" "NSMenuItem" "NSOpenGLView" "NSPasteboard" "NSResponder" "NSRunningApplication" "NSScreen" "NSTextInputClient" "NSTextInputContext" "NSView" "NSWindow" "NSWindowScripting" "NSWindowTabGroup" ];
-          }
-          {
-            name = "objc2-foundation";
-            packageId = "objc2-foundation 0.2.2";
-            target = { target, features }: ("ios" == target."os" or null);
-            features = [ "block2" "dispatch" "NSArray" "NSEnumerator" "NSGeometry" "NSObjCRuntime" "NSOperation" "NSString" "NSProcessInfo" "NSThread" "NSSet" ];
-          }
-          {
-            name = "objc2-foundation";
-            packageId = "objc2-foundation 0.2.2";
-            target = { target, features }: ("macos" == target."os" or null);
-            features = [ "block2" "dispatch" "NSArray" "NSAttributedString" "NSData" "NSDictionary" "NSDistributedNotificationCenter" "NSEnumerator" "NSKeyValueObserving" "NSNotification" "NSObjCRuntime" "NSPathUtilities" "NSProcessInfo" "NSRunLoop" "NSString" "NSThread" "NSValue" ];
-          }
-          {
-            name = "objc2-ui-kit";
-            packageId = "objc2-ui-kit";
-            target = { target, features }: ("ios" == target."os" or null);
-            features = [ "UIApplication" "UIDevice" "UIEvent" "UIGeometry" "UIGestureRecognizer" "UITextInput" "UITextInputTraits" "UIOrientation" "UIPanGestureRecognizer" "UIPinchGestureRecognizer" "UIResponder" "UIRotationGestureRecognizer" "UIScreen" "UIScreenMode" "UITapGestureRecognizer" "UITouch" "UITraitCollection" "UIView" "UIViewController" "UIWindow" ];
-          }
-          {
-            name = "orbclient";
-            packageId = "orbclient";
-            usesDefaultFeatures = false;
-            target = { target, features }: ("redox" == target."os" or null);
-          }
-          {
-            name = "pin-project";
-            packageId = "pin-project";
-            target = { target, features }: (builtins.elem "wasm" target."family");
-          }
-          {
-            name = "raw-window-handle";
-            packageId = "raw-window-handle";
-            rename = "rwh_06";
-            optional = true;
-            features = [ "std" ];
-          }
-          {
-            name = "redox_syscall";
-            packageId = "redox_syscall 0.4.1";
-            target = { target, features }: ("redox" == target."os" or null);
-          }
-          {
-            name = "rustix";
-            packageId = "rustix 0.38.44";
-            usesDefaultFeatures = false;
-            target = { target, features }: ((target."unix" or false) && (!(("redox" == target."os" or null) || (builtins.elem "wasm" target."family") || ("android" == target."os" or null) || ("ios" == target."os" or null) || ("macos" == target."os" or null))));
-            features = [ "std" "system" "thread" "process" ];
-          }
-          {
-            name = "sctk-adwaita";
-            packageId = "sctk-adwaita";
-            optional = true;
-            usesDefaultFeatures = false;
-            target = { target, features }: ((target."unix" or false) && (!(("redox" == target."os" or null) || (builtins.elem "wasm" target."family") || ("android" == target."os" or null) || ("ios" == target."os" or null) || ("macos" == target."os" or null))));
-          }
-          {
-            name = "smithay-client-toolkit";
-            packageId = "smithay-client-toolkit";
-            rename = "sctk";
-            optional = true;
-            usesDefaultFeatures = false;
-            target = { target, features }: ((target."unix" or false) && (!(("redox" == target."os" or null) || (builtins.elem "wasm" target."family") || ("android" == target."os" or null) || ("ios" == target."os" or null) || ("macos" == target."os" or null))));
-            features = [ "calloop" ];
-          }
-          {
-            name = "smol_str";
-            packageId = "smol_str";
-          }
-          {
-            name = "tracing";
-            packageId = "tracing";
-            usesDefaultFeatures = false;
-          }
-          {
-            name = "unicode-segmentation";
-            packageId = "unicode-segmentation";
-            target = { target, features }: ("windows" == target."os" or null);
-          }
-          {
-            name = "wasm-bindgen";
-            packageId = "wasm-bindgen";
-            target = { target, features }: (builtins.elem "wasm" target."family");
-          }
-          {
-            name = "wasm-bindgen-futures";
-            packageId = "wasm-bindgen-futures";
-            target = { target, features }: (builtins.elem "wasm" target."family");
-          }
-          {
-            name = "wayland-backend";
-            packageId = "wayland-backend";
-            optional = true;
-            usesDefaultFeatures = false;
-            target = { target, features }: ((target."unix" or false) && (!(("redox" == target."os" or null) || (builtins.elem "wasm" target."family") || ("android" == target."os" or null) || ("ios" == target."os" or null) || ("macos" == target."os" or null))));
-            features = [ "client_system" ];
-          }
-          {
-            name = "wayland-client";
-            packageId = "wayland-client";
-            optional = true;
-            target = { target, features }: ((target."unix" or false) && (!(("redox" == target."os" or null) || (builtins.elem "wasm" target."family") || ("android" == target."os" or null) || ("ios" == target."os" or null) || ("macos" == target."os" or null))));
-          }
-          {
-            name = "wayland-protocols";
-            packageId = "wayland-protocols";
-            optional = true;
-            target = { target, features }: ((target."unix" or false) && (!(("redox" == target."os" or null) || (builtins.elem "wasm" target."family") || ("android" == target."os" or null) || ("ios" == target."os" or null) || ("macos" == target."os" or null))));
-            features = [ "staging" ];
-          }
-          {
-            name = "wayland-protocols-plasma";
-            packageId = "wayland-protocols-plasma";
-            optional = true;
-            target = { target, features }: ((target."unix" or false) && (!(("redox" == target."os" or null) || (builtins.elem "wasm" target."family") || ("android" == target."os" or null) || ("ios" == target."os" or null) || ("macos" == target."os" or null))));
-            features = [ "client" ];
-          }
-          {
-            name = "web-sys";
-            packageId = "web-sys";
-            rename = "web_sys";
-            target = { target, features }: (builtins.elem "wasm" target."family");
-            features = [ "AbortController" "AbortSignal" "Blob" "BlobPropertyBag" "console" "CssStyleDeclaration" "Document" "DomException" "DomRect" "DomRectReadOnly" "Element" "Event" "EventTarget" "FocusEvent" "HtmlCanvasElement" "HtmlElement" "HtmlImageElement" "ImageBitmap" "ImageBitmapOptions" "ImageBitmapRenderingContext" "ImageData" "IntersectionObserver" "IntersectionObserverEntry" "KeyboardEvent" "MediaQueryList" "MessageChannel" "MessagePort" "Navigator" "Node" "OrientationLockType" "OrientationType" "PageTransitionEvent" "Permissions" "PermissionState" "PermissionStatus" "PointerEvent" "PremultiplyAlpha" "ResizeObserver" "ResizeObserverBoxOptions" "ResizeObserverEntry" "ResizeObserverOptions" "ResizeObserverSize" "Screen" "ScreenOrientation" "Url" "VisibilityState" "WheelEvent" "Window" "Worker" ];
-          }
-          {
-            name = "web-time";
-            packageId = "web-time";
-            target = { target, features }: (builtins.elem "wasm" target."family");
-          }
-          {
-            name = "windows-sys";
-            packageId = "windows-sys 0.52.0";
-            target = { target, features }: ("windows" == target."os" or null);
-            features = [ "Win32_Devices_HumanInterfaceDevice" "Win32_Foundation" "Win32_Globalization" "Win32_Graphics_Dwm" "Win32_Graphics_Gdi" "Win32_Media" "Win32_System_Com_StructuredStorage" "Win32_System_Com" "Win32_System_LibraryLoader" "Win32_System_Ole" "Win32_Security" "Win32_System_SystemInformation" "Win32_System_SystemServices" "Win32_System_Threading" "Win32_System_WindowsProgramming" "Win32_UI_Accessibility" "Win32_UI_Controls" "Win32_UI_HiDpi" "Win32_UI_Input_Ime" "Win32_UI_Input_KeyboardAndMouse" "Win32_UI_Input_Pointer" "Win32_UI_Input_Touch" "Win32_UI_Shell" "Win32_UI_TextServices" "Win32_UI_WindowsAndMessaging" ];
-          }
-          {
-            name = "xkbcommon-dl";
-            packageId = "xkbcommon-dl";
-            target = { target, features }: ((target."unix" or false) && (!(("redox" == target."os" or null) || (builtins.elem "wasm" target."family") || ("android" == target."os" or null) || ("ios" == target."os" or null) || ("macos" == target."os" or null))));
-          }
-        ];
+        dependencies = [ { name = "ahash"; packageId = "ahash"; optional = true; target = { target, features }: ((target."unix" or false) && (!(("redox" == target."os" or null) || (builtins.elem "wasm" target."family") || ("android" == target."os" or null) || ("ios" == target."os" or null) || ("macos" == target."os" or null)))); features = [ "no-rng" ]; } { name = "android-activity"; packageId = "android-activity"; target = { target, features }: ("android" == target."os" or null); } { name = "atomic-waker"; packageId = "atomic-waker"; target = { target, features }: ((builtins.elem "wasm" target."family") && (builtins.elem "atomics" targetFeatures)); } { name = "bitflags"; packageId = "bitflags 2.13.2"; } { name = "block2"; packageId = "block2 0.5.1"; target = { target, features }: (("ios" == target."os" or null) || ("macos" == target."os" or null)); } { name = "calloop"; packageId = "calloop 0.13.0"; target = { target, features }: ((target."unix" or false) && (!(("redox" == target."os" or null) || (builtins.elem "wasm" target."family") || ("android" == target."os" or null) || ("ios" == target."os" or null) || ("macos" == target."os" or null)))); } { name = "concurrent-queue"; packageId = "concurrent-queue"; usesDefaultFeatures = false; target = { target, features }: ((builtins.elem "wasm" target."family") && (builtins.elem "atomics" targetFeatures)); } { name = "core-foundation"; packageId = "core-foundation 0.9.4"; target = { target, features }: (("ios" == target."os" or null) || ("macos" == target."os" or null)); } { name = "core-graphics"; packageId = "core-graphics"; target = { target, features }: ("macos" == target."os" or null); } { name = "cursor-icon"; packageId = "cursor-icon"; } { name = "dpi"; packageId = "dpi"; } { name = "js-sys"; packageId = "js-sys"; target = { target, features }: (builtins.elem "wasm" target."family"); } { name = "libc"; packageId = "libc"; target = { target, features }: ((target."unix" or false) && (!(("redox" == target."os" or null) || (builtins.elem "wasm" target."family") || ("android" == target."os" or null) || ("ios" == target."os" or null) || ("macos" == target."os" or null)))); } { name = "memmap2"; packageId = "memmap2"; optional = true; target = { target, features }: ((target."unix" or false) && (!(("redox" == target."os" or null) || (builtins.elem "wasm" target."family") || ("android" == target."os" or null) || ("ios" == target."os" or null) || ("macos" == target."os" or null)))); } { name = "ndk"; packageId = "ndk"; usesDefaultFeatures = false; target = { target, features }: ("android" == target."os" or null); } { name = "objc2"; packageId = "objc2 0.5.3"; target = { target, features }: (("ios" == target."os" or null) || ("macos" == target."os" or null)); features = [ "relax-sign-encoding" ]; } { name = "objc2-app-kit"; packageId = "objc2-app-kit"; target = { target, features }: ("macos" == target."os" or null); features = [ "NSAppearance" "NSApplication" "NSBitmapImageRep" "NSButton" "NSColor" "NSControl" "NSCursor" "NSDragging" "NSEvent" "NSGraphics" "NSGraphicsContext" "NSImage" "NSImageRep" "NSMenu" "NSMenuItem" "NSOpenGLView" "NSPasteboard" "NSResponder" "NSRunningApplication" "NSScreen" "NSTextInputClient" "NSTextInputContext" "NSView" "NSWindow" "NSWindowScripting" "NSWindowTabGroup" ]; } { name = "objc2-foundation"; packageId = "objc2-foundation 0.2.2"; target = { target, features }: ("ios" == target."os" or null); features = [ "block2" "dispatch" "NSArray" "NSEnumerator" "NSGeometry" "NSObjCRuntime" "NSOperation" "NSString" "NSProcessInfo" "NSThread" "NSSet" ]; } { name = "objc2-foundation"; packageId = "objc2-foundation 0.2.2"; target = { target, features }: ("macos" == target."os" or null); features = [ "block2" "dispatch" "NSArray" "NSAttributedString" "NSData" "NSDictionary" "NSDistributedNotificationCenter" "NSEnumerator" "NSKeyValueObserving" "NSNotification" "NSObjCRuntime" "NSPathUtilities" "NSProcessInfo" "NSRunLoop" "NSString" "NSThread" "NSValue" ]; } { name = "objc2-ui-kit"; packageId = "objc2-ui-kit"; target = { target, features }: ("ios" == target."os" or null); features = [ "UIApplication" "UIDevice" "UIEvent" "UIGeometry" "UIGestureRecognizer" "UITextInput" "UITextInputTraits" "UIOrientation" "UIPanGestureRecognizer" "UIPinchGestureRecognizer" "UIResponder" "UIRotationGestureRecognizer" "UIScreen" "UIScreenMode" "UITapGestureRecognizer" "UITouch" "UITraitCollection" "UIView" "UIViewController" "UIWindow" ]; } { name = "orbclient"; packageId = "orbclient"; usesDefaultFeatures = false; target = { target, features }: ("redox" == target."os" or null); } { name = "pin-project"; packageId = "pin-project"; target = { target, features }: (builtins.elem "wasm" target."family"); } { name = "raw-window-handle"; packageId = "raw-window-handle"; rename = "rwh_06"; optional = true; features = [ "std" ]; } { name = "redox_syscall"; packageId = "redox_syscall 0.4.1"; target = { target, features }: ("redox" == target."os" or null); } { name = "rustix"; packageId = "rustix 0.38.44"; usesDefaultFeatures = false; target = { target, features }: ((target."unix" or false) && (!(("redox" == target."os" or null) || (builtins.elem "wasm" target."family") || ("android" == target."os" or null) || ("ios" == target."os" or null) || ("macos" == target."os" or null)))); features = [ "std" "system" "thread" "process" ]; } { name = "sctk-adwaita"; packageId = "sctk-adwaita"; optional = true; usesDefaultFeatures = false; target = { target, features }: ((target."unix" or false) && (!(("redox" == target."os" or null) || (builtins.elem "wasm" target."family") || ("android" == target."os" or null) || ("ios" == target."os" or null) || ("macos" == target."os" or null)))); } { name = "smithay-client-toolkit"; packageId = "smithay-client-toolkit"; rename = "sctk"; optional = true; usesDefaultFeatures = false; target = { target, features }: ((target."unix" or false) && (!(("redox" == target."os" or null) || (builtins.elem "wasm" target."family") || ("android" == target."os" or null) || ("ios" == target."os" or null) || ("macos" == target."os" or null)))); features = [ "calloop" ]; } { name = "smol_str"; packageId = "smol_str"; } { name = "tracing"; packageId = "tracing"; usesDefaultFeatures = false; } { name = "unicode-segmentation"; packageId = "unicode-segmentation"; target = { target, features }: ("windows" == target."os" or null); } { name = "wasm-bindgen"; packageId = "wasm-bindgen"; target = { target, features }: (builtins.elem "wasm" target."family"); } { name = "wasm-bindgen-futures"; packageId = "wasm-bindgen-futures"; target = { target, features }: (builtins.elem "wasm" target."family"); } { name = "wayland-backend"; packageId = "wayland-backend"; optional = true; usesDefaultFeatures = false; target = { target, features }: ((target."unix" or false) && (!(("redox" == target."os" or null) || (builtins.elem "wasm" target."family") || ("android" == target."os" or null) || ("ios" == target."os" or null) || ("macos" == target."os" or null)))); features = [ "client_system" ]; } { name = "wayland-client"; packageId = "wayland-client"; optional = true; target = { target, features }: ((target."unix" or false) && (!(("redox" == target."os" or null) || (builtins.elem "wasm" target."family") || ("android" == target."os" or null) || ("ios" == target."os" or null) || ("macos" == target."os" or null)))); } { name = "wayland-protocols"; packageId = "wayland-protocols"; optional = true; target = { target, features }: ((target."unix" or false) && (!(("redox" == target."os" or null) || (builtins.elem "wasm" target."family") || ("android" == target."os" or null) || ("ios" == target."os" or null) || ("macos" == target."os" or null)))); features = [ "staging" ]; } { name = "wayland-protocols-plasma"; packageId = "wayland-protocols-plasma"; optional = true; target = { target, features }: ((target."unix" or false) && (!(("redox" == target."os" or null) || (builtins.elem "wasm" target."family") || ("android" == target."os" or null) || ("ios" == target."os" or null) || ("macos" == target."os" or null)))); features = [ "client" ]; } { name = "web-sys"; packageId = "web-sys"; rename = "web_sys"; target = { target, features }: (builtins.elem "wasm" target."family"); features = [ "AbortController" "AbortSignal" "Blob" "BlobPropertyBag" "console" "CssStyleDeclaration" "Document" "DomException" "DomRect" "DomRectReadOnly" "Element" "Event" "EventTarget" "FocusEvent" "HtmlCanvasElement" "HtmlElement" "HtmlImageElement" "ImageBitmap" "ImageBitmapOptions" "ImageBitmapRenderingContext" "ImageData" "IntersectionObserver" "IntersectionObserverEntry" "KeyboardEvent" "MediaQueryList" "MessageChannel" "MessagePort" "Navigator" "Node" "OrientationLockType" "OrientationType" "PageTransitionEvent" "Permissions" "PermissionState" "PermissionStatus" "PointerEvent" "PremultiplyAlpha" "ResizeObserver" "ResizeObserverBoxOptions" "ResizeObserverEntry" "ResizeObserverOptions" "ResizeObserverSize" "Screen" "ScreenOrientation" "Url" "VisibilityState" "WheelEvent" "Window" "Worker" ]; } { name = "web-time"; packageId = "web-time"; target = { target, features }: (builtins.elem "wasm" target."family"); } { name = "windows-sys"; packageId = "windows-sys 0.52.0"; target = { target, features }: ("windows" == target."os" or null); features = [ "Win32_Devices_HumanInterfaceDevice" "Win32_Foundation" "Win32_Globalization" "Win32_Graphics_Dwm" "Win32_Graphics_Gdi" "Win32_Media" "Win32_System_Com_StructuredStorage" "Win32_System_Com" "Win32_System_LibraryLoader" "Win32_System_Ole" "Win32_Security" "Win32_System_SystemInformation" "Win32_System_SystemServices" "Win32_System_Threading" "Win32_System_WindowsProgramming" "Win32_UI_Accessibility" "Win32_UI_Controls" "Win32_UI_HiDpi" "Win32_UI_Input_Ime" "Win32_UI_Input_KeyboardAndMouse" "Win32_UI_Input_Pointer" "Win32_UI_Input_Touch" "Win32_UI_Shell" "Win32_UI_TextServices" "Win32_UI_WindowsAndMessaging" ]; } { name = "xkbcommon-dl"; packageId = "xkbcommon-dl"; target = { target, features }: ((target."unix" or false) && (!(("redox" == target."os" or null) || (builtins.elem "wasm" target."family") || ("android" == target."os" or null) || ("ios" == target."os" or null) || ("macos" == target."os" or null)))); } ];
         buildDependencies = [
           {
             name = "cfg_aliases";
@@ -34652,14 +19898,7 @@ rec {
         version = "0.7.15";
         edition = "2021";
         sha256 = "0i9rkl2rqpbnnxlgs20gmkj3nd0b2k8q55mjmpc2ybb84xwxjyfz";
-        dependencies = [
-          {
-            name = "memchr";
-            packageId = "memchr";
-            optional = true;
-            usesDefaultFeatures = false;
-          }
-        ];
+        dependencies = [ { name = "memchr"; packageId = "memchr"; optional = true; usesDefaultFeatures = false; } ];
         features = {
           "debug" = [ "std" "dep:anstream" "dep:anstyle" "dep:is_terminal_polyfill" "dep:terminal_size" ];
           "default" = [ "std" ];
@@ -34674,14 +19913,7 @@ rec {
         version = "1.0.5";
         edition = "2021";
         sha256 = "1vvs4zmisyxxp1igpjpi87z26d6wl3q98shcvx68gazhklcr6fwc";
-        dependencies = [
-          {
-            name = "memchr";
-            packageId = "memchr";
-            optional = true;
-            usesDefaultFeatures = false;
-          }
-        ];
+        dependencies = [ { name = "memchr"; packageId = "memchr"; optional = true; usesDefaultFeatures = false; } ];
         features = {
           "ascii" = [ "parser" ];
           "binary" = [ "parser" ];
@@ -34702,13 +19934,7 @@ rec {
         authors = [
           "Igor Shaula <gentoo90@gmail.com>"
         ];
-        dependencies = [
-          {
-            name = "winapi";
-            packageId = "winapi";
-            features = [ "impl-default" "impl-debug" "minwindef" "minwinbase" "timezoneapi" "winerror" "winnt" "winreg" "handleapi" ];
-          }
-        ];
+        dependencies = [ { name = "winapi"; packageId = "winapi"; features = [ "impl-default" "impl-debug" "minwindef" "minwinbase" "timezoneapi" "winerror" "winnt" "winreg" "handleapi" ]; } ];
         features = {
           "chrono" = [ "dep:chrono" ];
           "serde" = [ "dep:serde" ];
@@ -34721,107 +19947,7 @@ rec {
         version = "0.1.0";
         edition = "2021";
         src = lib.cleanSourceWith { filter = sourceFilter;  src = ./crates/wire; };
-        dependencies = [
-          {
-            name = "arc-swap";
-            packageId = "arc-swap";
-          }
-          {
-            name = "async-trait";
-            packageId = "async-trait";
-          }
-          {
-            name = "bytes";
-            packageId = "bytes";
-          }
-          {
-            name = "cell_map";
-            packageId = "cell_map";
-          }
-          {
-            name = "dma-buf";
-            packageId = "dma-buf";
-            target = { target, features }: ("linux" == target."os" or null);
-          }
-          {
-            name = "futures-util";
-            packageId = "futures-util";
-            usesDefaultFeatures = false;
-            features = [ "alloc" "sink" "std" ];
-          }
-          {
-            name = "iroh";
-            packageId = "iroh";
-            usesDefaultFeatures = false;
-            features = [ "tls-aws-lc-rs" ];
-          }
-          {
-            name = "iroh-tickets";
-            packageId = "iroh-tickets";
-          }
-          {
-            name = "noq-proto";
-            packageId = "noq-proto";
-            usesDefaultFeatures = false;
-          }
-          {
-            name = "prost";
-            packageId = "prost";
-          }
-          {
-            name = "rustix";
-            packageId = "rustix 1.1.5";
-            features = [ "fs" "termios" "process" "pty" "net" "event" "stdio" ];
-          }
-          {
-            name = "serde";
-            packageId = "serde";
-            features = [ "derive" ];
-          }
-          {
-            name = "serde_json";
-            packageId = "serde_json";
-          }
-          {
-            name = "smithay";
-            packageId = "smithay";
-            usesDefaultFeatures = false;
-            features = [ "wayland_frontend" "renderer_pixman" "desktop" "xwayland" "backend_drm" ];
-          }
-          {
-            name = "strum";
-            packageId = "strum";
-            features = [ "derive" ];
-          }
-          {
-            name = "tokio";
-            packageId = "tokio";
-            features = [ "io-util" "net" "sync" "rt" "macros" "time" ];
-          }
-          {
-            name = "tokio-util";
-            packageId = "tokio-util";
-            usesDefaultFeatures = false;
-            features = [ "codec" ];
-          }
-          {
-            name = "tracing";
-            packageId = "tracing";
-            features = [ "log" ];
-          }
-          {
-            name = "wlr-capture";
-            packageId = "wlr-capture";
-            usesDefaultFeatures = false;
-            target = { target, features }: ("linux" == target."os" or null);
-          }
-          {
-            name = "yuvutils-rs";
-            packageId = "yuvutils-rs";
-            rename = "yuv";
-            target = { target, features }: ("linux" == target."os" or null);
-          }
-        ];
+        dependencies = [ { name = "arc-swap"; packageId = "arc-swap"; } { name = "async-trait"; packageId = "async-trait"; } { name = "bytes"; packageId = "bytes"; } { name = "cell_map"; packageId = "cell_map"; } { name = "dma-buf"; packageId = "dma-buf"; target = { target, features }: ("linux" == target."os" or null); } { name = "futures-util"; packageId = "futures-util"; usesDefaultFeatures = false; features = [ "alloc" "sink" "std" ]; } { name = "iroh"; packageId = "iroh"; usesDefaultFeatures = false; features = [ "tls-aws-lc-rs" ]; } { name = "iroh-tickets"; packageId = "iroh-tickets"; } { name = "noq-proto"; packageId = "noq-proto"; usesDefaultFeatures = false; } { name = "prost"; packageId = "prost"; } { name = "rustix"; packageId = "rustix 1.1.5"; features = [ "fs" "termios" "process" "pty" "net" "event" "stdio" ]; } { name = "serde"; packageId = "serde"; features = [ "derive" ]; } { name = "serde_json"; packageId = "serde_json"; } { name = "smithay"; packageId = "smithay"; usesDefaultFeatures = false; features = [ "wayland_frontend" "renderer_pixman" "desktop" "xwayland" "backend_drm" ]; } { name = "strum"; packageId = "strum"; features = [ "derive" ]; } { name = "tokio"; packageId = "tokio"; features = [ "io-util" "net" "sync" "rt" "macros" "time" ]; } { name = "tokio-util"; packageId = "tokio-util"; usesDefaultFeatures = false; features = [ "codec" ]; } { name = "tracing"; packageId = "tracing"; features = [ "log" ]; } { name = "wlr-capture"; packageId = "wlr-capture"; usesDefaultFeatures = false; target = { target, features }: ("linux" == target."os" or null); } { name = "yuvutils-rs"; packageId = "yuvutils-rs"; rename = "yuv"; target = { target, features }: ("linux" == target."os" or null); } ];
         buildDependencies = [
           {
             name = "prost-build";
@@ -34865,53 +19991,7 @@ rec {
         authors = [
           "Stéphane Jourdois <stephane@jourdois.fr>"
         ];
-        dependencies = [
-          {
-            name = "edgefirst-egl";
-            packageId = "edgefirst-egl";
-            features = [ "dynamic" ];
-          }
-          {
-            name = "glow";
-            packageId = "glow 0.17.0";
-          }
-          {
-            name = "libloading";
-            packageId = "libloading 0.9.1";
-          }
-          {
-            name = "rustix";
-            packageId = "rustix 1.1.5";
-            features = [ "fs" "mm" "event" "process" ];
-          }
-          {
-            name = "thiserror";
-            packageId = "thiserror 2.0.21";
-          }
-          {
-            name = "wayland-backend";
-            packageId = "wayland-backend";
-          }
-          {
-            name = "wayland-client";
-            packageId = "wayland-client";
-            features = [ "system" ];
-          }
-          {
-            name = "wayland-protocols";
-            packageId = "wayland-protocols";
-            features = [ "staging" "client" "unstable" ];
-          }
-          {
-            name = "wayland-protocols-wlr";
-            packageId = "wayland-protocols-wlr";
-            features = [ "client" ];
-          }
-          {
-            name = "wayland-scanner";
-            packageId = "wayland-scanner";
-          }
-        ];
+        dependencies = [ { name = "edgefirst-egl"; packageId = "edgefirst-egl"; features = [ "dynamic" ]; } { name = "glow"; packageId = "glow 0.17.0"; } { name = "libloading"; packageId = "libloading 0.9.1"; } { name = "rustix"; packageId = "rustix 1.1.5"; features = [ "fs" "mm" "event" "process" ]; } { name = "thiserror"; packageId = "thiserror 2.0.21"; } { name = "wayland-backend"; packageId = "wayland-backend"; } { name = "wayland-client"; packageId = "wayland-client"; features = [ "system" ]; } { name = "wayland-protocols"; packageId = "wayland-protocols"; features = [ "staging" "client" "unstable" ]; } { name = "wayland-protocols-wlr"; packageId = "wayland-protocols-wlr"; features = [ "client" ]; } { name = "wayland-scanner"; packageId = "wayland-scanner"; } ];
         features = {
           "audio" = [ "video" "dep:pipewire" ];
           "audio-fallback" = [ "audio" "ffmpeg-next/device" ];
@@ -34936,48 +20016,7 @@ rec {
         authors = [
           "Ohad Ravid <ohad.rv@gmail.com>"
         ];
-        dependencies = [
-          {
-            name = "chrono";
-            packageId = "chrono";
-            optional = true;
-            usesDefaultFeatures = false;
-            target = { target, features }: ("windows" == target."os" or null);
-            features = [ "clock" "std" "serde" ];
-          }
-          {
-            name = "futures";
-            packageId = "futures";
-            target = { target, features }: ("windows" == target."os" or null);
-          }
-          {
-            name = "log";
-            packageId = "log";
-            target = { target, features }: ("windows" == target."os" or null);
-          }
-          {
-            name = "serde";
-            packageId = "serde";
-            target = { target, features }: ("windows" == target."os" or null);
-            features = [ "derive" ];
-          }
-          {
-            name = "thiserror";
-            packageId = "thiserror 2.0.21";
-            target = { target, features }: ("windows" == target."os" or null);
-          }
-          {
-            name = "windows";
-            packageId = "windows 0.62.2";
-            target = { target, features }: ("windows" == target."os" or null);
-            features = [ "Win32_Foundation" "Win32_Security" "Win32_System_Com" "Win32_System_Ole" "Win32_System_Rpc" "Win32_System_Wmi" "Win32_System_Variant" ];
-          }
-          {
-            name = "windows-core";
-            packageId = "windows-core 0.62.2";
-            target = { target, features }: ("windows" == target."os" or null);
-          }
-        ];
+        dependencies = [ { name = "chrono"; packageId = "chrono"; optional = true; usesDefaultFeatures = false; target = { target, features }: ("windows" == target."os" or null); features = [ "clock" "std" "serde" ]; } { name = "futures"; packageId = "futures"; target = { target, features }: ("windows" == target."os" or null); } { name = "log"; packageId = "log"; target = { target, features }: ("windows" == target."os" or null); } { name = "serde"; packageId = "serde"; target = { target, features }: ("windows" == target."os" or null); features = [ "derive" ]; } { name = "thiserror"; packageId = "thiserror 2.0.21"; target = { target, features }: ("windows" == target."os" or null); } { name = "windows"; packageId = "windows 0.62.2"; target = { target, features }: ("windows" == target."os" or null); features = [ "Win32_Foundation" "Win32_Security" "Win32_System_Com" "Win32_System_Ole" "Win32_System_Rpc" "Win32_System_Wmi" "Win32_System_Variant" ]; } { name = "windows-core"; packageId = "windows-core 0.62.2"; target = { target, features }: ("windows" == target."os" or null); } ];
         features = {
           "chrono" = [ "dep:chrono" ];
           "default" = [ "chrono" ];
@@ -35007,51 +20046,7 @@ rec {
         authors = [
           "Naja Melan <najamelan@autistici.org>"
         ];
-        dependencies = [
-          {
-            name = "async_io_stream";
-            packageId = "async_io_stream";
-            features = [ "map_pharos" ];
-          }
-          {
-            name = "futures";
-            packageId = "futures";
-            usesDefaultFeatures = false;
-          }
-          {
-            name = "js-sys";
-            packageId = "js-sys";
-          }
-          {
-            name = "log";
-            packageId = "log";
-          }
-          {
-            name = "pharos";
-            packageId = "pharos";
-          }
-          {
-            name = "send_wrapper";
-            packageId = "send_wrapper";
-          }
-          {
-            name = "thiserror";
-            packageId = "thiserror 2.0.21";
-          }
-          {
-            name = "wasm-bindgen";
-            packageId = "wasm-bindgen";
-          }
-          {
-            name = "wasm-bindgen-futures";
-            packageId = "wasm-bindgen-futures";
-          }
-          {
-            name = "web-sys";
-            packageId = "web-sys";
-            features = [ "BinaryType" "Blob" "console" "MessageEvent" "WebSocket" "CloseEvent" "DomException" ];
-          }
-        ];
+        dependencies = [ { name = "async_io_stream"; packageId = "async_io_stream"; features = [ "map_pharos" ]; } { name = "futures"; packageId = "futures"; usesDefaultFeatures = false; } { name = "js-sys"; packageId = "js-sys"; } { name = "log"; packageId = "log"; } { name = "pharos"; packageId = "pharos"; } { name = "send_wrapper"; packageId = "send_wrapper"; } { name = "thiserror"; packageId = "thiserror 2.0.21"; } { name = "wasm-bindgen"; packageId = "wasm-bindgen"; } { name = "wasm-bindgen-futures"; packageId = "wasm-bindgen-futures"; } { name = "web-sys"; packageId = "web-sys"; features = [ "BinaryType" "Blob" "console" "MessageEvent" "WebSocket" "CloseEvent" "DomException" ]; } ];
         buildDependencies = [
           {
             name = "rustc_version";
@@ -35080,24 +20075,7 @@ rec {
           "Eduardo Sánchez Muñoz <eduardosm-dev@e64.io>"
           "notgull <jtnunley01@gmail.com>"
         ];
-        dependencies = [
-          {
-            name = "gethostname";
-            packageId = "gethostname";
-          }
-          {
-            name = "rustix";
-            packageId = "rustix 1.1.5";
-            usesDefaultFeatures = false;
-            features = [ "std" "event" "fs" "net" "system" ];
-          }
-          {
-            name = "x11rb-protocol";
-            packageId = "x11rb-protocol";
-            usesDefaultFeatures = false;
-            features = [ "std" ];
-          }
-        ];
+        dependencies = [ { name = "gethostname"; packageId = "gethostname"; } { name = "rustix"; packageId = "rustix 1.1.5"; usesDefaultFeatures = false; features = [ "std" "event" "fs" "net" "system" ]; } { name = "x11rb-protocol"; packageId = "x11rb-protocol"; usesDefaultFeatures = false; features = [ "std" ]; } ];
         features = {
           "all-extensions" = [ "x11rb-protocol/all-extensions" "composite" "damage" "dbe" "dpms" "dri2" "dri3" "glx" "present" "randr" "record" "render" "res" "screensaver" "shape" "shm" "sync" "xevie" "xf86dri" "xf86vidmode" "xfixes" "xinerama" "xinput" "xkb" "xprint" "xselinux" "xtest" "xv" "xvmc" ];
           "allow-unsafe-code" = [ "libc" "as-raw-xcb-connection" ];
@@ -35189,21 +20167,7 @@ rec {
         authors = [
           "Remi THEBAULT <remi.thebault@gmail.com>"
         ];
-        dependencies = [
-          {
-            name = "libc";
-            packageId = "libc";
-          }
-          {
-            name = "memmap2";
-            packageId = "memmap2";
-            optional = true;
-          }
-          {
-            name = "xkeysym";
-            packageId = "xkeysym";
-          }
-        ];
+        dependencies = [ { name = "libc"; packageId = "libc"; } { name = "memmap2"; packageId = "memmap2"; optional = true; } { name = "xkeysym"; packageId = "xkeysym"; } ];
         features = {
           "as-raw-xcb-connection" = [ "dep:as-raw-xcb-connection" ];
           "default" = [ "wayland" ];
@@ -35222,28 +20186,7 @@ rec {
         authors = [
           "Francesca Frangipane <francesca@comfysoft.net>"
         ];
-        dependencies = [
-          {
-            name = "bitflags";
-            packageId = "bitflags 2.13.2";
-          }
-          {
-            name = "dlib";
-            packageId = "dlib";
-          }
-          {
-            name = "log";
-            packageId = "log";
-          }
-          {
-            name = "once_cell";
-            packageId = "once_cell";
-          }
-          {
-            name = "xkeysym";
-            packageId = "xkeysym";
-          }
-        ];
+        dependencies = [ { name = "bitflags"; packageId = "bitflags 2.13.2"; } { name = "dlib"; packageId = "dlib"; } { name = "log"; packageId = "log"; } { name = "once_cell"; packageId = "once_cell"; } { name = "xkeysym"; packageId = "xkeysym"; } ];
         features = {
         };
       };
@@ -35280,25 +20223,7 @@ rec {
         authors = [
           "Manish Goregaokar <manishsmail@gmail.com>"
         ];
-        dependencies = [
-          {
-            name = "stable_deref_trait";
-            packageId = "stable_deref_trait";
-            usesDefaultFeatures = false;
-          }
-          {
-            name = "yoke-derive";
-            packageId = "yoke-derive";
-            optional = true;
-            usesDefaultFeatures = false;
-          }
-          {
-            name = "zerofrom";
-            packageId = "zerofrom";
-            optional = true;
-            usesDefaultFeatures = false;
-          }
-        ];
+        dependencies = [ { name = "stable_deref_trait"; packageId = "stable_deref_trait"; usesDefaultFeatures = false; } { name = "yoke-derive"; packageId = "yoke-derive"; optional = true; usesDefaultFeatures = false; } { name = "zerofrom"; packageId = "zerofrom"; optional = true; usesDefaultFeatures = false; } ];
         features = {
           "alloc" = [ "stable_deref_trait/alloc" "zerofrom/alloc" ];
           "default" = [ "alloc" "zerofrom" ];
@@ -35317,25 +20242,7 @@ rec {
         authors = [
           "Manish Goregaokar <manishsmail@gmail.com>"
         ];
-        dependencies = [
-          {
-            name = "proc-macro2";
-            packageId = "proc-macro2";
-          }
-          {
-            name = "quote";
-            packageId = "quote";
-          }
-          {
-            name = "syn";
-            packageId = "syn 3.0.6";
-            features = [ "fold" "visit" ];
-          }
-          {
-            name = "synstructure";
-            packageId = "synstructure";
-          }
-        ];
+        dependencies = [ { name = "proc-macro2"; packageId = "proc-macro2"; } { name = "quote"; packageId = "quote"; } { name = "syn"; packageId = "syn 3.0.6"; features = [ "fold" "visit" ]; } { name = "synstructure"; packageId = "synstructure"; } ];
 
       };
       "yuvutils-rs" = rec {
@@ -35347,12 +20254,7 @@ rec {
         authors = [
           "Radzivon Bartoshyk"
         ];
-        dependencies = [
-          {
-            name = "num-traits";
-            packageId = "num-traits";
-          }
-        ];
+        dependencies = [ { name = "num-traits"; packageId = "num-traits"; } ];
         features = {
           "default" = [ "avx" "sse" "rdm" ];
           "geometry" = [ "dep:fast_transpose" ];
@@ -35366,18 +20268,7 @@ rec {
         version = "0.8.59";
         edition = "2021";
         sha256 = "1jq0z0rxrmpzfrvkj3z5gb1anaxczzdiv43k67ay6yr2v7rjpybd";
-        dependencies = [
-          {
-            name = "zerocopy-derive";
-            packageId = "zerocopy-derive";
-            optional = true;
-          }
-          {
-            name = "zerocopy-derive";
-            packageId = "zerocopy-derive";
-            target = { target, features }: false;
-          }
-        ];
+        dependencies = [ { name = "zerocopy-derive"; packageId = "zerocopy-derive"; optional = true; } { name = "zerocopy-derive"; packageId = "zerocopy-derive"; target = { target, features }: false; } ];
         devDependencies = [
           {
             name = "zerocopy-derive";
@@ -35400,21 +20291,7 @@ rec {
         sha256 = "10pc78vxhr6lqk71yvm1aqv1h2pd6czrqgkc9570hpghya634kxc";
         procMacro = true;
         libName = "zerocopy_derive";
-        dependencies = [
-          {
-            name = "proc-macro2";
-            packageId = "proc-macro2";
-          }
-          {
-            name = "quote";
-            packageId = "quote";
-          }
-          {
-            name = "syn";
-            packageId = "syn 2.0.119";
-            features = [ "full" ];
-          }
-        ];
+        dependencies = [ { name = "proc-macro2"; packageId = "proc-macro2"; } { name = "quote"; packageId = "quote"; } { name = "syn"; packageId = "syn 2.0.119"; features = [ "full" ]; } ];
         devDependencies = [
           {
             name = "syn";
@@ -35432,14 +20309,7 @@ rec {
         authors = [
           "The ICU4X Project Developers"
         ];
-        dependencies = [
-          {
-            name = "zerofrom-derive";
-            packageId = "zerofrom-derive";
-            optional = true;
-            usesDefaultFeatures = false;
-          }
-        ];
+        dependencies = [ { name = "zerofrom-derive"; packageId = "zerofrom-derive"; optional = true; usesDefaultFeatures = false; } ];
         features = {
           "default" = [ "alloc" ];
           "derive" = [ "dep:zerofrom-derive" ];
@@ -35456,25 +20326,7 @@ rec {
         authors = [
           "Manish Goregaokar <manishsmail@gmail.com>"
         ];
-        dependencies = [
-          {
-            name = "proc-macro2";
-            packageId = "proc-macro2";
-          }
-          {
-            name = "quote";
-            packageId = "quote";
-          }
-          {
-            name = "syn";
-            packageId = "syn 3.0.6";
-            features = [ "fold" "visit" ];
-          }
-          {
-            name = "synstructure";
-            packageId = "synstructure";
-          }
-        ];
+        dependencies = [ { name = "proc-macro2"; packageId = "proc-macro2"; } { name = "quote"; packageId = "quote"; } { name = "syn"; packageId = "syn 3.0.6"; features = [ "fold" "visit" ]; } { name = "synstructure"; packageId = "synstructure"; } ];
 
       };
       "zeroize" = rec {
@@ -35485,13 +20337,7 @@ rec {
         authors = [
           "The RustCrypto Project Developers"
         ];
-        dependencies = [
-          {
-            name = "zeroize_derive";
-            packageId = "zeroize_derive";
-            optional = true;
-          }
-        ];
+        dependencies = [ { name = "zeroize_derive"; packageId = "zeroize_derive"; optional = true; } ];
         features = {
           "default" = [ "alloc" ];
           "derive" = [ "zeroize_derive" ];
@@ -35510,21 +20356,7 @@ rec {
         authors = [
           "The RustCrypto Project Developers"
         ];
-        dependencies = [
-          {
-            name = "proc-macro2";
-            packageId = "proc-macro2";
-          }
-          {
-            name = "quote";
-            packageId = "quote";
-          }
-          {
-            name = "syn";
-            packageId = "syn 2.0.119";
-            features = [ "full" "extra-traits" "visit" ];
-          }
-        ];
+        dependencies = [ { name = "proc-macro2"; packageId = "proc-macro2"; } { name = "quote"; packageId = "quote"; } { name = "syn"; packageId = "syn 2.0.119"; features = [ "full" "extra-traits" "visit" ]; } ];
 
       };
       "zerotrie" = rec {
@@ -35535,32 +20367,7 @@ rec {
         authors = [
           "The ICU4X Project Developers"
         ];
-        dependencies = [
-          {
-            name = "displaydoc";
-            packageId = "displaydoc";
-            usesDefaultFeatures = false;
-          }
-          {
-            name = "yoke";
-            packageId = "yoke";
-            optional = true;
-            usesDefaultFeatures = false;
-            features = [ "derive" ];
-          }
-          {
-            name = "zerofrom";
-            packageId = "zerofrom";
-            optional = true;
-            usesDefaultFeatures = false;
-          }
-          {
-            name = "zerovec";
-            packageId = "zerovec";
-            optional = true;
-            usesDefaultFeatures = false;
-          }
-        ];
+        dependencies = [ { name = "displaydoc"; packageId = "displaydoc"; usesDefaultFeatures = false; } { name = "yoke"; packageId = "yoke"; optional = true; usesDefaultFeatures = false; features = [ "derive" ]; } { name = "zerofrom"; packageId = "zerofrom"; optional = true; usesDefaultFeatures = false; } { name = "zerovec"; packageId = "zerovec"; optional = true; usesDefaultFeatures = false; } ];
         features = {
           "alloc" = [ "zerovec?/alloc" ];
           "databake" = [ "dep:databake" "zerovec?/databake" ];
@@ -35581,32 +20388,7 @@ rec {
         authors = [
           "The ICU4X Project Developers"
         ];
-        dependencies = [
-          {
-            name = "serde";
-            packageId = "serde";
-            optional = true;
-            usesDefaultFeatures = false;
-            features = [ "derive" ];
-          }
-          {
-            name = "yoke";
-            packageId = "yoke";
-            optional = true;
-            usesDefaultFeatures = false;
-          }
-          {
-            name = "zerofrom";
-            packageId = "zerofrom";
-            usesDefaultFeatures = false;
-          }
-          {
-            name = "zerovec-derive";
-            packageId = "zerovec-derive";
-            optional = true;
-            usesDefaultFeatures = false;
-          }
-        ];
+        dependencies = [ { name = "serde"; packageId = "serde"; optional = true; usesDefaultFeatures = false; features = [ "derive" ]; } { name = "yoke"; packageId = "yoke"; optional = true; usesDefaultFeatures = false; } { name = "zerofrom"; packageId = "zerofrom"; usesDefaultFeatures = false; } { name = "zerovec-derive"; packageId = "zerovec-derive"; optional = true; usesDefaultFeatures = false; } ];
         devDependencies = [
           {
             name = "serde";
@@ -35642,21 +20424,7 @@ rec {
         authors = [
           "Manish Goregaokar <manishsmail@gmail.com>"
         ];
-        dependencies = [
-          {
-            name = "proc-macro2";
-            packageId = "proc-macro2";
-          }
-          {
-            name = "quote";
-            packageId = "quote";
-          }
-          {
-            name = "syn";
-            packageId = "syn 3.0.6";
-            features = [ "extra-traits" ];
-          }
-        ];
+        dependencies = [ { name = "proc-macro2"; packageId = "proc-macro2"; } { name = "quote"; packageId = "quote"; } { name = "syn"; packageId = "syn 3.0.6"; features = [ "extra-traits" ]; } ];
 
       };
       "zlib-rs" = rec {
@@ -35709,12 +20477,7 @@ rec {
         authors = [
           "caleb <etemesicaleb@gmail.com>"
         ];
-        dependencies = [
-          {
-            name = "zune-core";
-            packageId = "zune-core";
-          }
-        ];
+        dependencies = [ { name = "zune-core"; packageId = "zune-core"; } ];
         features = {
           "default" = [ "x86" "neon" "std" ];
           "log" = [ "zune-core/log" ];
