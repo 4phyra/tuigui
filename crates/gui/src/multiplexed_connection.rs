@@ -96,7 +96,7 @@ impl MultiplexedConnection {
 
     /// Send one message on the active link; a dead link drops the message.
     #[cfg_attr(feature = "tracy", tracing::instrument(skip_all))]
-    pub async fn send(&self, message: &Message) -> std::io::Result<()> {
+    pub async fn send(&self, message: Message) -> std::io::Result<()> {
         loop {
             if let Some(conn) = self.current() {
                 let _ = conn.send(message).await;

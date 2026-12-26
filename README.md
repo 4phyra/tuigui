@@ -143,7 +143,7 @@ Built on excellent crates:
   <a href="https://github.com/doy/vt100-rust"><img src="https://img.shields.io/badge/vt100-terminal%20emulation-34d399" alt="vt100: terminal emulation"></a>
   <a href="https://github.com/dfrankland/keycode"><img src="https://img.shields.io/badge/keycode-physical%20key%20codes-fbbf24" alt="keycode: physical key codes"></a>
   <a href="https://github.com/n0-computer/iroh"><img src="https://img.shields.io/badge/iroh-QUIC%20transport-22d3ee" alt="iroh: QUIC transport"></a>
-  <a href="https://github.com/rkyv/rkyv"><img src="https://img.shields.io/badge/rkyv-message%20format-f87171" alt="rkyv: message format"></a>
+  <a href="https://github.com/tokio-rs/prost"><img src="https://img.shields.io/badge/prost-protobuf%20message%20format-f87171" alt="prost: protobuf message format"></a>
   <a href="https://github.com/zesterer/flume"><img src="https://img.shields.io/badge/flume-channels-a3e635" alt="flume: channels"></a>
   <a href="https://github.com/bytecodealliance/rustix"><img src="https://img.shields.io/badge/rustix-system%20calls-dea584?logo=rust&logoColor=white" alt="rustix: system calls"></a>
 </p>

@@ -10,7 +10,7 @@
 //! moment both are in use, and a deadlocked link is not a slow pane but a frozen one: no frame, no
 //! keystroke, no close request. That is the second claim here, and it is why this file exists.
 
-use crate::message::Message;
+use crate::message::{proto, Message};
 use crate::transport::{Connection, Transport};
 use std::time::Duration;
 
@@ -52,7 +52,9 @@ pub async fn the_handshake_completes<T: Transport + 'static>(host: T) {
 
     let sent = async {
         dialed
-            .send(&Message::Ping("hi".into()))
+            .send(Message::Ping(proto::packet::Ping {
+                label: "hi".into(),
+            }))
             .await
             .expect("send");
         accepted.recv().await.expect("recv")
@@ -61,7 +63,9 @@ pub async fn the_handshake_completes<T: Transport + 'static>(host: T) {
         tokio::time::timeout(PATIENCE, sent)
             .await
             .expect("a message crosses the link"),
-        Some(Message::Ping("hi".into())),
+        Some(Message::Ping(proto::packet::Ping {
+            label: "hi".into(),
+        })),
         "a message sent on an established link is what the other end reads"
     );
 }
@@ -86,7 +90,11 @@ pub async fn a_pending_read_does_not_block_a_send<T: Transport + 'static>(host: 
         "nothing has been sent yet, so the read waits: {first:?}"
     );
 
-    let sent = tokio::time::timeout(PATIENCE, writing.send(&Message::Pong)).await;
+    let sent = tokio::time::timeout(
+        PATIENCE,
+        writing.send(Message::Pong(proto::packet::Pong {})),
+    )
+    .await;
     let sent =
         sent.expect("a write waited on a read that was waiting on it: the link is deadlocked");
     sent.expect("the write completes");
@@ -96,19 +104,23 @@ pub async fn a_pending_read_does_not_block_a_send<T: Transport + 'static>(host: 
     let heard = tokio::time::timeout(PATIENCE, theirs.recv()).await;
     assert_eq!(
         heard.expect("the peer reads").expect("the peer"),
-        Some(Message::Pong),
+        Some(Message::Pong(proto::packet::Pong {})),
         "a message written while a read was pending is what the peer reads"
     );
 
     // The pending read is still a read: what the peer sends now is what it returns.
     theirs
-        .send(&Message::Ping("back".into()))
+        .send(Message::Ping(proto::packet::Ping {
+            label: "back".into(),
+        }))
         .await
         .expect("send");
     let read = tokio::time::timeout(PATIENCE, waiting).await;
     assert_eq!(
         read.expect("the pending read completes").expect("the read"),
-        Some(Message::Ping("back".into())),
+        Some(Message::Ping(proto::packet::Ping {
+            label: "back".into(),
+        })),
         "the read that waited through the write is still the next message"
     );
 }

@@ -3,11 +3,11 @@
 //! One handler for both halves: the client and the server are the same binary, they print to the
 //! same terminal, and a report should not look different depending on which half raised it.
 //!
-//! A failure crosses the link as [`wire::message::Message::Error`], which carries a string. That
+//! A failure crosses the link as `Message::Error`, which carries a string. That
 //! string is the report *already drawn* — the labels, the quoted source line and the chain —
 //! rather than a flattened message, because the side that knows the file and the line is the side
 //! that failed. `miette::Report` itself cannot cross: it is a boxed `dyn Diagnostic`, so it has no
-//! layout rkyv could archive and its sources are borrowed trait objects. The drawn text is the
+//! layout a wire format could carry and its sources are borrowed trait objects. The drawn text is the
 //! portable part, and it is the part a person reads.
 
 /// Make every `miette::Report` printed by this process a drawn one.

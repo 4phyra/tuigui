@@ -7,11 +7,7 @@ use wire::unix::UnixSocket;
 
 /// The window the tests paint into: its surface is its identity, and that is what a
 /// frame names.
-const SURFACE: SurfaceId = SurfaceId {
-    symbol: '❋',
-    fg: (1, 2, 3),
-    bg: (4, 5, 6),
-};
+const SURFACE: SurfaceId = SurfaceId::new('❋', (1, 2, 3), (4, 5, 6));
 
 /// A terminal that collects what it is sent and answers the liveness probes.
 ///
@@ -160,10 +156,10 @@ async fn every_frame_reuses_one_id_and_places_itself_again() {
     // that has not been told about that window has nowhere to paint it.
     session
         .handle_inner(
-            Message::OpenWindow {
-                surface: SURFACE,
-                codec: CodecId::Jpeg,
-            },
+            Message::OpenWindow(proto::packet::OpenWindow {
+                surface: Some(SURFACE),
+                codec: CodecId::Jpeg as i32,
+            }),
             std::time::Instant::now(),
             &where_it_is(),
         )
@@ -172,16 +168,16 @@ async fn every_frame_reuses_one_id_and_places_itself_again() {
 
     session
         .handle_inner(
-            Message::Frame {
-                surface: SURFACE,
+            Message::Frame(proto::packet::Frame {
+                surface: Some(SURFACE),
                 seq: 0,
-                position: FramePosition {
+                position: Some(FramePosition {
                     z: 0,
                     cols: 8,
                     rows: 8,
-                },
+                }),
                 bytes: Some(codec_frame(8, 8)),
-            },
+            }),
             std::time::Instant::now(),
             &where_it_is(),
         )
@@ -229,16 +225,16 @@ async fn every_frame_reuses_one_id_and_places_itself_again() {
     let after_first = first.len();
     session
         .handle_inner(
-            Message::Frame {
-                surface: SURFACE,
+            Message::Frame(proto::packet::Frame {
+                surface: Some(SURFACE),
                 seq: 1,
-                position: FramePosition {
+                position: Some(FramePosition {
                     z: 3,
                     cols: 8,
                     rows: 8,
-                },
+                }),
                 bytes: Some(codec_frame(8, 8)),
-            },
+            }),
             std::time::Instant::now(),
             &where_it_is(),
         )
@@ -297,10 +293,10 @@ async fn a_frame_with_no_new_pixels_sends_its_picture_again() {
     };
     session
         .handle_inner(
-            Message::OpenWindow {
-                surface: SURFACE,
-                codec: CodecId::Jpeg,
-            },
+            Message::OpenWindow(proto::packet::OpenWindow {
+                surface: Some(SURFACE),
+                codec: CodecId::Jpeg as i32,
+            }),
             std::time::Instant::now(),
             &where_it_is(),
         )
@@ -308,16 +304,16 @@ async fn a_frame_with_no_new_pixels_sends_its_picture_again() {
         .expect("the window is opened");
     session
         .handle_inner(
-            Message::Frame {
-                surface: SURFACE,
+            Message::Frame(proto::packet::Frame {
+                surface: Some(SURFACE),
                 seq: 0,
-                position: FramePosition {
+                position: Some(FramePosition {
                     z: 0,
                     cols: 8,
                     rows: 8,
-                },
+                }),
                 bytes: Some(codec_frame(8, 8)),
-            },
+            }),
             std::time::Instant::now(),
             &where_it_is(),
         )
@@ -327,16 +323,16 @@ async fn a_frame_with_no_new_pixels_sends_its_picture_again() {
 
     session
         .handle_inner(
-            Message::Frame {
-                surface: SURFACE,
+            Message::Frame(proto::packet::Frame {
+                surface: Some(SURFACE),
                 seq: 1,
-                position: FramePosition {
+                position: Some(FramePosition {
                     z: 0,
                     cols: 8,
                     rows: 8,
-                },
+                }),
                 bytes: None,
-            },
+            }),
             std::time::Instant::now(),
             &where_it_is(),
         )
@@ -393,10 +389,10 @@ async fn a_frame_keeps_its_picture_and_a_closed_window_removes_it() {
     };
     session
         .handle_inner(
-            Message::OpenWindow {
-                surface: SURFACE,
-                codec: CodecId::Jpeg,
-            },
+            Message::OpenWindow(proto::packet::OpenWindow {
+                surface: Some(SURFACE),
+                codec: CodecId::Jpeg as i32,
+            }),
             std::time::Instant::now(),
             &where_it_is(),
         )
@@ -406,16 +402,16 @@ async fn a_frame_keeps_its_picture_and_a_closed_window_removes_it() {
     for seq in 0..2u16 {
         session
             .handle_inner(
-                Message::Frame {
-                    surface: SURFACE,
-                    seq,
-                    position: FramePosition {
+                Message::Frame(proto::packet::Frame {
+                    surface: Some(SURFACE),
+                    seq: u32::from(seq),
+                    position: Some(FramePosition {
                         z: 0,
                         cols: 8,
                         rows: 8,
-                    },
+                    }),
                     bytes: Some(codec_frame(8, 8)),
-                },
+                }),
                 std::time::Instant::now(),
                 &where_it_is(),
             )
@@ -432,7 +428,9 @@ async fn a_frame_keeps_its_picture_and_a_closed_window_removes_it() {
 
     session
         .handle_inner(
-            Message::CloseWindow { surface: SURFACE },
+            Message::CloseWindow(proto::packet::CloseWindow {
+                surface: Some(SURFACE),
+            }),
             std::time::Instant::now(),
             &where_it_is(),
         )
@@ -489,10 +487,10 @@ async fn a_frame_waiting_for_its_cells_is_placed_when_they_appear() {
 
     session
         .handle_inner(
-            Message::OpenWindow {
-                surface: SURFACE,
-                codec: CodecId::Jpeg,
-            },
+            Message::OpenWindow(proto::packet::OpenWindow {
+                surface: Some(SURFACE),
+                codec: CodecId::Jpeg as i32,
+            }),
             std::time::Instant::now(),
             &not_yet,
         )
@@ -500,16 +498,16 @@ async fn a_frame_waiting_for_its_cells_is_placed_when_they_appear() {
         .expect("the window is opened");
     session
         .handle_inner(
-            Message::Frame {
-                surface: SURFACE,
+            Message::Frame(proto::packet::Frame {
+                surface: Some(SURFACE),
                 seq: 0,
-                position: FramePosition {
+                position: Some(FramePosition {
                     z: 0,
                     cols: 8,
                     rows: 8,
-                },
+                }),
                 bytes: Some(codec_frame(8, 8)),
-            },
+            }),
             std::time::Instant::now(),
             &not_yet,
         )

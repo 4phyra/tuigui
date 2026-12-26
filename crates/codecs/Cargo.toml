@@ -37,9 +37,6 @@ wire = { workspace = true }
 # The PNG encoder's picture: the buffer types and one encode, with every other format
 # switched off at the workspace level.
 png = { workspace = true }
-# The codec id a session announces travels in a message archive, so it must be
-# archivable itself.
-rkyv = { workspace = true }
 # A captured dmabuf's format, named the way DRM names it: the fourcc and the
 # modifier are the kernel's vocabulary, not ours to re-spell.
 drm-fourcc = "2"

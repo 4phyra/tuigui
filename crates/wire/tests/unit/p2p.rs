@@ -54,12 +54,14 @@ async fn a_p2p_link_estimates_its_bandwidth() {
     for _ in 0..32 {
         let payload = "x".repeat(32 * 1024);
         accepted
-            .send(&Message::Ping(payload.clone()))
+            .send(Message::Ping(proto::packet::Ping {
+                label: payload.clone(),
+            }))
             .await
             .expect("send");
         assert_eq!(
             dialed.recv().await.expect("recv"),
-            Some(Message::Ping(payload))
+            Some(Message::Ping(proto::packet::Ping { label: payload }))
         );
     }
 
@@ -83,12 +85,14 @@ async fn a_p2p_link_estimates_its_bandwidth() {
     for _ in 0..32 {
         let payload = "x".repeat(32 * 1024);
         dialed
-            .send(&Message::Ping(payload.clone()))
+            .send(Message::Ping(proto::packet::Ping {
+                label: payload.clone(),
+            }))
             .await
             .expect("send");
         assert_eq!(
             accepted.recv().await.expect("recv"),
-            Some(Message::Ping(payload))
+            Some(Message::Ping(proto::packet::Ping { label: payload }))
         );
     }
     let deadline = std::time::Instant::now() + std::time::Duration::from_secs(5);

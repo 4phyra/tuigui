@@ -17,7 +17,7 @@ use std::time::{Duration, Instant};
 
 use tokio::sync::mpsc;
 
-use wire::message::Message;
+use wire::message::{proto, Message};
 use wire::transport::{Connection, Link, Transport};
 
 use crate::windowing::testing;
@@ -34,8 +34,8 @@ struct Throttled {
 
 struct ThrottledInner {
     bucket: Mutex<TokenBucket>,
-    tx: mpsc::Sender<Message>,
-    rx: tokio::sync::Mutex<mpsc::Receiver<Message>>,
+    tx: mpsc::Sender<proto::Packet>,
+    rx: tokio::sync::Mutex<mpsc::Receiver<proto::Packet>>,
     accepted: AtomicBool,
 }
 
@@ -151,19 +151,29 @@ impl Link for Throttled {
         wire::transport::FALLBACK_BANDWIDTH_BPS
     }
 
-    async fn send(&self, message: &Message) -> std::io::Result<()> {
-        let cost = match message {
-            Message::Frame { bytes, .. } => 16 + bytes.as_ref().map_or(0, |b| b.len() as u64),
+    async fn send(&self, packet: proto::Packet) -> std::io::Result<()> {
+        let cost = match &packet.message {
+            Some(Message::Frame(frame)) => {
+                16 + frame.bytes.as_ref().map_or(0, |b| b.len() as u64)
+            }
             _ => 16,
         };
         self.acquire(cost).await;
-        self.inner.tx.send(message.clone()).await.map_err(|_| {
+        self.inner.tx.send(packet).await.map_err(|_| {
             std::io::Error::new(std::io::ErrorKind::BrokenPipe, "the reading half is gone")
         })
     }
 
     async fn recv(&self) -> std::io::Result<Option<Message>> {
-        Ok(self.inner.rx.lock().await.recv().await)
+        match self.inner.rx.lock().await.recv().await {
+            Some(packet) => {
+                let body = packet
+                    .message
+                    .ok_or_else(|| std::io::Error::other("a mock packet had no body"))?;
+                Ok(Some(body))
+            }
+            None => Ok(None),
+        }
     }
 }
 
@@ -217,17 +227,22 @@ async fn a_session_over_a_slow_link_loses_nothing() {
             .await
             .expect("the session stalls and never comes back");
         match message {
-            Ok(Some(Message::Frame {
+            Ok(Some(Message::Frame(proto::packet::Frame {
                 bytes: Some(payload),
                 ..
-            })) => {
+            }))) => {
                 frames += 1;
                 bytes += payload.len() as u64;
             }
-            Ok(Some(Message::OpenWindow { surface, .. })) => {
+            Ok(Some(Message::OpenWindow(proto::packet::OpenWindow {
+                surface: Some(surface),
+                ..
+            }))) => {
                 // The session will not place a frame until the surface is registered.
                 connection
-                    .send(&Message::WindowCreated { surface })
+                    .send(Message::WindowCreated(proto::packet::WindowCreated {
+                        surface: Some(surface),
+                    }))
                     .await
                     .expect("the client end is still there");
             }

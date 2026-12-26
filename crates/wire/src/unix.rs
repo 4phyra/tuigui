@@ -27,7 +27,7 @@ use tokio::io::ReadHalf;
 use tokio::sync::Mutex;
 use tokio_util::codec::{FramedRead, FramedWrite};
 
-use crate::message::Message;
+use crate::message::{proto, Message};
 use crate::transport::{framed_read, framed_write, Connection, Link, MessageCodec, Transport};
 
 /// Stable key for this transport, as it appears in an announcement.
@@ -202,8 +202,8 @@ impl Link for UnixLink {
     }
 
     #[cfg_attr(feature = "tracy", tracing::instrument(name = "msg.send", skip_all))]
-    async fn send(&self, message: &Message) -> io::Result<()> {
-        self.write.lock().await.send(message.clone()).await
+    async fn send(&self, packet: proto::Packet) -> io::Result<()> {
+        self.write.lock().await.send(packet).await
     }
 
     #[cfg_attr(feature = "tracy", tracing::instrument(name = "msg.recv", skip_all))]
@@ -267,10 +267,12 @@ impl Transport for UnixSocket {
         let connection = Connection::new(UnixLink::new(self.path.clone(), stream));
 
         connection
-            .send(&Message::Ping(self.label()))
+            .send(Message::Ping(proto::packet::Ping {
+                label: self.label(),
+            }))
             .await?;
         match connection.recv().await? {
-            Some(Message::Pong) => Ok(connection),
+            Some(Message::Pong(_)) => Ok(connection),
             Some(other) => Err(io::Error::other(format!(
                 "a peer answered the greeting with {other:?}"
             ))),
@@ -299,7 +301,9 @@ impl Transport for UnixSocket {
             // The greeting. Answering it is what completes the handshake, and until it is
             // answered the other end is still waiting.
             Some(Message::Ping(_)) => {
-                connection.send(&Message::Pong).await?;
+                connection
+                    .send(Message::Pong(proto::packet::Pong {}))
+                    .await?;
                 Ok(connection)
             }
             Some(other) => Err(io::Error::other(format!(

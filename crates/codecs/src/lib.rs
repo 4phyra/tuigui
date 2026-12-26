@@ -105,14 +105,14 @@ impl CodecExt for CodecId {
     /// # Errors
     ///
     /// Fails for a codec this build does not carry, which is the server's to
-    /// report back as an [`wire::message::Message::Error`] rather than a guess.
+    /// report back as an `Message::Error` rather than a guess.
     /// Build the decoder for the codec the client announced, which the server
     /// keeps for the session.
     ///
     /// # Errors
     ///
     /// Fails for a codec this build does not carry, which is the server's to
-    /// report back as an [`wire::message::Message::Error`] rather than a guess.
+    /// report back as an `Message::Error` rather than a guess.
     #[cfg_attr(feature = "tracy", tracing::instrument(skip_all))]
     fn to_decoder(self) -> Result<Box<dyn Decoder>, Error> {
         match self {

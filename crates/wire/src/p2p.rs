@@ -41,7 +41,7 @@ use noq_proto::congestion::Bbr3Config;
 use tokio::sync::Mutex;
 use tokio_util::codec::{FramedRead, FramedWrite};
 
-use crate::message::Message;
+use crate::message::{proto, Message};
 use crate::transport::{framed_read, framed_write, Connection, Link, MessageCodec, Transport};
 
 /// Stable key for this transport, as it appears in an announcement.
@@ -146,11 +146,9 @@ impl P2pLink {
 ///
 /// The frame is what a queue is made of, so it is the size the queue is held under. Header
 /// control data is a few dozen bytes and every other message is tiny, so one slack serves all.
-fn framed_len(message: &Message) -> u64 {
-    let payload = match message {
-        Message::Frame {
-            bytes: Some(bytes), ..
-        } => bytes.len() as u64,
+fn framed_len(packet: &proto::Packet) -> u64 {
+    let payload = match &packet.message {
+        Some(Message::Frame(frame)) => frame.bytes.as_ref().map_or(0, |bytes| bytes.len() as u64),
         _ => 0,
     };
     payload + 128
@@ -280,7 +278,7 @@ impl Transport for P2p {
     /// The stream is opened here and first *written to* before the greeting is expected
     /// back: QUIC does not tell a peer a stream exists until data moves on it, so an
     /// opener that waited to be read would deadlock against an acceptor waiting to be
-    /// told. Sending the [`Message::Ping`] is that first move, and it is the handshake's
+    /// told. Sending the `Message::Ping` is that first move, and it is the handshake's
     /// anyway.
     #[cfg_attr(feature = "tracy", tracing::instrument(name = "msg.connect", skip_all))]
     async fn connect(&self) -> io::Result<Connection> {
@@ -303,9 +301,11 @@ impl Transport for P2p {
         let link = P2pLink::new(endpoint, conn, stream, self.address());
         let connection = Connection::new(link);
 
-        connection.send(&Message::Ping(label)).await?;
+        connection
+            .send(Message::Ping(proto::packet::Ping { label }))
+            .await?;
         match connection.recv().await? {
-            Some(Message::Pong) => Ok(connection),
+            Some(Message::Pong(_)) => Ok(connection),
             Some(other) => Err(io::Error::other(format!(
                 "a peer answered the greeting with {other:?}"
             ))),
@@ -339,7 +339,9 @@ impl Transport for P2p {
             // The greeting. Answering it is what completes the handshake, and until it is
             // answered the other end is still waiting.
             Some(Message::Ping(_)) => {
-                connection.send(&Message::Pong).await?;
+                connection
+                    .send(Message::Pong(proto::packet::Pong {}))
+                    .await?;
                 Ok(connection)
             }
             Some(other) => Err(io::Error::other(format!(
@@ -383,16 +385,16 @@ impl Link for P2pLink {
     }
 
     #[cfg_attr(feature = "tracy", tracing::instrument(name = "msg.send", skip_all))]
-    async fn send(&self, message: &Message) -> io::Result<()> {
+    async fn send(&self, packet: proto::Packet) -> io::Result<()> {
         // Held under a frame's worth of unsent bytes: a frame joins the queue only once the
         // one before it has left this process. The wait is local — `udp_tx` counts datagrams
         // handed to the socket — so it costs no round trip, unlike waiting for an
         // acknowledgement, and the link's own buffer is what sets the pace.
-        let framed = framed_len(message);
+        let framed = framed_len(&packet);
         while self.queued() >= framed {
             tokio::time::sleep(std::time::Duration::from_millis(1)).await;
         }
-        let sent = self.write.lock().await.send(message.clone()).await;
+        let sent = self.write.lock().await.send(packet).await;
         if sent.is_ok() {
             self.written.fetch_add(framed, Ordering::Relaxed);
         }

@@ -12,7 +12,7 @@ use std::path::{Path, PathBuf};
 use std::time::Duration;
 
 use termlens::Terminal;
-use wire::message::{Message, SurfaceId};
+use wire::message::{proto, Message, SurfaceId};
 use wire::transport::{Connection, Transport};
 
 const SIZE: (u16, u16) = (80, 24);
@@ -84,13 +84,20 @@ async fn dial_and_register(address: &Path) -> (Connection, SurfaceId) {
     let connection = dial(address).await;
     let surface = loop {
         match next(&connection).await {
-            Message::OpenWindow { surface, .. } => break surface,
-            Message::Error(said) => panic!("the gui reported an error: {said}"),
+            Message::OpenWindow(proto::packet::OpenWindow {
+                surface: Some(surface),
+                ..
+            }) => break surface,
+            Message::Error(proto::packet::Error { message: said }) => {
+                panic!("the gui reported an error: {said}")
+            }
             _ => {}
         }
     };
     connection
-        .send(&Message::WindowCreated { surface })
+        .send(Message::WindowCreated(proto::packet::WindowCreated {
+            surface: Some(surface),
+        }))
         .await
         .expect("the announcement is answered");
     (connection, surface)
@@ -101,11 +108,11 @@ async fn wait_for_frame(connection: &Connection, surface: SurfaceId) {
     let got_frame = |message: Message, surface: SurfaceId| {
         matches!(
             message,
-            Message::Frame {
-                surface: got,
+            Message::Frame(proto::packet::Frame {
+                surface: Some(got),
                 bytes: Some(_),
                 ..
-            } if got == surface
+            }) if got == surface
         )
     };
     let deadline = tokio::time::Instant::now() + WAIT;
@@ -119,7 +126,7 @@ async fn wait_for_frame(connection: &Connection, surface: SurfaceId) {
         if got_frame(message.clone(), surface) {
             break;
         }
-        if let Message::Error(said) = message {
+        if let Message::Error(proto::packet::Error { message: said }) = message {
             panic!("the gui reported an error: {said}");
         }
     }

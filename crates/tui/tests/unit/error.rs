@@ -25,10 +25,6 @@ fn a_staging_failure_is_drawn_with_its_window_line_and_code() {
 fn staging_failure() -> Error {
     Error::at(ErrorInner::Stage {
         source: easytgp::TGPError::Shm("creating /dev/shm/easytgp1-0: Too many open files".into()),
-        surface: wire::message::SurfaceId {
-            symbol: '❋',
-            fg: (1, 2, 3),
-            bg: (4, 5, 6),
-        },
+        surface: wire::message::SurfaceId::new('❋', (1, 2, 3), (4, 5, 6)),
     })
 }

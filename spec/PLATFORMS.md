@@ -15,7 +15,7 @@ each OS supplies, so the question is settled instead of re-litigated.
 
 The architecture is the **client/window tree** — `RootClient`, `SubClient`,
 `Window` (with children), attached caller data (`C` on clients, `W` on
-windows), the capture/input plumbing, and the frame pipeline (rkyv wire →
+windows), the capture/input plumbing, and the frame pipeline (protobuf wire →
 kitty/TGP paint). That shape is platform-neutral. Each OS implements it against
 that OS's native display API:
 

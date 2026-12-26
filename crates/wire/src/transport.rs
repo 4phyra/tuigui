@@ -16,10 +16,11 @@ use std::io;
 use std::pin::Pin;
 
 use bytes::{BufMut as _, BytesMut};
+use prost::Message as _;
 use tokio::io::{AsyncRead, AsyncWrite};
 use tokio_util::codec::{Decoder, Encoder, FramedRead, FramedWrite};
 
-use crate::message::Message;
+use crate::message::{proto::Packet, Message};
 
 /// What separates a transport's name from its address in an announcement.
 ///
@@ -93,29 +94,25 @@ pub const MAX_MESSAGE_LEN: usize = 32 * 1024 * 1024;
 
 /// The codec that turns a byte stream into messages and back.
 ///
-/// Four bytes of big-endian length, then the message's rkyv archive. Reassembly
+/// Four bytes of big-endian length, then the message's Protobuf encoding. Reassembly
 /// is the codec library's job: bytes arrive in pieces, and [`Decoder::decode`]
 /// is asked only with what has actually arrived, so a stalled peer holds nothing.
 /// The length cap is what keeps a corrupt prefix from being obeyed.
 pub struct MessageCodec;
 
-impl Encoder<Message> for MessageCodec {
+impl Encoder<Packet> for MessageCodec {
     type Error = io::Error;
 
     #[cfg_attr(feature = "tracy", tracing::instrument(name = "msg.encode", skip_all))]
-    fn encode(&mut self, message: Message, dst: &mut BytesMut) -> io::Result<()> {
-        let body = message.to_bytes().map_err(|e| {
+    fn encode(&mut self, packet: Packet, dst: &mut BytesMut) -> io::Result<()> {
+        let mut body = Vec::new();
+        packet.encode(&mut body).map_err(|e| {
             io::Error::new(
                 io::ErrorKind::InvalidData,
-                format!("a message would not serialize: {e}"),
+                format!("a packet would not serialize: {e}"),
             )
         })?;
         dst.reserve(4 + body.len());
-        // TODO: make this bulletproof against the body's alignment. Four bytes of length puts the
-        // archive at 4 mod 8 in a buffer whose own alignment is the allocator's, so a message
-        // whose archive wants 8 — anything carrying a `Duration` — is read back at some peers and
-        // not at others, and only at runtime. Either pad the prefix to the archive's alignment
-        // and guarantee it in the buffer, or have the decoder hand rkyv an aligned copy.
         dst.put_u32(body.len() as u32);
         dst.put_slice(&body);
         Ok(())
@@ -142,12 +139,19 @@ impl Decoder for MessageCodec {
             return Ok(None);
         }
         let frame = src.split_to(4 + len);
-        Message::from_bytes(&frame[4..]).map(Some).map_err(|e| {
+        let packet = Packet::decode(&frame[4..]).map_err(|e| {
             io::Error::new(
                 io::ErrorKind::InvalidData,
                 format!("a {len} byte message did not decode: {e}"),
             )
-        })
+        })?;
+        let body = packet.message.ok_or_else(|| {
+            io::Error::new(
+                io::ErrorKind::InvalidData,
+                format!("a {len} byte message had no body"),
+            )
+        })?;
+        Ok(Some(body))
     }
 }
 
@@ -183,10 +187,10 @@ pub trait Link: Send + Sync {
     /// The link's estimated capacity in bits per second.
     fn bandwidth_estimate(&self) -> u64;
 
-    /// Send one message.
-    async fn send(&self, message: &Message) -> io::Result<()>;
+    /// Send one message body.
+    async fn send(&self, packet: Packet) -> io::Result<()>;
 
-    /// Read one message, waiting for a whole one.
+    /// Read one message body, waiting for a whole one.
     async fn recv(&self) -> io::Result<Option<Message>>;
 }
 
@@ -217,13 +221,13 @@ impl Connection {
         self.link.bandwidth_estimate()
     }
 
-    /// Send one message.
+    /// Send one message body.
     #[cfg_attr(feature = "tracy", tracing::instrument(skip_all))]
-    pub async fn send(&self, message: &Message) -> io::Result<()> {
-        self.link.send(message).await
+    pub async fn send(&self, message: impl Into<Packet>) -> io::Result<()> {
+        self.link.send(message.into()).await
     }
 
-    /// Read one message, waiting for a whole one.
+    /// Read one message body, waiting for a whole one.
     ///
     /// `None` means the peer closed between messages, which is the normal end of one.
     #[cfg_attr(feature = "tracy", tracing::instrument(skip_all))]
@@ -289,8 +293,8 @@ pub trait Transport: Send + Sync {
 
     /// Connect to a peer, and establish the link.
     ///
-    /// The whole handshake, not just a socket: this dials, greets with a [`Message::Ping`],
-    /// and waits for the [`Message::Pong`] answer. Only a link that came back established is
+    /// The whole handshake, not just a socket: this dials, greets with a ping,
+    /// and waits for the pong answer. Only a link that came back established is
     /// returned, so a caller gets either a peer it can talk to or the reason it cannot —
     /// never a link that is up but unproven, which is a state every caller would otherwise
     /// have to check for.
@@ -303,7 +307,7 @@ pub trait Transport: Send + Sync {
     /// Wait for a peer to connect, and establish the link.
     ///
     /// The other end of [`Transport::connect`], and its mirror: this waits for the greeting,
-    /// answers it with a [`Message::Pong`], and returns only a link that has been established.
+    /// answers it with a pong, and returns only a link that has been established.
     /// A caller gets a peer that has proven itself or the reason there is none. Repeatable: a
     /// listening transport keeps listening after one peer has been accepted.
     async fn accept(&self) -> io::Result<Connection>;

@@ -1,0 +1,77 @@
+syntax = "proto3";
+package tuigui;
+
+message Packet {
+  message FramePosition {
+    uint32 z = 1;
+    uint32 cols = 2;
+    uint32 rows = 3;
+  }
+
+  message SurfaceId {
+    uint32 symbol = 1;
+    uint32 fg_r = 2;
+    uint32 fg_g = 3;
+    uint32 fg_b = 4;
+    uint32 bg_r = 5;
+    uint32 bg_g = 6;
+    uint32 bg_b = 7;
+  }
+
+  enum CodecId {
+    AV1 = 0;
+    H264 = 1;
+    H265 = 2;
+    PyroWave = 3;
+    JPEG = 4;
+  }
+
+  message Ping {
+    string label = 1;
+  }
+
+  message Pong {}
+
+  message Frame {
+    SurfaceId surface = 1;
+    uint32 seq = 2;
+    FramePosition position = 3;
+    optional bytes bytes = 4;
+  }
+
+  message Error {
+    string message = 1;
+  }
+
+  message CompositorRequest {}
+
+  message OpenWindow {
+    SurfaceId surface = 1;
+    CodecId codec = 2;
+  }
+
+  message CloseWindow {
+    SurfaceId surface = 1;
+  }
+
+  message WindowCreated {
+    SurfaceId surface = 1;
+  }
+
+  message Pace {
+    SurfaceId surface = 1;
+    uint32 micros = 2;
+  }
+
+  oneof message {
+    Ping ping = 1;
+    Pong pong = 2;
+    Frame frame = 3;
+    Error error = 4;
+    CompositorRequest compositor_request = 5;
+    OpenWindow open_window = 6;
+    CloseWindow close_window = 7;
+    WindowCreated window_created = 8;
+    Pace pace = 9;
+  }
+}

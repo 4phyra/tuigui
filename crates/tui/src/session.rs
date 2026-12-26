@@ -20,7 +20,7 @@ use codecs::{CodecExt as _, CodecId};
 use easytgp::{Controller, Format, ImageRequest};
 use futures_retry::FutureRetry;
 use tokio::sync::mpsc;
-use wire::message::{FramePosition, Message, SurfaceId};
+use wire::message::{proto, FramePosition, Message, SurfaceId};
 use wire::transport::Connection;
 
 use crate::error::{ErrorInner, Result};
@@ -91,7 +91,7 @@ pub struct Window<F: Format> {
     /// How fast this pane places this window's pictures, averaged.
     ///
     /// An EMA (alpha 1/8) of `place_frame`'s own await, seeded by the first measurement, and
-    /// reported to the client as [`Message::Pace`] so it can space the next picture by it. It
+    /// reported to the client as [`Message::pace`] so it can space the next picture by it. It
     /// belongs to the window because it is that window's stream: a big picture costs more to
     /// place than a small one. `None` until one has been placed.
     pub pace: Option<std::time::Duration>,
@@ -213,11 +213,13 @@ impl<F: Format> Session<F> {
                         // and a failure it is not told about is a pane that stops changing for no stated
                         // reason. Retried because this is the last thing the peer is ever told — a report
                         // that is itself lost leaves that same silent pane.
-                        let report = Message::Error(shared_utils::report::drawn(
-                            miette::Report::new(e).wrap_err("the tui server failed:"),
-                        ));
+                        let report = Message::Error(proto::packet::Error {
+                            message: shared_utils::report::drawn(
+                                miette::Report::new(e).wrap_err("the tui server failed:"),
+                            ),
+                        });
                         FutureRetry::new(
-                            || self.connection.send(&report),
+                            || self.connection.send(report.clone()),
                             crate::error::ReportFailure,
                         )
                         .await
@@ -283,12 +285,18 @@ impl<F: Format> Session<F> {
         anchors: &Arc<arc_swap::ArcSwap<HashMap<SurfaceId, Option<Position>>>>,
     ) -> Result<()> {
         match message {
-            Message::Frame {
+            Message::Frame(proto::packet::Frame {
                 surface,
                 seq,
                 position,
                 bytes,
-            } => {
+            }) => {
+                let surface = surface
+                    .ok_or_else(|| io::Error::other("missing frame surface"))?;
+                let position = position
+                    .ok_or_else(|| io::Error::other("missing frame position"))?;
+                let seq = u16::try_from(seq)
+                    .map_err(|_| io::Error::other("frame sequence out of range"))?;
                 let window = self
                     .windows
                     .get_mut(&surface)
@@ -346,7 +354,10 @@ impl<F: Format> Session<F> {
                                 // are microseconds of it is not a number to report.
                                 let micros = pace.as_micros().min(u32::MAX.into()) as u32;
                                 self.connection
-                                    .send(&Message::Pace { surface, micros })
+                                    .send(Message::Pace(proto::packet::Pace {
+                                        surface: Some(surface),
+                                        micros,
+                                    }))
                                     .await?;
                             }
                         }
@@ -384,16 +395,23 @@ impl<F: Format> Session<F> {
                     }
                 }
             }
-            Message::Error(text) => {
+            Message::Error(proto::packet::Error { message: text }) => {
                 tracing::warn!("a client reported: {text}");
             }
             // The handshake's own messages, which were answered when the link was established and
             // mean nothing on their own.
-            Message::Ping(label) => {
+            Message::Ping(proto::packet::Ping { label }) => {
                 tracing::info!("a client greeted us as {label}");
             }
-            Message::Pong => (),
-            Message::OpenWindow { surface, codec } => {
+            Message::Pong(_) => (),
+            Message::OpenWindow(proto::packet::OpenWindow {
+                surface,
+                codec,
+            }) => {
+                let surface = surface
+                    .ok_or_else(|| io::Error::other("missing open window surface"))?;
+                let codec = CodecId::try_from(codec)
+                    .map_err(|_| io::Error::other("unknown codec"))?;
                 self.windows.insert(
                     surface,
                     Window {
@@ -417,14 +435,18 @@ impl<F: Format> Session<F> {
                 // anchors can be rewritten — or rather, not rewritten — before this registration
                 // exists, and cells nobody can blank are cells a user sees.
                 self.connection
-                    .send(&Message::WindowCreated { surface })
+                    .send(Message::WindowCreated(proto::packet::WindowCreated {
+                        surface: Some(surface),
+                    }))
                     .await?;
                 log::info!(
                     "opened a window on {surface:?} in {codec:?} ({} now open)",
                     self.windows.len()
                 );
             }
-            Message::CloseWindow { surface } => {
+            Message::CloseWindow(proto::packet::CloseWindow { surface }) => {
+                let surface = surface
+                    .ok_or_else(|| io::Error::other("missing close window surface"))?;
                 match self.windows.remove(&surface) {
                     // Dropped, and dropping a window is what deletes its picture: see
                     // [`Window`]'s own `Drop`. Nothing is said here because the window is the one
@@ -452,8 +474,8 @@ impl<F: Format> Session<F> {
             // course of a session — so they are reported rather than obeyed or turned into an error
             // the client would see as the end.
             other @ (Message::CompositorRequest(_)
-            | Message::WindowCreated { .. }
-            | Message::Pace { .. }) => {
+            | Message::WindowCreated(_)
+            | Message::Pace(_)) => {
                 tracing::warn!("tui: {other:?} is not handled yet");
             }
         }

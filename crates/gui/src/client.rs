@@ -24,7 +24,7 @@ use std::sync::{Arc, Mutex};
 
 use codecs::CodecExt as _;
 use compositor::CompositableWindow;
-use wire::message::Message;
+use wire::message::{proto, Message};
 use wire::transport::Transport;
 
 use crate::multiplexed_connection::MultiplexedConnection;
@@ -148,7 +148,9 @@ pub async fn run(
             // it is about: handing it on would be asking them to fail one by one. It is returned
             // instead, so the draw loop can cross back to the screen it is read on.
             msg = conn.recv() => match msg? {
-                Some(Message::Error(said)) => return Err(Error::Reported(said)),
+                Some(Message::Error(proto::packet::Error { message: said })) => {
+                    return Err(Error::Reported(said));
+                }
                 Some(msg) => drop(rebroadcaster.send(msg)),
                 None => (),
             },
@@ -241,16 +243,18 @@ async fn serve_window(
     // Announced before anything is drawn: the far side places a picture on the cells carrying
     // its surface, and a frame for a surface it has never been told about is refused rather
     // than drawn. Said here because this is the first moment the link exists.
-    conn.send(&wire::message::Message::OpenWindow {
-        surface: anchor,
-        codec,
-    })
+    conn.send(Message::OpenWindow(proto::packet::OpenWindow {
+        surface: Some(anchor),
+        codec: codec as i32,
+    }))
     .await?;
     // And the answer is waited for before a cell is drawn. The far side blanks the cells carrying
     // a surface it knows about, and it learns of one by reading this announcement — a different
     // stream from the pty those cells come out of, so nothing else orders the two.
     while !matches!(rebroadcaster.recv().await,
-        Ok(Message::WindowCreated { surface }) if surface == anchor)
+        Ok(Message::WindowCreated(proto::packet::WindowCreated {
+            surface: Some(surface),
+        })) if surface == anchor)
     {}
 
     let servant: Proxy = Box::pin(async move {
@@ -306,10 +310,10 @@ async fn serve_window(
                     seq = 0;
                     encoder = None;
                     pace = None;
-                    conn.send(&wire::message::Message::OpenWindow {
-                        surface: anchor,
-                        codec,
-                    })
+                    conn.send(Message::OpenWindow(proto::packet::OpenWindow {
+                        surface: Some(anchor),
+                        codec: codec as i32,
+                    }))
                     .await?;
                     if let Some(frame) = &last_frame {
                         let bytes = encode(codec, &mut encoder, frame)?;
@@ -338,7 +342,11 @@ async fn serve_window(
                         Err(tokio::sync::broadcast::error::RecvError::Lagged(_)) => continue,
                         Err(e) => return Err(e.into()),
                     };
-                    if let Message::Pace { surface, micros } = message {
+                    if let Message::Pace(proto::packet::Pace {
+                        surface: Some(surface),
+                        micros,
+                    }) = message
+                    {
                         if surface == anchor {
                             pace = Some(std::time::Duration::from_micros(micros.into()));
                             // One report per picture the pane placed, which is the count the
@@ -477,7 +485,9 @@ async fn serve_window(
 
         // The window is over, so the far side is told to forget it: its last picture would
         // otherwise stay where it was for the rest of the session.
-        conn.send(&wire::message::Message::CloseWindow { surface: anchor })
+        conn.send(Message::CloseWindow(proto::packet::CloseWindow {
+            surface: Some(anchor),
+        }))
             .await?;
         served
     });
@@ -520,17 +530,17 @@ async fn send_frame(
     bytes: Option<Vec<u8>>,
 ) -> io::Result<()> {
     let payload = bytes.as_ref().map_or(0, |bytes| bytes.len() as u64);
-    let message = Message::Frame {
-        surface,
-        seq: *seq,
-        position: wire::message::FramePosition {
+    let message = Message::Frame(proto::packet::Frame {
+        surface: Some(surface),
+        seq: u32::from(*seq),
+        position: Some(wire::message::FramePosition {
             z: rank,
             cols: u32::from(cells.0),
             rows: u32::from(cells.1),
-        },
+        }),
         bytes,
-    };
-    conn.send(&message).await?;
+    });
+    conn.send(message).await?;
     *seq = seq.wrapping_add(1);
     // A frame mark is a picture that actually went on the wire: an encode the codec held back
     // leaves a gap here, which is exactly what a missing send looks like on the timeline.
@@ -581,18 +591,18 @@ fn paint_surface(
        + Sync {
     move |area, buf, _state| {
         let bg = ratatui::style::Color::Rgb(
-            surface.bg.0,
-            surface.bg.1,
-            surface.bg.2,
+            surface.bg().0,
+            surface.bg().1,
+            surface.bg().2,
         );
         let hint_style = ratatui::style::Style::new()
             .fg(ratatui::style::Color::Rgb(24, 18, 26))
             .bg(bg);
         let marker_style = ratatui::style::Style::new()
             .fg(ratatui::style::Color::Rgb(
-                surface.fg.0,
-                surface.fg.1,
-                surface.fg.2,
+                surface.fg().0,
+                surface.fg().1,
+                surface.fg().2,
             ))
             .bg(bg);
         for row in area.y..area.bottom() {
@@ -629,7 +639,7 @@ fn paint_surface(
             buf,
         );
         if let Some(cell) = buf.cell_mut((area.x, area.y)) {
-            cell.set_char(surface.symbol).set_style(marker_style);
+            cell.set_char(surface.symbol()).set_style(marker_style);
         }
     }
 }

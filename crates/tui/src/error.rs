@@ -172,7 +172,7 @@ pub enum ErrorInner {
 
     /// A frame named a window this session has not been told about.
     ///
-    /// The client announces a window with [`wire::message::Message::OpenWindow`] before its
+    /// The client announces a window with `Message::OpenWindow` before its
     /// first frame, so this is a frame for a window that was never opened — or one already
     /// closed. Worth its own variant because the surface names which window it was.
     #[error("no window draws into {surface:?}")]

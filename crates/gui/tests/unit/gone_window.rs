@@ -8,7 +8,7 @@
 
 use super::*;
 use crate::windowing::Compositable;
-use wire::message::Message;
+use wire::message::{proto, Message};
 use crate::multiplexed_connection::MultiplexedConnection;
 use wire::transport::{Connection, Link, Transport};
 use wire::CodecId;
@@ -16,8 +16,8 @@ use wire::CodecId;
 /// A link with nothing at the other end.
 #[derive(Clone)]
 struct Wire {
-    out: flume::Sender<Message>,
-    incoming: flume::Receiver<Message>,
+    out: flume::Sender<proto::Packet>,
+    incoming: flume::Receiver<proto::Packet>,
 }
 
 impl Wire {
@@ -72,15 +72,23 @@ impl Link for Wire {
         wire::transport::FALLBACK_BANDWIDTH_BPS
     }
 
-    async fn send(&self, message: &Message) -> std::io::Result<()> {
+    async fn send(&self, packet: proto::Packet) -> std::io::Result<()> {
         self.out
-            .send_async(message.clone())
+            .send_async(packet)
             .await
             .map_err(|_| std::io::Error::other("the other end is gone"))
     }
 
     async fn recv(&self) -> std::io::Result<Option<Message>> {
-        Ok(self.incoming.recv_async().await.ok())
+        match self.incoming.recv_async().await {
+            Ok(packet) => {
+                let body = packet
+                    .message
+                    .ok_or_else(|| std::io::Error::other("a mock packet had no body"))?;
+                Ok(Some(body))
+            }
+            Err(_) => Ok(None),
+        }
     }
 }
 
@@ -233,10 +241,15 @@ async fn a_window_that_dies_as_it_is_served_ends_with_close_window() {
     );
     let answer = async {
         let surface = match server_end.recv().await {
-            Ok(Some(Message::OpenWindow { surface, .. })) => surface,
+            Ok(Some(Message::OpenWindow(proto::packet::OpenWindow {
+                surface: Some(surface),
+                ..
+            }))) => surface,
             other => panic!("the first message is the window's announcement: {other:?}"),
         };
-        news.send(Message::WindowCreated { surface })
+        news.send(Message::WindowCreated(proto::packet::WindowCreated {
+            surface: Some(surface),
+        }))
             .expect("the servant is waiting for this answer");
         surface
     };
@@ -251,7 +264,9 @@ async fn a_window_that_dies_as_it_is_served_ends_with_close_window() {
 
     let mut closed = false;
     while let Ok(Some(message)) = server_end.recv().await {
-        if matches!(message, Message::CloseWindow { surface: closed_surface } if closed_surface == surface)
+        if matches!(message, Message::CloseWindow(proto::packet::CloseWindow {
+            surface: Some(closed_surface),
+        }) if closed_surface == surface)
         {
             closed = true;
             break;
@@ -334,10 +349,15 @@ async fn a_dropped_close_request_ends_the_window_not_the_session() {
     );
     let answer = async {
         let surface = match server_end.recv().await {
-            Ok(Some(Message::OpenWindow { surface, .. })) => surface,
+            Ok(Some(Message::OpenWindow(proto::packet::OpenWindow {
+                surface: Some(surface),
+                ..
+            }))) => surface,
             other => panic!("the first message is the window's announcement: {other:?}"),
         };
-        news.send(Message::WindowCreated { surface })
+        news.send(Message::WindowCreated(proto::packet::WindowCreated {
+            surface: Some(surface),
+        }))
             .expect("the servant is waiting for this answer");
         surface
     };
@@ -368,7 +388,9 @@ async fn a_dropped_close_request_ends_the_window_not_the_session() {
 
     let mut closed = false;
     while let Ok(Some(message)) = server_end.recv().await {
-        if matches!(message, Message::CloseWindow { surface: closed_surface } if closed_surface == surface)
+        if matches!(message, Message::CloseWindow(proto::packet::CloseWindow {
+            surface: Some(closed_surface),
+        }) if closed_surface == surface)
         {
             closed = true;
             break;

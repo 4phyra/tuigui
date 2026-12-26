@@ -193,9 +193,5 @@ fn anchor_surface(cell: &vt100::Cell) -> Option<SurfaceId> {
     {
         return None;
     }
-    Some(SurfaceId {
-        symbol,
-        fg: rgb(cell.fgcolor())?,
-        bg: ANCHOR_BG,
-    })
+    Some(SurfaceId::new(symbol, rgb(cell.fgcolor())?, ANCHOR_BG))
 }

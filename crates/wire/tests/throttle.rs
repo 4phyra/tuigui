@@ -18,7 +18,7 @@ use std::time::{Duration, Instant};
 
 use tokio::sync::mpsc;
 
-use wire::message::{FramePosition, Message, SurfaceId};
+use wire::message::{proto, FramePosition, Message, SurfaceId};
 use wire::transport::{Connection, Link, Transport};
 
 /// A link that drains at `rate` bytes per second, with at most `burst` bytes of slack.
@@ -34,8 +34,8 @@ struct Throttled {
     /// The bytes this side writes into the link. Capacity is a message count, not a byte
     /// count: what must hold is that the paired receiver is bounded, so a stalled reader is a
     /// stalled writer, not a growing allocation.
-    tx: mpsc::Sender<Message>,
-    rx: tokio::sync::Mutex<mpsc::Receiver<Message>>,
+    tx: mpsc::Sender<proto::Packet>,
+    rx: tokio::sync::Mutex<mpsc::Receiver<proto::Packet>>,
 }
 
 struct TokenBucket {
@@ -112,10 +112,11 @@ impl Throttled {
 /// The payload dominates by orders of magnitude, so the framing overhead is a flat allowance
 /// rather than a serialization: the test asserts on order and content, not on accounting, and
 /// the rate is chosen to make the pacing unmissable at any sane overhead.
-fn frame_cost(frame: &Message) -> u64 {
-    match frame {
-        Message::Frame { bytes, .. } => {
-            16 + bytes
+fn frame_cost(packet: &proto::Packet) -> u64 {
+    match &packet.message {
+        Some(Message::Frame(frame)) => {
+            16 + frame
+                .bytes
                 .as_ref()
                 .map_or(0, |b| u64::try_from(b.len()).unwrap_or(u64::MAX))
         }
@@ -166,27 +167,29 @@ impl Link for Throttled {
         wire::transport::FALLBACK_BANDWIDTH_BPS
     }
 
-    async fn send(&self, message: &Message) -> std::io::Result<()> {
-        let cost = frame_cost(message);
+    async fn send(&self, packet: proto::Packet) -> std::io::Result<()> {
+        let cost = frame_cost(&packet);
         // The wait happens before anything is queued, which is the whole point: the caller
         // cannot get ahead of the link no matter how fast it calls this.
         self.acquire(cost).await;
-        self.tx.send(message.clone()).await.map_err(|_| {
+        self.tx.send(packet).await.map_err(|_| {
             std::io::Error::new(std::io::ErrorKind::BrokenPipe, "the reading half is gone")
         })
     }
 
     async fn recv(&self) -> std::io::Result<Option<Message>> {
-        Ok(self.rx.lock().await.recv().await)
+        Ok(self
+            .rx
+            .lock()
+            .await
+            .recv()
+            .await
+            .and_then(|packet| packet.message))
     }
 }
 
 fn surface() -> SurfaceId {
-    SurfaceId {
-        symbol: 'x',
-        fg: (200, 10, 10),
-        bg: (10, 10, 200),
-    }
+    SurfaceId::new('x', (200, 10, 10), (10, 10, 200))
 }
 
 /// One frame whose bytes say which frame it is, so a payload that arrives in the wrong order
@@ -194,21 +197,21 @@ fn surface() -> SurfaceId {
 fn frame(index: u32, payload: usize) -> Message {
     let mut bytes = vec![(index % 251) as u8; payload];
     bytes[..4].copy_from_slice(&index.to_le_bytes());
-    Message::Frame {
-        surface: surface(),
-        seq: index as u16,
-        position: FramePosition {
+    Message::Frame(proto::packet::Frame {
+        surface: Some(surface()),
+        seq: u32::from(index as u16),
+        position: Some(FramePosition {
             z: 0,
             cols: 80,
             rows: 24,
-        },
+        }),
         bytes: Some(bytes),
-    }
+    })
 }
 
 fn payload(message: &Message) -> Option<&[u8]> {
     match message {
-        Message::Frame { bytes, .. } => bytes.as_deref(),
+        Message::Frame(frame) => frame.bytes.as_deref(),
         _ => None,
     }
 }
@@ -226,7 +229,10 @@ async fn every_frame_arrives_in_order() {
 
     let producer = tokio::spawn(async move {
         for message in &frames {
-            sender.send(message).await.expect("the link stays up");
+            sender
+                .send(message.clone())
+                .await
+                .expect("the link stays up");
         }
         // `sender` drops here, which is what ends the reader's loop.
     });
@@ -281,7 +287,7 @@ async fn the_link_paces_the_producer() {
     let started = Instant::now();
     for i in 0..FRAMES {
         sender
-            .send(&frame(i, PAYLOAD))
+            .send(frame(i, PAYLOAD))
             .await
             .expect("the link stays up");
     }
@@ -318,17 +324,12 @@ async fn two_producers_keep_their_own_order() {
         tokio::spawn(async move {
             for i in 0..24u32 {
                 let mut message = frame(i, 8 * 1024);
-                if let Message::Frame {
-                    position:
-                        FramePosition {
-                            z: ref mut slot, ..
-                        },
-                    ..
-                } = message
-                {
-                    *slot = z;
+                if let Message::Frame(frame) = &mut message {
+                    if let Some(position) = frame.position.as_mut() {
+                        position.z = z;
+                    }
                 }
-                link.send(&message).await.expect("the link stays up");
+                link.send(message).await.expect("the link stays up");
             }
         })
     };
@@ -352,11 +353,13 @@ async fn two_producers_keep_their_own_order() {
         let indices: Vec<u32> = got
             .iter()
             .filter_map(|message| match message {
-                Message::Frame {
-                    position, bytes, ..
-                } if position.z == z => bytes
-                    .as_ref()
-                    .map(|b| u32::from_le_bytes([b[0], b[1], b[2], b[3]])),
+                Message::Frame(frame) => match &frame.position {
+                    Some(position) if position.z == z => frame
+                        .bytes
+                        .as_ref()
+                        .map(|b| u32::from_le_bytes([b[0], b[1], b[2], b[3]])),
+                    _ => None,
+                },
                 _ => None,
             })
             .collect();

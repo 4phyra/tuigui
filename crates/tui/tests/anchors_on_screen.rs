@@ -12,7 +12,7 @@ use std::path::{Path, PathBuf};
 use std::time::Duration;
 
 use termlens::{Graphics, Terminal};
-use wire::message::{FramePosition, Message, SurfaceId, ANCHOR_BG};
+use wire::message::{proto, FramePosition, Message, SurfaceId, ANCHOR_BG};
 use wire::transport::Transport as _;
 use wire::unix::UnixSocket;
 
@@ -20,11 +20,7 @@ const SIZE: (u16, u16) = (80, 24);
 const WAIT: Duration = Duration::from_secs(10);
 
 /// The signature the client's window cells carry.
-const SURFACE: SurfaceId = SurfaceId {
-    symbol: '█',
-    fg: (1, 2, 3),
-    bg: ANCHOR_BG,
-};
+const SURFACE: SurfaceId = SurfaceId::new('█', (1, 2, 3), ANCHOR_BG);
 
 fn runtime_dir() -> PathBuf {
     let dir = std::env::temp_dir().join(format!("tuigui-tui-anchors-{}", std::process::id()));
@@ -60,12 +56,12 @@ fn anchor_cells() -> Vec<u8> {
     bytes.extend_from_slice(
         format!(
             "\x1b[38;2;{};{};{}m\x1b[48;2;{};{};{}m",
-            SURFACE.fg.0, SURFACE.fg.1, SURFACE.fg.2, SURFACE.bg.0, SURFACE.bg.1, SURFACE.bg.2
+            SURFACE.fg().0, SURFACE.fg().1, SURFACE.fg().2, SURFACE.bg().0, SURFACE.bg().1, SURFACE.bg().2
         )
         .as_bytes(),
     );
     for _ in 0..4 {
-        bytes.extend_from_slice(SURFACE.symbol.to_string().as_bytes());
+        bytes.extend_from_slice(SURFACE.symbol().to_string().as_bytes());
     }
     bytes.extend_from_slice(b"\x1b[0m");
     bytes
@@ -107,30 +103,32 @@ fn codec_frame(width: u32, height: u32) -> Vec<u8> {
 async fn serve(socket: UnixSocket, done: tokio::sync::oneshot::Receiver<()>) {
     let connection = socket.accept().await.expect("the tui dials the announcement");
     connection
-        .send(&Message::OpenWindow {
-            surface: SURFACE,
-            codec: codecs::CodecId::Jpeg,
-        })
+        .send(Message::OpenWindow(proto::packet::OpenWindow {
+            surface: Some(SURFACE),
+            codec: codecs::CodecId::Jpeg as i32,
+        }))
         .await
         .expect("the window announcement goes out");
     loop {
         match connection.recv().await.expect("the link stays readable") {
-            Some(Message::WindowCreated { surface }) if surface == SURFACE => break,
-            Some(Message::WindowCreated { .. }) => {}
+            Some(Message::WindowCreated(proto::packet::WindowCreated {
+                surface: Some(surface),
+            })) if surface == SURFACE => break,
+            Some(Message::WindowCreated(_)) => {}
             other => panic!("awaited WindowCreated for {SURFACE:?}, got {other:?}"),
         }
     }
     connection
-        .send(&Message::Frame {
-            surface: SURFACE,
+        .send(Message::Frame(proto::packet::Frame {
+            surface: Some(SURFACE),
             seq: 0,
-            position: FramePosition {
+            position: Some(FramePosition {
                 z: 0,
                 cols: 8,
                 rows: 4,
-            },
+            }),
             bytes: Some(codec_frame(64, 48)),
-        })
+        }))
         .await
         .expect("the frame goes out");
     let _ = done.await;

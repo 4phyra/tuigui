@@ -2423,7 +2423,7 @@ rec {
           }
           {
             name = "petgraph";
-            packageId = "petgraph";
+            packageId = "petgraph 0.6.5";
           }
           {
             name = "serde";
@@ -4300,7 +4300,7 @@ rec {
           }
           {
             name = "prettyplease";
-            packageId = "prettyplease";
+            packageId = "prettyplease 0.2.37";
             optional = true;
             features = [ "verbatim" ];
           }
@@ -4742,73 +4742,6 @@ rec {
         sha256 = "01idmag3lcwnnqrnnyik2gmbrr34drsi97q15ihvcbbidf2kryk4";
         authors = [
           "Matt Brubeck <mbrubeck@limpet.net>"
-        ];
-
-      };
-      "bytecheck" = rec {
-        crateName = "bytecheck";
-        version = "0.8.3";
-        edition = "2021";
-        sha256 = "0a9cy6jax6g35svm5f0n9qp30mi106nb03nddf5avw2lqzm3wcr6";
-        authors = [
-          "David Koloski <djkoloski@gmail.com>"
-        ];
-        dependencies = [
-          {
-            name = "bytecheck_derive";
-            packageId = "bytecheck_derive";
-            usesDefaultFeatures = false;
-          }
-          {
-            name = "ptr_meta";
-            packageId = "ptr_meta";
-            usesDefaultFeatures = false;
-          }
-          {
-            name = "rancor";
-            packageId = "rancor";
-            usesDefaultFeatures = false;
-          }
-          {
-            name = "simdutf8";
-            packageId = "simdutf8";
-            optional = true;
-            usesDefaultFeatures = false;
-          }
-        ];
-        features = {
-          "default" = [ "simdutf8" ];
-          "simdutf8" = [ "dep:simdutf8" ];
-          "uuid-1" = [ "dep:uuid-1" ];
-        };
-        resolvedDefaultFeatures = [ "simdutf8" ];
-      };
-      "bytecheck_derive" = rec {
-        crateName = "bytecheck_derive";
-        version = "0.8.3";
-        edition = "2021";
-        sha256 = "0saf9vj4a1q92mvlz6skfg0sl7d6adf94wvqdgqamvm9r8c7kl26";
-        procMacro = true;
-        authors = [
-          "David Koloski <djkoloski@gmail.com>"
-        ];
-        dependencies = [
-          {
-            name = "proc-macro2";
-            packageId = "proc-macro2";
-            usesDefaultFeatures = false;
-          }
-          {
-            name = "quote";
-            packageId = "quote";
-            usesDefaultFeatures = false;
-          }
-          {
-            name = "syn";
-            packageId = "syn 3.0.6";
-            usesDefaultFeatures = false;
-            features = [ "clone-impls" "derive" "full" "parsing" "printing" "proc-macro" ];
-          }
         ];
 
       };
@@ -5641,12 +5574,6 @@ rec {
           {
             name = "pollster";
             packageId = "pollster";
-          }
-          {
-            name = "rkyv";
-            packageId = "rkyv";
-            target = { target, features }: ("linux" == target."os" or null);
-            features = [ "alloc" "bytecheck" ];
           }
           {
             name = "rustix";
@@ -10867,7 +10794,7 @@ rec {
           "rustc-dep-of-std" = [ "nightly" "core" "alloc" "rustc-internal-api" ];
           "serde" = [ "dep:serde" ];
         };
-        resolvedDefaultFeatures = [ "default-hasher" ];
+        resolvedDefaultFeatures = [ "default-hasher" "inline-more" ];
       };
       "hashbrown 0.16.1" = rec {
         crateName = "hashbrown";
@@ -14746,6 +14673,20 @@ rec {
         };
         resolvedDefaultFeatures = [ "avx" "avx_luts" "avx_shaper_fixed_point_paths" "avx_shaper_paths" "default" "lut" "neon" "neon_luts" "neon_shaper_fixed_point_paths" "neon_shaper_paths" "sse" "sse_luts" "sse_shaper_fixed_point_paths" "sse_shaper_paths" ];
       };
+      "multimap" = rec {
+        crateName = "multimap";
+        version = "0.10.1";
+        edition = "2015";
+        sha256 = "1150lf0hjfjj4ksb8s3y0hl7a2nqzqlbh0is7vdym2iyjfrfr1qx";
+        authors = [
+          "Håvar Nøvik <havar.novik@gmail.com>"
+        ];
+        features = {
+          "default" = [ "serde_impl" ];
+          "serde" = [ "dep:serde" ];
+          "serde_impl" = [ "serde" ];
+        };
+      };
       "multiversion_no_op" = rec {
         crateName = "multiversion_no_op";
         version = "1.0.0";
@@ -14754,52 +14695,6 @@ rec {
         procMacro = true;
         authors = [
           "Henri Sivonen <hsivonen@hsivonen.fi>"
-        ];
-
-      };
-      "munge" = rec {
-        crateName = "munge";
-        version = "0.4.7";
-        edition = "2021";
-        sha256 = "032sj47l2174dirkjkhi18x92wlgdqdld4b4l5n9bfly4lgl05sy";
-        authors = [
-          "David Koloski <djkoloski@gmail.com>"
-        ];
-        dependencies = [
-          {
-            name = "munge_macro";
-            packageId = "munge_macro";
-            usesDefaultFeatures = false;
-          }
-        ];
-
-      };
-      "munge_macro" = rec {
-        crateName = "munge_macro";
-        version = "0.4.7";
-        edition = "2021";
-        sha256 = "0cgrm4q8a6qm0802d08pacbv2mpcq4c47hrxc3avannlrdfg4s25";
-        procMacro = true;
-        authors = [
-          "David Koloski <djkoloski@gmail.com>"
-        ];
-        dependencies = [
-          {
-            name = "proc-macro2";
-            packageId = "proc-macro2";
-            usesDefaultFeatures = false;
-          }
-          {
-            name = "quote";
-            packageId = "quote";
-            usesDefaultFeatures = false;
-          }
-          {
-            name = "syn";
-            packageId = "syn 2.0.119";
-            usesDefaultFeatures = false;
-            features = [ "clone-impls" "full" "parsing" "printing" "proc-macro" ];
-          }
         ];
 
       };
@@ -19483,7 +19378,7 @@ rec {
         };
         resolvedDefaultFeatures = [ "default" ];
       };
-      "petgraph" = rec {
+      "petgraph 0.6.5" = rec {
         crateName = "petgraph";
         version = "0.6.5";
         edition = "2018";
@@ -19514,6 +19409,48 @@ rec {
           "unstable" = [ "generate" ];
         };
         resolvedDefaultFeatures = [ "default" "graphmap" "matrix_graph" "stable_graph" ];
+      };
+      "petgraph 0.8.3" = rec {
+        crateName = "petgraph";
+        version = "0.8.3";
+        edition = "2021";
+        sha256 = "0mblnaqbx1y20h5y7pz6y11hk9jjk6k87lsmn7jxaq3hm67ba0c7";
+        authors = [
+          "bluss"
+          "mitchmindtree"
+        ];
+        dependencies = [
+          {
+            name = "fixedbitset";
+            packageId = "fixedbitset 0.5.7";
+            usesDefaultFeatures = false;
+          }
+          {
+            name = "hashbrown";
+            packageId = "hashbrown 0.15.5";
+            usesDefaultFeatures = false;
+            features = [ "default-hasher" "inline-more" ];
+          }
+          {
+            name = "indexmap";
+            packageId = "indexmap";
+            usesDefaultFeatures = false;
+          }
+        ];
+        features = {
+          "all" = [ "unstable" "quickcheck" "matrix_graph" "stable_graph" "graphmap" "rayon" "dot_parser" ];
+          "default" = [ "std" "graphmap" "stable_graph" "matrix_graph" ];
+          "dot_parser" = [ "std" "dep:dot-parser" "dep:dot-parser-macros" ];
+          "quickcheck" = [ "std" "dep:quickcheck" "graphmap" "stable_graph" ];
+          "rayon" = [ "std" "dep:rayon" "indexmap/rayon" "hashbrown/rayon" ];
+          "serde" = [ "dep:serde" ];
+          "serde-1" = [ "serde" "serde_derive" ];
+          "serde_derive" = [ "dep:serde_derive" ];
+          "stable_graph" = [ "serde?/alloc" ];
+          "std" = [ "indexmap/std" ];
+          "unstable" = [ "generate" ];
+        };
+        resolvedDefaultFeatures = [ "std" ];
       };
       "pharos" = rec {
         crateName = "pharos";
@@ -20427,7 +20364,7 @@ rec {
         };
         resolvedDefaultFeatures = [ "default" "std" ];
       };
-      "prettyplease" = rec {
+      "prettyplease 0.2.37" = rec {
         crateName = "prettyplease";
         version = "0.2.37";
         edition = "2021";
@@ -20466,6 +20403,45 @@ rec {
           "verbatim" = [ "syn/parsing" ];
         };
         resolvedDefaultFeatures = [ "verbatim" ];
+      };
+      "prettyplease 0.3.1" = rec {
+        crateName = "prettyplease";
+        version = "0.3.1";
+        edition = "2021";
+        links = "prettyplease03";
+        sha256 = "0hnnn4xx16dzbdgl1m1hfimjivx5hkhj9pn802i009065i1zwa40";
+        authors = [
+          "David Tolnay <dtolnay@gmail.com>"
+        ];
+        dependencies = [
+          {
+            name = "proc-macro2";
+            packageId = "proc-macro2";
+            usesDefaultFeatures = false;
+          }
+          {
+            name = "syn";
+            packageId = "syn 3.0.6";
+            usesDefaultFeatures = false;
+            features = [ "full" ];
+          }
+        ];
+        devDependencies = [
+          {
+            name = "proc-macro2";
+            packageId = "proc-macro2";
+            usesDefaultFeatures = false;
+          }
+          {
+            name = "syn";
+            packageId = "syn 3.0.6";
+            usesDefaultFeatures = false;
+            features = [ "clone-impls" "extra-traits" "parsing" "printing" "visit-mut" ];
+          }
+        ];
+        features = {
+          "verbatim" = [ "syn/parsing" ];
+        };
       };
       "proc-macro-crate" = rec {
         crateName = "proc-macro-crate";
@@ -20564,6 +20540,312 @@ rec {
         features = {
         };
       };
+      "prost" = rec {
+        crateName = "prost";
+        version = "0.14.6";
+        edition = "2021";
+        sha256 = "1d18a8nhwip7v3fbx9190p5xlq8zrxifwsjr50xan1yrs5lvbw1y";
+        authors = [
+          "Dan Burkert <dan@danburkert.com>"
+          "Lucio Franco <luciofranco14@gmail.com>"
+          "Casper Meijn <casper@meijn.net>"
+          "Tokio Contributors <team@tokio.rs>"
+        ];
+        dependencies = [
+          {
+            name = "bytes";
+            packageId = "bytes";
+            usesDefaultFeatures = false;
+          }
+          {
+            name = "prost-derive";
+            packageId = "prost-derive";
+            optional = true;
+          }
+        ];
+        features = {
+          "default" = [ "derive" "std" ];
+          "derive" = [ "dep:prost-derive" ];
+        };
+        resolvedDefaultFeatures = [ "default" "derive" "std" ];
+      };
+      "prost-build" = rec {
+        crateName = "prost-build";
+        version = "0.14.6";
+        edition = "2021";
+        sha256 = "1ljapc9vsc7zdhbcwrbgb2irpjag7vla0lvbrzwzdrx31yfxdr5n";
+        libName = "prost_build";
+        authors = [
+          "Dan Burkert <dan@danburkert.com>"
+          "Lucio Franco <luciofranco14@gmail.com>"
+          "Casper Meijn <casper@meijn.net>"
+          "Tokio Contributors <team@tokio.rs>"
+        ];
+        dependencies = [
+          {
+            name = "heck";
+            packageId = "heck";
+          }
+          {
+            name = "itertools";
+            packageId = "itertools 0.15.0";
+            usesDefaultFeatures = false;
+            features = [ "use_alloc" ];
+          }
+          {
+            name = "log";
+            packageId = "log";
+          }
+          {
+            name = "multimap";
+            packageId = "multimap";
+            usesDefaultFeatures = false;
+          }
+          {
+            name = "petgraph";
+            packageId = "petgraph 0.8.3";
+            usesDefaultFeatures = false;
+            features = [ "std" ];
+          }
+          {
+            name = "prettyplease";
+            packageId = "prettyplease 0.3.1";
+            optional = true;
+          }
+          {
+            name = "prost";
+            packageId = "prost";
+            usesDefaultFeatures = false;
+          }
+          {
+            name = "prost-types";
+            packageId = "prost-types";
+            usesDefaultFeatures = false;
+          }
+          {
+            name = "regex";
+            packageId = "regex";
+            usesDefaultFeatures = false;
+            features = [ "std" "unicode-bool" ];
+          }
+          {
+            name = "syn";
+            packageId = "syn 3.0.6";
+            optional = true;
+            features = [ "full" ];
+          }
+          {
+            name = "tempfile";
+            packageId = "tempfile";
+            usesDefaultFeatures = false;
+          }
+        ];
+        features = {
+          "cleanup-markdown" = [ "dep:pulldown-cmark" "dep:pulldown-cmark-to-cmark" ];
+          "default" = [ "format" ];
+          "format" = [ "dep:prettyplease" "dep:syn" ];
+        };
+        resolvedDefaultFeatures = [ "default" "format" ];
+      };
+      "prost-derive" = rec {
+        crateName = "prost-derive";
+        version = "0.14.6";
+        edition = "2021";
+        sha256 = "03fp19322vf89xs6f50pidi2kahhp3x3b4ldkdr2zyjr6i1cbn8s";
+        procMacro = true;
+        libName = "prost_derive";
+        authors = [
+          "Dan Burkert <dan@danburkert.com>"
+          "Lucio Franco <luciofranco14@gmail.com>"
+          "Casper Meijn <casper@meijn.net>"
+          "Tokio Contributors <team@tokio.rs>"
+        ];
+        dependencies = [
+          {
+            name = "anyhow";
+            packageId = "anyhow";
+          }
+          {
+            name = "itertools";
+            packageId = "itertools 0.15.0";
+          }
+          {
+            name = "proc-macro2";
+            packageId = "proc-macro2";
+          }
+          {
+            name = "quote";
+            packageId = "quote";
+          }
+          {
+            name = "syn";
+            packageId = "syn 2.0.119";
+            features = [ "extra-traits" ];
+          }
+        ];
+
+      };
+      "prost-types" = rec {
+        crateName = "prost-types";
+        version = "0.14.6";
+        edition = "2021";
+        sha256 = "0ny7n70wkqifn9ny5pf3llz086sg1p8s4f6kacdg9kl4g967r6pj";
+        libName = "prost_types";
+        authors = [
+          "Dan Burkert <dan@danburkert.com>"
+          "Lucio Franco <luciofranco14@gmail.com>"
+          "Casper Meijn <casper@meijn.net>"
+          "Tokio Contributors <team@tokio.rs>"
+        ];
+        dependencies = [
+          {
+            name = "prost";
+            packageId = "prost";
+            usesDefaultFeatures = false;
+            features = [ "derive" ];
+          }
+        ];
+        features = {
+          "arbitrary" = [ "dep:arbitrary" ];
+          "chrono" = [ "dep:chrono" ];
+          "default" = [ "std" ];
+          "std" = [ "prost/std" ];
+        };
+      };
+      "protoc-bin-vendored" = rec {
+        crateName = "protoc-bin-vendored";
+        version = "3.3.0";
+        edition = "2021";
+        crateBin = [];
+        sha256 = "1nbfi5a46d30jx22w38r6hi0kykqhi37wwr290r21iprdxds4q47";
+        libName = "protoc_bin_vendored";
+        authors = [
+          "Stepan Koltsov <stepan.koltsov@gmail.com>"
+        ];
+        dependencies = [
+          {
+            name = "protoc-bin-vendored-linux-aarch_64";
+            packageId = "protoc-bin-vendored-linux-aarch_64";
+          }
+          {
+            name = "protoc-bin-vendored-linux-ppcle_64";
+            packageId = "protoc-bin-vendored-linux-ppcle_64";
+          }
+          {
+            name = "protoc-bin-vendored-linux-s390_64";
+            packageId = "protoc-bin-vendored-linux-s390_64";
+          }
+          {
+            name = "protoc-bin-vendored-linux-x86_32";
+            packageId = "protoc-bin-vendored-linux-x86_32";
+          }
+          {
+            name = "protoc-bin-vendored-linux-x86_64";
+            packageId = "protoc-bin-vendored-linux-x86_64";
+          }
+          {
+            name = "protoc-bin-vendored-macos-aarch_64";
+            packageId = "protoc-bin-vendored-macos-aarch_64";
+          }
+          {
+            name = "protoc-bin-vendored-macos-x86_64";
+            packageId = "protoc-bin-vendored-macos-x86_64";
+          }
+          {
+            name = "protoc-bin-vendored-win32";
+            packageId = "protoc-bin-vendored-win32";
+          }
+        ];
+
+      };
+      "protoc-bin-vendored-linux-aarch_64" = rec {
+        crateName = "protoc-bin-vendored-linux-aarch_64";
+        version = "3.3.0";
+        edition = "2021";
+        sha256 = "0krjr764zmvxfmnh3h74839aqxvkf5k4amai9za4r81cg0j2dykk";
+        libName = "protoc_bin_vendored_linux_aarch_64";
+        authors = [
+          "Stepan Koltsov <stepan.koltsov@gmail.com>"
+        ];
+
+      };
+      "protoc-bin-vendored-linux-ppcle_64" = rec {
+        crateName = "protoc-bin-vendored-linux-ppcle_64";
+        version = "3.3.0";
+        edition = "2021";
+        sha256 = "0hkx6s1sb8grp339r5a2w9b1c4bs6nkxvm1sh2mps8zs2yc7whg2";
+        libName = "protoc_bin_vendored_linux_ppcle_64";
+        authors = [
+          "Stepan Koltsov <stepan.koltsov@gmail.com>"
+        ];
+
+      };
+      "protoc-bin-vendored-linux-s390_64" = rec {
+        crateName = "protoc-bin-vendored-linux-s390_64";
+        version = "3.3.0";
+        edition = "2021";
+        sha256 = "11g9f39a55mh3554vicc4wqw924avhrq466kgrma8mk3ccs9q62d";
+        libName = "protoc_bin_vendored_linux_s390_64";
+        authors = [
+          "Stepan Koltsov <stepan.koltsov@gmail.com>"
+        ];
+
+      };
+      "protoc-bin-vendored-linux-x86_32" = rec {
+        crateName = "protoc-bin-vendored-linux-x86_32";
+        version = "3.3.0";
+        edition = "2021";
+        sha256 = "1yh4cbz789b3ndc5svjbl8y878yk9j6kpb6irqig7ra6x3qkj7hp";
+        libName = "protoc_bin_vendored_linux_x86_32";
+        authors = [
+          "Stepan Koltsov <stepan.koltsov@gmail.com>"
+        ];
+
+      };
+      "protoc-bin-vendored-linux-x86_64" = rec {
+        crateName = "protoc-bin-vendored-linux-x86_64";
+        version = "3.3.0";
+        edition = "2021";
+        sha256 = "0rp9370y52p96b1lfa5hpy3wvwbqh0ml7ak1cq434d2rjz0dqg47";
+        libName = "protoc_bin_vendored_linux_x86_64";
+        authors = [
+          "Stepan Koltsov <stepan.koltsov@gmail.com>"
+        ];
+
+      };
+      "protoc-bin-vendored-macos-aarch_64" = rec {
+        crateName = "protoc-bin-vendored-macos-aarch_64";
+        version = "3.3.0";
+        edition = "2021";
+        sha256 = "0zvwjyb3vhp8hc2xchy88bbhyh7ffkwgbs3zhjbq4fvq07q2vdzf";
+        libName = "protoc_bin_vendored_macos_aarch_64";
+        authors = [
+          "Stepan Koltsov <stepan.koltsov@gmail.com>"
+        ];
+
+      };
+      "protoc-bin-vendored-macos-x86_64" = rec {
+        crateName = "protoc-bin-vendored-macos-x86_64";
+        version = "3.3.0";
+        edition = "2021";
+        sha256 = "1mxdl9cwq0d08v0jzklq79i5rwpamn0m8bzk0pd9v2fagqb54imh";
+        libName = "protoc_bin_vendored_macos_x86_64";
+        authors = [
+          "Stepan Koltsov <stepan.koltsov@gmail.com>"
+        ];
+
+      };
+      "protoc-bin-vendored-win32" = rec {
+        crateName = "protoc-bin-vendored-win32";
+        version = "3.3.0";
+        edition = "2021";
+        sha256 = "1hwrb4cr3ki451nnrrg80nhb91amg1zx92qkazl0jwqyy143yfi6";
+        libName = "protoc_bin_vendored_win32";
+        authors = [
+          "Stepan Koltsov <stepan.koltsov@gmail.com>"
+        ];
+
+      };
       "psm" = rec {
         crateName = "psm";
         version = "0.1.24";
@@ -20576,60 +20858,6 @@ rec {
           {
             name = "cc";
             packageId = "cc";
-          }
-        ];
-
-      };
-      "ptr_meta" = rec {
-        crateName = "ptr_meta";
-        version = "0.3.2";
-        edition = "2021";
-        sha256 = "1h0cyxzaw3m9mj0gr6d59p7mxwkn3cwgg3k2x3dir4lcp4bahgbl";
-        authors = [
-          "David Koloski <djkoloski@gmail.com>"
-        ];
-        dependencies = [
-          {
-            name = "ptr_meta_derive";
-            packageId = "ptr_meta_derive";
-            optional = true;
-            usesDefaultFeatures = false;
-          }
-        ];
-        features = {
-          "default" = [ "derive" "std" ];
-          "derive" = [ "ptr_meta_derive" ];
-          "ptr_meta_derive" = [ "dep:ptr_meta_derive" ];
-        };
-        resolvedDefaultFeatures = [ "derive" "ptr_meta_derive" "std" ];
-      };
-      "ptr_meta_derive" = rec {
-        crateName = "ptr_meta_derive";
-        version = "0.3.2";
-        edition = "2021";
-        sha256 = "1l6b3zzdc6r8acwr2aqwx9l22i8b898rsz3svgadb1gi6ajrr38w";
-        procMacro = true;
-        authors = [
-          "David Koloski <djkoloski@gmail.com>"
-        ];
-        dependencies = [
-          {
-            name = "proc-macro2";
-            packageId = "proc-macro2";
-            usesDefaultFeatures = false;
-            features = [ "proc-macro" ];
-          }
-          {
-            name = "quote";
-            packageId = "quote";
-            usesDefaultFeatures = false;
-            features = [ "proc-macro" ];
-          }
-          {
-            name = "syn";
-            packageId = "syn 3.0.6";
-            usesDefaultFeatures = false;
-            features = [ "clone-impls" "derive" "full" "parsing" "printing" "proc-macro" ];
           }
         ];
 
@@ -20747,27 +20975,6 @@ rec {
           "Jakub Valtar <jakub.valtar@gmail.com>"
         ];
 
-      };
-      "rancor" = rec {
-        crateName = "rancor";
-        version = "0.1.3";
-        edition = "2021";
-        sha256 = "0wi5gplf0v6hvcv23g1m4cx2kdikdnn9qg9pdzb5bnzws1148lwv";
-        authors = [
-          "David Koloski <djkoloski@gmail.com>"
-        ];
-        dependencies = [
-          {
-            name = "ptr_meta";
-            packageId = "ptr_meta";
-            usesDefaultFeatures = false;
-            features = [ "derive" ];
-          }
-        ];
-        features = {
-          "default" = [ "alloc" ];
-        };
-        resolvedDefaultFeatures = [ "alloc" ];
       };
       "rand 0.10.3" = rec {
         crateName = "rand";
@@ -21767,29 +21974,6 @@ rec {
         };
         resolvedDefaultFeatures = [ "default" "std" "unicode" "unicode-age" "unicode-bool" "unicode-case" "unicode-gencat" "unicode-perl" "unicode-script" "unicode-segment" ];
       };
-      "rend" = rec {
-        crateName = "rend";
-        version = "0.5.4";
-        edition = "2021";
-        sha256 = "0h322w0nak1s3jwprm6i0sdn2bj1520xc47y0qa8fvpr0w3sffv6";
-        authors = [
-          "David Koloski <djkoloski@gmail.com>"
-        ];
-        dependencies = [
-          {
-            name = "bytecheck";
-            packageId = "bytecheck";
-            optional = true;
-            usesDefaultFeatures = false;
-          }
-        ];
-        features = {
-          "bytecheck" = [ "dep:bytecheck" ];
-          "bytemuck-1" = [ "dep:bytemuck-1" ];
-          "zerocopy-0_8" = [ "dep:zerocopy" "dep:zerocopy-derive" ];
-        };
-        resolvedDefaultFeatures = [ "bytecheck" ];
-      };
       "renderdoc-sys" = rec {
         crateName = "renderdoc-sys";
         version = "1.1.0";
@@ -22147,137 +22331,6 @@ rec {
           "std" = [ "alloc" "portable-atomic?/std" "portable-atomic-util?/std" ];
         };
         resolvedDefaultFeatures = [ "alloc" "default" "std" ];
-      };
-      "rkyv" = rec {
-        crateName = "rkyv";
-        version = "0.8.18";
-        edition = "2021";
-        sha256 = "16fkq8jyzckzjm10cv6wa5yab5vxgd7ra1hlmda085yany9n0xyr";
-        authors = [
-          "David Koloski <djkoloski@gmail.com>"
-        ];
-        dependencies = [
-          {
-            name = "bytecheck";
-            packageId = "bytecheck";
-            optional = true;
-            usesDefaultFeatures = false;
-            features = [ "simdutf8" ];
-          }
-          {
-            name = "bytes";
-            packageId = "bytes";
-            rename = "bytes-1";
-            optional = true;
-            usesDefaultFeatures = false;
-          }
-          {
-            name = "hashbrown";
-            packageId = "hashbrown 0.17.1";
-            optional = true;
-            usesDefaultFeatures = false;
-          }
-          {
-            name = "indexmap";
-            packageId = "indexmap";
-            rename = "indexmap-2";
-            optional = true;
-            usesDefaultFeatures = false;
-          }
-          {
-            name = "munge";
-            packageId = "munge";
-            usesDefaultFeatures = false;
-          }
-          {
-            name = "ptr_meta";
-            packageId = "ptr_meta";
-            usesDefaultFeatures = false;
-          }
-          {
-            name = "rancor";
-            packageId = "rancor";
-            usesDefaultFeatures = false;
-          }
-          {
-            name = "rend";
-            packageId = "rend";
-            usesDefaultFeatures = false;
-          }
-          {
-            name = "rkyv_derive";
-            packageId = "rkyv_derive";
-            usesDefaultFeatures = false;
-          }
-          {
-            name = "tinyvec";
-            packageId = "tinyvec";
-            rename = "tinyvec-1";
-            optional = true;
-            usesDefaultFeatures = false;
-          }
-          {
-            name = "uuid";
-            packageId = "uuid";
-            rename = "uuid-1";
-            optional = true;
-            usesDefaultFeatures = false;
-          }
-        ];
-        features = {
-          "alloc" = [ "dep:hashbrown" "tinyvec-1?/alloc" "rancor/alloc" ];
-          "arrayvec-0_7" = [ "dep:arrayvec-0_7" ];
-          "bytecheck" = [ "dep:bytecheck" "rend/bytecheck" "rkyv_derive/bytecheck" ];
-          "bytes-1" = [ "dep:bytes-1" ];
-          "default" = [ "std" "bytecheck" ];
-          "hashbrown-0_14" = [ "dep:hashbrown-0_14" ];
-          "hashbrown-0_15" = [ "dep:hashbrown-0_15" ];
-          "hashbrown-0_16" = [ "dep:hashbrown-0_16" ];
-          "hashbrown-0_17" = [ "dep:hashbrown" ];
-          "indexmap-2" = [ "dep:indexmap-2" "alloc" ];
-          "smallvec-1" = [ "dep:smallvec-1" ];
-          "smol_str-0_2" = [ "dep:smol_str-0_2" ];
-          "smol_str-0_3" = [ "dep:smol_str-0_3" ];
-          "std" = [ "alloc" "bytes-1?/std" "indexmap-2?/std" "ptr_meta/std" "uuid-1?/std" ];
-          "thin-vec-0_2" = [ "dep:thin-vec-0_2" ];
-          "tinyvec-1" = [ "dep:tinyvec-1" ];
-          "triomphe-0_1" = [ "dep:triomphe-0_1" "alloc" ];
-          "uuid-1" = [ "dep:uuid-1" "bytecheck?/uuid-1" ];
-        };
-        resolvedDefaultFeatures = [ "alloc" "bytecheck" "default" "std" ];
-      };
-      "rkyv_derive" = rec {
-        crateName = "rkyv_derive";
-        version = "0.8.18";
-        edition = "2021";
-        sha256 = "0vmhkfnz6b7dn1qzckqjdy39fg525salhinn8jfq7pf799hfy98w";
-        procMacro = true;
-        authors = [
-          "David Koloski <djkoloski@gmail.com>"
-        ];
-        dependencies = [
-          {
-            name = "proc-macro2";
-            packageId = "proc-macro2";
-            usesDefaultFeatures = false;
-            features = [ "proc-macro" ];
-          }
-          {
-            name = "quote";
-            packageId = "quote";
-            usesDefaultFeatures = false;
-            features = [ "proc-macro" ];
-          }
-          {
-            name = "syn";
-            packageId = "syn 3.0.6";
-            usesDefaultFeatures = false;
-            features = [ "clone-impls" "derive" "parsing" "printing" "proc-macro" ];
-          }
-        ];
-        features = {
-        };
-        resolvedDefaultFeatures = [ "bytecheck" ];
       };
       "ron" = rec {
         crateName = "ron";
@@ -34712,9 +34765,8 @@ rec {
             usesDefaultFeatures = false;
           }
           {
-            name = "rkyv";
-            packageId = "rkyv";
-            features = [ "alloc" "bytecheck" ];
+            name = "prost";
+            packageId = "prost";
           }
           {
             name = "rustix";
@@ -34735,11 +34787,6 @@ rec {
             packageId = "smithay";
             usesDefaultFeatures = false;
             features = [ "wayland_frontend" "renderer_pixman" "desktop" "xwayland" "backend_drm" ];
-          }
-          {
-            name = "strum";
-            packageId = "strum";
-            features = [ "derive" ];
           }
           {
             name = "tokio";
@@ -34768,6 +34815,16 @@ rec {
             packageId = "yuvutils-rs";
             rename = "yuv";
             target = { target, features }: ("linux" == target."os" or null);
+          }
+        ];
+        buildDependencies = [
+          {
+            name = "prost-build";
+            packageId = "prost-build";
+          }
+          {
+            name = "protoc-bin-vendored";
+            packageId = "protoc-bin-vendored";
           }
         ];
         features = {

@@ -170,11 +170,11 @@ futures-retry = "0.6"
 # A queue that is read without ever being waited on, and is `Sync` as a plain value: a window
 # hands its holder the children it has gained, and the holder takes them at its own pace.
 flume = "0.11"
-# Messages on the wire are rkyv archives of the enum's own shape: serialized
-# into bytes, read back with validation. `bytecheck` is what validates an
-# archive before it is trusted; without it a corrupted length would be a lie
-# the decoder believes.
-rkyv = { version = "0.8", features = ["alloc", "bytecheck"] }
+# Messages on the wire use Protobuf through prost. `prost-build` compiles
+# `message.proto`, and `protoc-bin-vendored` supplies the compiler without a system dependency.
+prost = "0.14"
+prost-build = "0.14"
+protoc-bin-vendored = "3"
 # The buffer a program's output waits in while nobody can see it: one producer
 # (the thread reading the pipe) and one consumer (the frame that prints). It has
 # to be bounded, because a program that writes faster than it is read would
