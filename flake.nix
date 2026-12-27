@@ -75,17 +75,28 @@
             inherit pkgs;
             buildRustCrateForPkgs =
               p: attrs:
-              (p.buildRustCrate.override {
-                rustc = toolchain;
-                cargo = toolchain;
-              })
-                (
-                  attrs
-                  // {
-                    nativeBuildInputs = (attrs.nativeBuildInputs or [ ]) ++ nativeTools;
-                    buildInputs = (attrs.buildInputs or [ ]) ++ systemInputs;
-                  }
-                );
+              let
+                base =
+                  (p.buildRustCrate.override {
+                    rustc = toolchain;
+                    cargo = toolchain;
+                  })
+                    (
+                      attrs
+                      // {
+                        nativeBuildInputs = (attrs.nativeBuildInputs or [ ]) ++ nativeTools;
+                        buildInputs = (attrs.buildInputs or [ ]) ++ systemInputs;
+                      }
+                    );
+                crate_name = attrs.crateName or attrs.pname or attrs.name or "";
+              in
+              if crate_name == "wire" then
+                base.overrideAttrs (old: {
+                  nativeBuildInputs = (old.nativeBuildInputs or [ ]) ++ [ pkgs.protobuf ];
+                  PROTOC = "${pkgs.protobuf}/bin/protoc";
+                })
+              else
+                base;
           };
 
           # The two halves this flake installs: the server and the client. The
